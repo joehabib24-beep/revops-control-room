@@ -1,0 +1,650 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "07 · Insights · QBR Builder",
+  "schemaVersion": 1,
+  "description": "Structured QBR builder for Lytx CS/AMs: account setup, ROI proof from Redshift signals, 7-dimension health scorecard, renewal framing, expansion pipeline, and printable exec summary. Designed to make every QBR undeniable."
+}
+</script>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>07 · Insights · QBR Builder</title>
+<style>
+:root{--bg:#080f1e;--surface:#102035;--card:#172840;--border:#1e3558;--blue:#009CDE;--teal:#4BBEE3;--orange:#f59e0b;--green:#34d399;--red:#f87171;--yellow:#fbbf24;--text:#f0f6ff;--muted:#8aaccc;--dim:#4f728a;--navy:#0D1E5C;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.5;min-height:100vh;}
+.topbar{background:var(--navy);border-bottom:2px solid var(--blue);padding:0 1.5rem;display:flex;align-items:center;gap:1rem;height:52px;position:sticky;top:0;z-index:100;}
+.logo{font-weight:900;font-size:.95rem;color:#fff;flex-shrink:0;}
+.logo em{color:var(--blue);font-style:normal;}
+.acct-select{margin-left:auto;display:flex;gap:.5rem;}
+.acct-btn{padding:.35rem 1rem;border-radius:6px;font-size:.78rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:inherit;transition:all .15s;}
+.acct-btn.active{background:var(--blue);color:#0a1628;border-color:var(--blue);}
+.tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface);overflow-x:auto;}
+.tb{padding:.7rem 1.4rem;font-size:.8rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;border:none;background:transparent;font-family:inherit;}
+.tb.active{color:var(--blue);border-bottom-color:var(--blue);}
+.tb:hover:not(.active){color:var(--text);}
+.page{display:none;padding:1.25rem;max-width:1400px;margin:0 auto;}
+.page.active{display:block;}
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:.875rem;margin-bottom:1.25rem;}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.875rem 1rem;}
+.kpi-l{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin-bottom:.3rem;}
+.kpi-v{font-size:1.3rem;font-weight:800;margin-bottom:.15rem;}
+.kpi-s{font-size:.69rem;color:var(--muted);}
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:1rem;overflow:hidden;}
+.card-head{padding:.875rem 1.1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface);}
+.card-title{font-size:.88rem;font-weight:700;}
+.card-sub{font-size:.72rem;color:var(--muted);margin-top:.15rem;}
+.card-body{padding:1rem 1.1rem;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+.roi-metric{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;text-align:center;}
+.roi-icon{font-size:1.5rem;margin-bottom:.4rem;}
+.roi-val{font-size:1.6rem;font-weight:800;margin-bottom:.2rem;}
+.roi-label{font-size:.72rem;color:var(--muted);}
+.roi-src{font-size:.62rem;color:var(--dim);margin-top:.3rem;font-style:italic;}
+.health-row{display:flex;align-items:center;gap:.875rem;padding:.6rem 0;border-bottom:1px solid rgba(30,53,88,.4);}
+.health-row:last-child{border-bottom:none;}
+.health-name{font-size:.8rem;font-weight:600;width:140px;flex-shrink:0;}
+.health-track{flex:1;height:8px;background:var(--surface);border-radius:4px;overflow:hidden;}
+.health-fill{height:8px;border-radius:4px;transition:width .4s;}
+.health-val{font-size:.82rem;font-weight:700;width:36px;text-align:right;flex-shrink:0;}
+.health-src{font-size:.62rem;color:var(--dim);width:180px;flex-shrink:0;}
+.health-status{font-size:.68rem;font-weight:700;padding:.18rem .5rem;border-radius:999px;flex-shrink:0;}
+.hs-green{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.2);}
+.hs-yellow{background:rgba(245,158,11,.12);color:var(--orange);border:1px solid rgba(245,158,11,.2);}
+.hs-red{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.2);}
+.score-circle{width:80px;height:80px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.4rem;font-weight:900;border:3px solid;}
+.action-item{display:flex;gap:.75rem;padding:.6rem .875rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:.5rem;align-items:flex-start;}
+.action-icon{font-size:1rem;flex-shrink:0;margin-top:.1rem;}
+.action-text{font-size:.8rem;}
+.action-text strong{color:var(--text);}
+.action-text p{color:var(--muted);font-size:.74rem;margin-top:.15rem;}
+.renewal-banner{display:flex;align-items:center;gap:1.5rem;padding:1rem 1.25rem;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);border-radius:10px;margin-bottom:1rem;}
+.rb-icon{font-size:2rem;flex-shrink:0;}
+.rb-main{font-size:.95rem;font-weight:700;}
+.rb-sub{font-size:.75rem;color:var(--muted);margin-top:.2rem;}
+.rb-right{margin-left:auto;text-align:right;}
+.rb-amount{font-size:1.4rem;font-weight:800;color:var(--green);}
+.rb-note{font-size:.7rem;color:var(--muted);}
+.exp-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;}
+.exp-title{font-size:.82rem;font-weight:700;margin-bottom:.5rem;}
+.exp-amount{font-size:1.4rem;font-weight:800;color:var(--blue);margin-bottom:.25rem;}
+.exp-sub{font-size:.72rem;color:var(--muted);}
+.exp-tag{display:inline-block;font-size:.65rem;font-weight:700;padding:.18rem .5rem;border-radius:5px;background:rgba(0,156,222,.1);color:var(--blue);border:1px solid rgba(0,156,222,.2);margin-top:.5rem;}
+.attendee-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.75rem;}
+.attendee-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.75rem;}
+.att-name{font-size:.85rem;font-weight:700;}
+.att-role{font-size:.72rem;color:var(--muted);}
+.att-tag{display:inline-block;font-size:.62rem;font-weight:700;padding:.15rem .4rem;border-radius:5px;margin-top:.4rem;}
+.tag-exec{background:rgba(0,156,222,.1);color:var(--blue);border:1px solid rgba(0,156,222,.2);}
+.tag-champ{background:rgba(52,211,153,.1);color:var(--green);border:1px solid rgba(52,211,153,.2);}
+.tag-risk{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.2);}
+.tag-neutral{background:rgba(79,114,138,.1);color:var(--muted);border:1px solid rgba(79,114,138,.2);}
+.agenda-item{display:flex;gap:.875rem;padding:.75rem;border-bottom:1px solid rgba(30,53,88,.4);align-items:center;}
+.agenda-item:last-child{border-bottom:none;}
+.agenda-time{font-size:.72rem;font-weight:700;color:var(--blue);width:48px;flex-shrink:0;}
+.agenda-title{font-size:.82rem;font-weight:600;}
+.agenda-who{font-size:.7rem;color:var(--muted);}
+.agenda-dur{font-size:.68rem;color:var(--dim);margin-left:auto;flex-shrink:0;}
+.exec-summary{background:linear-gradient(135deg,#0a1628,#0f2a5e);border:1px solid var(--blue);border-radius:12px;padding:1.5rem;}
+.es-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
+.es-title{font-size:1.1rem;font-weight:800;}
+.es-sub{font-size:.75rem;color:var(--muted);margin-top:.2rem;}
+.es-date{font-size:.72rem;color:var(--dim);}
+.es-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.875rem;margin-bottom:1.25rem;}
+.es-metric{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:.75rem;text-align:center;}
+.es-val{font-size:1.2rem;font-weight:800;}
+.es-lbl{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.es-section{margin-top:1rem;}
+.es-section-title{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);margin-bottom:.5rem;}
+.es-bullet{font-size:.78rem;color:var(--muted);padding:.2rem 0;padding-left:1rem;position:relative;}
+.es-bullet::before{content:'→';position:absolute;left:0;color:var(--blue);}
+.print-btn{background:var(--blue);color:#0a1628;border:none;border-radius:7px;padding:.5rem 1.25rem;font-size:.8rem;font-weight:800;cursor:pointer;font-family:inherit;}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#0f2a1a;border:1px solid var(--green);border-radius:8px;padding:.75rem 1.25rem;color:var(--green);font-size:.82rem;font-weight:600;z-index:9999;display:none;}
+.toast.show{display:block;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo"><em>lytx.</em> QBR Builder</div>
+  <div style="font-size:.72rem;color:var(--muted);margin-left:1rem;">Q2 2026 Business Review</div>
+  <div class="acct-select">
+    <button class="acct-btn active" onclick="setAcct(0,this)">Werner Enterprises</button>
+    <button class="acct-btn" onclick="setAcct(1,this)">Old Dominion</button>
+    <button class="acct-btn" onclick="setAcct(2,this)">Covenant Logistics</button>
+  </div>
+</div>
+<div class="tabs">
+  <button class="tb active" onclick="showTab('setup',this)">Meeting Setup</button>
+  <button class="tb" onclick="showTab('roi',this)">Value Delivered</button>
+  <button class="tb" onclick="showTab('health',this)">Health Score</button>
+  <button class="tb" onclick="showTab('growth',this)">Growth Plan</button>
+  <button class="tb" onclick="showTab('summary',this)">Exec Summary</button>
+</div>
+
+<!-- MEETING SETUP -->
+<div class="page active" id="page-setup">
+  <div class="kpi-row" id="setup-kpis"></div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Meeting Agenda</div><div class="card-sub">90-minute QBR structure</div></div>
+      <div class="card-body">
+        <div class="agenda-item"><div class="agenda-time">0:00</div><div><div class="agenda-title">Welcome & Context Setting</div><div class="agenda-who">CSM + VP Fleet Ops</div></div><div class="agenda-dur">10 min</div></div>
+        <div class="agenda-item"><div class="agenda-time">0:10</div><div><div class="agenda-title">ROI & Value Delivered Review</div><div class="agenda-who">CSM presents Lytx metrics</div></div><div class="agenda-dur">20 min</div></div>
+        <div class="agenda-item"><div class="agenda-time">0:30</div><div><div class="agenda-title">Health Scorecard Discussion</div><div class="agenda-who">CSM + Ops Manager</div></div><div class="agenda-dur">15 min</div></div>
+        <div class="agenda-item"><div class="agenda-time">0:45</div><div><div class="agenda-title">Their Business Update</div><div class="agenda-who">Customer leads</div></div><div class="agenda-dur">15 min</div></div>
+        <div class="agenda-item"><div class="agenda-time">1:00</div><div><div class="agenda-title">Mutual Success Plan Q3</div><div class="agenda-who">Joint</div></div><div class="agenda-dur">15 min</div></div>
+        <div class="agenda-item"><div class="agenda-time">1:15</div><div><div class="agenda-title">Expansion Conversation</div><div class="agenda-who">AE + Economic Buyer</div></div><div class="agenda-dur">10 min</div></div>
+        <div class="agenda-item"><div class="agenda-time">1:25</div><div><div class="agenda-title">Wrap & Next Steps</div><div class="agenda-who">All</div></div><div class="agenda-dur">5 min</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">Attendees</div><div class="card-sub" id="att-sub">Who's in the room</div></div>
+      <div class="card-body"><div class="attendee-grid" id="attendee-grid"></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">Meeting Prep Checklist</div><div class="card-sub">Complete before the call</div></div>
+    <div class="card-body">
+      <div class="three-col">
+        <div>
+          <div style="font-size:.75rem;font-weight:700;color:var(--blue);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.05em;">Data Pulls</div>
+          <div class="action-item"><div class="action-icon">✅</div><div class="action-text"><strong>Redshift incident trend</strong><p>Pull 90-day camera event counts vs prior period</p></div></div>
+          <div class="action-item"><div class="action-icon">✅</div><div class="action-text"><strong>Coaching completion rate</strong><p>From coaching_sessions table, filter by account_id</p></div></div>
+          <div class="action-item"><div class="action-icon">⬜</div><div class="action-text"><strong>Feature adoption report</strong><p>feature_usage_events grouped by module</p></div></div>
+        </div>
+        <div>
+          <div style="font-size:.75rem;font-weight:700;color:var(--blue);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.05em;">Content</div>
+          <div class="action-item"><div class="action-icon">✅</div><div class="action-text"><strong>ROI slide deck</strong><p>Updated with current-quarter metrics</p></div></div>
+          <div class="action-item"><div class="action-icon">✅</div><div class="action-text"><strong>Mutual Success Plan</strong><p>Draft Q3 goals based on their stated priorities</p></div></div>
+          <div class="action-item"><div class="action-icon">⬜</div><div class="action-text"><strong>Expansion proposal</strong><p>Quote for additional vehicle pool</p></div></div>
+        </div>
+        <div>
+          <div style="font-size:.75rem;font-weight:700;color:var(--blue);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.05em;">Intelligence</div>
+          <div class="action-item"><div class="action-icon">✅</div><div class="action-text"><strong>Executive briefing</strong><p>LinkedIn + news check on attendees</p></div></div>
+          <div class="action-item"><div class="action-icon">⬜</div><div class="action-text"><strong>Risk flags reviewed</strong><p>Check open support tickets, low-usage alerts</p></div></div>
+          <div class="action-item"><div class="action-icon">✅</div><div class="action-text"><strong>Competitive intel</strong><p>Any Samsara/Motive RFP activity?</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VALUE DELIVERED -->
+<div class="page" id="page-roi">
+  <div class="card">
+    <div class="card-head"><div class="card-title" id="roi-title">ROI Summary — Q2 2026</div><div class="card-sub">Source: Redshift behavioral data + customer self-reported outcomes</div></div>
+    <div class="card-body">
+      <div class="three-col" id="roi-metrics" style="margin-bottom:1.25rem;"></div>
+      <div class="two-col">
+        <div class="card" style="margin:0;">
+          <div class="card-head"><div class="card-title">Cost Savings Breakdown</div></div>
+          <div class="card-body" id="roi-savings"></div>
+        </div>
+        <div class="card" style="margin:0;">
+          <div class="card-head"><div class="card-title">Safety Milestone Timeline</div></div>
+          <div class="card-body" id="roi-timeline"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">Proof Points — Use in the Meeting</div><div class="card-sub">Verbatim stats ready to present</div></div>
+    <div class="card-body" id="roi-proof"></div>
+  </div>
+</div>
+
+<!-- HEALTH SCORE -->
+<div class="page" id="page-health">
+  <div style="display:flex;gap:1.25rem;align-items:flex-start;margin-bottom:1.25rem;">
+    <div style="flex:0 0 auto;">
+      <div id="health-score-circle" style="width:90px;height:90px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900;border:3px solid var(--green);background:rgba(52,211,153,.08);">
+        <span id="hs-num">78</span>
+        <span style="font-size:.55rem;color:var(--muted);font-weight:600;text-transform:uppercase;">Health</span>
+      </div>
+    </div>
+    <div class="kpi-row" style="flex:1;margin-bottom:0;grid-template-columns:repeat(4,1fr);" id="health-kpis"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">7-Dimension Redshift Health Score</div><div class="card-sub">Live signals from behavioral data warehouse</div></div>
+    <div class="card-body" id="health-dims"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">Recommended Actions</div><div class="card-sub">CSM playbook based on health signals</div></div>
+    <div class="card-body" id="health-actions"></div>
+  </div>
+</div>
+
+<!-- GROWTH PLAN -->
+<div class="page" id="page-growth">
+  <div class="renewal-banner" id="renewal-banner"></div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Q3 Mutual Success Plan</div><div class="card-sub">Goals we're both committing to</div></div>
+      <div class="card-body" id="success-plan"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">Expansion Opportunities</div><div class="card-sub">Incremental ARR available</div></div>
+      <div class="card-body" id="expansion-ops"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">Risk Assessment</div><div class="card-sub">What could prevent renewal or expansion</div></div>
+    <div class="card-body" id="risk-factors"></div>
+  </div>
+</div>
+
+<!-- EXEC SUMMARY -->
+<div class="page" id="page-summary">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+    <div style="font-size:.8rem;color:var(--muted);">One-page executive brief — shareable after the meeting</div>
+    <button class="print-btn" onclick="printSummary()">⬇ Export PDF</button>
+  </div>
+  <div class="exec-summary" id="exec-summary"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const accounts=[
+  {
+    id:0, name:'Werner Enterprises', short:'Werner', industry:'Truckload', vehicles:340, arr:287000, tenure:'18 mo',
+    csm:'Jamie Reyes', ae:'Sarah Chen', renewalDate:'Oct 1, 2026', renewalArr:302000, healthScore:82,
+    attendees:[
+      {name:'Dave Koehler',role:'VP Fleet Operations',tag:'champ'},
+      {name:'Lisa Huang',role:'CFO',tag:'exec'},
+      {name:'Mike Santos',role:'Safety Director',tag:'neutral'},
+      {name:'Jamie Reyes',role:'CSM — Lytx',tag:'champ'},
+      {name:'Sarah Chen',role:'AE — Lytx',tag:'champ'},
+    ],
+    roi:[
+      {icon:'🛡️',val:'34%',lbl:'Incident Reduction',src:'redshift.camera_events, 90-day trailing'},
+      {icon:'🎓',val:'91%',lbl:'Coaching Completion',src:'redshift.coaching_sessions'},
+      {icon:'💰',val:'$218K',lbl:'Estimated Annual Savings',src:'Insurance + maintenance ROI model'},
+      {icon:'⏱️',val:'2.1 days',lbl:'Faster Claim Resolution',src:'Lytx video retrieval vs industry avg'},
+      {icon:'📹',val:'99.2%',lbl:'Camera Uptime',src:'redshift.device_telemetry'},
+      {icon:'⭐',val:'4.8/5',lbl:'Driver Acceptance Score',src:'In-app survey, N=284'},
+    ],
+    savings:[
+      {cat:'Insurance Premium Reduction',amount:'$89K',pct:41},
+      {cat:'Accident Liability Avoidance',amount:'$72K',pct:33},
+      {cat:'Maintenance Savings',amount:'$38K',pct:17},
+      {cat:'Fuel Efficiency Gains',amount:'$19K',pct:9},
+    ],
+    timeline:[
+      {mo:'Month 1-2',event:'Device deployment & driver onboarding (99.4%)'},
+      {mo:'Month 3',event:'First coaching cycle — 87% completion rate'},
+      {mo:'Month 6',event:'22% incident reduction hit — ahead of target'},
+      {mo:'Month 12',event:'Insurance rate reduction secured ($89K savings)'},
+      {mo:'Month 18',event:'34% incident reduction — fleet safety benchmark'},
+    ],
+    proof:[
+      'Werner reduced preventable incidents by 34% in 18 months — beating the industry benchmark of 18%.',
+      'Coaching completion at 91% — top decile for Lytx\'s enterprise truckload segment.',
+      '99.2% camera uptime means safety coverage is always on — zero blind-spot periods.',
+      'CFO approved $218K in documented savings against $287K ARR — 76¢ per dollar invested saved.',
+    ],
+    health:[
+      {dim:'Camera Uptime',val:99,threshold:95,src:'redshift.device_telemetry',status:'green',insight:'Top decile. Ops team has proactive replacement protocol.'},
+      {dim:'Coaching Rate',val:91,threshold:80,src:'redshift.coaching_sessions',status:'green',insight:'Coach of the month program driving completion.'},
+      {dim:'Alert Review',val:78,threshold:70,src:'redshift.alert_reviews',status:'green',insight:'Mid-level — opportunity to drive to 85%+ via automation.'},
+      {dim:'Admin Login Freq',val:62,threshold:60,src:'redshift.login_events',status:'yellow',insight:'Only 2 active admins. Risk if either churns.'},
+      {dim:'Incident Trend',val:66,threshold:50,src:'redshift.camera_events',status:'green',insight:'Incidents down 34% YoY — on trajectory.'},
+      {dim:'Feature Adoption',val:71,threshold:65,src:'redshift.feature_usage',status:'green',insight:'Using dashcam + coaching. Driver-facing app untouched.'},
+      {dim:'Support Volume',val:58,threshold:40,src:'redshift.support_tickets',status:'yellow',insight:'12 open tickets — 3 >14 days. Needs escalation review.'},
+    ],
+    healthActions:[
+      {icon:'⚠️',title:'Expand admin user base',body:'Only 2 admins. Add Safety Director Mike Santos — reduces key-person risk and drives login frequency score.'},
+      {icon:'📱',title:'Activate driver-facing mobile app',body:'0% feature adoption on driver app. Werner\'s coaching model is ready for it — propose a 30-day pilot with 50 drivers.'},
+      {icon:'🎫',title:'Escalate 3 aging support tickets',body:'Tickets #4471, #4483, #4512 are >14 days. Assign dedicated TAM for this week. Flag at QBR for visibility.'},
+    ],
+    renewal:{arr:302000,date:'Oct 1, 2026',daysOut:157,note:'5.3% uplift from fleet growth (+22 vehicles)'},
+    expansionOps:[
+      {title:'Fleet Expansion Pool',amt:'$38K',detail:'+22 new vehicles added in Q1. Unequipped.'},
+      {title:'Driver-Facing App Module',amt:'$24K',detail:'Standalone add-on. Coaching + scorecard for drivers.'},
+      {title:'AI Dashcam Upgrade',amt:'$41K',detail:'Upgrade 120 units to Gen-2 hardware for AI alerts.'},
+    ],
+    successPlan:[
+      {goal:'Drive coaching completion to 95%',owner:'CSM + Safety Director',due:'Jun 30'},
+      {goal:'Onboard Mike Santos as Power Admin',owner:'CSM',due:'May 15'},
+      {goal:'Launch driver app pilot (50 drivers)',owner:'CSM + AE',due:'Jun 1'},
+      {goal:'Resolve 3 aging support tickets',owner:'TAM',due:'Apr 30'},
+      {goal:'Quote fleet expansion (22 vehicles)',owner:'AE',due:'May 1'},
+    ],
+    risks:[
+      {risk:'Key person dependency',detail:'Only 2 active admins. Dave Koehler change would require full re-onboarding.',severity:'medium'},
+      {risk:'Competing evaluation',detail:'Samsara pitched 2 divisions in Q1. No formal RFP yet.',severity:'high'},
+      {risk:'Support ticket backlog',detail:'3 tickets >14 days damaging perception of responsiveness.',severity:'medium'},
+    ],
+  },
+  {
+    id:1, name:'Old Dominion Freight', short:'Old Dominion', industry:'LTL', vehicles:650, arr:512000, tenure:'24 mo',
+    csm:'Kayla Moore', ae:'Mike Torres', renewalDate:'Aug 15, 2026', renewalArr:538000, healthScore:91,
+    attendees:[
+      {name:'Tom Faulkner',role:'SVP Operations',tag:'exec'},
+      {name:'Rachel Chen',role:'Director Fleet Safety',tag:'champ'},
+      {name:'Greg Willis',role:'IT Director',tag:'neutral'},
+      {name:'Kayla Moore',role:'CSM — Lytx',tag:'champ'},
+      {name:'Mike Torres',role:'AE — Lytx',tag:'champ'},
+    ],
+    roi:[
+      {icon:'🛡️',val:'41%',lbl:'Incident Reduction',src:'redshift.camera_events, 90-day trailing'},
+      {icon:'🎓',val:'94%',lbl:'Coaching Completion',src:'redshift.coaching_sessions'},
+      {icon:'💰',val:'$412K',lbl:'Estimated Annual Savings',src:'Insurance + liability ROI model'},
+      {icon:'⏱️',val:'1.8 days',lbl:'Faster Claim Resolution',src:'vs industry avg 4.2 days'},
+      {icon:'📹',val:'99.6%',lbl:'Camera Uptime',src:'redshift.device_telemetry'},
+      {icon:'⭐',val:'4.9/5',lbl:'Driver Acceptance Score',src:'In-app survey, N=612'},
+    ],
+    savings:[
+      {cat:'Insurance Premium Reduction',amount:'$168K',pct:41},
+      {cat:'Accident Liability Avoidance',amount:'$142K',pct:34},
+      {cat:'Maintenance & Fuel',amount:'$72K',pct:17},
+      {cat:'HR & Compliance',amount:'$30K',pct:7},
+    ],
+    timeline:[
+      {mo:'Month 1-2',event:'650-vehicle rollout — completed in 38 days (record)'},
+      {mo:'Month 4',event:'100% coaching adoption across all terminals'},
+      {mo:'Month 9',event:'31% incident reduction — exceeded 20% target'},
+      {mo:'Month 18',event:'Insurance carrier notified of 8% premium reduction'},
+      {mo:'Month 24',event:'41% reduction — LTL industry top performer'},
+    ],
+    proof:[
+      'Old Dominion achieved 41% incident reduction in 24 months — best in class for LTL fleets.',
+      '94% coaching completion across 650 drivers — driven by terminal manager accountability system.',
+      '$412K in documented ROI on $512K ARR. Payback period: 14 months.',
+      'Zero exonerated incidents in Q2 — video evidence cleared OD in 7 of 7 disputed claims.',
+    ],
+    health:[
+      {dim:'Camera Uptime',val:99.6,threshold:95,src:'redshift.device_telemetry',status:'green',insight:'Best-in-class. Maintenance team proactive on replacements.'},
+      {dim:'Coaching Rate',val:94,threshold:80,src:'redshift.coaching_sessions',status:'green',insight:'Terminal manager accountability driving high completion.'},
+      {dim:'Alert Review',val:88,threshold:70,src:'redshift.alert_reviews',status:'green',insight:'Automated alert routing to terminal managers is working.'},
+      {dim:'Admin Login Freq',val:85,threshold:60,src:'redshift.login_events',status:'green',insight:'12 active admins across 8 terminals. Strong penetration.'},
+      {dim:'Incident Trend',val:82,threshold:50,src:'redshift.camera_events',status:'green',insight:'41% reduction. Trajectory points to 45% by Q4.'},
+      {dim:'Feature Adoption',val:79,threshold:65,src:'redshift.feature_usage',status:'green',insight:'Using all core modules. AI driver scorecard is next.'},
+      {dim:'Support Volume',val:92,threshold:40,src:'redshift.support_tickets',status:'green',insight:'Only 2 open tickets. Best account by support efficiency.'},
+    ],
+    healthActions:[
+      {icon:'🚀',title:'Expand to AI Driver Scorecard',body:'92% health + 79% feature adoption signals readiness. Pilot AI scorecard with 3 terminals before full rollout.'},
+      {icon:'📊',title:'Build exec dashboard for SVP',body:'Tom Faulkner wants board-level safety reporting. Custom dashboard request — route to RevOps for scoping.'},
+      {icon:'🌟',title:'Nominate for Lytx Customer Advisory Board',body:'OD is best-in-class. CAB seat strengthens relationship and provides reference leverage.'},
+    ],
+    renewal:{arr:538000,date:'Aug 15, 2026',daysOut:109,note:'5.1% uplift from new terminal integration + AI add-on'},
+    expansionOps:[
+      {title:'AI Driver Scorecard Module',amt:'$62K',detail:'New AI-powered scoring across all 650 drivers.'},
+      {title:'New Terminal Integration (2)',amt:'$28K',detail:'Memphis & Charlotte added Q2. Cameras not yet deployed.'},
+      {title:'Fleet Connect API',amt:'$18K',detail:'Integration with OD\'s TMS for automated incident flagging.'},
+    ],
+    successPlan:[
+      {goal:'Launch AI driver scorecard pilot (3 terminals)',owner:'CSM + IT Director',due:'Jun 15'},
+      {goal:'Build SVP executive dashboard',owner:'RevOps + CSM',due:'May 30'},
+      {goal:'Deploy cameras in Memphis + Charlotte terminals',owner:'CSM + Ops',due:'May 15'},
+      {goal:'Submit for Lytx CAB membership',owner:'AE',due:'May 1'},
+      {goal:'Proposal: Fleet Connect API integration',owner:'AE',due:'Jun 1'},
+    ],
+    risks:[
+      {risk:'Renewal timing vs budget cycle',detail:'OD\'s budget freeze through Jul. Renewal Aug 15 — needs approval path by Jun 30.',severity:'medium'},
+      {risk:'IT complexity on new terminals',detail:'Memphis + Charlotte have legacy TMS that may delay camera deployment.',severity:'low'},
+      {risk:'Competitive reference check',detail:'Samsara using OD\'s competitor data in pitches. Ensure OD isn\'t listed.',severity:'low'},
+    ],
+  },
+  {
+    id:2, name:'Covenant Logistics', short:'Covenant', industry:'Refrigerated/Temp Control', vehicles:180, arr:203000, tenure:'12 mo',
+    csm:'Ben Wallace', ae:'Alex Kim', renewalDate:'Mar 1, 2027', renewalArr:218000, healthScore:64,
+    attendees:[
+      {name:'Janet Morrison',role:'COO',tag:'exec'},
+      {name:'Paul Trenton',role:'Fleet Safety Manager',tag:'neutral'},
+      {name:'Dana Cho',role:'VP Finance',tag:'exec'},
+      {name:'Ben Wallace',role:'CSM — Lytx',tag:'champ'},
+      {name:'Alex Kim',role:'AE — Lytx',tag:'champ'},
+    ],
+    roi:[
+      {icon:'🛡️',val:'19%',lbl:'Incident Reduction',src:'redshift.camera_events, 90-day trailing'},
+      {icon:'🎓',val:'67%',lbl:'Coaching Completion',src:'redshift.coaching_sessions'},
+      {icon:'💰',val:'$88K',lbl:'Estimated Annual Savings',src:'Insurance + maintenance model'},
+      {icon:'⏱️',val:'3.1 days',lbl:'Faster Claim Resolution',src:'vs 4.2 day industry avg'},
+      {icon:'📹',val:'94.1%',lbl:'Camera Uptime',src:'redshift.device_telemetry'},
+      {icon:'⭐',val:'3.9/5',lbl:'Driver Acceptance Score',src:'In-app survey, N=148'},
+    ],
+    savings:[
+      {cat:'Insurance Cost Avoidance',amount:'$44K',pct:50},
+      {cat:'Accident Liability',amount:'$26K',pct:30},
+      {cat:'Maintenance',amount:'$12K',pct:14},
+      {cat:'Fuel',amount:'$6K',pct:7},
+    ],
+    timeline:[
+      {mo:'Month 1-2',event:'Rollout began — 12% camera deployment issues (resolved)'},
+      {mo:'Month 3',event:'Coaching launch delayed — safety manager change'},
+      {mo:'Month 6',event:'New safety manager Paul Trenton onboarded'},
+      {mo:'Month 9',event:'13% incident reduction — below 20% target'},
+      {mo:'Month 12',event:'19% reduction — improving but below benchmark'},
+    ],
+    proof:[
+      'Covenant has reduced incidents 19% in 12 months — below the 25% benchmark but on improving trajectory.',
+      'Coaching completion at 67% — significant improvement needed. Safety manager change in Q1 was the root cause.',
+      '$88K in estimated savings. Still ROI-positive at 43¢ per dollar, but needs improvement story for renewal.',
+      'Camera uptime at 94.1% — below enterprise threshold. Device replacement cadence needs attention.',
+    ],
+    health:[
+      {dim:'Camera Uptime',val:94.1,threshold:95,src:'redshift.device_telemetry',status:'red',insight:'18 units offline >7 days. Replacement order needed this week.'},
+      {dim:'Coaching Rate',val:67,threshold:80,src:'redshift.coaching_sessions',status:'red',insight:'New safety manager hasn\'t activated coaching workflow. Needs CSM-led onboarding session.'},
+      {dim:'Alert Review',val:52,threshold:70,src:'redshift.alert_reviews',status:'red',insight:'Only 52% of alerts reviewed. Driver behavior going unaddressed.'},
+      {dim:'Admin Login Freq',val:48,threshold:60,src:'redshift.login_events',status:'yellow',insight:'Paul Trenton logs in 2x/week. Should be daily. Schedule onboarding refresher.'},
+      {dim:'Incident Trend',val:45,threshold:50,src:'redshift.camera_events',status:'yellow',insight:'19% reduction — improving but below benchmark. Coaching fix will accelerate.'},
+      {dim:'Feature Adoption',val:38,threshold:65,src:'redshift.feature_usage',status:'red',insight:'Only using basic dashcam. Coaching module never activated properly.'},
+      {dim:'Support Volume',val:41,threshold:40,src:'redshift.support_tickets',status:'yellow',insight:'8 open tickets — 2 device-related, 6 training questions. Indicates onboarding gap.'},
+    ],
+    healthActions:[
+      {icon:'🔴',title:'Emergency: replace 18 offline cameras this week',body:'94.1% uptime below enterprise threshold. Ship replacement units to Covenant\'s Chattanooga depot. SLA at risk.'},
+      {icon:'🎓',title:'Dedicated coaching onboarding with Paul Trenton',body:'New safety manager needs 2-hour activation session. Schedule this week. Goal: 80% coaching rate by Jun 30.'},
+      {icon:'📋',title:'Activate coaching module properly',body:'Feature adoption at 38% — coaching module was never fully configured. Assign implementation engineer for 1-week fix sprint.'},
+    ],
+    renewal:{arr:218000,date:'Mar 1, 2027',daysOut:307,note:'Conditional on hitting 30% incident reduction by Dec'},
+    expansionOps:[
+      {title:'Fleet Expansion (planned)',amt:'$34K',detail:'+30 vehicles planned for Q4 if safety metrics improve.'},
+      {title:'Temperature Monitoring Add-on',amt:'$22K',detail:'Refrigerated fleet-specific module — cargo temp alerts.'},
+    ],
+    successPlan:[
+      {goal:'Replace 18 offline cameras',owner:'CSM + Field Tech',due:'Apr 30'},
+      {goal:'Coaching activation session with Paul Trenton',owner:'CSM',due:'May 7'},
+      {goal:'Hit 80% coaching completion rate',owner:'CSM + Safety Manager',due:'Jun 30'},
+      {goal:'Resolve 8 open support tickets',owner:'TAM',due:'May 15'},
+      {goal:'Demo temperature monitoring add-on',owner:'AE',due:'Jun 15'},
+    ],
+    risks:[
+      {risk:'Renewal at risk if metrics don\'t improve',detail:'COO Janet Morrison set 30% incident reduction as renewal condition. Currently at 19%.',severity:'high'},
+      {risk:'Safety manager churn risk',detail:'Paul Trenton is 6 months in — still learning platform. Another change would reset progress.',severity:'high'},
+      {risk:'Competitive re-evaluation',detail:'Motive pitched Covenant at their fleet summit in March. Evaluation likely if metrics don\'t improve.',severity:'high'},
+    ],
+  }
+];
+
+let curAcct=0;
+
+function setAcct(i,btn){
+  curAcct=i;
+  document.querySelectorAll('.acct-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function showTab(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tb').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function fmt(n){return '$'+Math.round(n/1000)+'K';}
+function fmtM(n){return '$'+(n/1000000).toFixed(2)+'M';}
+
+function render(){
+  const a=accounts[curAcct];
+  renderSetup(a);
+  renderROI(a);
+  renderHealth(a);
+  renderGrowth(a);
+  renderExec(a);
+}
+
+function renderSetup(a){
+  document.getElementById('setup-kpis').innerHTML=`
+    <div class="kpi"><div class="kpi-l">Account</div><div class="kpi-v" style="color:var(--blue);font-size:.95rem;">${a.short}</div><div class="kpi-s">${a.industry}</div></div>
+    <div class="kpi"><div class="kpi-l">Fleet Size</div><div class="kpi-v">${a.vehicles}</div><div class="kpi-s">Equipped vehicles</div></div>
+    <div class="kpi"><div class="kpi-l">Current ARR</div><div class="kpi-v">${fmt(a.arr)}</div><div class="kpi-s">${a.tenure} customer</div></div>
+    <div class="kpi"><div class="kpi-l">Renewal ARR</div><div class="kpi-v" style="color:var(--green)">${fmt(a.renewalArr)}</div><div class="kpi-s">Target ${a.renewalDate}</div></div>
+    <div class="kpi"><div class="kpi-l">Health Score</div><div class="kpi-v" style="color:${a.healthScore>=75?'var(--green)':a.healthScore>=60?'var(--orange)':'var(--red)'}">${a.healthScore}/100</div><div class="kpi-s">${a.healthScore>=75?'Healthy':a.healthScore>=60?'At Watch':'At Risk'}</div></div>
+  `;
+  document.getElementById('att-sub').textContent=`${a.attendees.length} people · ${a.short} QBR`;
+  document.getElementById('attendee-grid').innerHTML=a.attendees.map(att=>`
+    <div class="attendee-card">
+      <div class="att-name">${att.name}</div>
+      <div class="att-role">${att.role}</div>
+      <span class="att-tag tag-${att.tag}">${att.tag==='champ'?'Champion':att.tag==='exec'?'Economic Buyer':att.tag==='risk'?'Risk':'Neutral'}</span>
+    </div>
+  `).join('');
+}
+
+function renderROI(a){
+  document.getElementById('roi-title').textContent=`ROI Summary — ${a.short} · Q2 2026`;
+  document.getElementById('roi-metrics').innerHTML=a.roi.map(r=>`
+    <div class="roi-metric">
+      <div class="roi-icon">${r.icon}</div>
+      <div class="roi-val" style="color:var(--blue)">${r.val}</div>
+      <div class="roi-label">${r.lbl}</div>
+      <div class="roi-src">Source: ${r.src}</div>
+    </div>
+  `).join('');
+  document.getElementById('roi-savings').innerHTML=a.savings.map(s=>`
+    <div style="margin-bottom:.6rem;">
+      <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem;"><span style="color:var(--muted);">${s.cat}</span><span style="font-weight:700;">${s.amount}</span></div>
+      <div style="height:6px;background:var(--surface);border-radius:3px;overflow:hidden;"><div style="height:6px;border-radius:3px;background:var(--blue);width:${s.pct}%"></div></div>
+    </div>
+  `).join('');
+  document.getElementById('roi-timeline').innerHTML=a.timeline.map(t=>`
+    <div style="display:flex;gap:.75rem;padding:.5rem 0;border-bottom:1px solid rgba(30,53,88,.4);font-size:.78rem;">
+      <div style="color:var(--blue);font-weight:700;width:70px;flex-shrink:0;">${t.mo}</div>
+      <div style="color:var(--muted);">${t.event}</div>
+    </div>
+  `).join('');
+  document.getElementById('roi-proof').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">${a.proof.map(p=>`
+    <div style="padding:.875rem;background:rgba(0,156,222,.06);border:1px solid rgba(0,156,222,.15);border-radius:8px;font-size:.8rem;color:var(--muted);">
+      <span style="color:var(--blue);font-weight:700;">→</span> ${p}
+    </div>
+  `).join('')}</div>`;
+}
+
+function renderHealth(a){
+  const hs=a.healthScore;
+  const col=hs>=75?'var(--green)':hs>=60?'var(--orange)':'var(--red)';
+  document.getElementById('hs-num').textContent=hs;
+  document.getElementById('health-score-circle').style.borderColor=col;
+  document.getElementById('health-score-circle').style.background=`rgba(${hs>=75?'52,211,153':hs>=60?'245,158,11':'248,113,113'},.08)`;
+  const green=a.health.filter(h=>h.status==='green').length;
+  const yellow=a.health.filter(h=>h.status==='yellow').length;
+  const red=a.health.filter(h=>h.status==='red').length;
+  document.getElementById('health-kpis').innerHTML=`
+    <div class="kpi"><div class="kpi-l">Healthy Dims</div><div class="kpi-v" style="color:var(--green)">${green}/7</div><div class="kpi-s">Above threshold</div></div>
+    <div class="kpi"><div class="kpi-l">Watch Dims</div><div class="kpi-v" style="color:var(--orange)">${yellow}</div><div class="kpi-s">Below threshold</div></div>
+    <div class="kpi"><div class="kpi-l">At-Risk Dims</div><div class="kpi-v" style="color:var(--red)">${red}</div><div class="kpi-s">Needs action</div></div>
+    <div class="kpi"><div class="kpi-l">Renewal Risk</div><div class="kpi-v" style="color:${hs>=75?'var(--green)':hs>=60?'var(--orange)':'var(--red)'}">${hs>=75?'Low':hs>=60?'Medium':'High'}</div><div class="kpi-s">Based on health score</div></div>
+  `;
+  const statCol={green:'var(--green)',yellow:'var(--orange)',red:'var(--red)'};
+  const statLabel={green:'Healthy',yellow:'Watch',red:'At Risk'};
+  const statClass={green:'hs-green',yellow:'hs-yellow',red:'hs-red'};
+  document.getElementById('health-dims').innerHTML=a.health.map(h=>`
+    <div class="health-row">
+      <div class="health-name">${h.dim}</div>
+      <div class="health-track"><div class="health-fill" style="width:${h.val}%;background:${statCol[h.status]}"></div></div>
+      <div class="health-val" style="color:${statCol[h.status]}">${typeof h.val==='number'&&h.val%1!==0?h.val.toFixed(1):h.val}%</div>
+      <div class="health-src" style="font-size:.62rem;color:var(--dim);">${h.src}</div>
+      <span class="health-status ${statClass[h.status]}">${statLabel[h.status]}</span>
+      <div style="flex:1;font-size:.72rem;color:var(--muted);padding-left:.5rem;">${h.insight}</div>
+    </div>
+  `).join('');
+  document.getElementById('health-actions').innerHTML=a.healthActions.map(act=>`
+    <div class="action-item"><div class="action-icon">${act.icon}</div><div class="action-text"><strong>${act.title}</strong><p>${act.body}</p></div></div>
+  `).join('');
+}
+
+function renderGrowth(a){
+  document.getElementById('renewal-banner').innerHTML=`
+    <div class="rb-icon">🔄</div>
+    <div><div class="rb-main">Renewal: ${a.renewalDate}</div><div class="rb-sub">${a.renewal.daysOut} days out · ${a.renewal.note}</div></div>
+    <div class="rb-right"><div class="rb-amount">${fmt(a.renewal.arr)}</div><div class="rb-note">Renewal ARR target</div></div>
+  `;
+  document.getElementById('expansion-ops').innerHTML=a.expansionOps.map(e=>`
+    <div class="exp-card" style="margin-bottom:.75rem;">
+      <div class="exp-title">${e.title}</div>
+      <div class="exp-amount">${e.amt}</div>
+      <div class="exp-sub">${e.detail}</div>
+      <span class="exp-tag">Expansion Opportunity</span>
+    </div>
+  `).join('');
+  document.getElementById('success-plan').innerHTML=`
+    <table style="width:100%;border-collapse:collapse;font-size:.78rem;">
+      <thead><tr><th style="text-align:left;padding:.4rem .6rem;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);border-bottom:1px solid var(--border);">Goal</th><th style="text-align:left;padding:.4rem .6rem;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);border-bottom:1px solid var(--border);">Owner</th><th style="text-align:left;padding:.4rem .6rem;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);border-bottom:1px solid var(--border);">Due</th></tr></thead>
+      <tbody>${a.successPlan.map(g=>`<tr><td style="padding:.45rem .6rem;border-bottom:1px solid rgba(30,53,88,.4);font-weight:600;">${g.goal}</td><td style="padding:.45rem .6rem;border-bottom:1px solid rgba(30,53,88,.4);color:var(--muted);font-size:.72rem;">${g.owner}</td><td style="padding:.45rem .6rem;border-bottom:1px solid rgba(30,53,88,.4);color:var(--blue);font-size:.72rem;font-weight:700;">${g.due}</td></tr>`).join('')}</tbody>
+    </table>
+  `;
+  const sevCol={high:'var(--red)',medium:'var(--orange)',low:'var(--muted)'};
+  document.getElementById('risk-factors').innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.875rem;">${a.risks.map(r=>`
+    <div style="padding:.875rem;background:rgba(248,113,113,.04);border:1px solid rgba(248,113,113,.15);border-radius:8px;">
+      <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:${sevCol[r.severity]};margin-bottom:.35rem;">${r.severity.toUpperCase()} RISK</div>
+      <div style="font-size:.82rem;font-weight:700;margin-bottom:.3rem;">${r.risk}</div>
+      <div style="font-size:.73rem;color:var(--muted);">${r.detail}</div>
+    </div>
+  `).join('')}</div>`;
+}
+
+function renderExec(a){
+  const expTotal=a.expansionOps.reduce((s,e)=>s+parseInt(e.amt.replace(/[$K,]/g,'')),0);
+  document.getElementById('exec-summary').innerHTML=`
+    <div class="es-header">
+      <div>
+        <div class="es-title">${a.name} — Q2 2026 Business Review</div>
+        <div class="es-sub">${a.industry} · ${a.vehicles} vehicles · ${a.tenure} customer</div>
+      </div>
+      <div class="es-date">Apr 28, 2026 · Prepared by ${a.csm}</div>
+    </div>
+    <div class="es-grid">
+      <div class="es-metric"><div class="es-val" style="color:var(--blue)">${fmt(a.arr)}</div><div class="es-lbl">Current ARR</div></div>
+      <div class="es-metric"><div class="es-val" style="color:${a.healthScore>=75?'var(--green)':a.healthScore>=60?'var(--orange)':'var(--red)'}">${a.healthScore}/100</div><div class="es-lbl">Health Score</div></div>
+      <div class="es-metric"><div class="es-val" style="color:var(--green)">${a.roi[0].val}</div><div class="es-lbl">Incident Reduction</div></div>
+      <div class="es-metric"><div class="es-val">${a.roi[1].val}</div><div class="es-lbl">Coaching Completion</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+      <div>
+        <div class="es-section">
+          <div class="es-section-title">Value Delivered</div>
+          ${a.proof.map(p=>`<div class="es-bullet">${p}</div>`).join('')}
+        </div>
+        <div class="es-section">
+          <div class="es-section-title">Q3 Mutual Success Plan</div>
+          ${a.successPlan.slice(0,3).map(g=>`<div class="es-bullet">${g.goal} <span style="color:var(--blue)">(${g.due})</span></div>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="es-section">
+          <div class="es-section-title">Renewal & Expansion</div>
+          <div class="es-bullet">Renewal: <span style="color:var(--green);font-weight:700;">${fmt(a.renewal.arr)}</span> on ${a.renewalDate}</div>
+          <div class="es-bullet">Expansion pipeline: <span style="color:var(--blue);font-weight:700;">$${expTotal}K</span> identified</div>
+          ${a.expansionOps.map(e=>`<div class="es-bullet">${e.title}: ${e.amt}</div>`).join('')}
+        </div>
+        <div class="es-section">
+          <div class="es-section-title">Key Risks</div>
+          ${a.risks.map(r=>`<div class="es-bullet" style="color:${r.severity==='high'?'var(--red)':'var(--muted)'}"><strong>${r.risk}</strong> — ${r.detail}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function printSummary(){
+  toast('⬇ PDF export triggered — opening print dialog');
+  setTimeout(()=>window.print(),500);
+}
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+
+render();
+</script>
+</body></html>

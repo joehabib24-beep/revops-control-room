@@ -1,0 +1,406 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Second Brain Tracker",
+  "schemaVersion": 1,
+  "description": "Second brain tracker with AI-powered completion detection. On reload, scans outbound Teams and Outlook activity, matches against open items, and flags likely-completed items with evidence. Populated with sample data until Microsoft 365 connector is set up.",
+  "mcpTools": [
+    "mcp__Microsoft_365__outlook_email_search",
+    "mcp__Microsoft_365__chat_message_search"
+  ],
+  "mcpServerNames": [
+    "Microsoft_365",
+    "Microsoft_365"
+  ]
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Second Brain</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; color: #1a1a18; font-size: 14px; }
+  .page { max-width: 780px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  .page-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.25rem; }
+  .page-title { font-size: 20px; font-weight: 500; }
+  .page-date { font-size: 12px; color: #888780; }
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .metric { background: #fff; border-radius: 10px; border: 0.5px solid #e0dfd8; padding: 0.875rem 1rem; }
+  .metric-label { font-size: 11px; color: #888780; margin-bottom: 4px; }
+  .metric-value { font-size: 22px; font-weight: 500; }
+  .metric-sub { font-size: 11px; color: #b4b2a9; margin-top: 2px; }
+  .controls { background: #fff; border-radius: 10px; border: 0.5px solid #e0dfd8; padding: 0.75rem 1rem; margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .filter-group { display: flex; gap: 6px; align-items: center; }
+  .group-label { font-size: 11px; color: #b4b2a9; margin-right: 2px; }
+  .filter-btn { font-size: 12px; padding: 4px 12px; border-radius: 999px; border: 0.5px solid #d3d1c7; background: transparent; color: #888780; cursor: pointer; transition: all 0.12s; }
+  .filter-btn:hover { border-color: #b4b2a9; color: #5f5e5a; }
+  .filter-btn.active { background: #1a1a18; color: #fff; border-color: #1a1a18; }
+  .divider { width: 0.5px; height: 20px; background: #e0dfd8; }
+  .section-label { font-size: 11px; font-weight: 500; color: #b4b2a9; letter-spacing: 0.06em; text-transform: uppercase; margin: 1rem 0 8px; }
+
+  /* Likely complete section */
+  .sweep-header { display: flex; align-items: center; justify-content: space-between; margin: 1rem 0 8px; }
+  .sweep-label { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #854f0b; display: flex; align-items: center; gap: 6px; }
+  .sweep-dot { width: 7px; height: 7px; border-radius: 50%; background: #ef9f27; display: inline-block; }
+  .sweep-count { font-size: 11px; color: #b4b2a9; }
+  .likely-card { background: #fff; border: 0.5px solid #fac775; border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+  .likely-item { padding: 0.875rem 1rem; display: flex; gap: 12px; align-items: flex-start; }
+  .likely-evidence { background: #faeeda; border-top: 0.5px solid #fac775; padding: 0.6rem 1rem; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .evidence-body { flex: 1; min-width: 0; }
+  .evidence-label { font-size: 10px; font-weight: 500; color: #854f0b; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 3px; }
+  .evidence-text { font-size: 12px; color: #633806; line-height: 1.4; }
+  .evidence-link { font-size: 12px; color: #854f0b; text-decoration: underline; cursor: pointer; white-space: nowrap; flex-shrink: 0; margin-top: 1px; }
+  .evidence-actions { display: flex; gap: 6px; flex-shrink: 0; margin-top: 1px; }
+  .confirm-btn { font-size: 11px; padding: 3px 10px; border-radius: 8px; border: 0.5px solid #c0dd97; background: #eaf3de; color: #27500a; cursor: pointer; white-space: nowrap; transition: all 0.12s; }
+  .confirm-btn:hover { background: #c0dd97; }
+  .keepopen-btn { font-size: 11px; padding: 3px 10px; border-radius: 8px; border: 0.5px solid #d3d1c7; background: transparent; color: #888780; cursor: pointer; white-space: nowrap; transition: all 0.12s; }
+  .keepopen-btn:hover { border-color: #b4b2a9; color: #5f5e5a; }
+
+  /* Standard item */
+  .item-card { background: #fff; border: 0.5px solid #e0dfd8; border-radius: 12px; padding: 0.875rem 1rem; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; transition: opacity 0.2s; }
+  .item-card.done { opacity: 0.4; }
+  .item-card.deferred { opacity: 0.6; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; flex-shrink: 0; }
+  .item-body { flex: 1; min-width: 0; }
+  .item-top { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+  .priority-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .item-text { font-size: 14px; color: #1a1a18; line-height: 1.45; flex: 1; }
+  .item-text.struck { text-decoration: line-through; color: #b4b2a9; }
+  .item-meta { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+  .badge-teams { background: #e6f1fb; color: #0c447c; }
+  .badge-outlook { background: #eaf3de; color: #27500a; }
+  .badge-call { background: #faeeda; color: #633806; }
+  .badge-commitment { background: #eeedfe; color: #3c3489; }
+  .badge-request { background: #faece7; color: #712b13; }
+  .meta-dim { font-size: 11px; color: #b4b2a9; }
+  .meta-person { font-size: 11px; color: #5f5e5a; font-weight: 500; }
+  .item-actions { display: flex; gap: 5px; flex-shrink: 0; }
+  .action-btn { font-size: 11px; padding: 3px 9px; border-radius: 8px; border: 0.5px solid #d3d1c7; background: transparent; color: #b4b2a9; cursor: pointer; white-space: nowrap; transition: all 0.12s; }
+  .action-btn:hover { border-color: #b4b2a9; color: #5f5e5a; }
+  .done-btn:hover { background: #eaf3de; color: #27500a; border-color: #c0dd97; }
+  .defer-btn:hover { background: #faeeda; color: #633806; border-color: #fac775; }
+  .undo-btn:hover { background: #f1efe8; color: #5f5e5a; }
+
+  /* Requester chart */
+  .requester-section { background: #fff; border-radius: 12px; border: 0.5px solid #e0dfd8; padding: 1rem 1.25rem; margin-top: 1.25rem; }
+  .requester-title { font-size: 11px; font-weight: 500; color: #b4b2a9; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px; }
+  .requester-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+  .req-avatar { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; flex-shrink: 0; }
+  .req-name { font-size: 13px; color: #5f5e5a; width: 105px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .req-bar-wrap { flex: 1; height: 5px; background: #f1efe8; border-radius: 999px; overflow: hidden; }
+  .req-bar { height: 100%; border-radius: 999px; background: #afa9ec; }
+  .req-count { font-size: 12px; color: #b4b2a9; width: 16px; text-align: right; }
+
+  .empty { text-align: center; padding: 2.5rem; color: #b4b2a9; font-size: 13px; }
+  .sample-banner { background: #faeeda; border-radius: 8px; padding: 8px 14px; font-size: 12px; color: #633806; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .loading-bar { background: #f1efe8; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #888780; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .pulse { animation: pulse 1.4s infinite; }
+  @media (max-width: 500px) { .metrics { grid-template-columns: repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="page-header">
+    <span class="page-title">Second brain</span>
+    <span class="page-date" id="page-date"></span>
+  </div>
+
+  <div id="banner"></div>
+  <div id="sweep-status"></div>
+  <div class="metrics" id="metrics"></div>
+
+  <div class="controls">
+    <span class="group-label">Show</span>
+    <div class="filter-group" id="type-filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="commitment">Commitments I made</button>
+      <button class="filter-btn" data-filter="request">Requests of me</button>
+    </div>
+    <div class="divider"></div>
+    <span class="group-label">Source</span>
+    <div class="filter-group" id="source-filters">
+      <button class="filter-btn active" data-source="all">All</button>
+      <button class="filter-btn" data-source="teams">Teams</button>
+      <button class="filter-btn" data-source="outlook">Outlook</button>
+      <button class="filter-btn" data-source="call">Calls</button>
+    </div>
+  </div>
+
+  <div id="items-list"></div>
+
+  <div class="requester-section">
+    <div class="requester-title">Who's asking the most</div>
+    <div id="requester-bars"></div>
+  </div>
+
+</div>
+
+<script>
+const AVATAR_COLORS = [
+  {bg:'#eeedfe',color:'#3c3489'},{bg:'#e6f1fb',color:'#0c447c'},
+  {bg:'#e1f5ee',color:'#085041'},{bg:'#faeeda',color:'#633806'},
+  {bg:'#faece7',color:'#712b13'},{bg:'#fbeaf0',color:'#72243e'},
+];
+function avatarColor(name) {
+  let h=0; for(let c of name) h=(h*31+c.charCodeAt(0))%AVATAR_COLORS.length;
+  return AVATAR_COLORS[h];
+}
+function initials(name){ return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function priorityColor(p){ return p==='high'?'#e24b4a':p==='medium'?'#ef9f27':'#d3d1c7'; }
+
+document.getElementById('page-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+
+let items = [
+  {id:1, type:'commitment', person:'Sarah Chen',   text:"Send over the Q2 roadmap slides before Thursday's all-hands", source:'call',    date:'Apr 22', priority:'high',   status:'active',   context:'Quarterly planning sync'},
+  {id:2, type:'request',    person:'Marcus Webb',  text:"Can you just take a quick look at the onboarding doc and give feedback?", source:'teams',   date:'Apr 24', priority:'medium', status:'active',   context:'#onboarding channel'},
+  {id:3, type:'commitment', person:'Priya Nair',   text:"Loop her in on the vendor shortlist once it's finalized", source:'outlook', date:'Apr 21', priority:'medium', status:'active',   context:'Re: Vendor review process'},
+  {id:4, type:'request',    person:'Tom Okafor',   text:"Would love your thoughts on the new hiring rubric — shouldn't take long", source:'outlook', date:'Apr 23', priority:'low',    status:'active',   context:'Re: Hiring process update'},
+  {id:5, type:'request',    person:'Marcus Webb',  text:"Can you add me to the distribution list for the weekly report?", source:'teams',   date:'Apr 18', priority:'low',    status:'done',     context:'Direct message'},
+  {id:6, type:'commitment', person:'Dana Flores',  text:"Share the customer churn analysis by end of sprint", source:'call',    date:'Apr 20', priority:'high',   status:'active',   context:'Weekly standup'},
+  {id:7, type:'request',    person:'Sarah Chen',   text:"One quick thing — can you pull the YoY numbers for the deck?", source:'teams',   date:'Apr 25', priority:'high',   status:'active',   context:'#exec-prep channel'},
+  {id:8, type:'request',    person:'Jake Lin',     text:"Mind reviewing this SQL query before I push it?", source:'teams',   date:'Apr 24', priority:'medium', status:'deferred',  context:'#data-eng channel'},
+  {id:9, type:'commitment', person:'Priya Nair',   text:"Set up a 1:1 series with the new PM before May 1", source:'outlook', date:'Apr 19', priority:'high',   status:'done',     context:'Re: Team intros'},
+  {id:10,type:'request',    person:'Tom Okafor',   text:"Hey, totally understand if you're slammed — but could you cover the Monday sync?", source:'outlook', date:'Apr 25', priority:'medium', status:'active',   context:'Re: Coverage request'},
+  {id:11,type:'commitment', person:'Dana Flores',  text:"Write up the decision doc on the build vs. buy question", source:'call',    date:'Apr 23', priority:'high',   status:'active',   context:'Strategy offsite'},
+  {id:12,type:'request',    person:'Marcus Webb',  text:"Could you sanity check the budget numbers before I send them up?", source:'outlook', date:'Apr 26', priority:'high',   status:'active',   context:'Re: Budget submission'},
+];
+
+// Evidence attached to items flagged as likely complete
+// In live mode these are populated by scanning outbound activity via M365 tools + sample()
+const SAMPLE_EVIDENCE = {
+  1: { summary: "You emailed Sarah Chen on Apr 26 with attachment 'Q2_Roadmap_Final.pptx'", linkLabel: "View email", url: "#" },
+  6: { summary: "You shared 'Churn_Analysis_Q2.xlsx' in a Teams message to Dana Flores on Apr 25", linkLabel: "View message", url: "#" },
+  7: { summary: "You replied in #exec-prep on Apr 25: 'Here are the YoY numbers — let me know if you need anything else' (spreadsheet attached)", linkLabel: "View thread", url: "#" },
+};
+
+let filterType = 'all', filterSource = 'all';
+let likelyComplete = new Set([1, 6, 7]); // ids flagged by sweep (mocked)
+let dismissed = new Set(); // items where user clicked "keep open"
+
+document.getElementById('type-filters').addEventListener('click', e => {
+  const btn = e.target.closest('[data-filter]'); if(!btn) return;
+  filterType = btn.dataset.filter;
+  document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b===btn));
+  render();
+});
+document.getElementById('source-filters').addEventListener('click', e => {
+  const btn = e.target.closest('[data-source]'); if(!btn) return;
+  filterSource = btn.dataset.source;
+  document.querySelectorAll('[data-source]').forEach(b=>b.classList.toggle('active',b===btn));
+  render();
+});
+
+function mark(id, status) {
+  const item = items.find(i=>i.id===id);
+  if(item){ item.status = item.status===status ? 'active' : status; }
+  likelyComplete.delete(id);
+  dismissed.add(id);
+  render();
+}
+function keepOpen(id) {
+  likelyComplete.delete(id);
+  dismissed.add(id);
+  render();
+}
+function openLink(url) { window.open(url, '_blank'); }
+
+function renderLikelyCard(item) {
+  const ac = avatarColor(item.person);
+  const ev = SAMPLE_EVIDENCE[item.id] || {};
+  const sourceLabel = {teams:'Teams',outlook:'Outlook',call:'Call'}[item.source];
+  const typeLabel = item.type==='commitment' ? 'I committed' : 'Request';
+  const typeBadge = item.type==='commitment' ? 'badge-commitment' : 'badge-request';
+  return `<div class="likely-card">
+    <div class="likely-item">
+      <div class="avatar" style="background:${ac.bg};color:${ac.color}">${initials(item.person)}</div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="priority-dot" style="background:${priorityColor(item.priority)}"></div>
+          <span class="item-text">${item.text}</span>
+        </div>
+        <div class="item-meta">
+          <span class="badge ${typeBadge}">${typeLabel}</span>
+          <span class="badge badge-${item.source}">${sourceLabel}</span>
+          <span class="meta-person">${item.person}</span>
+          <span class="meta-dim">${item.date} &middot; ${item.context}</span>
+        </div>
+      </div>
+    </div>
+    <div class="likely-evidence">
+      <div class="evidence-body">
+        <div class="evidence-label">Likely completed</div>
+        <div class="evidence-text">${ev.summary || 'Recent activity suggests this may be done.'}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+        <span class="evidence-link" onclick="openLink('${ev.url||'#'}')">${ev.linkLabel || 'View source'} ↗</span>
+        <div class="evidence-actions">
+          <button class="confirm-btn" onclick="mark(${item.id},'done')">Confirm done</button>
+          <button class="keepopen-btn" onclick="keepOpen(${item.id})">Keep open</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderItem(item) {
+  const ac = avatarColor(item.person);
+  const isDone = item.status==='done', isDeferred = item.status==='deferred';
+  const sourceLabel = {teams:'Teams',outlook:'Outlook',call:'Call'}[item.source];
+  const typeLabel = item.type==='commitment' ? 'I committed' : 'Request';
+  const typeBadge = item.type==='commitment' ? 'badge-commitment' : 'badge-request';
+  let actions = '';
+  if(isDone){
+    actions = `<button class="action-btn undo-btn" onclick="mark(${item.id},'active')">Undo</button>`;
+  } else if(isDeferred){
+    actions = `<button class="action-btn undo-btn" onclick="mark(${item.id},'active')">Restore</button>`;
+  } else {
+    actions = `<button class="action-btn done-btn" onclick="mark(${item.id},'done')">Done</button>
+               <button class="action-btn defer-btn" onclick="mark(${item.id},'deferred')">Defer</button>`;
+  }
+  return `<div class="item-card ${isDone?'done':''} ${isDeferred?'deferred':''}">
+    <div class="avatar" style="background:${ac.bg};color:${ac.color}">${initials(item.person)}</div>
+    <div class="item-body">
+      <div class="item-top">
+        <div class="priority-dot" style="background:${priorityColor(item.priority)}"></div>
+        <span class="item-text ${isDone?'struck':''}">${item.text}</span>
+      </div>
+      <div class="item-meta">
+        <span class="badge ${typeBadge}">${typeLabel}</span>
+        <span class="badge badge-${item.source}">${sourceLabel}</span>
+        <span class="meta-person">${item.person}</span>
+        <span class="meta-dim">${item.date} &middot; ${item.context}</span>
+      </div>
+    </div>
+    <div class="item-actions">${actions}</div>
+  </div>`;
+}
+
+function render() {
+  const activeAll = items.filter(i=>i.status==='active');
+  const highCount = activeAll.filter(i=>i.priority==='high').length;
+  const requestCount = activeAll.filter(i=>i.type==='request').length;
+  const doneCount = items.filter(i=>i.status==='done').length;
+  const flagged = activeAll.filter(i=>likelyComplete.has(i.id));
+
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric"><div class="metric-label">Open items</div><div class="metric-value">${activeAll.length}</div><div class="metric-sub">commitments + requests</div></div>
+    <div class="metric"><div class="metric-label">High priority</div><div class="metric-value" style="color:#e24b4a">${highCount}</div><div class="metric-sub">need attention soon</div></div>
+    <div class="metric"><div class="metric-label">Requests of you</div><div class="metric-value" style="color:#d85a30">${requestCount}</div><div class="metric-sub">ad-hoc asks</div></div>
+    <div class="metric"><div class="metric-label">Completed</div><div class="metric-value" style="color:#1d9e75">${doneCount}</div><div class="metric-sub">this period</div></div>`;
+
+  let filtered = items;
+  if(filterType !== 'all') filtered = filtered.filter(i=>i.type===filterType);
+  if(filterSource !== 'all') filtered = filtered.filter(i=>i.source===filterSource);
+
+  const activeFiltered = filtered.filter(i=>i.status==='active'&&!likelyComplete.has(i.id));
+  const flaggedFiltered = filtered.filter(i=>likelyComplete.has(i.id));
+  const deferred = filtered.filter(i=>i.status==='deferred');
+  const done = filtered.filter(i=>i.status==='done');
+
+  let html = '';
+
+  if(flaggedFiltered.length > 0) {
+    html += `<div class="sweep-header">
+      <span class="sweep-label"><span class="sweep-dot"></span>Likely completed — review needed</span>
+      <span class="sweep-count">${flaggedFiltered.length} suggestion${flaggedFiltered.length>1?'s':''}</span>
+    </div>`;
+    html += flaggedFiltered.map(renderLikelyCard).join('');
+  }
+
+  if(activeFiltered.length>0) {
+    html += '<div class="section-label"' + (flaggedFiltered.length>0?' style="margin-top:1.25rem"':'') + '>Active</div>';
+    html += activeFiltered.map(renderItem).join('');
+  }
+  if(deferred.length>0){
+    html += '<div class="section-label" style="margin-top:1.25rem">Deferred</div>';
+    html += deferred.map(renderItem).join('');
+  }
+  if(done.length>0){
+    html += '<div class="section-label" style="margin-top:1.25rem">Done</div>';
+    html += done.map(renderItem).join('');
+  }
+  if(!html) html = '<div class="empty">No items match this filter</div>';
+  document.getElementById('items-list').innerHTML = html;
+
+  const counts = {};
+  items.filter(i=>i.type==='request'&&i.status!=='done').forEach(i=>{ counts[i.person]=(counts[i.person]||0)+1; });
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const max = sorted[0]?.[1]||1;
+  document.getElementById('requester-bars').innerHTML = sorted.map(([name,count])=>{
+    const ac = avatarColor(name);
+    return `<div class="requester-row">
+      <div class="req-avatar" style="background:${ac.bg};color:${ac.color}">${initials(name)}</div>
+      <span class="req-name">${name}</span>
+      <div class="req-bar-wrap"><div class="req-bar" style="width:${Math.round(count/max*100)}%"></div></div>
+      <span class="req-count">${count}</span>
+    </div>`;
+  }).join('');
+}
+
+// ─── Live sweep (activates when Microsoft 365 is connected) ──────────────────
+async function runLiveSweep() {
+  if(!window.cowork) { render(); return; }
+
+  document.getElementById('sweep-status').innerHTML =
+    '<div class="loading-bar"><span class="pulse">●</span> Scanning recent activity for completed items…</div>';
+
+  try {
+    const openItems = items.filter(i=>i.status==='active');
+    const openSummary = openItems.map(i=>`[${i.id}] ${i.type} for ${i.person}: "${i.text}"`).join('\n');
+
+    const [emailRes, teamsRes] = await Promise.all([
+      window.cowork.callMcpTool('mcp__Microsoft_365__outlook_email_search', { query: 'from:me', top: 20 }),
+      window.cowork.callMcpTool('mcp__Microsoft_365__chat_message_search',  { query: 'from:me', top: 20 }),
+    ]);
+
+    if(emailRes.isError && teamsRes.isError) throw new Error('M365 not connected');
+
+    const activity = [
+      ...(emailRes.isError ? [] : (emailRes.structuredContent?.messages || [])),
+      ...(teamsRes.isError ? [] : (teamsRes.structuredContent?.messages || [])),
+    ].map(m => `${m.date||m.createdDateTime||''} | To: ${m.to||m.recipient||''} | Subject/Body: ${m.subject||m.body?.content||''}`.slice(0,200)).join('\n');
+
+    const matchRes = await window.cowork.sample(
+      `You are reviewing open work items and recent outbound messages to detect completions.
+Open items:\n${openSummary}\n\nRecent outbound activity (emails + Teams messages sent by the user):\n${activity}\n\n
+For each open item that appears to have been completed based on the activity, return a JSON array like:
+[{"id": <item id>, "summary": "<one sentence describing the evidence>", "linkLabel": "View email" or "View message"}]
+Return only the JSON array, nothing else. Return [] if nothing matches.`,
+      []
+    );
+
+    if(!matchRes.isError) {
+      try {
+        const matches = JSON.parse(matchRes.text.trim());
+        likelyComplete = new Set();
+        matches.forEach(m => {
+          if(!dismissed.has(m.id)) {
+            likelyComplete.add(m.id);
+            SAMPLE_EVIDENCE[m.id] = { summary: m.summary, linkLabel: m.linkLabel || 'View source', url: '#' };
+          }
+        });
+      } catch(e) {}
+    }
+  } catch(e) {
+    // M365 not connected — fall back to sample data (already set above)
+  }
+
+  document.getElementById('sweep-status').innerHTML = '';
+  render();
+}
+
+// Banner
+const isLive = !!(window.cowork);
+document.getElementById('banner').innerHTML = isLive
+  ? '' 
+  : `<div class="sample-banner">Sample data — connect Microsoft 365 + a call recorder to enable live sweeps. <a onclick="window.open('https://claude.ai','_blank')">Connect tools ↗</a></div>`;
+
+runLiveSweep();
+</script>
+</body>
+</html>

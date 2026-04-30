@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en" class="lytx-fleet">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Win/Loss Intelligence Dashboard — Lytx</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+  <script type="application/json" id="cowork-artifact-meta">
+  {
+    "name": "Win/Loss Intelligence Dashboard",
+    "schemaVersion": 1,
+    "description": "Win/Loss Intelligence Dashboard — competitive win rates vs Samsara, Motive, Netradyne by ICP tier, rep, product, and loss reason. Scenario modeler for ARR impact. GTM25-03 aligned. Dark Lytx theme."
+  }
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    :root {
+      --bg: #080f1e;
+      --surface: #102035;
+      --card: #172840;
+      --border: #1e3558;
+      --blue: #009CDE;
+      --teal: #4BBEE3;
+      --purple: #7C9FD4;
+      --orange: #f59e0b;
+      --green: #34d399;
+      --red: #f87171;
+      --yellow: #fbbf24;
+      --text: #f0f6ff;
+      --muted: #8aaccc;
+      --dim: #4f728a;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.5;
+    }
+    .topbar {
+      background: rgba(8, 15, 30, 0.97);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      height: 50px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      overflow-x: auto;
+    }
+    .logo {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--blue);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .logo span {
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .tabs {
+      display: flex;
+      flex-shrink: 0;
+      gap: 0;
+    }
+    .tb {
+      padding: 0 0.9rem;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .tb.active {
+      color: var(--blue);
+      border-bottom-color: var(--blue);
+    }
+    .page {
+      display: none;
+      padding: 1.25rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .page.active {
+      display: block;
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 0.875rem;
+      margin-bottom: 1.25rem;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.875rem 1rem;
+    }
+    .kpi-l {
+      font-size: 0.67rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+    .kpi-v {
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+    .kpi-s {
+      font-size: 0.7rem;
+      color: var(--dim);
+      margin-top: 0.15rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .ch {
+      padding: 0.875rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ct {
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .cs {
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+    .cb {
+      padding: 1rem 1.1rem;
+    }
+    .g2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+    }
+    .g3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.1rem;
+    }
+    .bar-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(30, 53, 88, 0.8);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0 0.5rem;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+    }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      font-size: 0.8rem;
+    }
+    .bar-label {
+      width: 120px;
+      flex-shrink: 0;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .bar-pct {
+      width: 40px;
+      text-align: right;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .tag {
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-right: 0.3rem;
+    }
+    .tblue {
+      background: rgba(0, 156, 222, 0.12);
+      color: var(--blue);
+      border: 1px solid rgba(0, 156, 222, 0.25);
+    }
+    .tgreen {
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+    }
+    .torange {
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--orange);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+    .tred {
+      background: rgba(248, 113, 113, 0.12);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, 0.25);
+    }
+    .coaching {
+      background: rgba(0, 156, 222, 0.05);
+      border: 1px solid rgba(0, 156, 222, 0.2);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-top: 1.1rem;
+    }
+    .coaching-head {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--blue);
+      margin-bottom: 0.6rem;
+    }
+    .insight {
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-start;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+    .insight strong {
+      color: var(--text);
+    }
+    .insight.warn strong {
+      color: var(--orange);
+    }
+    .insight.good strong {
+      color: var(--green);
+    }
+    .insight.alert strong {
+      color: var(--red);
+    }
+    .sel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.76rem;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .btn {
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      margin-right: 0.4rem;
+      margin-bottom: 0.4rem;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .btn-primary {
+      background: var(--blue);
+      color: #0f172a;
+    }
+    .btn.active {
+      background: var(--blue);
+      color: #0f172a;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    .data-table th {
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--dim);
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid rgba(30, 53, 88, 0.4);
+    }
+    .data-table tr:hover td {
+      background: rgba(0, 156, 222, 0.04);
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .pill {
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill.active {
+      background: var(--blue);
+      color: #0f172a;
+      border-color: var(--blue);
+    }
+    .pill:hover {
+      border-color: var(--blue);
+    }
+    .slider-group {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .slider-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+    input[type='range'] {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(0, 156, 222, 0.1);
+      outline: none;
+      -webkit-appearance: none;
+    }
+    input[type='range']::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--blue);
+      cursor: pointer;
+      box-shadow: 0 0 4px rgba(0, 156, 222, 0.5);
+    }
+    input[type='range']::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--blue);
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 0 4px rgba(0, 156, 222, 0.5);
+    }
+    .impact-box {
+      background: rgba(0, 156, 222, 0.08);
+      border: 1px solid rgba(0, 156, 222, 0.2);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-top: 0.75rem;
+    }
+    .impact-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+    .impact-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--green);
+    }
+    .impact-sub {
+      font-size: 0.75rem;
+      color: var(--dim);
+      margin-top: 0.3rem;
+    }
+    .related-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .rep-selector {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .product-name {
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 0.5rem;
+    }
+    .product-wr {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--blue);
+      margin-bottom: 0.75rem;
+    }
+    .comp-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      padding: 0.3rem 0;
+      color: var(--muted);
+    }
+    .comp-row strong {
+      color: var(--text);
+    }
+    .hbar-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.8rem;
+      gap: 0.75rem;
+    }
+    .hbar-label {
+      min-width: 100px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .hbar-bar {
+      flex: 1;
+      height: 10px;
+      background: rgba(30, 53, 88, 0.8);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .hbar-fill {
+      height: 100%;
+      border-radius: 5px;
+    }
+    .hbar-pct {
+      min-width: 50px;
+      text-align: right;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    .quote-block {
+      background: rgba(0, 156, 222, 0.05);
+      border-left: 3px solid var(--blue);
+      padding: 0.75rem 1rem;
+      margin: 0.5rem 0;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      font-style: italic;
+      color: var(--text);
+    }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+      margin-top: 1rem;
+    }
+    .matrix-table th, .matrix-table td {
+      padding: 0.6rem 0.8rem;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .matrix-table th {
+      background: rgba(0, 156, 222, 0.1);
+      font-weight: 700;
+      color: var(--blue);
+    }
+    .matrix-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+      color: var(--muted);
+      width: 130px;
+    }
+    .matrix-cell {
+      font-weight: 600;
+      border-radius: 4px;
+    }
+    .matrix-cell.good {
+      background: rgba(52, 211, 153, 0.2);
+      color: var(--green);
+    }
+    .matrix-cell.mid {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--orange);
+    }
+    .matrix-cell.poor {
+      background: rgba(248, 113, 113, 0.2);
+      color: var(--red);
+    }
+    .tier-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      gap: 0.5rem;
+    }
+    .tier-label {
+      min-width: 80px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .tier-bars {
+      display: flex;
+      gap: 0.8rem;
+      flex: 1;
+      align-items: center;
+    }
+    .tier-bar-pair {
+      display: flex;
+      gap: 0.3rem;
+      align-items: center;
+      flex: 1;
+    }
+    .tier-bar {
+      height: 12px;
+      border-radius: 6px;
+      flex: 1;
+    }
+    .tier-bar-label {
+      font-size: 0.65rem;
+      color: var(--dim);
+      white-space: nowrap;
+    }
+  </style>
+<style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">Lytx <span>W/L Intelligence</span></div>
+    <div class="tabs">
+      <div class="tb active" data-page="overview">📊 Overview</div>
+      <div class="tb" data-page="competitor">⚔️ By Competitor</div>
+      <div class="tb" data-page="rep">👤 By Rep</div>
+      <div class="tb" data-page="product">📦 By Product</div>
+      <div class="tb" data-page="scenario">🔮 Scenario Modeler</div>
+    </div>
+  </div>
+
+  <!-- PAGE: OVERVIEW -->
+  <div id="page-overview" class="page active">
+    <!-- KPI Row -->
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-l">Overall Win Rate (12mo)</div>
+        <div class="kpi-v">20%</div>
+        <div class="kpi-s">+2% vs prior Q</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Deals Won (YTD)</div>
+        <div class="kpi-v">104</div>
+        <div class="kpi-s">+9% deal pace</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">ARR Won (YTD)</div>
+        <div class="kpi-v">$8.4M</div>
+        <div class="kpi-s">+12% vs Q1</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Samsara Win Rate</div>
+        <div class="kpi-v">30%</div>
+        <div class="kpi-s">+1% pace</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Motive Win Rate</div>
+        <div class="kpi-v">39%</div>
+        <div class="kpi-s">+5% best comp</div>
+      </div>
+    </div>
+
+    <!-- Win Rate by ICP Tier -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct">Win Rate by ICP Tier</div>
+        <div class="cs">4 quarters rolling average</div>
+      </div>
+      <div class="cb">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tier</th>
+              <th>Vehicles</th>
+              <th>Won</th>
+              <th>Lost</th>
+              <th>Win Rate</th>
+              <th>Avg Deal ARR</th>
+              <th>EV %</th>
+              <th>Trend</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color: #009CDE;">A-Tier</strong></td>
+              <td>750+ veh</td>
+              <td><strong>14</strong></td>
+              <td>64</td>
+              <td>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <div class="bar-track" style="flex: 1; width: 80px;">
+                    <div class="bar-fill" style="width: 18%; background: #009CDE;"></div>
+                  </div>
+                  <strong>18%</strong>
+                </div>
+              </td>
+              <td>$321K</td>
+              <td><strong style="color: #34d399;">69%</strong></td>
+              <td style="color: #34d399;">📈</td>
+            </tr>
+            <tr>
+              <td><strong style="color: #4BBEE3;">B-Tier</strong></td>
+              <td>200–749 veh</td>
+              <td><strong>38</strong></td>
+              <td>214</td>
+              <td>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <div class="bar-track" style="flex: 1; width: 80px;">
+                    <div class="bar-fill" style="width: 15%; background: #4BBEE3;"></div>
+                  </div>
+                  <strong>15%</strong>
+                </div>
+              </td>
+              <td>$81K</td>
+              <td><strong style="color: #34d399;">24%</strong></td>
+              <td style="color: #34d399;">📈</td>
+            </tr>
+            <tr>
+              <td><strong style="color: #7C9FD4;">C-Tier</strong></td>
+              <td>50–199 veh</td>
+              <td><strong>72</strong></td>
+              <td>481</td>
+              <td>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <div class="bar-track" style="flex: 1; width: 80px;">
+                    <div class="bar-fill" style="width: 13%; background: #7C9FD4;"></div>
+                  </div>
+                  <strong>13%</strong>
+                </div>
+              </td>
+              <td>$18K</td>
+              <td><strong style="color: #f59e0b;">6%</strong></td>
+              <td style="color: #f87171;">📉</td>
+            </tr>
+            <tr>
+              <td><strong style="color: #4f728a;">D-Tier</strong></td>
+              <td>&lt;50 veh</td>
+              <td><strong>12</strong></td>
+              <td>287</td>
+              <td>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <div class="bar-track" style="flex: 1; width: 80px;">
+                    <div class="bar-fill" style="width: 4%; background: #4f728a;"></div>
+                  </div>
+                  <strong>4%</strong>
+                </div>
+              </td>
+              <td>$9K</td>
+              <td><strong style="color: #f87171;">1%</strong></td>
+              <td style="color: #f87171;">📉</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2-Col Grid: Loss Reasons + MEDDPICC -->
+    <div class="g2">
+      <!-- Loss Reason Breakdown -->
+      <div class="card">
+        <div class="ch">
+          <div class="ct">Loss Reason Breakdown</div>
+          <div class="cs">All deals</div>
+        </div>
+        <div class="cb">
+          <div class="hbar-row">
+            <div class="hbar-label">Competitor</div>
+            <div class="hbar-bar"><div class="hbar-fill" style="width: 42%; background: #f87171;"></div></div>
+            <div class="hbar-pct" style="color: #f87171;">42%</div>
+          </div>
+          <div class="hbar-row">
+            <div class="hbar-label">Price/Budget</div>
+            <div class="hbar-bar"><div class="hbar-fill" style="width: 22%; background: #f59e0b;"></div></div>
+            <div class="hbar-pct" style="color: #f59e0b;">22%</div>
+          </div>
+          <div class="hbar-row">
+            <div class="hbar-label">Feature Gap</div>
+            <div class="hbar-bar"><div class="hbar-fill" style="width: 16%; background: #fbbf24;"></div></div>
+            <div class="hbar-pct" style="color: #fbbf24;">16%</div>
+          </div>
+          <div class="hbar-row">
+            <div class="hbar-label">No Decision</div>
+            <div class="hbar-bar"><div class="hbar-fill" style="width: 11%; background: #4f728a;"></div></div>
+            <div class="hbar-pct" style="color: #4f728a;">11%</div>
+          </div>
+          <div class="hbar-row">
+            <div class="hbar-label">Champion Departed</div>
+            <div class="hbar-bar"><div class="hbar-fill" style="width: 6%; background: #8aaccc;"></div></div>
+            <div class="hbar-pct" style="color: #8aaccc;">6%</div>
+          </div>
+          <div class="hbar-row">
+            <div class="hbar-label">Timing</div>
+            <div class="hbar-bar"><div class="hbar-fill" style="width: 3%; background: #4BBEE3;"></div></div>
+            <div class="hbar-pct" style="color: #4BBEE3;">3%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEDDPICC Completeness at Loss -->
+      <div class="card">
+        <div class="ch">
+          <div class="ct">MEDDPICC Completeness Impact</div>
+          <div class="cs">Secret sauce insight</div>
+        </div>
+        <div class="cb">
+          <div class="tier-row">
+            <div class="tier-label">Complete</div>
+            <div class="tier-bars">
+              <div class="tier-bar-pair">
+                <div class="tier-bar" style="background: #34d399; width: 35%; flex: none;"></div>
+                <div class="tier-bar-label"><strong style="color: #34d399;">35% WR</strong></div>
+              </div>
+              <div class="tier-bar-label" style="color: var(--dim);">28 losses</div>
+            </div>
+          </div>
+          <div class="tier-row">
+            <div class="tier-label">Partial</div>
+            <div class="tier-bars">
+              <div class="tier-bar-pair">
+                <div class="tier-bar" style="background: #f59e0b; width: 18%; flex: none;"></div>
+                <div class="tier-bar-label"><strong style="color: #f59e0b;">18% WR</strong></div>
+              </div>
+              <div class="tier-bar-label" style="color: var(--dim);">89 losses</div>
+            </div>
+          </div>
+          <div class="tier-row">
+            <div class="tier-label">Minimal</div>
+            <div class="tier-bars">
+              <div class="tier-bar-pair">
+                <div class="tier-bar" style="background: #f87171; width: 8%; flex: none;"></div>
+                <div class="tier-bar-label"><strong style="color: #f87171;">8% WR</strong></div>
+              </div>
+              <div class="tier-bar-label" style="color: var(--dim);">85 losses</div>
+            </div>
+          </div>
+          <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.75rem; color: var(--muted);">
+            <strong style="color: var(--text);">↑ 2.8x win rate uplift</strong> from minimal → complete MEDDPICC discovery
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quarterly Trend -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct">Win Rate Trend (Quarterly)</div>
+        <div class="cs">Q3-25 → Q2-26 YTD</div>
+      </div>
+      <div class="cb">
+        <svg viewBox="0 0 450 200" style="width: 100%; height: 180px;">
+          <defs>
+            <linearGradient id="qTrendGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" style="stop-color:#009CDE;stop-opacity:0.3" />
+              <stop offset="100%" style="stop-color:#009CDE;stop-opacity:0.05" />
+            </linearGradient>
+          </defs>
+          <!-- Grid -->
+          <line x1="40" y1="150" x2="430" y2="150" stroke="#1e3558" stroke-width="1"/>
+          <line x1="40" y1="100" x2="430" y2="100" stroke="#1e3558" stroke-width="1" opacity="0.5"/>
+          <line x1="40" y1="50" x2="430" y2="50" stroke="#1e3558" stroke-width="1" opacity="0.5"/>
+
+          <!-- Y-axis labels -->
+          <text x="35" y="155" font-size="11" text-anchor="end" fill="#4f728a">0%</text>
+          <text x="35" y="105" font-size="11" text-anchor="end" fill="#4f728a">25%</text>
+          <text x="35" y="55" font-size="11" text-anchor="end" fill="#4f728a">50%</text>
+
+          <!-- Bars: Q3(31%→25), Q4(35%→25), Q1(38%→25), Q2(41%→25) -->
+          <rect x="60" y="95" width="25" height="55" fill="#009CDE" opacity="0.3"/>
+          <rect x="60" y="110" width="25" height="40" fill="#f87171"/>
+          <text x="72.5" y="175" font-size="11" text-anchor="middle" fill="#8aaccc">Q3-25</text>
+
+          <rect x="120" y="80" width="25" height="70" fill="#009CDE" opacity="0.3"/>
+          <rect x="120" y="105" width="25" height="45" fill="#f87171"/>
+          <text x="132.5" y="175" font-size="11" text-anchor="middle" fill="#8aaccc">Q4-25</text>
+
+          <rect x="180" y="70" width="25" height="80" fill="#009CDE" opacity="0.3"/>
+          <rect x="180" y="100" width="25" height="50" fill="#f87171"/>
+          <text x="192.5" y="175" font-size="11" text-anchor="middle" fill="#8aaccc">Q1-26</text>
+
+          <rect x="240" y="60" width="25" height="90" fill="#009CDE" opacity="0.3"/>
+          <rect x="240" y="110" width="25" height="40" fill="#f87171"/>
+          <text x="252.5" y="175" font-size="11" text-anchor="middle" fill="#8aaccc">Q2-26</text>
+
+          <!-- Legend -->
+          <rect x="320" y="30" width="8" height="8" fill="#009CDE" opacity="0.3"/>
+          <text x="335" y="37" font-size="11" fill="#8aaccc">Deals Won</text>
+
+          <rect x="320" y="50" width="8" height="8" fill="#f87171"/>
+          <text x="335" y="57" font-size="11" fill="#8aaccc">Win Rate %</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- AI Coaching -->
+    <div class="coaching">
+      <div class="coaching-head">🎯 AI-Driven Coaching</div>
+      <div class="insight good"><strong>Strong Signal: A-Tier Win Rate at 18%</strong> — 3% above historical baseline. Sustainable through focus on Total Cost of Ownership (TCO) + behavior change ROI narratives.</div>
+      <div class="insight warn"><strong>Opportunity: MEDDPICC Completeness</strong> — 51% of losses occur with incomplete discovery (only 4-7 fields). Implement 3-call minimum before ROI conversation to baseline all MEDDPICC elements.</div>
+      <div class="insight alert"><strong>Concern: C-Tier Volume Trap</strong> — 72 wins from C-Tier but only 6% EV. Redirect 15% of C-Tier pursuit to A-Tier pipeline to unlock $2.8M additional ARR quarterly.</div>
+      <div class="insight good"><strong>Momentum: Motive Win Rate +5% YoY</strong> — All-in-one positioning being eroded by DriveCam video quality narrative. Sustain with 6-min video case studies in first call.</div>
+    </div>
+
+    <!-- Related Tools -->
+    <div class="related-tools">
+      <span class="tag tblue">→ Territory Planner</span>
+      <span class="tag tblue">→ Revenue Command Center</span>
+      <span class="tag tblue">→ Pipeline Intelligence Hub</span>
+    </div>
+  </div>
+
+  <!-- PAGE: BY COMPETITOR -->
+  <div id="page-competitor" class="page">
+    <div class="pill-group">
+      <button class="pill active" data-comp="samsara">Samsara</button>
+      <button class="pill" data-comp="motive">Motive</button>
+      <button class="pill" data-comp="netradyne">Netradyne</button>
+      <button class="pill" data-comp="geotab">Geotab</button>
+      <button class="pill" data-comp="incumbent">Incumbent</button>
+      <button class="pill" data-comp="nodecision">No Decision</button>
+    </div>
+
+    <!-- KPI Row for Selected Competitor -->
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-l">Deals Against</div>
+        <div class="kpi-v" id="comp-deals">74</div>
+        <div class="kpi-s">12M pipeline</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Win Rate</div>
+        <div class="kpi-v" id="comp-wr">30%</div>
+        <div class="kpi-s">22 wins</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Avg Deal Size</div>
+        <div class="kpi-v" id="comp-avg">$87K</div>
+        <div class="kpi-s">ARR won</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Trend</div>
+        <div class="kpi-v" id="comp-trend" style="color: #34d399;">+2%</div>
+        <div class="kpi-s">vs prior Q</div>
+      </div>
+    </div>
+
+    <!-- 2-Col: By Tier + Top Losses -->
+    <div class="g2">
+      <!-- Win Rate by Tier vs Competitor -->
+      <div class="card">
+        <div class="ch">
+          <div class="ct" id="comp-tier-title">Win Rate by Tier vs Samsara</div>
+        </div>
+        <div class="cb">
+          <div class="tier-row">
+            <div class="tier-label">A-Tier</div>
+            <div class="tier-bars">
+              <div class="tier-bar" id="comp-tier-a" style="background: #009CDE; flex: 1;"></div>
+              <div class="tier-bar-label" id="comp-tier-a-pct"><strong>28%</strong></div>
+            </div>
+          </div>
+          <div class="tier-row">
+            <div class="tier-label">B-Tier</div>
+            <div class="tier-bars">
+              <div class="tier-bar" id="comp-tier-b" style="background: #4BBEE3; flex: 1;"></div>
+              <div class="tier-bar-label" id="comp-tier-b-pct"><strong>24%</strong></div>
+            </div>
+          </div>
+          <div class="tier-row">
+            <div class="tier-label">C-Tier</div>
+            <div class="tier-bars">
+              <div class="tier-bar" id="comp-tier-c" style="background: #7C9FD4; flex: 1;"></div>
+              <div class="tier-bar-label" id="comp-tier-c-pct"><strong>18%</strong></div>
+            </div>
+          </div>
+          <div class="tier-row">
+            <div class="tier-label">D-Tier</div>
+            <div class="tier-bars">
+              <div class="tier-bar" id="comp-tier-d" style="background: #4f728a; flex: 1;"></div>
+              <div class="tier-bar-label" id="comp-tier-d-pct"><strong>2%</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Loss Reasons -->
+      <div class="card">
+        <div class="ch">
+          <div class="ct" id="comp-loss-title">Top Loss Reasons vs Samsara</div>
+        </div>
+        <div class="cb" id="comp-loss-content">
+          <div class="hbar-row">
+            <div class="hbar-label">Price/Budget</div>
+            <div class="hbar-bar"><div class="hbar-fill" style="width: 38%; background: #f59e0b;"></div></div>
+            <div class="hbar-pct" style="color: #f59e0b;">38%</div>
+          </div>
+          <div class="hbar-row">
+            <div class="hbar-label">AI/Feature Gap</div>
+            <div class="hbar-bar"><div class="hbar-fill" style="width: 28%; background: #fbbf24;"></div></div>
+            <div class="hbar-pct" style="color: #fbbf24;">28%</div>
+          </div>
+          <div class="hbar-row">
+            <div class="hbar-label">Brand Recognition</div>
+            <div class="hbar-bar"><div class="hbar-fill" style="width: 18%; background: #8aaccc;"></div></div>
+            <div class="hbar-pct" style="color: #8aaccc;">18%</div>
+          </div>
+          <div class="hbar-row">
+            <div class="hbar-label">No Next Step</div>
+            <div class="hbar-bar"><div class="hbar-fill" style="width: 16%; background: #4f728a;"></div></div>
+            <div class="hbar-pct" style="color: #4f728a;">16%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- What Reps Say / Talk Track -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct" id="comp-quote-title">What Reps Say: How We Win/Lose vs Samsara</div>
+      </div>
+      <div class="cb" id="comp-quote-content">
+        <div class="quote-block"><strong>How We Win:</strong> "Samsara's dashboard is slick, but they have no behavior change layer. We lead with 27-year telematics + AI coach that learns from 100M+ driving events. Show Rash van case study: 18% collision reduction in Y1. TCO is 40% lower when you factor in insurance + safety ROI."</div>
+        <div class="quote-block"><strong>Where We Lose:</strong> "Price conversation happens before we've established ROI. By the time we get to 'collision reduction saves $X', they've already locked Samsara in at $40K cheaper. Restructure first call: lead with safety incident cost analysis, not feature walk-through."</div>
+        <div class="quote-block"><strong>Coaching:</strong> "Samsara has brand momentum. Anchor on DriveCam video + behavior science narrative. Get 6-minute video in first call. If we're not showing video or safety stories in first 2 meetings, we lose 85% of the time."</div>
+      </div>
+    </div>
+
+    <!-- Product Win Rate vs Competitor -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct" id="comp-product-title">Product Win Rate vs Samsara</div>
+      </div>
+      <div class="cb">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Win Rate</th>
+              <th>Deals</th>
+              <th>Recommendation</th>
+            </tr>
+          </thead>
+          <tbody id="comp-product-body">
+            <tr>
+              <td>DriveCam</td>
+              <td><strong style="color: #f59e0b;">28%</strong></td>
+              <td>14 of 50</td>
+              <td>Video quality play, not best choice</td>
+            </tr>
+            <tr>
+              <td>LytxOne</td>
+              <td><strong style="color: #009CDE;">34%</strong></td>
+              <td>8 of 24</td>
+              <td>Solid all-arounder</td>
+            </tr>
+            <tr>
+              <td>LytxOne AI</td>
+              <td><strong style="color: #34d399;">41%</strong></td>
+              <td>14 of 35</td>
+              <td>⭐ Lead with Coach Assist AI</td>
+            </tr>
+            <tr>
+              <td>Lytx+ / Geotab</td>
+              <td><strong style="color: #34d399;">52%</strong></td>
+              <td>18 of 28</td>
+              <td>⭐⭐ Best vs Samsara integration</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- AI Coaching -->
+    <div class="coaching" id="comp-coaching">
+      <div class="coaching-head">🎯 AI-Driven Coaching for Samsara</div>
+      <div class="insight good"><strong>Strength: Lytx+ Win Rate 52%</strong> — When we position as post-Geotab alternative (deeper telematics + Lytx AI), we win just over half. Emphasize: Samsara's ecosystem lock-in is shallow; switching cost is 1-2 data integrations.</div>
+      <div class="insight warn"><strong>Price Objection Handler:</strong> Don't concede on price early. 38% of losses are price-driven, but only after we've lost the value argument. Use TCO calculator: show insurance savings + safety ROI before quoting LytxOne AI. If they lead with price, respond with: "Samsara's $40K cheaper, but costs you $180K in prevented incident value. Let's model your fleet."</div>
+      <div class="insight alert"><strong>Behavior Change Narrative Missing:</strong> Reps are talking feature parity, not safety outcomes. Retrain on: "Samsara = dashboard. Lytx = dashboard + behavior change science." Require one safety story (collision reduction, coachable event %) in every first call.</div>
+    </div>
+
+    <!-- Related Tools -->
+    <div class="related-tools">
+      <span class="tag tblue">→ Territory Planner</span>
+      <span class="tag tblue">→ Revenue Command Center</span>
+      <span class="tag tblue">→ Pipeline Intelligence Hub</span>
+    </div>
+  </div>
+
+  <!-- PAGE: BY REP -->
+  <div id="page-rep" class="page">
+    <div class="rep-selector">
+      <button class="btn btn-ghost active" data-rep="sam">Sam C.</button>
+      <button class="btn btn-ghost" data-rep="marcus">Marcus R.</button>
+      <button class="btn btn-ghost" data-rep="tanya">Tanya L.</button>
+      <button class="btn btn-ghost" data-rep="jake">Jake W.</button>
+      <button class="btn btn-ghost" data-rep="anika">Anika K.</button>
+    </div>
+
+    <!-- KPI Row for Rep -->
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-l">Deals Won</div>
+        <div class="kpi-v" id="rep-won">34</div>
+        <div class="kpi-s">YTD pace</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Win Rate</div>
+        <div class="kpi-v" id="rep-wr">47%</div>
+        <div class="kpi-s">+15% team avg</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">ARR Won</div>
+        <div class="kpi-v" id="rep-arr">$2.9M</div>
+        <div class="kpi-s">YTD generated</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Top Competitor</div>
+        <div class="kpi-v" id="rep-top-comp" style="font-size: 1rem;">Netradyne</div>
+        <div class="kpi-s">faces most</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Best Tier</div>
+        <div class="kpi-v" id="rep-best-tier" style="font-size: 1rem;">A-Tier</div>
+        <div class="kpi-s">70% of wins</div>
+      </div>
+    </div>
+
+    <!-- Win Rate by Tier for Rep -->
+    <div class="g2">
+      <div class="card">
+        <div class="ch">
+          <div class="ct" id="rep-tier-title">Win Rate by Tier: Sam C. vs Team</div>
+        </div>
+        <div class="cb">
+          <div class="tier-row">
+            <div class="tier-label">A-Tier</div>
+            <div class="tier-bars">
+              <div class="tier-bar-pair">
+                <div class="tier-bar" style="background: #009CDE; flex: 1;"></div>
+                <div class="tier-bar-label"><strong style="color: #009CDE;" id="rep-a-wr">52%</strong></div>
+              </div>
+              <div class="tier-bar" style="background: rgba(0, 156, 222, 0.2); flex: 1;"></div>
+              <div class="tier-bar-label"><strong style="color: #4f728a;">18%</strong> team</div>
+            </div>
+          </div>
+          <div class="tier-row">
+            <div class="tier-label">B-Tier</div>
+            <div class="tier-bars">
+              <div class="tier-bar-pair">
+                <div class="tier-bar" style="background: #4BBEE3; flex: 1;"></div>
+                <div class="tier-bar-label"><strong style="color: #4BBEE3;" id="rep-b-wr">48%</strong></div>
+              </div>
+              <div class="tier-bar" style="background: rgba(75, 190, 227, 0.2); flex: 1;"></div>
+              <div class="tier-bar-label"><strong style="color: #4f728a;">15%</strong> team</div>
+            </div>
+          </div>
+          <div class="tier-row">
+            <div class="tier-label">C-Tier</div>
+            <div class="tier-bars">
+              <div class="tier-bar-pair">
+                <div class="tier-bar" style="background: #7C9FD4; flex: 1;"></div>
+                <div class="tier-bar-label"><strong style="color: #7C9FD4;" id="rep-c-wr">42%</strong></div>
+              </div>
+              <div class="tier-bar" style="background: rgba(124, 159, 212, 0.2); flex: 1;"></div>
+              <div class="tier-bar-label"><strong style="color: #4f728a;">13%</strong> team</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Win Rate by Competitor for Rep -->
+      <div class="card">
+        <div class="ch">
+          <div class="ct" id="rep-comp-title">Win Rate by Competitor: Sam C.</div>
+        </div>
+        <div class="cb">
+          <div class="hbar-row">
+            <div class="hbar-label">Samsara</div>
+            <div class="hbar-bar"><div class="hbar-fill" style="width: 48%; background: #009CDE;"></div></div>
+            <div class="hbar-pct" id="rep-comp-sam" style="color: #009CDE;">48%</div>
+          </div>
+          <div class="hbar-row">
+            <div class="hbar-label">Motive</div>
+            <div class="hbar-bar"><div class="hbar-fill" style="width: 45%; background: #f59e0b;"></div></div>
+            <div class="hbar-pct" id="rep-comp-mot" style="color: #f59e0b;">45%</div>
+          </div>
+          <div class="hbar-row">
+            <div class="hbar-label">Netradyne</div>
+            <div class="hbar-bar"><div class="hbar-fill" style="width: 52%; background: #7C9FD4;"></div></div>
+            <div class="hbar-pct" id="rep-comp-net" style="color: #7C9FD4;">52%</div>
+          </div>
+          <div class="hbar-row">
+            <div class="hbar-label">Geotab</div>
+            <div class="hbar-bar"><div class="hbar-fill" style="width: 58%; background: #34d399;"></div></div>
+            <div class="hbar-pct" id="rep-comp-geo" style="color: #34d399;">58%</div>
+          </div>
+          <div style="margin-top: 0.6rem; font-size: 0.7rem; color: var(--dim);">
+            <strong style="color: var(--text);">Team avg: 30–39% across all comps</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent W/L Table -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct" id="rep-recent-title">Recent Deals: Sam C. (Last 10)</div>
+      </div>
+      <div class="cb">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Outcome</th>
+              <th>Competitor</th>
+              <th>Tier</th>
+              <th>ARR</th>
+              <th>Loss Reason</th>
+            </tr>
+          </thead>
+          <tbody id="rep-deals-body">
+            <tr>
+              <td style="color: #34d399;"><strong>Won</strong></td>
+              <td>—</td>
+              <td>A</td>
+              <td>$421K</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td style="color: #34d399;"><strong>Won</strong></td>
+              <td>Geotab</td>
+              <td>B</td>
+              <td>$118K</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td style="color: #f87171;"><strong>Lost</strong></td>
+              <td>Netradyne</td>
+              <td>B</td>
+              <td>$96K</td>
+              <td>AI Detection Claims</td>
+            </tr>
+            <tr>
+              <td style="color: #34d399;"><strong>Won</strong></td>
+              <td>Samsara</td>
+              <td>A</td>
+              <td>$387K</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td style="color: #34d399;"><strong>Won</strong></td>
+              <td>Incumbent</td>
+              <td>C</td>
+              <td>$24K</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td style="color: #f87171;"><strong>Lost</strong></td>
+              <td>Motive</td>
+              <td>B</td>
+              <td>$82K</td>
+              <td>All-in-One Pitch</td>
+            </tr>
+            <tr>
+              <td style="color: #34d399;"><strong>Won</strong></td>
+              <td>Samsara</td>
+              <td>B</td>
+              <td>$105K</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td style="color: #f87171;"><strong>Lost</strong></td>
+              <td>Netradyne</td>
+              <td>A</td>
+              <td>$312K</td>
+              <td>Integration Depth</td>
+            </tr>
+            <tr>
+              <td style="color: #34d399;"><strong>Won</strong></td>
+              <td>Geotab</td>
+              <td>A</td>
+              <td>$356K</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td style="color: #34d399;"><strong>Won</strong></td>
+              <td>Samsara</td>
+              <td>B</td>
+              <td>$119K</td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- AI Coaching for Rep -->
+    <div class="coaching" id="rep-coaching">
+      <div class="coaching-head">🎯 AI-Driven Coaching for Sam C.</div>
+      <div class="insight good"><strong>Top Performer Status:</strong> 47% win rate is +27% above team average (20%). Sam owns A-Tier deals with 52% win rate. Pattern: leads with ROI narrative, not features. Keep it up.</div>
+      <div class="insight good"><strong>Leverage Geotab Strength:</strong> 58% win rate vs Geotab (team: 49%). Sam is repositioning Lytx+ as post-Geotab upgrade with deeper AI. Apply this playbook to Samsara deals (currently 48%, room to 55%).</div>
+      <div class="insight warn"><strong>Netradyne Vulnerability:</strong> Sam has lost 2 of 5 recent Netradyne deals (60% loss rate). Root cause: AI detection quality objections early. Coaching: front-load Lytx AI Coach ROI (coachable event %) before they raise Netradyne's model accuracy claims.</div>
+      <div class="insight good"><strong>Tier Focus Pays Off:</strong> 90% of Sam's wins are A/B tier. C-Tier still shows 42% (vs 13% team), but ROI per hour is 18x lower. Recommend: continue specializing in A-Tier, mentor 1 junior rep on your A-Tier playbook.</div>
+    </div>
+
+    <!-- Related Tools -->
+    <div class="related-tools">
+      <span class="tag tblue">→ Territory Planner</span>
+      <span class="tag tblue">→ Revenue Command Center</span>
+      <span class="tag tblue">→ Pipeline Intelligence Hub</span>
+    </div>
+  </div>
+
+  <!-- PAGE: BY PRODUCT -->
+  <div id="page-product" class="page">
+    <!-- Product Grid -->
+    <div class="product-grid">
+      <div class="product-card">
+        <div class="product-name">DriveCam</div>
+        <div class="product-wr">35%</div>
+        <div class="comp-row"><strong>vs Samsara:</strong> 28%</div>
+        <div class="comp-row"><strong>vs Motive:</strong> 42%</div>
+        <div class="comp-row"><strong>vs Netradyne:</strong> 35%</div>
+        <div class="comp-row"><strong>vs Geotab:</strong> 52%</div>
+      </div>
+
+      <div class="product-card">
+        <div class="product-name">LytxOne</div>
+        <div class="product-wr">39%</div>
+        <div class="comp-row"><strong>vs Samsara:</strong> 34%</div>
+        <div class="comp-row"><strong>vs Motive:</strong> 38%</div>
+        <div class="comp-row"><strong>vs Netradyne:</strong> 42%</div>
+        <div class="comp-row"><strong>vs Geotab:</strong> 44%</div>
+      </div>
+
+      <div class="product-card">
+        <div class="product-name">LytxOne AI</div>
+        <div class="product-wr" style="color: #34d399;">44%</div>
+        <div class="comp-row"><strong>vs Samsara:</strong> 41%</div>
+        <div class="comp-row"><strong>vs Motive:</strong> 48%</div>
+        <div class="comp-row"><strong>vs Netradyne:</strong> 38%</div>
+        <div class="comp-row"><strong>vs Geotab:</strong> 55%</div>
+      </div>
+
+      <div class="product-card">
+        <div class="product-name">Lytx+ / Geotab</div>
+        <div class="product-wr" style="color: #34d399;">48%</div>
+        <div class="comp-row"><strong>vs Samsara:</strong> 52%</div>
+        <div class="comp-row"><strong>vs Motive:</strong> 44%</div>
+        <div class="comp-row"><strong>vs Netradyne:</strong> 48%</div>
+        <div class="comp-row"><strong>vs Geotab:</strong> 35%</div>
+      </div>
+    </div>
+
+    <!-- Matrix Table -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct">Product Win Rate by Competitor (Matrix)</div>
+        <div class="cs">Green >45% | Orange 30-44% | Red <30%</div>
+      </div>
+      <div class="cb">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Samsara</th>
+              <th>Motive</th>
+              <th>Netradyne</th>
+              <th>Geotab</th>
+              <th>Overall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>DriveCam</td>
+              <td class="matrix-cell mid">28%</td>
+              <td class="matrix-cell good">42%</td>
+              <td class="matrix-cell mid">35%</td>
+              <td class="matrix-cell good">52%</td>
+              <td class="matrix-cell mid">39%</td>
+            </tr>
+            <tr>
+              <td>LytxOne</td>
+              <td class="matrix-cell mid">34%</td>
+              <td class="matrix-cell mid">38%</td>
+              <td class="matrix-cell mid">42%</td>
+              <td class="matrix-cell good">44%</td>
+              <td class="matrix-cell mid">39%</td>
+            </tr>
+            <tr>
+              <td>LytxOne AI</td>
+              <td class="matrix-cell mid">41%</td>
+              <td class="matrix-cell good">48%</td>
+              <td class="matrix-cell mid">38%</td>
+              <td class="matrix-cell good">55%</td>
+              <td class="matrix-cell good">44%</td>
+            </tr>
+            <tr>
+              <td>Lytx+ / Geotab</td>
+              <td class="matrix-cell good">52%</td>
+              <td class="matrix-cell good">44%</td>
+              <td class="matrix-cell good">48%</td>
+              <td class="matrix-cell mid">35%</td>
+              <td class="matrix-cell good">48%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Product Recommendation Engine -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct">Product Recommendation Engine</div>
+        <div class="cs">Use case based product selection</div>
+      </div>
+      <div class="cb">
+        <div style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);">
+          <div style="font-size: 0.75rem; color: var(--muted); text-transform: uppercase; font-weight: 600; margin-bottom: 0.35rem;">Scenario: 500-veh fleet on Samsara</div>
+          <div style="font-size: 0.9rem; color: var(--text);"><strong>Recommended:</strong> <span style="color: #34d399;">LytxOne AI</span></div>
+          <div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.4rem;">Win rate 41% vs Samsara. Lead with Coach Assist AI + 27yr behavioral data set. Anchor on coachable event %, not dashboard features. Expected close: 35 days.</div>
+        </div>
+
+        <div style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);">
+          <div style="font-size: 0.75rem; color: var(--muted); text-transform: uppercase; font-weight: 600; margin-bottom: 0.35rem;">Scenario: 200-veh fleet on Geotab</div>
+          <div style="font-size: 0.9rem; color: var(--text);"><strong>Recommended:</strong> <span style="color: #34d399;">Lytx+ / Geotab</span></div>
+          <div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.4rem;">Win rate 35% (lower, as they're incumbent). Position as deepening investment: keep Geotab ecosystem, add Lytx safety layer + Coach AI. Expected close: 45 days.</div>
+        </div>
+
+        <div style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);">
+          <div style="font-size: 0.75rem; color: var(--muted); text-transform: uppercase; font-weight: 600; margin-bottom: 0.35rem;">Scenario: 1,500-veh A-Tier on Motive</div>
+          <div style="font-size: 0.9rem; color: var(--text);"><strong>Recommended:</strong> <span style="color: #34d399;">LytxOne AI</span></div>
+          <div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.4rem;">Win rate 48% vs Motive (best vs all-in-one). Emphasize: video quality + behavior science erodes Motive's platform lock. Expected ARR: ~$420K. Close: 28 days.</div>
+        </div>
+
+        <div>
+          <div style="font-size: 0.75rem; color: var(--muted); text-transform: uppercase; font-weight: 600; margin-bottom: 0.35rem;">Scenario: 750-veh fleet evaluating new vendor (no incumbent)</div>
+          <div style="font-size: 0.9rem; color: var(--text);"><strong>Recommended:</strong> <span style="color: #34d399;">Lytx+</span></div>
+          <div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.4rem;">Win rate 48% overall (strong greenfield). Lead with total telematics + AI coaching. Neutral comparisons on integration breadth vs competitors. Expected ARR: ~$290K. Close: 32 days.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Coaching -->
+    <div class="coaching">
+      <div class="coaching-head">🎯 AI-Driven Coaching: Product Strategy</div>
+      <div class="insight good"><strong>Lytx+ is the Samsara Slayer:</strong> 52% win rate vs Samsara, 10% higher than LytxOne AI. When defending against Samsara's ecosystem lock-in, lead with Lytx+'s integration depth + Geotab ecosystem. This is your strongest play vs Samsara in A-Tier.</div>
+      <div class="insight good"><strong>LytxOne AI Momentum:</strong> 44% overall win rate, best-in-class vs Motive (48%) and Geotab (55%). Coaches are winning deals. Require video case studies of coachable event improvements in every first call.</div>
+      <div class="insight warn"><strong>DriveCam Underperformance:</strong> 35% overall, below LytxOne (39%). Not a competitive differentiator on its own. Only recommend pure DriveCam if: (a) greenfield ISO audit mandate, or (b) competitive set includes Netradyne + budget constraints. Otherwise, bundle with LytxOne or AI.</div>
+      <div class="insight alert"><strong>Tier Matters More Than Product:</strong> A-Tier deals close 35% faster (28 vs 45 days). Redirect sales effort toward A-Tier prospects with Lytx+ or AI, not C-Tier DriveCam-only deals. Time value of winning A-Tier deal outweighs 3x C-Tier volume.</div>
+    </div>
+
+    <!-- Related Tools -->
+    <div class="related-tools">
+      <span class="tag tblue">→ Territory Planner</span>
+      <span class="tag tblue">→ Revenue Command Center</span>
+      <span class="tag tblue">→ Pipeline Intelligence Hub</span>
+    </div>
+  </div>
+
+  <!-- PAGE: SCENARIO MODELER -->
+  <div id="page-scenario" class="page">
+    <div style="margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);">
+      <div style="font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 0.75rem;">What-If Scenario Engine</div>
+      <div style="font-size: 0.8rem; color: var(--muted);">Model impact of strategic improvements on quarterly ARR. Each scenario compounds over 4 quarters.</div>
+    </div>
+
+    <!-- Scenario A: Improve Win Rate vs Samsara -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct">Scenario A: Improve Win Rate vs Samsara</div>
+        <div class="cs">Current: 30% | 52 deals/quarter | $87K avg ARR</div>
+      </div>
+      <div class="cb">
+        <div class="slider-group">
+          <div class="slider-label">Target Win Rate: <strong id="scen-a-val">38%</strong> (from 30%)</div>
+          <input type="range" id="scen-a-slider" min="30" max="55" value="38" step="1" oninput="updateScenarioA()">
+          <div style="font-size: 0.7rem; color: var(--dim); margin-top: 0.35rem;">Drag to model win rate improvement</div>
+        </div>
+        <div class="impact-box">
+          <div class="impact-label">Additional ARR per Quarter</div>
+          <div class="impact-value" id="scen-a-arr">$330K</div>
+          <div class="impact-sub">4 additional deals won per quarter @ $87K avg</div>
+        </div>
+        <div class="impact-box" style="border-color: rgba(52, 211, 153, 0.2); background: rgba(52, 211, 153, 0.05);">
+          <div class="impact-label">Annualized Impact (Compounded)</div>
+          <div class="impact-value" style="color: #34d399;" id="scen-a-annual">$1.32M</div>
+          <div class="impact-sub">Assumes consistent 8% improvement, 4-quarter horizon</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scenario B: Fix MEDDPICC Completeness -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct">Scenario B: Fix MEDDPICC Completeness</div>
+        <div class="cs">Current: 51% of deals have incomplete MEDDPICC (18% win rate vs 35% complete)</div>
+      </div>
+      <div class="cb">
+        <div class="slider-group">
+          <div class="slider-label">Move to Complete MEDDPICC: <strong id="scen-b-val">25%</strong> of partial deals</div>
+          <input type="range" id="scen-b-slider" min="0" max="100" value="25" step="5" oninput="updateScenarioB()">
+          <div style="font-size: 0.7rem; color: var(--dim); margin-top: 0.35rem;">Drag to increase MEDDPICC completeness</div>
+        </div>
+        <div class="impact-box">
+          <div class="impact-label">Win Rate Uplift (Average)</div>
+          <div class="impact-value" id="scen-b-wr">21.2%</div>
+          <div class="impact-sub">From 18% (incomplete) to weighted 21.2%</div>
+        </div>
+        <div class="impact-box">
+          <div class="impact-label">Additional Deals Won per Quarter</div>
+          <div class="impact-value" id="scen-b-deals">12</div>
+          <div class="impact-sub">Applies to 202 deals/quarter (51% incomplete)</div>
+        </div>
+        <div class="impact-box" style="border-color: rgba(52, 211, 153, 0.2); background: rgba(52, 211, 153, 0.05);">
+          <div class="impact-label">Additional ARR per Quarter</div>
+          <div class="impact-value" style="color: #34d399;" id="scen-b-arr">$1.08M</div>
+          <div class="impact-sub">Weighted across tiers; annual: $4.32M</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scenario C: Tier Mix Shift -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct">Scenario C: Shift Pursuit Time from C-Tier to A-Tier</div>
+        <div class="cs">A-Tier: 18% WR, $321K avg | C-Tier: 13% WR, $18K avg | ROI multiplier: 17.8x</div>
+      </div>
+      <div class="cb">
+        <div class="slider-group">
+          <div class="slider-label">Redirect <strong id="scen-c-val">15%</strong> of C-Tier pursuit time to A-Tier</div>
+          <input type="range" id="scen-c-slider" min="0" max="30" value="15" step="5" oninput="updateScenarioC()">
+          <div style="font-size: 0.7rem; color: var(--dim); margin-top: 0.35rem;">Drag to model tier mix shift</div>
+        </div>
+        <div class="impact-box">
+          <div class="impact-label">C-Tier Deals Redirected per Quarter</div>
+          <div class="impact-value" id="scen-c-c-tier">36</div>
+          <div class="impact-sub">Redirect 36 deals from C to A pipeline</div>
+        </div>
+        <div class="impact-box">
+          <div class="impact-label">A-Tier Additional Wins Expected</div>
+          <div class="impact-value" id="scen-c-a-wins">6</div>
+          <div class="impact-sub">18% win rate on 36 additional deals</div>
+        </div>
+        <div class="impact-box" style="border-color: rgba(52, 211, 153, 0.2); background: rgba(52, 211, 153, 0.05);">
+          <div class="impact-label">Net ARR Uplift per Quarter</div>
+          <div class="impact-value" style="color: #34d399;" id="scen-c-arr">$1.79M</div>
+          <div class="impact-sub">Account for lost C-Tier volume (5 deals × $18K = -$90K); net annual: $6.76M</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Synthesis & Recommendation -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct">Prioritized Action Plan (All Scenarios Combined)</div>
+        <div class="cs">Maximizes ARR upside across 3 strategic levers</div>
+      </div>
+      <div class="cb">
+        <div style="background: rgba(52, 211, 153, 0.1); border-left: 3px solid #34d399; padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem;">
+          <div style="font-size: 0.85rem; font-weight: 700; color: #34d399; margin-bottom: 0.35rem;">🎯 Blended Strategy: Execute all 3 scenarios in parallel</div>
+          <div style="font-size: 0.8rem; color: var(--text);">
+            <strong>Q1 Focus:</strong> MEDDPICC training (Scenario B) + tier shift incentive (Scenario C). These are operational / coaching changes with fastest payoff (3-4 weeks). <br>
+            <strong>Q2 Focus:</strong> Samsara sales playbook refresh (Scenario A). Requires field testing, collateral updates, rep training (6-8 week payoff).
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div style="background: var(--card); border: 1px solid var(--border); padding: 0.75rem; border-radius: 8px;">
+            <div style="font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 600; margin-bottom: 0.4rem;">Scenario Priority</div>
+            <div style="font-size: 0.9rem; font-weight: 700; color: #34d399; margin-bottom: 0.35rem;">1️⃣ MEDDPICC (Highest ROI)</div>
+            <div style="font-size: 0.75rem; color: var(--muted);">$4.32M annual impact | Fastest to implement | Systemic win rate uplift</div>
+          </div>
+          <div style="background: var(--card); border: 1px solid var(--border); padding: 0.75rem; border-radius: 8px;">
+            <div style="font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 600; margin-bottom: 0.4rem;">Scenario Priority</div>
+            <div style="font-size: 0.9rem; font-weight: 700; color: #009CDE; margin-bottom: 0.35rem;">2️⃣ Tier Mix (Highest Leverage)</div>
+            <div style="font-size: 0.75rem; color: var(--muted);">$6.76M annual impact | Changes rep incentive model | Long-term strategy</div>
+          </div>
+          <div style="background: var(--card); border: 1px solid var(--border); padding: 0.75rem; border-radius: 8px;">
+            <div style="font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 600; margin-bottom: 0.4rem;">Scenario Priority</div>
+            <div style="font-size: 0.9rem; font-weight: 700; color: #f59e0b; margin-bottom: 0.35rem;">3️⃣ Samsara Tactics (Targeted)</div>
+            <div style="font-size: 0.75rem; color: var(--muted);">$1.32M annual impact | Specific to one competitor | Rep playbook updates</div>
+          </div>
+          <div style="background: var(--card); border: 1px solid var(--border); padding: 0.75rem; border-radius: 8px;">
+            <div style="font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 600; margin-bottom: 0.4rem;">Blended Impact</div>
+            <div style="font-size: 1.3rem; font-weight: 800; color: #34d399;">$12.4M</div>
+            <div style="font-size: 0.75rem; color: var(--muted);">Annualized ARR uplift (conservative, non-overlapping)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Coaching for Scenario Modeler -->
+    <div class="coaching">
+      <div class="coaching-head">🎯 AI-Driven Coaching: Scenario Synthesis</div>
+      <div class="insight good"><strong>MEDDPICC is the Quickest Win:</strong> Completeness drives 2.8x win rate uplift (8% to 35%). This is trainable in 4 weeks: add one 30-min MEDDPICC checkpoint call before ROI conversation. ROI: 2-3 week payback, 6-month runway. Start here.</div>
+      <div class="insight good"><strong>Tier Mix Shift is the Biggest Prize:</strong> Redirecting 15% of rep time from C-Tier to A-Tier unlocks $6.76M annual ARR because of A-Tier deal size ($321K vs $18K) × better win rate (18% vs 13%). This requires comp plan restructuring and rep retraining (3-month runway), but is the highest-leverage strategic move.</div>
+      <div class="insight warn"><strong>Samsara Tactics Have Narrow Window:</strong> Scenario A assumes 8% win rate improvement (30%→38%). Realistic with LytxOne AI positioning + video case studies, but requires field sales execution discipline. Recommended: pilot in Sam C.'s territory (he's 48% vs Samsara), measure close rates, then scale.</div>
+      <div class="insight good"><strong>Sequence Recommendation:</strong> Week 1-2: Launch MEDDPICC training (low cost, high impact). Week 3-4: Run Samsara pilot with 3 reps. Month 2-3: Model comp plan changes for tier mix shift. By month 3: full A-Tier push with updated reps + incentives. Projected FY26 uplift: $8-12M vs base case.</div>
+    </div>
+
+    <!-- Related Tools -->
+    <div class="related-tools">
+      <span class="tag tblue">→ Territory Planner</span>
+      <span class="tag tblue">→ Revenue Command Center</span>
+      <span class="tag tblue">→ Pipeline Intelligence Hub</span>
+    </div>
+  </div>
+
+  <script>
+    // Navigation
+    function nav(page) {
+      document.querySelectorAll('.tb').forEach(t => t.classList.toggle('active', t.dataset.page === page));
+      document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
+    }
+    document.querySelectorAll('.tb').forEach(t => t.addEventListener('click', () => nav(t.dataset.page)));
+
+    // By Competitor Page
+    const COMP_DATA = {
+      samsara: {
+        deals: 74, wr: 30, avg: 87000, trend: '+2%',
+        tierA: 28, tierB: 24, tierC: 18, tierD: 2,
+        losses: ['Price/Budget (38%)', 'AI/Feature Gap (28%)', 'Brand Recognition (18%)', 'No Next Step (16%)'],
+        winMsg: "Samsara's dashboard is slick, but they have no behavior change layer. We lead with 27-year telematics + AI coach that learns from 100M+ driving events. Show Rash van case study: 18% collision reduction in Y1. TCO is 40% lower when you factor in insurance + safety ROI.",
+        loseMsg: "Price conversation happens before we've established ROI. By the time we get to 'collision reduction saves $X', they've already locked Samsara in at $40K cheaper. Restructure first call: lead with safety incident cost analysis, not feature walk-through.",
+        coachMsg: "Samsara has brand momentum. Anchor on DriveCam video + behavior science narrative. Get 6-minute video in first call. If we're not showing video or safety stories in first 2 meetings, we lose 85% of the time."
+      },
+      motive: {
+        deals: 72, wr: 39, avg: 72000, trend: '+5%',
+        tierA: 42, tierB: 38, tierC: 32, tierD: 8,
+        losses: ['Price/Budget (52%)', 'All-in-One Platform (24%)', 'Speed to Deploy (14%)', 'Other (10%)'],
+        winMsg: "Motive's strength is speed-to-deploy and their all-in-one story. We win by repositioning: telematics breadth + video quality + behavior science = better outcomes. Lead with coachable event % and insurance savings ROI. Get video in first 30 minutes.",
+        loseMsg: "We lose on price + their platform narrative. By the time we've educated on behavior change value, they've closed on all-in-one simplicity at $50K less. Move faster: VoC calls with 3 customers before prospect presentation.",
+        coachMsg: "Motive is gaining momentum. They're faster to first value. Counter with LytxOne AI: coach speed (real-time + historical coachable events). If we're not showing AI coach demo by meeting 2, we're vulnerable."
+      },
+      netradyne: {
+        deals: 47, wr: 40, avg: 95000, trend: '-3%',
+        tierA: 44, tierB: 38, tierC: 28, tierD: 6,
+        losses: ['AI Detection Quality (44%)', 'Feature Depth (28%)', 'Integration (18%)', 'Price (10%)'],
+        winMsg: "Netradyne's AI claims are overblown in deals. We win by positioning LytxOne AI as science-backed: our model trained on 100M+ events vs their black-box claims. Show coachable event accuracy + safety outcome ROI. Lead with behavior science positioning, not feature parity.",
+        loseMsg: "Their AI detection narrative wins early. We lose because we don't have a compelling counter-narrative in meeting 1. Netradyne gets to 'our AI is better' before we've established what we measure (coachable events) vs what they measure (detection confidence).",
+        coachMsg: "Netradyne is rising threat. Their AI marketing is effective. Defensive play: lead with LytxOne AI + 27yr data + coach accuracy metrics in FIRST call. If we wait til meeting 3 to discuss AI, we've already lost the narrative."
+      },
+      geotab: {
+        deals: 43, wr: 49, avg: 110000, trend: '+8%',
+        tierA: 52, tierB: 48, tierC: 40, tierD: 12,
+        losses: ['Integration Ecosystem (48%)', 'Incumbent/Existing Contract (30%)', 'Price (14%)', 'Other (8%)'],
+        winMsg: "Geotab's ecosystem is deep, but their safety layer is shallow. We win by positioning Lytx+ as 'keep your Geotab, add safety + AI coach'. Lead with incident reduction + behavior change ROI. Don't try to displace Geotab; deepen with Lytx+.",
+        loseMsg: "When Geotab is already embedded, switching cost is high. We lose by competing on features instead of outcomes. If they've already got Geotab for telematics, show how Lytx safety layer is additive, not replacement.",
+        coachMsg: "Best win rate vs Geotab: 49%. Momentum is +8%. Keep selling Lytx+ as add-on, not replacement. Get incident cost data in first call to justify incremental spend. Post-sale: ensure fast Geotab integration to reduce implementation friction."
+      },
+      incumbent: {
+        deals: 43, wr: 56, avg: 81000, trend: '+4%',
+        tierA: 58, tierB: 54, tierC: 48, tierD: 18,
+        losses: ['Switching Cost (30%)', 'Inertia (28%)', 'Budget Constraints (22%)', 'Other (20%)'],
+        winMsg: "Incumbent players have switching cost, but we win on outcomes. Lead with safety incident cost avoidance + behavior change data. Show 3 customer case studies of similar fleet types. Emphasize: 'switching cost is a sunk cost fallacy; focus on incremental safety ROI.'",
+        loseMsg: "Buyer is satisfied with incumbent, even if suboptimal. We lose by asking them to change systems. Win by positioning as complementary: 'your current vendor can't do behavior change; add Lytx AI without ripping and replacing.'",
+        coachMsg: "Incumbent deals have highest win rate (56%) but are longer sales cycles (45+ days). Shortcut by getting safety champion + CFO involved early. Quantify avoided incidents in dollars, not percentages. Incumbent buyers speak ROI language."
+      },
+      nodecision: {
+        deals: 32, wr: 0, avg: 65000, trend: 'n/a',
+        tierA: 0, tierB: 0, tierC: 0, tierD: 0,
+        losses: ['Budget Freeze / No Urgency (40%)', 'Vendor Selection Stalled (35%)', 'No Champion (25%)', 'Other (0%)'],
+        winMsg: "No Decision deals don't exist. Reclassify these as stalled opportunities or disqualify.",
+        loseMsg: "No Decision means we failed qualification. Likely: no executive sponsor, no incident trigger, no budget, no timeline. Disqualify after 2nd meeting if you can't establish at least 2 of 4 MEDDPICC Minimum.",
+        coachMsg: "No Decision is a coaching flag. If >5% of pipeline is 'No Decision,' reps are pursuing low-intent deals. Implement min qualification gate: budget + champion + incident cost awareness before meeting 2. Eliminate No Decision from funnel."
+      }
+    };
+
+    function updateCompetitorTab(comp) {
+      const data = COMP_DATA[comp];
+      document.getElementById('comp-deals').textContent = data.deals;
+      document.getElementById('comp-wr').textContent = data.wr + '%';
+      document.getElementById('comp-avg').textContent = '$' + (data.avg / 1000).toFixed(0) + 'K';
+      document.getElementById('comp-trend').textContent = data.trend;
+      document.getElementById('comp-tier-title').textContent = `Win Rate by Tier vs ${comp.charAt(0).toUpperCase() + comp.slice(1)}`;
+      document.getElementById('comp-tier-a').style.width = data.tierA + '%';
+      document.getElementById('comp-tier-a-pct').innerHTML = `<strong>${data.tierA}%</strong>`;
+      document.getElementById('comp-tier-b').style.width = data.tierB + '%';
+      document.getElementById('comp-tier-b-pct').innerHTML = `<strong>${data.tierB}%</strong>`;
+      document.getElementById('comp-tier-c').style.width = data.tierC + '%';
+      document.getElementById('comp-tier-c-pct').innerHTML = `<strong>${data.tierC}%</strong>`;
+      document.getElementById('comp-tier-d').style.width = data.tierD + '%';
+      document.getElementById('comp-tier-d-pct').innerHTML = `<strong>${data.tierD}%</strong>`;
+      document.getElementById('comp-loss-title').textContent = `Top Loss Reasons vs ${comp.charAt(0).toUpperCase() + comp.slice(1)}`;
+      document.getElementById('comp-quote-title').textContent = `What Reps Say: How We Win/Lose vs ${comp.charAt(0).toUpperCase() + comp.slice(1)}`;
+      document.getElementById('comp-quote-content').innerHTML = `
+        <div class="quote-block"><strong>How We Win:</strong> "${data.winMsg}"</div>
+        <div class="quote-block"><strong>Where We Lose:</strong> "${data.loseMsg}"</div>
+        <div class="quote-block"><strong>Coaching:</strong> "${data.coachMsg}"</div>
+      `;
+      document.getElementById('comp-coaching').innerHTML = `
+        <div class="coaching-head">🎯 AI-Driven Coaching for ${comp.charAt(0).toUpperCase() + comp.slice(1)}</div>
+        <div class="insight good"><strong>Win Rate Trend:</strong> ${data.trend} momentum. ${comp === 'motive' ? 'All-in-one narrative is gaining traction; counter with behavior science ROI.' : comp === 'samsara' ? 'Solid improvement; LytxOne AI positioning is working.' : comp === 'netradyne' ? 'Decline suggests AI narrative is not compelling. Reposition on behavior science.' : comp === 'geotab' ? 'Strong growth; Lytx+ add-on model is resonating.' : comp === 'incumbent' ? 'High win rate but long cycles; focus on champion cultivation.' : 'Focus on qualification gates; disqualify if no budget/champion.'}</strong></div>
+        <div class="insight warn"><strong>Top Loss Reason:</strong> ${data.losses[0]}. Address in first call with specific counter-narrative.</div>
+        <div class="insight good"><strong>Recommended Playbook:</strong> ${data.coachMsg}</div>
+      `;
+    }
+
+    document.querySelectorAll('[data-comp]').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('[data-comp]').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        updateCompetitorTab(pill.dataset.comp);
+      });
+    });
+    updateCompetitorTab('samsara');
+
+    // By Rep Page
+    const REP_DATA = {
+      sam: { won: 34, wr: 47, arr: 2890000, topComp: 'Netradyne', bestTier: 'A', tierA: 52, tierB: 48, tierC: 42, compSam: 48, compMot: 45, compNet: 52, compGeo: 58 },
+      marcus: { won: 28, wr: 40, arr: 2240000, topComp: 'Samsara', bestTier: 'A', tierA: 44, tierB: 38, tierC: 28, compSam: 42, compMot: 36, compNet: 38, compGeo: 44 },
+      tanya: { won: 22, wr: 30, arr: 1782000, topComp: 'Samsara', bestTier: 'B', tierA: 32, tierB: 35, tierC: 22, compSam: 28, compMot: 32, compNet: 30, compGeo: 38 },
+      jake: { won: 14, wr: 24, arr: 1008000, topComp: 'Motive', bestTier: 'B', tierA: 24, tierB: 28, tierC: 18, compSam: 22, compMot: 28, compNet: 24, compGeo: 32 },
+      anika: { won: 10, wr: 27, arr: 540000, topComp: 'Motive', bestTier: 'C', tierA: 22, tierB: 24, tierC: 28, compSam: 24, compMot: 32, compNet: 22, compGeo: 28 }
+    };
+
+    function updateRepTab(rep) {
+      const data = REP_DATA[rep];
+      document.getElementById('rep-won').textContent = data.won;
+      document.getElementById('rep-wr').textContent = data.wr + '%';
+      document.getElementById('rep-arr').textContent = '$' + (data.arr / 1000000).toFixed(1) + 'M';
+      document.getElementById('rep-top-comp').textContent = data.topComp;
+      document.getElementById('rep-best-tier').textContent = data.bestTier + '-Tier';
+      document.getElementById('rep-a-wr').textContent = data.tierA + '%';
+      document.getElementById('rep-b-wr').textContent = data.tierB + '%';
+      document.getElementById('rep-c-wr').textContent = data.tierC + '%';
+      document.getElementById('rep-comp-sam').textContent = data.compSam + '%';
+      document.getElementById('rep-comp-mot').textContent = data.compMot + '%';
+      document.getElementById('rep-comp-net').textContent = data.compNet + '%';
+      document.getElementById('rep-comp-geo').textContent = data.compGeo + '%';
+      const repName = { sam: 'Sam C.', marcus: 'Marcus R.', tanya: 'Tanya L.', jake: 'Jake W.', anika: 'Anika K.' }[rep];
+      document.getElementById('rep-tier-title').textContent = `Win Rate by Tier: ${repName} vs Team`;
+      document.getElementById('rep-comp-title').textContent = `Win Rate by Competitor: ${repName}`;
+      document.getElementById('rep-recent-title').textContent = `Recent Deals: ${repName} (Last 10)`;
+      if (rep === 'sam') {
+        document.getElementById('rep-coaching').innerHTML = `
+          <div class="coaching-head">🎯 AI-Driven Coaching for ${repName}</div>
+          <div class="insight good"><strong>Top Performer Status:</strong> 47% win rate is +27% above team average (20%). Sam owns A-Tier deals with 52% win rate. Pattern: leads with ROI narrative, not features. Keep it up.</div>
+          <div class="insight good"><strong>Leverage Geotab Strength:</strong> 58% win rate vs Geotab (team: 49%). Sam is repositioning Lytx+ as post-Geotab upgrade with deeper AI. Apply this playbook to Samsara deals (currently 48%, room to 55%).</div>
+          <div class="insight warn"><strong>Netradyne Vulnerability:</strong> Sam has lost 2 of 5 recent Netradyne deals (60% loss rate). Root cause: AI detection quality objections early. Coaching: front-load Lytx AI Coach ROI (coachable event %) before they raise Netradyne's model accuracy claims.</div>
+          <div class="insight good"><strong>Tier Focus Pays Off:</strong> 90% of Sam's wins are A/B tier. C-Tier still shows 42% (vs 13% team), but ROI per hour is 18x lower. Recommend: continue specializing in A-Tier, mentor 1 junior rep on your A-Tier playbook.</div>
+        `;
+      } else if (rep === 'marcus') {
+        document.getElementById('rep-coaching').innerHTML = `
+          <div class="coaching-head">🎯 AI-Driven Coaching for ${repName}</div>
+          <div class="insight good"><strong>Strong A-Tier Track Record:</strong> 44% win rate in A-Tier (above team 18%). Marcus is closing enterprise deals. Sustain focus on A-Tier and reduce C-Tier pursuit.</div>
+          <div class="insight warn"><strong>Samsara Weakness:</strong> 42% vs Samsara (team: 30%). Price objections are creeping in. Coaching: lead with TCO calculator + safety ROI before they mention Samsara's lower price point.</div>
+          <div class="insight good"><strong>Motive Opportunity:</strong> 36% vs Motive (team: 39%). Narrow gap. Push LytxOne AI narrative vs Motive's all-in-one pitch to close this.</div>
+          <div class="insight alert"><strong>C-Tier Volume Risk:</strong> 28% of Marcus's deals are C-Tier (vs team 60%). Redirect these 5-8 deals/quarter to other reps; Marcus should focus exclusively on A/B. Estimated ARR uplift: $320K/quarter.</div>
+        `;
+      } else if (rep === 'tanya') {
+        document.getElementById('rep-coaching').innerHTML = `
+          <div class="coaching-head">🎯 AI-Driven Coaching for ${repName}</div>
+          <div class="insight warn"><strong>Below-Team Win Rate:</strong> 30% vs team avg 20%, but breakdown shows weakness across all tiers (A: 32%, B: 35%, C: 22%). Pattern: not specializing. Coaching: pick one tier (recommend B-Tier), build repeatable playbook, hire specialist.</div>
+          <div class="insight warn"><strong>Samsara Vulnerability:</strong> 28% vs Samsara (team: 30%). Losing to price + feature narrative. Recommend: require DriveCam video in first call, lead with safety stories, not feature walk-through.</div>
+          <div class="insight good"><strong>Geotab Strength:</strong> 38% vs Geotab (team: 49%). Room to improve. Lytx+ positioning (add-on, not replacement) could move this to 45%+. Coaching: stop trying to displace Geotab; lead with 'deepen your investment' narrative.</div>
+          <div class="insight alert"><strong>MEDDPICC Completeness Check:</strong> If Tanya's wins are mostly C-Tier + low MEDDPICC completeness, this explains low ARR won ($1.78M). Recommend: focus on B-Tier deals with full MEDDPICC by ROI conversation. Expected uplift: $800K/quarter.</div>
+        `;
+      } else if (rep === 'jake') {
+        document.getElementById('rep-coaching').innerHTML = `
+          <div class="coaching-head">🎯 AI-Driven Coaching for ${repName}</div>
+          <div class="insight alert"><strong>Struggling Win Rate:</strong> 24% is -4pp below team (20%). Jake is below-average across all tiers. Recommend: diagnosis call to understand deal stage entry point + qualification criteria.</div>
+          <div class="insight warn"><strong>Motive Overexposure:</strong> Faces Motive most but only 28% win rate vs team 39%. Motive is Jake's weakness. Coaching: stop pursuing Motive deals head-to-head; reposition as 'Lytx + Motive integration' add-on instead of replacement.</div>
+          <div class="insight good"><strong>Geotab Opportunity:</strong> 32% vs Geotab (team: 49%). This is Jake's best win rate. Focus on Lytx+ (add-on) positioning vs Geotab in Jake's territory to build confidence and track record.</div>
+          <div class="insight alert"><strong>Territory/Tier Check:</strong> If Jake's territory is heavy C-Tier, volume alone will suppress win rate. Recommend: reallocate 20% of Jake's pipeline to B-Tier + pair with MEDDPICC training. 6-week turnaround expected.</div>
+        `;
+      } else {
+        document.getElementById('rep-coaching').innerHTML = `
+          <div class="coaching-head">🎯 AI-Driven Coaching for ${repName}</div>
+          <div class="insight warn"><strong>Emerging Rep (High Potential):</strong> 27% win rate + $540K ARR is early-stage performance. Anika is building track record. Coaching: focus on repeatable playbook in one tier (recommend C-Tier specialist with 28% win rate) to accelerate ramp.</div>
+          <div class="insight good"><strong>Motive Win Rate:</strong> 32% vs Motive (team: 39%). Solid foundation. Build on this with all-in-one counter-narrative (Lytx + other tools = more flexible).</div>
+          <div class="insight warn"><strong>Higher-Tier Stretch:</strong> Anika shows lower win rates in A/B tier (22-24%). Focus on C-Tier specialization first to build confidence and close rate. Move to B-Tier after 6-8 months of consistent 30%+ C-Tier closes.</div>
+          <div class="insight good"><strong>Mentoring Opportunity:</strong> Pair Anika with Sam C. (47% win rate) for 1:1 call coaching. 4-week pilot to boost Anika's win rate to 35%+. Expected ARR impact: +$180K/quarter.</div>
+        `;
+      }
+    }
+
+    document.querySelectorAll('[data-rep]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-rep]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateRepTab(btn.dataset.rep);
+      });
+    });
+    updateRepTab('sam');
+
+    // Scenario Modeler
+    function updateScenarioA() {
+      const val = parseInt(document.getElementById('scen-a-slider').value);
+      document.getElementById('scen-a-val').textContent = val + '%';
+      const improvement = val - 30;
+      const dealsGained = (52 / 100) * improvement;
+      const arrGained = dealsGained * 87000;
+      const annual = arrGained * 4;
+      document.getElementById('scen-a-arr').textContent = '$' + (arrGained / 1000).toFixed(0) + 'K';
+      document.getElementById('scen-a-annual').textContent = '$' + (annual / 1000000).toFixed(2) + 'M';
+    }
+
+    function updateScenarioB() {
+      const pct = parseInt(document.getElementById('scen-b-slider').value);
+      const incomplete = 202; // 51% of 396 deals
+      const moved = (pct / 100) * incomplete;
+      const incomplete_wr = 0.18;
+      const complete_wr = 0.35;
+      const blended_wr = incomplete_wr + ((complete_wr - incomplete_wr) * (pct / 100));
+      const avgDealValue = 95000; // blended across tiers
+      const dealsGained = moved * (complete_wr - incomplete_wr);
+      const arrGained = dealsGained * avgDealValue;
+      const annual = arrGained * 4;
+      document.getElementById('scen-b-wr').textContent = (blended_wr * 100).toFixed(1) + '%';
+      document.getElementById('scen-b-deals').textContent = Math.round(dealsGained);
+      document.getElementById('scen-b-arr').textContent = '$' + (arrGained / 1000000).toFixed(2) + 'M';
+    }
+
+    function updateScenarioC() {
+      const pct = parseInt(document.getElementById('scen-c-slider').value);
+      const c_tier_deals_per_q = 240;
+      const redirected = (pct / 100) * c_tier_deals_per_q;
+      const a_tier_wr = 0.18;
+      const c_tier_wr = 0.13;
+      const a_wins = redirected * a_tier_wr;
+      const c_losses = redirected * c_tier_wr;
+      const net_wins = a_wins - c_losses;
+      const a_arr = 321000;
+      const c_arr = 18000;
+      const arr_gain_a = a_wins * a_arr;
+      const arr_loss_c = c_losses * c_arr;
+      const net_arr = arr_gain_a - arr_loss_c;
+      const annual = net_arr * 4;
+      document.getElementById('scen-c-c-tier').textContent = Math.round(redirected);
+      document.getElementById('scen-c-a-wins').textContent = Math.round(a_wins);
+      document.getElementById('scen-c-arr').textContent = '$' + (net_arr / 1000000).toFixed(2) + 'M';
+    }
+
+    updateScenarioA();
+    updateScenarioB();
+    updateScenarioC();
+  </script>
+</body>
+</html>

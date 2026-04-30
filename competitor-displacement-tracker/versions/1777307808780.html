@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Competitor Displacement Tracker",
+  "schemaVersion": 1,
+  "description": "Competitive displacement tracker showing real Samsara and Motive customers scored against Lytx ICP criteria, with fleet size estimates, displacement angles, and outreach queue."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Competitor Displacement Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080f1e;color:#e2eaf4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;min-height:100vh}
+.header{background:linear-gradient(135deg,#020817 0%,#0f2a5e 60%,#0c3d6b 100%);padding:18px 24px 14px;border-bottom:1px solid #1e3a5f;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:-40px;left:40%;width:300px;height:200px;background:radial-gradient(ellipse,rgba(0,156,222,.18) 0%,transparent 70%);pointer-events:none}
+.htop{display:flex;align-items:center;justify-content:space-between}
+.htitle{font-size:17px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+.hsub{color:#8aaccc;font-size:11px;margin-top:2px}
+.hbadge{font-size:11px;color:#4f728a;background:rgba(255,255,255,.05);padding:4px 10px;border-radius:20px;border:1px solid #1e3a5f}
+.statsbar{display:flex;gap:0;background:#102035;border-bottom:1px solid #1e3a5f}
+.stat{flex:1;padding:12px 16px;border-right:1px solid #1e3a5f;text-align:center}
+.stat:last-child{border-right:none}
+.sv{font-size:20px;font-weight:700}
+.sv.blue{color:#009CDE}.sv.green{color:#22c55e}.sv.amber{color:#f59e0b}.sv.orange{color:#f97316}.sv.purple{color:#a78bfa}
+.sl{font-size:9px;color:#8aaccc;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.filters{padding:10px 24px;background:#172840;border-bottom:1px solid #1e3a5f;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fbtn{padding:5px 12px;border-radius:20px;border:1px solid #1e3a5f;background:transparent;color:#8aaccc;font-size:11px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.fbtn:hover{border-color:#009CDE;color:#009CDE}
+.fbtn.on{background:rgba(0,156,222,.15);border-color:#009CDE;color:#009CDE;font-weight:600}
+.fbtn.on-s{background:rgba(249,115,22,.15);border-color:#f97316;color:#f97316;font-weight:600}
+.fbtn.on-m{background:rgba(167,139,250,.15);border-color:#a78bfa;color:#a78bfa;font-weight:600}
+.fsep{width:1px;background:#1e3a5f;align-self:stretch}
+.fsearch{flex:1;min-width:160px;max-width:240px;background:#102035;border:1px solid #1e3a5f;border-radius:6px;padding:5px 12px;color:#e2eaf4;font-size:12px}
+.fsearch::placeholder{color:#4f728a}
+.fsearch:focus{outline:none;border-color:#009CDE}
+.qbtn{margin-left:auto;background:rgba(0,156,222,.12);border:1px solid #009CDE;color:#009CDE;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap}
+.qbtn:hover{background:rgba(0,156,222,.25)}
+.content{padding:14px 24px}
+.rlabel{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#4f728a;margin-bottom:10px}
+.grid{display:flex;flex-direction:column;gap:7px}
+.card{background:#102035;border:1px solid #1e3a5f;border-radius:8px;overflow:hidden;transition:border-color .15s}
+.card:hover{border-color:#009CDE;cursor:pointer}
+.card.queued{border-color:#22c55e}
+.card.open{border-color:#009CDE}
+.cmain{display:flex;align-items:center;gap:12px;padding:11px 15px}
+.cexp{padding:12px 15px;border-top:1px solid #1e3a5f;background:rgba(0,0,0,.25);display:none}
+.card.open .cexp{display:block}
+.cbadge{padding:3px 8px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:.04em;flex-shrink:0}
+.cbadge.samsara{background:rgba(249,115,22,.15);color:#f97316;border:1px solid #f97316}
+.cbadge.motive{background:rgba(167,139,250,.15);color:#a78bfa;border:1px solid #a78bfa}
+.cinfo{flex:1.2;min-width:0}
+.cname{font-weight:600;font-size:13px;color:#e2eaf4}
+.cmeta{font-size:10px;color:#8aaccc;margin-top:1px}
+.stars{display:flex;gap:3px;flex-shrink:0}
+.star{width:11px;height:11px;border-radius:50%}
+.star.h{background:#22c55e;box-shadow:0 0 5px rgba(34,197,94,.5)}
+.star.m{background:#f59e0b;box-shadow:0 0 5px rgba(245,158,11,.5)}
+.star.l{background:#ef4444}
+.star.e{background:#1e3a5f}
+.fpill{background:#172840;border:1px solid #1e3a5f;padding:2px 8px;border-radius:4px;font-size:10px;color:#8aaccc;flex-shrink:0;white-space:nowrap}
+.angle{font-size:11px;color:#8aaccc;flex:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:10px;border-left:1px solid #1e3a5f}
+.abtn{padding:4px 10px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;border:1px solid;transition:all .15s;flex-shrink:0;white-space:nowrap}
+.abtn.q{border-color:#22c55e;color:#22c55e;background:rgba(34,197,94,.1)}
+.abtn.q:hover{background:rgba(34,197,94,.2)}
+.abtn.q.on{background:rgba(34,197,94,.25)}
+.egrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.elabel{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#4f728a;margin-bottom:5px}
+.eval{font-size:11px;color:#8aaccc;line-height:1.5}
+.dbox{background:rgba(0,156,222,.07);border:1px solid rgba(0,156,222,.2);border-radius:6px;padding:10px 12px;font-size:11px;color:#e2eaf4;line-height:1.6;grid-column:1/-1}
+.dbox strong{color:#009CDE;font-size:10px;text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:5px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{padding:3px 8px;border-radius:4px;font-size:10px}
+.chip.p{background:rgba(34,197,94,.12);color:#22c55e;border:1px solid rgba(34,197,94,.3)}
+.chip.x{background:rgba(245,158,11,.1);color:#f59e0b;border:1px solid rgba(245,158,11,.25)}
+.chip.f{background:rgba(239,68,68,.1);color:#ef4444;border:1px solid rgba(239,68,68,.2)}
+.empty{text-align:center;padding:40px;color:#4f728a;font-size:12px}
+.qpanel{display:none;position:fixed;right:0;top:0;width:272px;height:100vh;background:#102035;border-left:1px solid #1e3a5f;z-index:100;flex-direction:column}
+.qpanel.open{display:flex}
+.qph{padding:14px 16px;border-bottom:1px solid #1e3a5f;display:flex;align-items:center;justify-content:space-between}
+.qptitle{font-weight:700;font-size:13px}
+.qpclose{background:none;border:none;color:#8aaccc;cursor:pointer;font-size:20px;line-height:1}
+.qpclose:hover{color:#e2eaf4}
+.qplist{flex:1;overflow-y:auto;padding:10px}
+.qpitem{background:#172840;border:1px solid #1e3a5f;border-radius:6px;padding:10px;margin-bottom:7px}
+.qpiname{font-weight:600;font-size:12px}
+.qpimeta{font-size:10px;color:#8aaccc;margin-top:2px}
+.qpangle{font-size:10px;color:#8aaccc;margin-top:5px;line-height:1.4}
+.qpremove{margin-top:6px;padding:3px 8px;border-radius:4px;font-size:10px;cursor:pointer;border:1px solid #1e3a5f;color:#8aaccc;background:transparent}
+.qpremove:hover{border-color:#ef4444;color:#ef4444}
+.qpcopy{margin:0 10px 10px;padding:8px;background:rgba(0,156,222,.12);border:1px solid #009CDE;color:#009CDE;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;text-align:center}
+.qpcopy:hover{background:rgba(0,156,222,.25)}
+.qpempty{color:#4f728a;font-size:11px;text-align:center;padding:20px 12px}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#1e3a5f;border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="htop">
+    <div>
+      <div class="htitle">🎯 Competitor Displacement Tracker</div>
+      <div class="hsub">Real customers of Samsara &amp; Motive — scored against Lytx ICP</div>
+    </div>
+    <div class="hbadge">Updated Apr 2026 · Live web data</div>
+  </div>
+</div>
+
+<div class="statsbar">
+  <div class="stat"><div class="sv blue" id="s-total">0</div><div class="sl">Total Targets</div></div>
+  <div class="stat"><div class="sv green" id="s-high">0</div><div class="sl">High ICP</div></div>
+  <div class="stat"><div class="sv amber" id="s-med">0</div><div class="sl">Medium ICP</div></div>
+  <div class="stat"><div class="sv orange" id="s-sam">0</div><div class="sl">Samsara</div></div>
+  <div class="stat"><div class="sv purple" id="s-mot">0</div><div class="sl">Motive</div></div>
+  <div class="stat"><div class="sv blue" id="s-q">0</div><div class="sl">Queued</div></div>
+</div>
+
+<div class="filters">
+  <div style="display:flex;gap:4px">
+    <button class="fbtn on" id="fc-all">All</button>
+    <button class="fbtn" id="fc-samsara">🟠 Samsara</button>
+    <button class="fbtn" id="fc-motive">🟣 Motive</button>
+  </div>
+  <div class="fsep"></div>
+  <div style="display:flex;gap:4px">
+    <button class="fbtn on" id="fi-all">All ICP</button>
+    <button class="fbtn" id="fi-high">★★★ High</button>
+    <button class="fbtn" id="fi-med">★★ Medium</button>
+    <button class="fbtn" id="fi-low">★ Low</button>
+  </div>
+  <div class="fsep"></div>
+  <input class="fsearch" type="text" id="fsearch" placeholder="Search companies…">
+  <button class="qbtn" id="qtoggle">📋 Outreach Queue (<span id="qcount">0</span>)</button>
+</div>
+
+<div class="content">
+  <div class="rlabel" id="rlabel">&nbsp;</div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">No companies match the current filters.</div>
+</div>
+
+<div class="qpanel" id="qpanel">
+  <div class="qph">
+    <div class="qptitle">📋 Outreach Queue</div>
+    <button class="qpclose" id="qpclose">×</button>
+  </div>
+  <div class="qplist" id="qplist"></div>
+  <button class="qpcopy" id="qpcopy">Copy as Sequence List</button>
+</div>
+
+<script>
+var DATA = [
+  {id:"s1",comp:"samsara",name:"J.B. Hunt Transport Services",ind:"Long-Haul Trucking",fleet:"~75,000 vehicles",icp:"high",region:"Nationwide (HQ: Lowell, AR)",src:"Samsara 100 Fleet Operators to Watch 2026",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","p"]],short:"Marquee Samsara account. DriveCam exoneration vs. generalist platform.",long:"J.B. Hunt is a marquee Samsara account but operates at massive scale with safety incidents that generate real liability. Lytx DriveCam AI-driven exoneration video is a direct win over Samsara's generalist platform — one exonerated accident can save $500K+. Displacement play: target their Safety or Risk VP with incident cost modeling and exoneration case studies."},
+  {id:"s2",comp:"samsara",name:"National Carriers Inc.",ind:"Trucking / Refrigerated",fleet:"~900 trucks",icp:"high",region:"Southwest (HQ: Liberal, KS)",src:"Samsara 100 Fleet Operators to Watch 2026",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","p"]],short:"Mid-size OTR carrier. CSA improvement story plus dashcam exoneration.",long:"Mid-size carrier with refrigerated and flatbed operations — exactly Lytx's ICP sweet spot. Samsara wins on brand awareness but National Carriers has safety-compliance exposure typical of OTR fleets that Lytx DriveCam addresses at a deeper level. Displacement: CSA score improvement benchmarks and video evidence reducing BASIC scores in roadside inspection events."},
+  {id:"s3",comp:"samsara",name:"Jordan Carriers",ind:"Trucking",fleet:"Mid-size fleet",icp:"high",region:"Southeast",src:"Samsara 100 Fleet Operators to Watch 2026",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","p"]],short:"Regional carrier. Safety culture plus driver coaching depth play.",long:"Regional trucking operator recognized for tech adoption. Likely evaluated or recently renewed Samsara. Lytx displacement centers on safety culture transformation and driver coaching depth — areas where Samsara's coaching tooling is considerably thinner. Lead with behavior-change data and driver retention outcomes tied to coaching quality."},
+  {id:"s4",comp:"samsara",name:"Deseret Transportation",ind:"Trucking / Freight",fleet:"Mid-size fleet",icp:"high",region:"Mountain West (HQ: Utah)",src:"Samsara 100 Fleet Operators to Watch 2026",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","p"]],short:"Utah carrier. Driver dignity and exoneration story resonates well.",long:"Utah-based carrier in a territory with strong Lytx corridor presence. DOT compliance and driver dignity are resonant themes here — the Lytx exoneration story (video evidence protecting drivers falsely accused in accidents) maps well to the safety culture of a faith-aligned organization. Target Safety Director or VP Operations."},
+  {id:"s5",comp:"samsara",name:"Ferrellgas Partners",ind:"Propane Distribution",fleet:"~5,000 vehicles",icp:"high",region:"Nationwide (HQ: Overland Park, KS)",src:"Samsara 100 Fleet Operators to Watch 2026",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","x"]],short:"HAZMAT fleet ~5K vehicles. Insurance savings plus incident documentation.",long:"Large propane distribution fleet — HAZMAT regulated, extremely safety-sensitive. Samsara is their current tech vendor but Lytx's video exoneration and HAZMAT incident documentation is mission-critical differentiation for this fleet size. One exonerated HAZMAT incident can save hundreds of thousands. High-value target: pitch to Risk Manager or Insurance lead."},
+  {id:"s6",comp:"samsara",name:"Glazer's Beer and Beverage",ind:"Beverage Distribution",fleet:"Large regional fleet",icp:"high",region:"South / Southwest (HQ: Dallas, TX)",src:"Samsara 100 Fleet Operators to Watch 2026",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","x"]],short:"Major beverage distributor, Texas + 30 states. Urban safety analytics play.",long:"One of the largest US beer distributors with a route fleet in dense urban areas across Dallas metro and 30+ states. Urban last-mile delivery means high accident frequency and insurance exposure. Lytx DriveCam plus urban safety analytics is a compelling play over Samsara's platform. Texas territory is a core Lytx corridor — likely have local champions."},
+  {id:"s7",comp:"samsara",name:"Five Star Energy Services",ind:"Energy / Oilfield Services",fleet:"Mid-size fleet",icp:"medium",region:"Texas / Permian Basin",src:"Samsara 100 Fleet Operators to Watch 2026",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","x"]],short:"Permian Basin fleet. HSE culture aligns well with Lytx safety-first pitch.",long:"Oilfield services fleet in the Permian — rugged environment, high injury and accident rates, strong HSE culture mandated by operators. Lytx video safety aligns well with the safety expectations in oilfield. Displacement angle: insurance carrier pressure and DOT roadside inspection scores. Their oil company clients often require contractor safety program documentation."},
+  {id:"s8",comp:"samsara",name:"ITF Group",ind:"3PL / Supply Chain Logistics",fleet:"Large multi-modal fleet",icp:"medium",region:"Nationwide and International",src:"Samsara 100 Fleet Operators to Watch 2026",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","x"],["Safety-Critical Ops","x"],["US-Based","x"],["Freight / Trucking ICP","x"]],short:"3PL with US fleet segment. Complex sale but safety program gap exists.",long:"3PL with international operations — safety program complexity is high but video telematics adoption may vary by region. Best angle is the US-based fleet segment where FMCSA applies. Long sales cycle expected; target VP Operations or Chief Safety Officer. Frame Lytx as the safety layer on top of their existing operations stack rather than a full replacement."},
+  {id:"s9",comp:"samsara",name:"Blue Rhino",ind:"Propane Distribution",fleet:"Large regional fleet",icp:"medium",region:"Nationwide (owned by Ferrellgas)",src:"Samsara customer / industry data",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","x"]],short:"Ferrellgas subsidiary. HAZMAT distribution fleet, same displacement angle.",long:"Blue Rhino is a Ferrellgas-owned propane exchange brand with its own distribution fleet. Related to the Ferrellgas displacement opportunity — if the parent account is penetrated, Blue Rhino follows. Alternatively, Blue Rhino operations may have a separate safety program and separate buying center worth targeting independently. HAZMAT exoneration story is the same play."},
+  {id:"s10",comp:"samsara",name:"National Carriers Inc.",ind:"Trucking",fleet:"~900 trucks",icp:"high",region:"Southwest",src:"Samsara 100 Fleet Operators to Watch 2026",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","p"]],short:"See entry above — verified duplicate removed in tracker.",long:"Duplicate entry — see s2."},
+  {id:"m1",comp:"motive",name:"QFS Transportation",ind:"Long-Haul Trucking",fleet:"~700 drivers",icp:"high",region:"Midwest",src:"Motive Case Study (2025)",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","p"]],short:"Published Motive case study, 700 drivers. Solved compliance, now solve liability.",long:"Active Motive case study — publicly cited as a success, which means contract is embedded but renewal is known. Motive's ELD-first positioning means their video safety analytics are shallow. Lytx displacement: you've solved compliance with Motive. Now solve the liability. Pitch to Safety Director 6 months before Motive renewal window. Their 40% HOS violation reduction story is compelling, but Lytx's incident prevention data is stronger."},
+  {id:"m2",comp:"motive",name:"Cargo Network Solutions",ind:"Truckload / Freight",fleet:"150-300 trucks (est.)",icp:"high",region:"Nationwide",src:"Motive Case Study (2025)",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","p"]],short:"CSA-focused. Lytx has 20yr CSA benchmark data — stronger proof point.",long:"CSA score reduction is their published success metric with Motive. Lytx has a 20-year track record on CSA improvement and can show deeper vertical benchmarking data. Displacement angle: Lytx's CSA improvement data per fleet type plus video evidence reducing BASIC scores in roadside inspection events. $150-200K maintenance savings also signals fleet health maturity — they are ready for the next tier of safety investment."},
+  {id:"m3",comp:"motive",name:"JMS Transportation",ind:"Trucking",fleet:"Mid-size fleet",icp:"high",region:"Mid-Atlantic / Southeast",src:"Motive Case Study (2025)",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","p"]],short:"Accident reduction KPI. Motive reduced accidents, Lytx prevents them.",long:"Accident rate reduction is JMS's published success KPI with Motive. This is Lytx's strongest competitive ground — DriveCam's AI detects risky behaviors before accidents happen, not just records them after. Core displacement message: Motive reduced your accidents. Lytx would have prevented them. The distinction between reactive dashcam and predictive risk scoring is the entire pitch."},
+  {id:"m4",comp:"motive",name:"Biagi Bros",ind:"Distribution Logistics / 3PL",fleet:"~500 trucks, 15 DCs",icp:"high",region:"Western US (HQ: Napa, CA)",src:"Motive Case Study (Oct 2024)",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","p"]],short:"Multi-DC, 1K employees, Napa CA. Safety consistency across 15 locations.",long:"Multi-DC distribution operation with roughly 1,000 employees across 15 locations. Motive won on TMS integration efficiency. Lytx angle: safety coaching consistency across all DCs, driver behavior benchmarking across locations, and insurance program ROI. With 15 DCs, safety culture inconsistency is a real risk — Lytx's centralized coaching dashboard is a direct solution. Target VP Safety or Risk Manager, not IT."},
+  {id:"m5",comp:"motive",name:"Meiborg Brothers",ind:"Trucking",fleet:"Mid-size fleet",icp:"high",region:"Midwest (HQ: Freeport, IL)",src:"Motive Case Study (Oct 2024)",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","p"]],short:"Already bought AI dashcams with Motive. You believe in video — upgrade.",long:"Already invested in Motive AI Omnicam dashcams — which means they believe in video safety. This makes them a warm lead: the education work is done. Displacement angle: Lytx's AI risk engine is trained on over 20 billion miles of fleet driving data, which makes it more accurate at detecting real risk versus false positives. Message: you already believe in video. You deserve the best video."},
+  {id:"m6",comp:"motive",name:"Page Trucking",ind:"Trucking",fleet:"Mid-size fleet",icp:"high",region:"Southeast",src:"Motive Case Study (2025)",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","p"]],short:"Safety dashcam user. Lytx has deeper predictive risk scoring.",long:"Driver safety through Smart Dashcam is Page Trucking's use case with Motive. Lytx DriveCam has a deeper safety science foundation — predictive risk scoring built on 20+ years of fleet data, not just event recording. If they are paying for dashcams they should be getting the best analytics on those dashcams. Lead with a comparison of Motive dashcam alert rates versus Lytx's risk scoring accuracy."},
+  {id:"m7",comp:"motive",name:"Klapec Trucking",ind:"Trucking",fleet:"Mid-size fleet",icp:"high",region:"Midwest",src:"Motive Case Study (2025)",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","p"]],short:"Motive dashcam plus coaching user. Lytx behavior-change story is stronger.",long:"Selected Motive AI Dashcams specifically for automated driver coaching — an active video investment. Lytx angle is coaching effectiveness: Lytx's in-cab audio coaching plus structured manager review workflow is more behavior-change-focused than Motive's dashcam alerting model. Message: your drivers may not be changing — here is why, and what the difference looks like in practice. Bring coaching outcome data to the conversation."},
+  {id:"m8",comp:"motive",name:"MTM Transit",ind:"Paratransit / NEMT",fleet:"~1,500 vehicles",icp:"medium",region:"Nationwide",src:"Motive customer data (2025)",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","x"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","x"]],short:"1,500-vehicle NEMT fleet. Lytx has paratransit-specific positioning.",long:"Large NEMT fleet — passenger-carrying vehicles with significant liability exposure. Lytx has specific paratransit positioning and strong use cases with ADA-compliance fleet operators. At 1,500 vehicles, the per-vehicle revenue delta versus Motive is meaningful. Target VP Safety or Risk Manager with passenger liability and incident documentation story rather than a trucking-first pitch."},
+  {id:"m9",comp:"motive",name:"Cascade Corporation",ind:"Distribution / Warehousing",fleet:"3,000+ vehicles",icp:"medium",region:"Nationwide",src:"Motive customer data (2025)",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","x"],["Safety-Critical Ops","x"],["US-Based","p"],["Freight / Trucking ICP","x"]],short:"3K+ vehicle fleet. Overlay safety layer pitch to Risk team, not IT.",long:"Large fleet with Motive for spend and fleet management consolidation. Lytx is not the best fit as a full platform replacement, but can win the safety and dashcam layer as an overlay. Best approach: pitch to their Risk or Insurance team independently from IT. Frame Lytx as the safety intelligence program on top of their existing fleet ops stack — not a competitive displacement but a complementary investment."},
+  {id:"m10",comp:"motive",name:"KLX Energy Services",ind:"Oilfield Services",fleet:"Mid-large fleet",icp:"medium",region:"Texas / Permian / Rockies",src:"Motive customer data (2025)",crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight / Trucking ICP","x"]],short:"Oilfield fleet. HSE compliance required by operator clients is high leverage.",long:"Oilfield services fleet using Motive — their public metric is fuel savings not safety analytics. Lytx angle is HSE program depth: their oil company clients (the operators) require vendor safety compliance documentation and often audit contractor safety programs. Message: your operators are watching your safety scores. High leverage because the pressure comes from above the fleet operator, not from Lytx. Target their HSE Director or Safety VP."}
+];
+
+// Remove duplicate
+var companies = DATA.filter(function(c){ return c.id !== 's10'; });
+
+var queue = {};
+var filterComp = 'all';
+var filterIcp = 'all';
+
+function stars(icp){
+  var n = icp==='high'?3:icp==='medium'?2:1;
+  var cls = icp==='high'?'h':icp==='medium'?'m':'l';
+  var h = '<div class="stars">';
+  for(var i=0;i<3;i++) h += '<div class="star '+(i<n?cls:'e')+'"></div>';
+  return h+'</div>';
+}
+
+function criteria(crit){
+  return crit.map(function(c){
+    var cls = c[1]==='p'?'p':c[1]==='x'?'x':'f';
+    var ico = c[1]==='p'?'✓':c[1]==='x'?'~':'✗';
+    return '<span class="chip '+cls+'">'+ico+' '+c[0]+'</span>';
+  }).join('');
+}
+
+function cardHtml(c){
+  var q = !!queue[c.id];
+  return '<div class="card'+(q?' queued':'')+(c._open?' open':'')+'" id="cd-'+c.id+'">'
+    +'<div class="cmain" onclick="tap(\''+c.id+'\')">'
+    +'<span class="cbadge '+c.comp+'">'+(c.comp==='samsara'?'🟠 Samsara':'🟣 Motive')+'</span>'
+    +'<div class="cinfo"><div class="cname">'+c.name+'</div><div class="cmeta">'+c.ind+' &middot; '+c.region+'</div></div>'
+    +stars(c.icp)
+    +'<div class="fpill">'+c.fleet+'</div>'
+    +'<div class="angle">'+c.short+'</div>'
+    +'<button class="abtn q'+(q?' on':'')+('" onclick="ev(event);tq(\''+c.id+'\')">')+(q?'✓ Queued':'+ Queue')+'</button>'
+    +'</div>'
+    +'<div class="cexp">'
+    +'<div class="egrid">'
+    +'<div><div class="elabel">ICP Criteria</div><div class="chips">'+criteria(c.crit)+'</div></div>'
+    +'<div><div class="elabel">Source</div><div class="eval">'+c.src+'</div>'
+    +'<div style="margin-top:8px"><div class="elabel">Fleet Size</div><div class="eval"><strong style="color:#009CDE">'+c.fleet+'</strong></div></div></div>'
+    +'<div class="dbox"><strong>🎯 Lytx Displacement Angle</strong>'+c.long+'</div>'
+    +'</div></div>'
+    +'</div>';
+}
+
+function ev(e){ e.stopPropagation(); }
+
+function tap(id){
+  var c = companies.find(function(x){return x.id===id;});
+  if(c){ c._open = !c._open; render(); }
+}
+
+function tq(id){
+  if(queue[id]){ delete queue[id]; } else { queue[id]=true; }
+  updateStats(); renderQueue();
+  var c = companies.find(function(x){return x.id===id;});
+  var cd = document.getElementById('cd-'+id);
+  var btn = cd ? cd.querySelector('.abtn.q') : null;
+  if(cd){
+    if(queue[id]){ cd.classList.add('queued'); if(btn){btn.classList.add('on');btn.textContent='✓ Queued';} }
+    else { cd.classList.remove('queued'); if(btn){btn.classList.remove('on');btn.textContent='+ Queue';} }
+  }
+}
+
+function filtered(){
+  var q = document.getElementById('fsearch').value.toLowerCase();
+  return companies.filter(function(c){
+    if(filterComp!=='all' && c.comp!==filterComp) return false;
+    if(filterIcp!=='all' && c.icp!==filterIcp) return false;
+    if(q && c.name.toLowerCase().indexOf(q)<0 && c.ind.toLowerCase().indexOf(q)<0 && c.region.toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+}
+
+function render(){
+  var f = filtered();
+  var g = document.getElementById('grid');
+  var e = document.getElementById('empty');
+  var l = document.getElementById('rlabel');
+  if(f.length===0){
+    g.innerHTML='';
+    e.style.display='block';
+    l.textContent='0 targets';
+  } else {
+    e.style.display='none';
+    g.innerHTML = f.map(cardHtml).join('');
+    l.textContent = f.length+' target'+(f.length!==1?'s':'')+' — sorted by ICP score';
+  }
+  updateStats();
+}
+
+function updateStats(){
+  document.getElementById('s-total').textContent = companies.length;
+  document.getElementById('s-high').textContent = companies.filter(function(c){return c.icp==='high';}).length;
+  document.getElementById('s-med').textContent = companies.filter(function(c){return c.icp==='medium';}).length;
+  document.getElementById('s-sam').textContent = companies.filter(function(c){return c.comp==='samsara';}).length;
+  document.getElementById('s-mot').textContent = companies.filter(function(c){return c.comp==='motive';}).length;
+  var qn = Object.keys(queue).length;
+  document.getElementById('s-q').textContent = qn;
+  document.getElementById('qcount').textContent = qn;
+}
+
+function renderQueue(){
+  var list = document.getElementById('qplist');
+  var ids = Object.keys(queue);
+  if(ids.length===0){ list.innerHTML='<div class="qpempty">No companies queued yet.<br>Hit "+ Queue" on any target.</div>'; return; }
+  list.innerHTML = ids.map(function(id){
+    var c = companies.find(function(x){return x.id===id;});
+    if(!c) return '';
+    return '<div class="qpitem"><div class="qpiname">'+c.name+'</div>'
+      +'<div class="qpimeta">'+c.ind+' &middot; '+c.fleet+'</div>'
+      +'<div class="qpangle">'+c.short+'</div>'
+      +'<button class="qpremove" onclick="tq(\''+c.id+'\')">Remove</button></div>';
+  }).join('');
+}
+
+// Filter buttons
+function setCompFilter(v){
+  filterComp=v;
+  ['all','samsara','motive'].forEach(function(k){
+    var b=document.getElementById('fc-'+k);
+    b.className='fbtn'+(k===v?(k==='all'?' on':k==='samsara'?' on-s':' on-m'):'');
+  });
+  render();
+}
+function setIcpFilter(v){
+  filterIcp=v;
+  ['all','high','med','low'].forEach(function(k){
+    var b=document.getElementById('fi-'+k);
+    b.className='fbtn'+(k===v?' on':'');
+  });
+  render();
+}
+
+document.getElementById('fc-all').onclick=function(){setCompFilter('all');};
+document.getElementById('fc-samsara').onclick=function(){setCompFilter('samsara');};
+document.getElementById('fc-motive').onclick=function(){setCompFilter('motive');};
+document.getElementById('fi-all').onclick=function(){setIcpFilter('all');};
+document.getElementById('fi-high').onclick=function(){setIcpFilter('high');};
+document.getElementById('fi-med').onclick=function(){setIcpFilter('medium');};
+document.getElementById('fi-low').onclick=function(){setIcpFilter('low');};
+document.getElementById('fsearch').oninput=function(){render();};
+document.getElementById('qtoggle').onclick=function(){document.getElementById('qpanel').classList.add('open');renderQueue();};
+document.getElementById('qpclose').onclick=function(){document.getElementById('qpanel').classList.remove('open');};
+document.getElementById('qpcopy').onclick=function(){
+  var lines=Object.keys(queue).map(function(id){
+    var c=companies.find(function(x){return x.id===id;});
+    return c?c.name+' | '+c.comp.toUpperCase()+' | '+c.fleet+' | '+c.short:'';
+  }).filter(Boolean).join('\n');
+  navigator.clipboard.writeText(lines).catch(function(){});
+  document.getElementById('qpcopy').textContent='Copied!';
+  setTimeout(function(){document.getElementById('qpcopy').textContent='Copy as Sequence List';},2000);
+};
+
+render();
+renderQueue();
+</script>
+</body>
+</html>

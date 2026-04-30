@@ -1,0 +1,1054 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "01 · Foundation · Sales Process Map",
+  "schemaVersion": 1,
+  "description": "Lytx Sales Process Map — dark navy theme matching Territory Planner suite. 8 stages, 8 roles, 32 nodes with Lytx P1/P2/P3 account framework, MEDDPICC, fleet-specific buying triggers. Features: search, tool-stack filter, stage health summary strip, sprint-link badges, territory-planner link badges, handoff arrows, health status, failure states."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lytx · Sales Process Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080f1e;--surface:#102035;--card:#172840;--border:#1e3558;
+  --blue:#009CDE;--teal:#4BBEE3;--purple:#7C9FD4;--orange:#f59e0b;
+  --green:#34d399;--red:#f87171;--yellow:#fbbf24;
+  --text:#f0f6ff;--muted:#8aaccc;--dim:#4f728a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column;}
+
+/* ── TOPBAR ── */
+#topbar{
+  display:flex;align-items:center;gap:8px;padding:0 14px;height:50px;
+  background:rgba(8,15,30,.97);border-bottom:1px solid var(--border);
+  flex-shrink:0;overflow-x:auto;
+  box-shadow:0 1px 0 var(--border);
+}
+.logo{font-size:.82rem;font-weight:800;color:var(--blue);white-space:nowrap;flex-shrink:0;letter-spacing:-.01em;}
+.logo span{color:var(--muted);font-weight:400;}
+.topbar-sep{width:1px;height:18px;background:var(--border);flex-shrink:0;}
+.topbar-label{font-size:10px;color:var(--dim);white-space:nowrap;}
+.btn-group{display:flex;gap:3px;}
+
+.tb-btn{
+  padding:3px 9px;border-radius:20px;border:1px solid var(--border);
+  background:transparent;color:var(--muted);cursor:pointer;
+  font-size:10px;font-weight:600;transition:all .15s;white-space:nowrap;font-family:inherit;
+}
+.tb-btn:hover{border-color:var(--blue);color:var(--blue);}
+.tb-btn.active{background:var(--blue);border-color:var(--blue);color:#0f1923;}
+.tb-btn.toggle-health.active{background:var(--green);border-color:var(--green);color:#052e1c;}
+.tb-btn.toggle-failures.active{background:var(--red);border-color:var(--red);color:#1a0505;}
+.tb-btn.toggle-arrows.active{background:#7c3aed;border-color:#7c3aed;color:#f5f3ff;}
+.tb-btn.toggle-tools.active{background:var(--orange);border-color:var(--orange);color:#1a0a00;}
+
+/* search */
+#search-box{
+  padding:3px 10px;border-radius:20px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);font-size:10px;font-family:inherit;
+  width:140px;outline:none;transition:border-color .15s;
+}
+#search-box::placeholder{color:var(--dim);}
+#search-box:focus{border-color:var(--blue);}
+
+/* ── STAGE HEALTH STRIP ── */
+#health-strip{
+  display:flex;height:28px;background:rgba(8,15,30,.95);
+  border-bottom:1px solid var(--border);flex-shrink:0;overflow:hidden;
+}
+.hs-col{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:4px;
+  font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  cursor:pointer;transition:background .15s;border-right:1px solid var(--border);
+}
+.hs-col:last-child{border-right:none;}
+.hs-col:hover{background:rgba(0,156,222,.06);}
+.hs-dot{width:6px;height:6px;border-radius:50%;}
+
+/* ── TOOL FILTER BAR ── */
+#tool-bar{
+  display:none;align-items:center;gap:6px;padding:6px 14px;
+  background:rgba(8,15,30,.95);border-bottom:1px solid var(--border);flex-shrink:0;
+  overflow-x:auto;
+}
+#tool-bar.visible{display:flex;}
+.tool-filter-label{font-size:9px;color:var(--dim);white-space:nowrap;flex-shrink:0;}
+.tool-chip{
+  padding:2px 8px;border-radius:12px;border:1px solid var(--border);
+  background:transparent;color:var(--muted);cursor:pointer;font-size:9px;font-weight:600;
+  font-family:inherit;white-space:nowrap;transition:all .15s;
+}
+.tool-chip:hover{border-color:var(--teal);color:var(--teal);}
+.tool-chip.active{background:rgba(245,158,11,.15);border-color:var(--orange);color:var(--orange);}
+
+/* ── GRID WRAPPER ── */
+#grid-wrapper{overflow:auto;flex:1;position:relative;}
+#arrow-svg{position:absolute;top:0;left:0;pointer-events:none;z-index:25;overflow:visible;}
+
+/* ── TABLE ── */
+#ptable{border-collapse:separate;border-spacing:0;min-width:1600px;}
+
+.stage-th{
+  position:sticky;top:0;z-index:20;
+  padding:8px 12px 7px;text-align:left;
+  font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  border-bottom:2px solid;border-right:1px solid var(--border);
+  background:rgba(8,15,30,.98);min-width:200px;white-space:nowrap;
+  box-shadow:0 1px 0 var(--border);
+}
+.stage-th .stage-num{display:block;font-size:9px;font-weight:500;opacity:.5;margin-bottom:1px;}
+.stage-th .stage-sub{display:block;font-size:9px;font-weight:400;color:var(--dim);margin-top:2px;text-transform:none;letter-spacing:.02em;}
+
+.corner-th{
+  position:sticky;top:0;left:0;z-index:30;
+  background:rgba(8,15,30,.98);border-bottom:1px solid var(--border);border-right:1px solid var(--border);
+  min-width:118px;padding:10px;font-size:10px;color:var(--dim);
+}
+
+.role-td{
+  position:sticky;left:0;z-index:10;
+  background:rgba(12,22,42,.98);border-right:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:10px 8px;min-width:118px;vertical-align:top;
+  box-shadow:1px 0 0 var(--border);
+}
+.role-icon{font-size:15px;display:block;margin-bottom:4px;}
+.role-name{font-size:10.5px;font-weight:600;color:var(--text);line-height:1.3;}
+.role-sub{font-size:9px;color:var(--dim);margin-top:2px;}
+
+.cell-td{
+  padding:7px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);
+  vertical-align:top;min-height:90px;transition:background .15s;
+}
+.cell-td.dimmed{opacity:.1;}
+.cell-td.tool-dim{opacity:.1;}
+.cs0{background:rgba(219,39,119,.04);}
+.cs1{background:rgba(37,99,235,.04);}
+.cs2{background:rgba(124,58,237,.04);}
+.cs3{background:rgba(217,119,6,.04);}
+.cs4{background:rgba(5,150,105,.04);}
+.cs5{background:rgba(220,38,38,.04);}
+.cs6{background:rgba(8,145,178,.04);}
+.cs7{background:rgba(234,88,12,.04);}
+
+/* ── NODE ── */
+.node{
+  background:var(--surface);border-radius:8px;padding:9px 9px 7px;
+  cursor:pointer;border-left:3px solid transparent;margin-bottom:6px;
+  transition:background .12s,transform .12s,box-shadow .12s;
+  position:relative;box-shadow:0 1px 3px rgba(0,0,0,.3);
+  border:1px solid var(--border);border-left-width:3px;
+}
+.node:last-child{margin-bottom:0;}
+.node:hover{background:var(--card);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.4);}
+.node.active{box-shadow:0 0 0 2px var(--blue);background:var(--card);}
+.node.tool-highlight{box-shadow:0 0 0 2px var(--orange);background:rgba(245,158,11,.06);}
+.node.search-dim{opacity:.15;}
+
+.node-title{font-size:11px;font-weight:700;color:var(--text);margin-bottom:3px;line-height:1.3;}
+.node-desc{font-size:10px;color:var(--muted);line-height:1.4;margin-bottom:5px;}
+.tools-row{display:flex;flex-wrap:wrap;gap:3px;}
+.tool-tag{font-size:9px;padding:1px 5px;border-radius:3px;background:rgba(30,53,88,.8);color:var(--muted);border:1px solid var(--border);white-space:nowrap;}
+
+/* Badge row */
+.badge-row{display:flex;gap:3px;margin-bottom:5px;flex-wrap:wrap;}
+.nbadge{font-size:8px;padding:1px 5px;border-radius:3px;font-weight:700;letter-spacing:.03em;}
+.nbadge-sprint{background:rgba(0,156,222,.15);color:var(--blue);border:1px solid rgba(0,156,222,.3);}
+.nbadge-territory{background:rgba(75,190,227,.15);color:var(--teal);border:1px solid rgba(75,190,227,.3);}
+.nbadge-comp{background:rgba(248,113,113,.15);color:var(--red);border:1px solid rgba(248,113,113,.3);}
+.nbadge-meddpicc{background:rgba(124,159,212,.15);color:var(--purple);border:1px solid rgba(124,159,212,.3);}
+
+/* Health dot */
+.health-dot{
+  position:absolute;top:7px;right:7px;
+  width:7px;height:7px;border-radius:50%;
+  display:none;
+}
+.health-dot.h-green{background:var(--green);box-shadow:0 0 5px var(--green);}
+.health-dot.h-yellow{background:var(--yellow);box-shadow:0 0 5px var(--yellow);}
+.health-dot.h-red{background:var(--red);box-shadow:0 0 5px var(--red);}
+body.show-health .health-dot{display:block;}
+
+/* Failure banner */
+.failure-banner{
+  display:none;margin-top:6px;
+  background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);
+  border-radius:4px;padding:5px 7px;
+  font-size:9px;color:var(--red);line-height:1.4;
+}
+.failure-banner::before{content:'⚠ ';}
+body.show-failures .failure-banner{display:block;}
+
+/* Handoff badge */
+.handoff-badge{
+  position:absolute;bottom:-1px;right:6px;
+  font-size:8px;background:#4c1d95;color:#ddd6fe;
+  padding:1px 5px;border-radius:3px 3px 0 0;
+  display:none;white-space:nowrap;
+}
+body.show-arrows .handoff-badge{display:block;}
+
+/* ── DETAIL PANEL ── */
+#detail-panel{
+  position:fixed;right:-480px;top:0;bottom:0;width:460px;
+  background:var(--surface);border-left:1px solid var(--border);
+  overflow-y:auto;transition:right .25s cubic-bezier(.25,.46,.45,.94);
+  z-index:100;padding:20px 18px 30px;
+  box-shadow:-4px 0 20px rgba(0,0,0,.4);
+}
+#detail-panel.open{right:0;}
+#panel-close{
+  position:absolute;top:14px;right:14px;
+  background:none;border:none;color:var(--dim);
+  cursor:pointer;font-size:18px;line-height:1;padding:4px;border-radius:4px;
+}
+#panel-close:hover{color:var(--text);background:var(--card);}
+
+.p-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:20px;
+  font-size:10px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;margin-bottom:12px;
+  border:1px solid;
+}
+.p-title{font-size:17px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.p-owner{font-size:12px;color:var(--muted);margin-bottom:12px;}
+
+.p-badges-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;}
+
+.p-health-bar{
+  display:none;align-items:center;gap:10px;margin-bottom:14px;
+  padding:8px 12px;border-radius:6px;background:var(--card);border:1px solid var(--border);
+}
+body.show-health .p-health-bar{display:flex;}
+.p-health-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;}
+.p-health-select{
+  margin-left:auto;background:var(--card);border:1px solid var(--border);
+  color:var(--text);font-size:11px;border-radius:4px;padding:3px 8px;cursor:pointer;font-family:inherit;
+}
+
+.p-section{margin-bottom:18px;}
+.p-sec-hd{
+  font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);
+}
+.p-act{display:flex;gap:8px;padding:5px 0;font-size:12px;color:var(--muted);line-height:1.4;border-bottom:1px solid var(--border);}
+.p-act:last-child{border-bottom:none;}
+.p-arrow{color:var(--blue);flex-shrink:0;margin-top:1px;}
+
+.p-tools-detailed{display:flex;flex-direction:column;gap:5px;}
+.p-tool-row{background:var(--card);border-radius:5px;padding:7px 10px;border:1px solid var(--border);}
+.p-tool-name{font-size:11px;font-weight:600;color:var(--text);}
+.p-tool-why{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.3;}
+
+.p-io{display:flex;gap:8px;}
+.p-io-box{flex:1;background:var(--card);border-radius:6px;padding:10px;border:1px solid var(--border);}
+.p-io-title{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:6px;}
+.p-io-item{font-size:11px;color:var(--muted);padding:2px 0;display:flex;gap:5px;}
+.p-io-bullet{color:var(--blue);flex-shrink:0;}
+
+.p-kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.p-kpi{background:var(--card);border-radius:5px;padding:8px 10px;border:1px solid var(--border);}
+.p-kpi-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);margin-bottom:3px;}
+.p-kpi-val{font-size:11px;font-weight:600;color:var(--text);line-height:1.3;}
+
+.p-failure{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);border-radius:6px;padding:10px 12px;}
+.p-failure-hd{font-size:10px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;}
+.p-fail-item{display:flex;gap:8px;padding:5px 0;font-size:11px;color:rgba(248,113,113,.9);line-height:1.4;border-bottom:1px solid rgba(248,113,113,.15);}
+.p-fail-item:last-child{border-bottom:none;}
+.p-fail-icon{flex-shrink:0;color:var(--red);}
+.p-fail-action{color:rgba(248,113,113,.7);font-size:10px;margin-top:2px;display:block;}
+
+.p-hint{font-size:10px;color:var(--dim);margin-top:6px;}
+.p-handoffs{display:flex;flex-direction:column;gap:4px;}
+.p-handoff{display:flex;align-items:flex-start;gap:7px;padding:6px 9px;background:var(--card);border-radius:4px;border:1px solid var(--border);font-size:11px;color:var(--muted);}
+.p-handoff-icon{color:var(--green);flex-shrink:0;}
+
+.empty-cell{height:6px;}
+
+/* MEDDPICC breakdown in panel */
+.meddpicc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px;}
+.medd-cell{background:var(--card);border:1px solid var(--border);border-radius:5px;padding:6px 8px;text-align:center;}
+.medd-letter{font-size:12px;font-weight:800;color:var(--purple);}
+.medd-word{font-size:8px;color:var(--dim);margin-top:1px;}
+
+/* Territory link card */
+.territory-link-card{background:rgba(75,190,227,.06);border:1px solid rgba(75,190,227,.2);border-radius:6px;padding:8px 12px;margin-bottom:6px;}
+.tlc-title{font-size:10px;font-weight:700;color:var(--teal);margin-bottom:3px;}
+.tlc-body{font-size:11px;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="logo">lytx. <span>Sales Process Map</span></div>
+  <div class="topbar-sep"></div>
+  <input id="search-box" placeholder="🔍 Search nodes…" oninput="doSearch(this.value)">
+  <div class="topbar-sep"></div>
+  <span class="topbar-label">Role:</span>
+  <div class="btn-group" id="role-filters"></div>
+  <div class="topbar-sep"></div>
+  <span class="topbar-label">Layers:</span>
+  <div class="btn-group">
+    <button class="tb-btn toggle-arrows"   id="btn-arrows"   onclick="toggleLayer('arrows')">↗ Handoffs</button>
+    <button class="tb-btn toggle-health"   id="btn-health"   onclick="toggleLayer('health')">● Health</button>
+    <button class="tb-btn toggle-failures" id="btn-failures" onclick="toggleLayer('failures')">⚠ Failures</button>
+    <button class="tb-btn toggle-tools"    id="btn-tools"    onclick="toggleToolBar()">⚙ Tool Filter</button>
+  </div>
+</div>
+
+<div id="health-strip"></div>
+<div id="tool-bar">
+  <span class="tool-filter-label">Filter by tool:</span>
+</div>
+
+<div id="grid-wrapper">
+  <svg id="arrow-svg"></svg>
+  <table id="ptable"><thead id="pthead"></thead><tbody id="ptbody"></tbody></table>
+</div>
+
+<div id="detail-panel">
+  <button id="panel-close" onclick="closePanel()">✕</button>
+  <div id="panel-content"></div>
+</div>
+
+<script>
+const STAGES = [
+  { id:0, name:'Strategic Inputs',       color:'#db2777', abbr:'PRE',   sub:'Board · Product · Finance' },
+  { id:1, name:'Planning & Strategy',    color:'#2563eb', abbr:'PLAN',  sub:'Annual GTM alignment' },
+  { id:2, name:'Demand Generation',      color:'#7c3aed', abbr:'DG',    sub:'Pipeline creation' },
+  { id:3, name:'Lead Qualification',     color:'#d97706', abbr:'QUAL',  sub:'MQL → SQL → Opportunity' },
+  { id:4, name:'Opportunity Management', color:'#059669', abbr:'OPP',   sub:'Discovery → POC → Proposal' },
+  { id:5, name:'Negotiation & Close',    color:'#dc2626', abbr:'CLOSE', sub:'Procurement → Signature' },
+  { id:6, name:'Onboarding & Handoff',   color:'#0891b2', abbr:'OB',    sub:'Kickoff → First Value' },
+  { id:7, name:'Expansion & Renewal',    color:'#ea580c', abbr:'EXP',   sub:'Grow & Retain ARR' },
+];
+
+const ROLES = [
+  { id:0, icon:'🏛',  name:'Board / Exec / Product', sub:'CEO · CFO · CPO'       },
+  { id:1, icon:'🏆',  name:'Leadership / GTM',        sub:'CRO · VP Sales'        },
+  { id:2, icon:'📣',  name:'Marketing',               sub:'Demand Gen · PMM'      },
+  { id:3, icon:'🔍',  name:'SDR / BDR',               sub:'Outbound & Inbound'    },
+  { id:4, icon:'💼',  name:'Account Executive',       sub:'AE · Enterprise'       },
+  { id:5, icon:'⚙️',  name:'Solutions Engineer',      sub:'SE · Pre-Sales'        },
+  { id:6, icon:'📊',  name:'Revenue Operations',      sub:'RevOps · Deal Desk'    },
+  { id:7, icon:'🌟',  name:'Customer Success',        sub:'CSM · Implementation'  },
+];
+
+const NODES = [
+  { id:'n00', s:0, r:0, title:'Board Targets & Funding', health:'green',
+    badges:[],
+    desc:'Board sets revenue, growth, and investment targets that drive all GTM decisions',
+    acts:['Set annual ARR target and growth goals','Approve headcount and budget plan','Define market expansion priorities (geo, segment, fleet vertical)','Determine pricing and margin guardrails','Communicate investor narrative and milestones'],
+    toolsDetail:[{name:'Excel / Sheets',why:'Financial modeling and scenario planning'},{name:'Tableau',why:'Historical performance review'},{name:'Board decks',why:'Target communication to exec team'}],
+    ins:['Investor thesis','Market opportunity (FMCSA fleet universe)','Prior-year performance'],
+    outs:['ARR target','Budget envelope','Approved headcount plan'],
+    kpis:['ARR target ($)','YoY growth %','Approved headcount'],
+    failures:[{trigger:'Targets set without bottoms-up validation',action:'RevOps runs capacity model + TAM penetration data before GTM planning begins'},{trigger:'Budget approved late in fiscal year',action:'Accelerate territory planning using estimated quotas; revisit once finalized'}],
+    handoffs:['Leadership: GTM Strategy planning'] },
+
+  { id:'n04b', s:0, r:0, title:'Product Roadmap & Pricing', health:'yellow',
+    badges:[],
+    desc:'Product and Finance define the Lytx solution portfolio, packaging, and pricing for the fiscal year',
+    acts:['Finalize product roadmap — DriveCam, Video Intelligence, Driver Safety flagship features','Define SKUs, fleet-size packaging tiers, and add-ons (AI Coaching, Fleet Tracking)','Set list pricing and discount guardrails by fleet segment','Publish competitive differentiation vs. Samsara, Motive, legacy telematics','Align on GA dates for new products and features'],
+    toolsDetail:[{name:'Productboard',why:'Roadmap management and prioritization'},{name:'Confluence',why:'Internal packaging documentation'},{name:'CPQ (Salesforce)',why:'Pricing rules pushed to sales tools'}],
+    ins:['Customer feedback','Win/loss analysis vs. Samsara/Motive','Competitive landscape'],
+    outs:['Approved price book','Product one-pagers','Competitive battlecards'],
+    kpis:['Pricing model coverage','Win rate vs. top competitor','New product attach rate'],
+    failures:[{trigger:'Pricing not in CPQ by sales kickoff',action:'RevOps publishes interim discount matrix; CPQ update escalated to Product Ops'},{trigger:'Roadmap promises made by reps without GA date',action:'SE team issues roadmap commit policy; customer commitments tracked in CRM'}],
+    handoffs:['Marketing: ICP & messaging','AE: Territory planning','RevOps: Quota modeling'] },
+
+  { id:'n01', s:1, r:1, title:'GTM Strategy', health:'green',
+    badges:['territory'],
+    desc:'Set revenue targets, market segmentation, sales motion, and fleet-vertical competitive positioning',
+    acts:['Define annual revenue targets by segment — fleet size, industry vertical, geo','Segment fleet markets using FMCSA registration data and TAM penetration model','Align sales motion: SLG for enterprise fleets (250+ units), PLG/partner for mid-market','Allocate headcount and budget across territories using Equity Scorecard','Determine pricing strategy and fleet packaging tiers','Run SKO (Sales Kickoff) aligned to fleet-specific plays'],
+    toolsDetail:[{name:'Salesforce',why:'Historical pipeline and win-rate analysis'},{name:'Clari',why:'Forecasting model calibration'},{name:'Territory Planner',why:'TAM penetration, equity scoring, and white space analysis'},{name:'Notion',why:'GTM strategy doc and distribution'}],
+    ins:['Board ARR target','FMCSA fleet universe data','Prior-year actuals','Competitive intel (Samsara/Motive)'],
+    outs:['GTM plan document','Revenue model by territory','Budget allocation','SKO agenda'],
+    kpis:['Revenue target ($)','YoY growth %','Coverage by motion (SLG/PLG/Channel)'],
+    failures:[{trigger:'Strategy set top-down without sales input',action:'Mandatory bottoms-up territory plan session with AEs before quotas are locked'},{trigger:'GTM motion mismatch with fleet buyer behavior',action:'Run win/loss analysis; adjust motion and SDR/AE ratio within 60 days'}],
+    handoffs:['Marketing: ICP & persona mapping','RevOps: Quota modeling','AE: Territory planning'],
+    territoryLink:'Use Territory Planner → TAM & Penetration tab to size each territory\'s remaining fleet opportunity before setting targets.' },
+
+  { id:'n02', s:1, r:2, title:'ICP & Persona Mapping', health:'green',
+    badges:[],
+    desc:'Define Lytx ICP, fleet buyer personas, messaging, and content strategy for the year',
+    acts:['Analyze top 20% of customers by ARR — fleet size, industry vertical, DOT compliance pressure','Define P1 criteria: ≥50 vehicles, active safety/compliance initiative, greenfield or competitor contract ending','Map fleet buying committee: VP Safety (champion), CFO/COO (economic buyer), Fleet Ops (influencer), IT (technical)','Build persona cards with pain points per role — VP Safety: liability reduction, driver coaching; CFO: ROI, insurance savings','Create messaging matrix mapped to fleet-specific pain: DOT fines, accident liability, driver retention','Plan content calendar aligned to fleet industry events (NASSTRAC, ATA, FMCSA deadlines)'],
+    toolsDetail:[{name:'6sense',why:'Intent data to validate ICP assumptions'},{name:'ZoomInfo',why:'Fleet firmographic data and contact enrichment'},{name:'HubSpot',why:'Lead scoring configuration and persona segmentation'},{name:'Notion',why:'Persona card library and fleet messaging playbook'}],
+    ins:['GTM strategy','Win/loss analysis vs. Samsara/Motive','Fleet customer interviews (6–10/quarter)'],
+    outs:['P1/P2/P3 scoring criteria','Fleet persona card library','Messaging playbook','Content calendar'],
+    kpis:['ICP match rate % (target >70% of pipeline)','Persona coverage of buying committee','Message test open/reply rates'],
+    failures:[{trigger:'ICP defined once and never revisited',action:'Quarterly ICP review tied to win/loss data; update P1 scoring in Salesforce'},{trigger:'Messaging resonates with VP Safety champion but not CFO economic buyer',action:'Build separate CFO persona with insurance savings, accident cost reduction, and ROI framing'}],
+    handoffs:['SDR/BDR: Outbound sequences on P1 accounts','Marketing: Campaign briefs'] },
+
+  { id:'n03', s:1, r:4, title:'Territory & Account Planning', health:'green',
+    badges:['territory','sprint'],
+    desc:'AEs build territory plans using TAM data, P1/P2/P3 account tiers, and freight corridor intelligence',
+    acts:['Run Territory Planner: review TAM penetration %, remaining fleet TAM ($), equity score vs. peers','Analyze white space heatmap — identify dark freight corridors and zero-presence clusters','Tier target accounts: P1 (10 accounts, full coverage), P2 (30, targeted outreach), P3 (60+, sequence only)','Deep-research P1 accounts: fleet size, FMCSA history, DOT audit record, safety incident data, tech stack','Identify economic buyers (CFO/COO) and VP Safety champion entry points','Build Sprint Guide execution plan for P1 accounts — W1–W4 outreach cadence per account'],
+    toolsDetail:[{name:'Territory Planner',why:'TAM model, equity scorecard, white space heatmap, scenario builder'},{name:'Salesforce',why:'Prior year pipeline and account history'},{name:'ZoomInfo',why:'Fleet account intel, org charts, FMCSA enrichment'},{name:'Account Scoring Matrix',why:'P1/P2/P3 scoring with fleet-specific signal weights'}],
+    ins:['GTM strategy','P1 ICP criteria','Quota assignment from RevOps','TAM penetration by territory'],
+    outs:['Territory plan (reviewed by manager)','Prioritized P1/P2/P3 account list','Sprint execution guide per territory'],
+    kpis:['Territory pipeline coverage (3–4×)','P1 engagement rate %','Self-sourced pipeline ($)'],
+    failures:[{trigger:'Territory plan not updated after Q1 — stale P1 list',action:'Quarterly territory checkpoint in 1:1; update TAL based on wins, losses, and new FMCSA/intent signals'},{trigger:'SDR and AE not coordinated on same P1 accounts',action:'Weekly pod sync (AE + SDR) with shared Salesforce account view'}],
+    handoffs:['SDR/BDR: Outbound sequencing on P1/P2 list','Stage 2: Demand Gen'],
+    territoryLink:'Territory Planner → Scenario Builder, White Space, and Sprint Guide are the primary tools for this node. Output feeds directly into the Sprint execution cadence.' },
+
+  { id:'n04c', s:1, r:6, title:'Quota & Capacity Modeling', health:'yellow',
+    badges:['territory'],
+    desc:'RevOps builds quota assignments, ramp schedules, and pipeline coverage benchmarks using TAM data',
+    acts:['Model quota scenarios (P50/P75/P90) incorporating TAM penetration by territory','Build rep capacity plan: ramp curves, attrition assumptions, backfill time','Calculate required pipeline coverage by stage and segment','Set stage-conversion benchmarks from prior 4 quarters','Define MEDDPICC data standards and required close-plan fields in Salesforce','Configure forecasting categories (Commit / Best Case / Pipeline)'],
+    toolsDetail:[{name:'Salesforce',why:'Historical win rates and pipeline data'},{name:'Clari',why:'Forecast model setup and scenario testing'},{name:'Territory Planner',why:'TAM penetration rates and territory equity scores as quota inputs'},{name:'Xactly',why:'Quota assignment and attainment tracking'}],
+    ins:['Board revenue target','TAM penetration by territory (4.6%–9%)','Historical win rates by segment','Headcount plan'],
+    outs:['Quota assignments per rep','Pipeline coverage targets','Forecasting framework doc'],
+    kpis:['Required coverage ratio','Quota attainment distribution','Ramp effectiveness (month 3 vs. target)'],
+    failures:[{trigger:'Quota set without TAM capacity model — number disconnected from market',action:'Escalate to CRO with TAM gap analysis; request headcount or quota relief'},{trigger:'Coverage ratio targets inconsistent across managers',action:'RevOps publishes unified coverage standards; Clari configured to enforce them'}],
+    handoffs:['Leadership: Quota review and sign-off','AE: Quota communication and territory plan'],
+    territoryLink:'Pull TAM penetration rates per territory from Territory Planner → TAM & Penetration tab. Southwest at 4.6% = highest growth potential; quota should reflect remaining TAM, not just prior-year attainment.' },
+
+  { id:'n05', s:2, r:2, title:'Campaigns & ABM', health:'yellow',
+    badges:[],
+    desc:'Execute multi-channel demand programs targeting P1 fleet accounts across paid, content, events, and ABM',
+    acts:['Run paid digital (LinkedIn, Google) aligned to fleet-specific job titles: VP Safety, Fleet Manager, Director of Transportation','Launch 1:1 ABM plays for P1 accounts — personalized content on DOT compliance, accident liability, driver coaching','Produce fleet industry thought-leadership: FMCSA compliance guides, safety benchmark reports, ROI case studies','Host and attend fleet events: ATA, NASSTRAC, regional fleet expos','Execute segmented nurture tracks by persona and funnel stage (VP Safety vs. CFO messaging)','Manage partner co-marketing and content syndication in fleet trade media'],
+    toolsDetail:[{name:'HubSpot / Marketo',why:'Email nurture, lead capture, and campaign analytics'},{name:'6sense',why:'ABM targeting and fleet account intent signals'},{name:'LinkedIn Campaign Manager',why:'Persona-targeted ads to VP Safety and Fleet Manager titles'},{name:'Demandbase',why:'Account-level ad targeting for P1 ABM programs'}],
+    ins:['P1/P2/P3 ICP criteria','Fleet persona messaging playbook','Content library','P1 account list from Territory Planner'],
+    outs:['Inbound MQLs from fleet ICP','Attributed pipeline ($)','Brand awareness in fleet vertical'],
+    kpis:['MQL volume vs. target','Cost per MQL','Campaign-attributed pipeline ($)','MQL→SQL conversion %'],
+    failures:[{trigger:'High MQL volume but low SQL conversion — non-fleet leads slipping through',action:'Audit ICP match; tighten fleet-specific lead scoring (fleet size, FMCSA registration, job title)'},{trigger:'ABM spend on P1 accounts with no engagement',action:'Rotate P1 list quarterly using intent signals; pause spend on low-intent accounts'}],
+    handoffs:['SDR/BDR: Inbound MQL follow-up within 4-hr SLA','RevOps: Attribution tracking'] },
+
+  { id:'n06', s:2, r:3, title:'Outbound Prospecting', health:'green',
+    badges:['sprint','territory'],
+    desc:'SDRs execute Sprint Guide cadence on P1/P2 accounts using fleet-specific triggers and personalized outreach',
+    acts:['Build prospect lists from Territory Planner P1/P2 account tiers — prioritize by fleet size, TAM signal, white space ranking','Research fleet-specific triggers: DOT audit on record, new VP Safety hire, fleet expansion news, FMCSA compliance violation, insurance rate increase','Launch Sprint W1–W4 cadence: email + call + LinkedIn + video per account','Write hyper-personalized P1 messages tied to specific fleet pain — DOT fine history, incident rate, competitor contract end date','Execute structured cold calls leading with fleet safety ROI and accident cost reduction','Coordinate with AE on P1 accounts — no independent outreach without pod sync'],
+    toolsDetail:[{name:'Outreach / Salesloft',why:'Sprint sequence management and analytics'},{name:'ZoomInfo',why:'Fleet contact data, direct dials, FMCSA enrichment'},{name:'LinkedIn Sales Nav',why:'Prospecting VP Safety and Fleet Manager personas'},{name:'Orum',why:'Parallel dialing to increase live-connect rate'},{name:'Gong',why:'Call recording and SDR coaching on fleet discovery quality'}],
+    ins:['P1/P2 account list from Territory Planner','Sprint Guide W1–W4 plays','P1 ICP criteria','Fleet buying trigger alerts'],
+    outs:['Booked discovery meetings (with show rate)','SQLs created in CRM','Outbound pipeline ($)'],
+    kpis:['Sprint sequences launched/week','Reply rate % (target >8%)','Meeting booked rate','Show rate % (target >80%)'],
+    failures:[{trigger:'Meeting show rate below 70%',action:'Add confirmation sequence (24hr + 1hr reminders); SDR confirms day before'},{trigger:'Reply rates declining — generic fleet outreach',action:'Rotate to account-specific trigger messaging; use DOT/FMCSA data as personalization hook'}],
+    handoffs:['AE: Discovery call handoff with fleet research notes','Stage 3: Qualification'],
+    territoryLink:'Sprint Guide execution cadence lives in Territory Planner → Sprint Guide tab. P1 account priority order, talk tracks, and W1–W4 phasing are pre-built there per territory.' },
+
+  { id:'n07', s:2, r:4, title:'Strategic Outbound (AE)', health:'green',
+    badges:['comp'],
+    desc:'AEs pursue P1 named accounts through executive relationships, referrals, and displacement plays',
+    acts:['Executive-to-executive outreach on P1 strategic fleet accounts','Activate referral network — existing Lytx fleet customers as references and introductions','Identify and pursue competitive displacement: Samsara renewals (West), Motive contracts (Texas), legacy telematics (Midwest)','Attend 2–3 targeted fleet events per quarter (ATA, regional safety expos)','Send personalized video messages (Vidyard) to VP Safety and C-suite stakeholders','Follow up on content engagement and fleet event attendee lists'],
+    toolsDetail:[{name:'LinkedIn Sales Nav',why:'Executive mapping on named fleet accounts'},{name:'Vidyard',why:'Personalized video for VP Safety and COO outreach'},{name:'Salesforce',why:'Activity logging and pipeline attribution'},{name:'Territory Planner',why:'Competitive density view — know which competitor owns which corridor before reaching out'}],
+    ins:['P1 named account list','Exec relationships','Competitive density map by territory','Fleet event attendee lists'],
+    outs:['Self-sourced meetings','Competitive displacement opportunities','Event-sourced pipeline'],
+    kpis:['Self-sourced pipeline % (target 20–30%)','Displacement win rate %','AE outbound activity rate'],
+    failures:[{trigger:'AE fully dependent on SDR for pipeline — zero self-sourced',action:'Set self-sourced pipeline minimum (1.5× quota); coach in 1:1'},{trigger:'Displacement outreach generic — not leveraging competitor intel',action:'Use Territory Planner competitive density view to personalize outreach by region'}],
+    handoffs:['Stage 3: Qualification'],
+    territoryLink:'Check Territory Planner → White Space tab for dark account clusters and competitor density per corridor before building P1 outreach list.' },
+
+  { id:'n08', s:2, r:6, title:'Pipeline Coverage Monitoring', health:'yellow',
+    badges:[],
+    desc:'RevOps tracks pipeline creation vs. targets and keeps leadership ahead of coverage gaps by territory',
+    acts:['Monitor inbound MQL volume and pipeline creation daily','Track outbound pipeline vs. coverage targets by territory and rep','Validate lead routing rules and P1 account territory alignment weekly','Publish sourcing-channel attribution report','Alert leadership when pipeline coverage drops below 2.5× with ≥4 weeks in quarter'],
+    toolsDetail:[{name:'Salesforce',why:'Source of truth for pipeline and lead data'},{name:'Clari',why:'Real-time coverage alerts and trend lines'},{name:'Tableau',why:'Attribution and channel performance dashboards'},{name:'Slack',why:'Automated gap alerts to leadership channel'}],
+    ins:['Pipeline creation targets','CRM data','Campaign spend data'],
+    outs:['Daily pipeline coverage report','Channel attribution data','Gap alerts by territory'],
+    kpis:['Pipeline coverage vs. target by territory','Lead routing accuracy %','New pipeline by source (%)'],
+    failures:[{trigger:'Coverage gap identified with < 4 weeks left in quarter',action:'Emergency pipeline sprint: all reps add 5 net-new opps from P2 list; Marketing accelerates bottom-of-funnel spend'},{trigger:'Attribution data inaccurate',action:'Audit UTM tagging and Salesforce lead source field; fix HubSpot → Salesforce sync mapping'}],
+    handoffs:['Leadership: Weekly pipeline review call','Marketing: Budget reallocation decisions'] },
+
+  { id:'n09', s:3, r:2, title:'Lead Scoring & MQL Handoff', health:'green',
+    badges:[],
+    desc:'Marketing scores inbound fleet leads and routes qualified MQLs to SDRs within SLA',
+    acts:['Score leads on fleet fit (40 pts: fleet size, FMCSA registration, industry vertical) + behavioral engagement (60 pts)','Apply MQL threshold: score ≥75 AND fleet-ICP-fit company','Route MQLs to correct SDR by territory rules in Salesforce','Pass fleet context notes: company fleet size, industry, any FMCSA/DOT signals','Track MQL→SQL conversion weekly; tune fleet scoring model quarterly'],
+    toolsDetail:[{name:'HubSpot',why:'Lead scoring and nurture workflow automation'},{name:'6sense',why:'Account-level fleet intent to boost scoring'},{name:'Chili Piper',why:'Instant meeting booking for demo requests'},{name:'Salesforce',why:'Territory routing rules and MQL assignment'}],
+    ins:['Form fills, demo requests, content downloads','Fleet firmographic enrichment data'],
+    outs:['Qualified MQLs in CRM with fleet context','Routing confirmation to SDR'],
+    kpis:['Lead→MQL rate %','MQL→SQL rate % (target >30%)','Time to route (target <4 hrs)'],
+    failures:[{trigger:'MQL→SQL conversion below 20% — non-fleet leads slipping through',action:'Audit fleet-ICP match; raise fleet-size threshold in scoring; interview SDRs on rejection reasons'},{trigger:'Routing errors sending fleet leads to wrong territory',action:'Audit Salesforce territory rules; add fallback queue monitored by RevOps'}],
+    handoffs:['SDR/BDR: Follow up within 4-hour SLA'] },
+
+  { id:'n10', s:3, r:3, title:'Discovery Call & SQL Creation', health:'green',
+    badges:['meddpicc'],
+    desc:'SDRs run structured fleet discovery using MEDDPICC to qualify prospects and create sales-ready SQLs',
+    acts:['Conduct 20–30 min discovery using MEDDPICC framework — Metrics, Economic Buyer, Decision Criteria, Decision Process, Paper Process, Implicate Pain, Champion, Competition','Confirm fleet pain: accident costs, DOT audit history, driver coaching gaps, compliance risk','Validate fleet size, purchasing authority, and contract/renewal timeline','Identify incumbent vendor (Samsara, Motive, legacy telematics) and contract end date','Disqualify non-ICP fleets (<50 vehicles, no safety initiative) decisively','Book AE discovery via Chili Piper for qualified fleet prospects'],
+    toolsDetail:[{name:'Gong',why:'Call recording for SDR coaching on fleet MEDDPICC quality'},{name:'Salesforce',why:'SQL creation with MEDDPICC fields and fleet discovery notes'},{name:'Chili Piper',why:'Frictionless AE calendar booking from discovery call'},{name:'ZoomInfo',why:'Real-time fleet firmographic validation during call'}],
+    ins:['MQL or P1/P2 outbound-sourced prospect','Fleet account research','MEDDPICC discovery playbook'],
+    outs:['SQL in CRM with complete MEDDPICC notes','AE discovery meeting confirmed'],
+    kpis:['Discovery→SQL conversion %','SQL→meeting show rate % (target >80%)','Avg qual cycle time (days)'],
+    failures:[{trigger:'SDR passes SQLs without complete MEDDPICC notes',action:'Block SQL stage advance in Salesforce until required MEDDPICC fields filled'},{trigger:'AE rejects >40% of SQLs',action:'SDR manager and AE manager listen to same 5 discovery calls together; recalibrate fleet SQL criteria'}],
+    handoffs:['AE: SQL review within 24 hours','Stage 4: Opportunity Management'] },
+
+  { id:'n11', s:3, r:4, title:'SQL Review & First Meeting', health:'green',
+    badges:['meddpicc'],
+    desc:'AE reviews SQLs, accepts/rejects with documented reasoning, and runs first live fleet discovery session',
+    acts:['Review SDR discovery notes and MEDDPICC scoring within 24 hrs — check fleet size, pain, timeline','Accept or reject SQL with documented reason code (required Salesforce field)','Run initial AE discovery meeting — validate MEDDPICC, map fleet org structure','Assess whether opportunity warrants SE and POC investment (fleet size, complexity)','Determine deal size range and fleet scope','Create opportunity record with stage, close date, amount, and P1/P2 account tier'],
+    toolsDetail:[{name:'Salesforce',why:'SQL acceptance/rejection workflow and opportunity creation'},{name:'Gong',why:'Review SDR discovery recording before first meeting'},{name:'Account Scoring Matrix',why:'Validate P1/P2 account tier against live fleet signals'}],
+    ins:['SDR SQL with MEDDPICC notes','Fleet account research','SDR discovery recording'],
+    outs:['Accepted/rejected SQL (with reason)','Open opportunity in CRM','AE fleet discovery notes'],
+    kpis:['SQL acceptance rate % (low <50% signals SDR quality issue)','SQL rejection reason distribution','Time to first AE meeting (target <3 days)'],
+    failures:[{trigger:'AE accepts all SQLs to avoid conflict — pipeline inflated with non-P1 accounts',action:'RevOps audits stage-1 opportunity conversion; coach AE on pipeline hygiene and P1 criteria'},{trigger:'AE meeting held 7+ days after SQL creation',action:'SLA escalation alert from RevOps; manager follow-up within 24 hrs'}],
+    handoffs:['Stage 4: Deep discovery and needs assessment'] },
+
+  { id:'n12', s:3, r:6, title:'Conversion & SLA Tracking', health:'green',
+    badges:[],
+    desc:'RevOps monitors funnel conversion rates and enforces SLA compliance across fleet qualification',
+    acts:['Track MQL→SQL→Opp conversion rates in weekly RevOps review','Monitor SLA compliance (4-hr follow-up, 24-hr SQL acceptance, 3-day first meeting)','Flag stalled leads and overdue SQLs to SDR and AE managers','Publish weekly pipeline health report by territory','Identify conversion bottlenecks and recommend process fixes quarterly'],
+    toolsDetail:[{name:'Salesforce',why:'Funnel stage and timestamp data for SLA measurement'},{name:'Clari',why:'Stage conversion trend lines and rep-level benchmarking'},{name:'Tableau',why:'Funnel visualization for leadership review'},{name:'Slack',why:'Automated SLA breach notifications to managers'}],
+    ins:['Lead and opportunity timestamps','SLA benchmarks'],
+    outs:['Funnel conversion report','SLA scorecard by territory','Bottleneck analysis with recommended fixes'],
+    kpis:['Stage conversion rates','SLA compliance % (target >90%)','Avg days per stage vs. benchmark'],
+    failures:[{trigger:'Conversion data unavailable due to bad CRM hygiene',action:'RevOps enforces required MEDDPICC stage fields; runs data quality sprint with SDR/AE teams'},{trigger:'SLA compliance reported but not acted on',action:'Escalation path: breach → manager alert → CRO visibility if not resolved in 48 hrs'}],
+    handoffs:['SDR managers: Coaching on SLA misses','Leadership: Weekly funnel review'] },
+
+  { id:'n13', s:4, r:4, title:'Deep Discovery & MEDDPICC', health:'green',
+    badges:['meddpicc','comp'],
+    desc:'AE conducts multi-threaded fleet discovery to complete the MEDDPICC picture and build a deal thesis',
+    acts:['Map full fleet buying committee — VP Safety (champion), CFO/COO (economic buyer), Fleet Ops, IT security','Quantify fleet business impact: accident cost per incident, DOT fine exposure, insurance premium reduction, driver turnover savings','Identify and develop VP Safety champion — test by requesting internal introduction to CFO','Understand formal evaluation criteria and scoring methodology (especially vs. Samsara/Motive)','Assess competitive displacement timeline — Samsara/Motive contract end date, dissatisfaction signals','Confirm measurable fleet success metrics: incident rate reduction %, video review compliance %, driver coaching completions'],
+    toolsDetail:[{name:'Gong',why:'Discovery call analysis and coaching on MEDDPICC gaps'},{name:'Salesforce',why:'MEDDPICC scorecard fields and fleet opportunity plan'},{name:'Account Scoring Matrix',why:'Real-time P1 scoring as discovery reveals new fleet signals'},{name:'LinkedIn Sales Nav',why:'Multi-threading — identifying additional fleet stakeholders'}],
+    ins:['Initial SQL','SDR discovery notes','AE first-meeting notes','Competitive density data by territory'],
+    outs:['Complete MEDDPICC scorecard','Fleet opportunity plan doc','Stakeholder map'],
+    kpis:['MEDDPICC completeness score (target >70% before Stage 3)','Champion strength rating (1–5)','Competitive position vs. incumbent'],
+    failures:[{trigger:'Only VP Safety engaged — single-threaded, CFO not in the room',action:'AE + manager build multi-thread plan; use champion to broker CFO introduction within 2 weeks'},{trigger:'Fleet pain confirmed but no quantified business impact',action:'Request access to fleet incident data or internal sponsor for discovery workshop — without ROI numbers, deal stalls at proposal stage'}],
+    handoffs:['SE: Technical discovery session (schedule within 1 week)','AE: Demo preparation'] },
+
+  { id:'n14', s:4, r:4, title:'Demo & Value Presentation', health:'green',
+    badges:['comp'],
+    desc:"AE delivers a tailored Lytx platform demo aligned to the fleet's specific safety and compliance use cases",
+    acts:["Prepare custom demo environment with fleet-specific scenarios — driver coaching, incident review, DOT compliance reporting","Deliver DriveCam + Video Intelligence demo mapped to top 3 fleet pain points from discovery","Bring SE to address technical integration questions (fleet telematics, ELD, CANbus)","Present fleet ROI framework: accident cost reduction, insurance savings, DOT fine avoidance, driver retention","Gather structured feedback (1–5 per criterion) vs. competitive alternatives","Agree explicitly on next steps and evaluation timeline before ending call"],
+    toolsDetail:[{name:'Gong',why:'Demo recording for deal review and fleet prospect follow-up'},{name:'Navattic',why:'Leave-behind interactive Lytx demo for fleet stakeholders to share internally'},{name:'Google Slides',why:'Fleet business value and ROI presentation'},{name:'Zoom',why:'Remote delivery with screen share'}],
+    ins:['MEDDPICC scorecard','Fleet discovery notes','Custom demo environment'],
+    outs:['Demo feedback captured (score per criterion)','Fleet evaluation criteria list','Confirmed next steps'],
+    kpis:['Demo→POC conversion rate % (target >60%)','Demo score (avg ≥3.5/5)','Days to next confirmed step (target <5)'],
+    failures:[{trigger:'Demo is generic — not tailored to fleet use case',action:'Block demo scheduling until fleet discovery score >60%; AE maps use cases to specific fleet data before prep call'},{trigger:'Prospect compares Lytx to Samsara on price alone',action:'Redirect to video intelligence and coaching differentiation; use fleet ROI framework to shift from price comparison'}],
+    handoffs:['SE: POC scoping and execution','AE: Fleet business case build'] },
+
+  { id:'n15', s:4, r:5, title:'Technical Discovery & POC', health:'yellow',
+    badges:[],
+    desc:'SE leads technical evaluation, Lytx platform integration design, and scoped POC to achieve technical win',
+    acts:['Run technical deep-dive with fleet IT/operations team — telematics architecture, ELD integration, CANbus requirements','Map integration requirements: Samsara/Motive data migration if displacement, fleet management system APIs, data flows','Co-design POC success criteria with fleet prospect (must be binary pass/fail — e.g. 90% video retrieval rate, <2hr incident review SLA)','Execute POC within agreed timeline — default 21 days, max 30','Document technical risks and mitigation plans in Notion','Respond to fleet security questionnaires and compliance requests (SOC2, data retention policy)'],
+    toolsDetail:[{name:'Notion',why:'POC scoping doc, success criteria, and status tracking'},{name:'Confluence',why:'Technical architecture documentation shared with fleet IT team'},{name:'Salesforce',why:'Technical sign-off milestone and POC outcome logged'},{name:'SecurityScorecard',why:'Security posture review for enterprise fleet deals'}],
+    ins:['Demo feedback','Fleet technical requirements doc','Integration specs (ELD, telematics)'],
+    outs:['POC results report','Technical sign-off','Data migration scope (if displacement)','Integration scoping doc'],
+    kpis:['POC success rate % (target >75%)','Time to technical win (target <30 days)','Security review cycle time'],
+    failures:[{trigger:'POC drags past 30 days — fleet IT delays',action:'SE + AE escalate to manager; shrink POC to single use case (video retrieval only); set hard deadline with mutual commitment'},{trigger:'Technical champion leaves during POC',action:'SE maps backup fleet IT contact; AE re-introduces SE to new technical lead within 3 days'}],
+    handoffs:['AE: Fleet business case and proposal creation','Stage 5: Close'] },
+
+  { id:'n16', s:4, r:4, title:'Business Case & Proposal', health:'green',
+    badges:['meddpicc','comp'],
+    desc:'AE builds fleet ROI-backed business case, presents to CFO/COO economic buyer, and prepares commercial proposal',
+    acts:['Quantify fleet ROI using prospect data from discovery and POC — accident cost reduction, DOT fine avoidance, insurance savings, driver turnover reduction','Build value realization timeline: 30/60/90/180-day fleet safety milestone map','Multi-thread: present business case to CFO/COO economic buyer, not just VP Safety champion','Prepare commercial proposal with 3 fleet-size pricing options (Starter / Growth / Enterprise fleet tier)','Run internal deal review with manager — confirm MEDDPICC completeness before presenting','Align on procurement timeline, insurance certificate requirements, legal review upfront'],
+    toolsDetail:[{name:'Proposify',why:'Branded proposal creation and electronic acceptance'},{name:'Google Slides',why:'Fleet business case and ROI value presentation'},{name:'Salesforce',why:'Opportunity stage advancement and deal review record'},{name:'Clari',why:'Deal scoring and forecast category update'}],
+    ins:['POC results','MEDDPICC scorecard','Fleet pricing guidelines / CPQ'],
+    outs:['Fleet business case document','Commercial proposal (3-tier fleet options)','Internal deal review notes'],
+    kpis:['Economic buyer engagement rate','Proposal→close conversion % (target >40%)','Proposal revision rounds (target <2)'],
+    failures:[{trigger:'Proposal sent via email with no presentation meeting to economic buyer',action:'Always present proposals live to CFO/COO; use Proposify analytics to track opens'},{trigger:'Economic buyer rejects fleet ROI metrics',action:'Go back to discovery with CFO directly; re-quantify using their preferred metrics — insurance premium savings and accident liability reduction tend to resonate most'}],
+    handoffs:['Leadership: Deal strategy review and exec sponsorship request','Stage 5: Negotiation & Close'] },
+
+  { id:'n17', s:4, r:1, title:'Deal Reviews & Coaching', health:'green',
+    badges:['meddpicc'],
+    desc:'Leadership conducts structured weekly fleet deal reviews using MEDDPICC and injects coaching and resources',
+    acts:['Run weekly pipeline review with each AE using MEDDPICC scorecard — flag incomplete components','Provide structured coaching on stalled and at-risk fleet opportunities','Assign executive sponsorship to P1 strategic and expansion fleet deals','Give competitive guidance on Samsara/Motive displacement plays','Make resource decisions: SE hours, fleet event attendance, exec meetings','Categorize deals: Commit / Best Case / Pipeline for forecast'],
+    toolsDetail:[{name:'Salesforce',why:'MEDDPICC scorecard and fleet opportunity plan review'},{name:'Clari',why:'Deal risk score and forecast category management'},{name:'Gong',why:'Review key fleet discovery and demo calls pre-coaching session'},{name:'Revenue Command Center',why:'War Room and Deal Risk views for real-time pipeline health'}],
+    ins:['Pipeline report','MEDDPICC scores','Forecast submissions','Gong call recordings'],
+    outs:['Coaching notes in Salesforce','Exec sponsorship assignments','Resource allocation decisions'],
+    kpis:['Win rate % by segment (track vs. prior quarter)','Avg deal size ($)','Forecast accuracy (±5% target)'],
+    failures:[{trigger:'Deal review becomes status update instead of MEDDPICC coaching',action:'Manager uses MEDDPICC-gap questioning framework; meeting template with required 8-component questions'},{trigger:'At-risk deal not flagged until last 2 weeks of quarter',action:'Clari deal-risk alerts configured for >20 days no activity; manager auto-tagged in Slack'}],
+    handoffs:['AE: Updated deal strategy and action items','RevOps: Forecast update'] },
+
+  { id:'n18', s:4, r:6, title:'Forecasting & Deal Scoring', health:'yellow',
+    badges:[],
+    desc:'RevOps manages weekly forecast submissions, AI deal scoring, and pipeline gap identification',
+    acts:['Collect and validate weekly forecast submissions (Commit / Best Case / Pipeline)','Apply Clari AI deal scoring to surface risk in Commit category','Identify at-risk fleet deals: no activity >14 days, no next step, single-threaded (VP Safety only, no CFO)','Build and distribute forecast call deck every Monday','Track forecast accuracy vs. actuals quarterly; publish to leadership'],
+    toolsDetail:[{name:'Clari',why:'AI-driven deal scoring, forecast rollups, and risk surfacing'},{name:'Salesforce',why:'Source of truth for opportunity data and stage history'},{name:'Revenue Command Center',why:'War Room tab — real-time forecast accuracy and at-risk deal visibility'},{name:'Tableau',why:'Forecast vs. actuals dashboard for leadership'}],
+    ins:['AE forecast submissions','CRM opportunity data','MEDDPICC completeness scores'],
+    outs:['Weekly forecast report','Deal risk digest','Pipeline gap analysis with recommendations'],
+    kpis:['Forecast accuracy % (target ±5% of actual)','At-risk pipeline identified ($)','Commit reliability (forecast→actual close rate)'],
+    failures:[{trigger:'Forecast accuracy worse than ±15% consistently',action:'Audit Clari configuration; run forecast calibration workshop with AEs; add MEDDPICC close-plan validation to Commit criteria'},{trigger:'Deals in Commit with no updated close date or next step',action:'RevOps blocks Commit category in Salesforce if next step date is >7 days old'}],
+    handoffs:['Leadership: Monday forecast call'] },
+
+  { id:'n19', s:5, r:4, title:'Negotiation & Procurement', health:'green',
+    badges:['comp'],
+    desc:'AE manages fleet commercial negotiation, procurement and legal review, and executes the mutual close plan',
+    acts:['Present and defend Lytx pricing with fleet ROI anchor — accident cost reduction, insurance savings (not discounting first)','Navigate fleet procurement: identify DRI, required vendor forms, insurance certificates, IT security review timeline','Work deal desk for non-standard fleet pricing or term approvals','Manage contract redlines with legal — use Ironclad for tracking','Build concession strategy: multi-year fleet commitment, payment terms, seat additions over pure discount','Drive mutual close plan (MCP) with VP Safety champion and CFO executive sponsor'],
+    toolsDetail:[{name:'Salesforce',why:'Close plan milestones and stage management'},{name:'DocuSign',why:'Contract execution and signature workflow'},{name:'Ironclad',why:'Contract negotiation, redline tracking, and legal collaboration'},{name:'CPQ (Salesforce)',why:'Accurate fleet quote generation with guardrails on discounting'}],
+    ins:['Approved fleet commercial proposal','Legal contract templates','Pricing approval from deal desk'],
+    outs:['Signed fleet contract','Closed-Won opportunity in Salesforce','Booking confirmation'],
+    kpis:['Win rate % (total and by fleet segment)','Avg discount % (target <15%)','Sales cycle length (days)','Contract cycle time (target <10 days)'],
+    failures:[{trigger:'Fleet deal stalls in legal/procurement with no end date',action:'AE engages VP Safety champion to set hard internal deadline; offer to work directly with their legal team; escalate to exec sponsor if >3 weeks'},{trigger:'Last-minute discount request — competitor using price as wedge',action:'Respond with multi-year fleet commitment option; require VP approval for >20% discount; surface fleet ROI vs. switching cost'}],
+    handoffs:['CS: Onboarding kickoff scheduling','RevOps: Booking processing and commission trigger'] },
+
+  { id:'n20', s:5, r:5, title:'Final Technical Sign-Off', health:'green',
+    badges:[],
+    desc:'SE provides final technical validation, clears fleet security reviews, and scopes implementation for the contract',
+    acts:['Obtain written technical sign-off from fleet IT/security team','Complete outstanding security questionnaire items (SOC2, GDPR, data retention for fleet video)','Scope fleet integration and implementation requirements for SOW/contract','Confirm ELD, telematics, and fleet management system integration requirements are in contract language','Support infosec review calls with fleet CTO/CISO as needed'],
+    toolsDetail:[{name:'Notion',why:'Technical sign-off document and fleet implementation scope'},{name:'Salesforce',why:'Technical win milestone logged'},{name:'SecurityScorecard',why:'Security posture validation for enterprise fleet compliance requirements'}],
+    ins:['Open technical questions from fleet procurement','Security review requests','Contract draft'],
+    outs:['Technical sign-off (written)','Fleet implementation scope doc','Security clearance confirmation'],
+    kpis:['Technical objection clearance rate %','Security review cycle time (target <10 days)'],
+    failures:[{trigger:'Security review re-opened after close — video data retention policy questioned',action:'SE maintains a fleet data security FAQ doc updated quarterly; proactively share before security review starts'},{trigger:'SOW scope creep — fleet wants additional routes or features added at last minute',action:'AE and SE hold firm on original scope; any additions priced as PS engagement'}],
+    handoffs:['AE: Contract finalization and signature'] },
+
+  { id:'n21', s:5, r:1, title:'Deal Approval & Exec Close', health:'green',
+    badges:[],
+    desc:'Leadership provides deal approvals, joins executive close calls, and ensures all exceptions are signed off',
+    acts:['Review and approve non-standard fleet pricing, payment terms, or SLA exceptions','Join executive-level close call as deal sponsor when requested by VP Safety or CFO','Sign off on strategic exceptions and custom fleet contract terms','Announce fleet wins to team (Slack #wins channel) and nominate for fleet case study','Conduct win/loss debrief within 1 week of close outcome — capture competitive displacement learnings'],
+    toolsDetail:[{name:'Salesforce',why:'Deal exception approval workflow'},{name:'Slack',why:'#wins channel announcement and team recognition'},{name:'Email',why:'Exec-to-exec correspondence for fleet close calls'}],
+    ins:['Deal desk exception request','AE close call prep brief'],
+    outs:['Approval or rejection with documented reason','Win/loss debrief notes (esp. vs. Samsara/Motive)'],
+    kpis:['Deal approval turnaround (target <4 hrs)','Win/loss debrief completion rate'],
+    failures:[{trigger:'Approval bottleneck delays close past quarter-end',action:'RevOps builds pre-approved exception matrix for common fleet requests; only true exceptions need sign-off'},{trigger:'Win/loss debrief never completed',action:'RevOps sends automated reminder 5 days post-close; required field in Salesforce before opportunity is fully closed'}],
+    handoffs:['AE: Final contract execution'] },
+
+  { id:'n22', s:5, r:6, title:'Deal Desk & Booking', health:'green',
+    badges:[],
+    desc:'RevOps manages deal desk approvals, processes fleet bookings, and ensures CRM completeness at close',
+    acts:['Review fleet deal for pricing and approval policy compliance','Process booking in Salesforce and revenue system (NetSuite/Zuora)','Validate all required CRM fields are complete at Closed-Won — MEDDPICC, fleet size, vehicle count','Trigger automated CS onboarding workflow and fleet implementation handoff tasks','Update quota attainment and commission in Xactly/Spiff','Publish daily booking flash to leadership during quarter-end'],
+    toolsDetail:[{name:'Salesforce CPQ',why:'Quote-to-cash automation and discount validation'},{name:'Xactly / Spiff',why:'Commission calculation and quota attainment tracking'},{name:'NetSuite / Zuora',why:'Revenue booking and recognition'},{name:'Slack',why:'Daily booking flash to leadership #revenue channel'}],
+    ins:['Signed fleet contract','Closed-Won opportunity'],
+    outs:['Booking recorded in all systems','Commission triggered','CS handoff workflow started','ARR updated in revenue dashboard'],
+    kpis:['Booking processing time (target <4 hrs same day)','Booking accuracy %','CRM completeness at close (target 100%)'],
+    failures:[{trigger:'Booking discrepancy between Salesforce and finance system',action:'RevOps runs monthly booking reconciliation; root-cause audit for each discrepancy'},{trigger:'CS fleet onboarding not triggered within 24 hrs of close',action:'Salesforce workflow reviewed; add RevOps as fallback notification recipient'}],
+    handoffs:['CS: Kickoff scheduling (target <48 hrs after booking)','Finance: ARR and revenue recognition'] },
+
+  { id:'n23', s:6, r:4, title:'Internal CS Handoff', health:'yellow',
+    badges:[],
+    desc:'AE formally transfers the new fleet customer to CS with complete deal context, contacts, and success criteria',
+    acts:['Complete internal handoff doc — fleet size, vehicle count, key contacts, red flags, agreed success criteria (incident rate target, video review SLA)','Join kickoff call to introduce CS team and transfer VP Safety relationship warmly','Share all discovery notes, fleet business case, MEDDPICC scorecard, and contract','Remain available for 30 days for CS and fleet customer questions','Introduce executive sponsor to CS leadership counterpart'],
+    toolsDetail:[{name:'Salesforce',why:'Handoff task completion tracking and opportunity record transfer'},{name:'Gainsight',why:'Fleet account creation and success criteria setup'},{name:'Google Docs',why:'Internal handoff document template'},{name:'Slack',why:'AE-to-CSM direct channel for async questions in first 30 days'}],
+    ins:['Signed contract','Discovery and MEDDPICC notes','Fleet business case','Stakeholder map'],
+    outs:['Completed CS handoff doc with fleet specifics','Warm introduction email','Success criteria transferred to Gainsight'],
+    kpis:['Handoff doc completion rate (100% required before CS kickoff)','CS-rated handoff quality score (target ≥4/5)'],
+    failures:[{trigger:'Handoff doc missing fleet vehicle count and integration scope — CS flying blind',action:'Block CS kickoff scheduling in CRM until handoff doc is marked complete by AE manager'},{trigger:'AE unavailable for kickoff call introduction',action:'Handoff intro can be async via Loom video; AE manager attends as backup'}],
+    handoffs:['CS: Fleet kickoff and implementation start'] },
+
+  { id:'n24', s:6, r:7, title:'Kickoff & Implementation', health:'green',
+    badges:[],
+    desc:'CS runs a structured fleet kickoff and manages technical implementation to verified first value',
+    acts:['Conduct executive kickoff meeting — fleet goal alignment, relationship, implementation timeline','Build joint fleet success plan with measurable milestones: 100% camera installation, driver coaching activation, first incident reviewed','Assign implementation resources and publish fleet project timeline in Asana','Manage technical onboarding with SE support for ELD and telematics integration','Deliver role-based training sessions for fleet admins, dispatchers, and safety managers','Track and log first-value milestone — e.g. first coaching event completed within 30 days'],
+    toolsDetail:[{name:'Gainsight',why:'Fleet success plan, milestone tracking, and health score management'},{name:'Asana',why:'Implementation project management and task ownership'},{name:'Notion',why:'Fleet onboarding playbook and training materials'},{name:'Zoom',why:'Kickoff and fleet training session delivery'},{name:'Pendo',why:'In-platform adoption tracking — video review and coaching activity'}],
+    ins:['CS handoff document','Signed contract with fleet scope','Success criteria','Fleet integration scope'],
+    outs:['Signed fleet success plan','Implementation milestone tracker','First-value logged in Gainsight'],
+    kpis:['Time to first value (target ≤30 days)','Camera installation completion rate %','Driver coaching activation rate %'],
+    failures:[{trigger:'Fleet camera installation stalls past 45 days — customer frustrated',action:'Escalate to CS manager; bring in fleet implementation specialist; host emergency alignment with executive sponsor'},{trigger:'Fleet staff turnover during onboarding — safety manager changes',action:'CSM re-runs abbreviated kickoff with new safety manager; updates success plan contacts in Gainsight'}],
+    handoffs:['CS: Ongoing fleet health monitoring and QBR cycle','RevOps: Health score baseline setup'] },
+
+  { id:'n25', s:6, r:6, title:'Onboarding Metrics & Data Sync', health:'green',
+    badges:[],
+    desc:'RevOps ensures Salesforce→Gainsight data accuracy and tracks fleet onboarding health metrics',
+    acts:['Verify Salesforce→Gainsight data sync within 24 hrs of booking — fleet size, vehicle count, contract value','Set up fleet customer health score baseline (product adoption, camera coverage %, coaching activity, support tickets, sentiment)','Track onboarding milestone completion in weekly RevOps review','Alert CS leadership when fleet account has no first-value logged after 35 days','Publish onboarding completion rate dashboard monthly'],
+    toolsDetail:[{name:'Salesforce',why:'Source of truth — fleet account, contract, and contact data'},{name:'Gainsight',why:'Fleet customer health framework and milestone configuration'},{name:'Tableau',why:'Onboarding funnel and time-to-value dashboard'}],
+    ins:['Closed-won CRM data','CS handoff documents with fleet specifics'],
+    outs:['Fleet health score baseline','Onboarding dashboard','Stalled-onboarding alerts'],
+    kpis:['Data sync accuracy % (target 100%)','Onboarding completion rate %','Avg time to fleet first value (days)'],
+    failures:[{trigger:'Gainsight missing fleet accounts due to sync failure',action:'RevOps daily sync validation check; PagerDuty alert if sync fails'},{trigger:'Fleet health score not configured — CSM operating without data',action:'Health score setup SLA: 48 hrs after booking; RevOps escalates misses to CS Ops manager'}],
+    handoffs:['CS: Proactive health outreach for low-health fleet accounts'] },
+
+  { id:'n26', s:7, r:7, title:'Ongoing Success & QBRs', health:'green',
+    badges:[],
+    desc:'CS delivers continuous fleet value, runs QBRs against safety KPIs, and surfaces expansion signals to AE',
+    acts:['Conduct monthly check-ins and quarterly fleet safety business reviews (QBRs)','Monitor fleet adoption daily — camera coverage %, coaching event rate, incident review SLA compliance','Proactively reach out when fleet health score drops below threshold (<60) or camera coverage drops <90%','Run NPS/CSAT surveys quarterly; close the loop on all detractor fleet accounts in 5 days','Flag expansion signals to AE: fleet growth >20%, new division, additional routes, multi-site expansion','Develop VP Safety champions and nominate advocates for fleet industry case studies and references'],
+    toolsDetail:[{name:'Gainsight',why:'Fleet health scoring, playbook automation, and expansion signal detection'},{name:'Pendo',why:'In-platform fleet usage and coaching adoption tracking'},{name:'Zendesk',why:'Support ticket monitoring for fleet adoption or satisfaction issues'},{name:'Salesforce',why:'Expansion opportunity creation from CSM expansion flags'}],
+    ins:['Fleet success plan','Camera coverage and coaching adoption data','Health scores','Support ticket trends'],
+    outs:['Fleet QBR deck with safety outcomes vs. plan','Expansion flags pushed to AE','Renewal forecast update in CRM'],
+    kpis:['Fleet NPS (target >40)','Fleet CSAT (target >4/5)','Camera coverage % (target >95%)','Expansion pipeline sourced ($)'],
+    failures:[{trigger:'Fleet QBR cancelled — safety manager not engaged',action:'CSM escalates to CS manager; executive sponsor from Lytx side reaches out to VP Safety; diagnose if value, relationship, or product issue'},{trigger:'Health score drops but CSM takes no action for 2 weeks',action:'Gainsight automated playbook triggers CSM task; manager review if task not completed in 3 days'}],
+    handoffs:['AE: Expansion opportunity creation','AE: Renewal process start (90 days before expiry)'] },
+
+  { id:'n27', s:7, r:4, title:'Expansion & Upsell', health:'yellow',
+    badges:['meddpicc'],
+    desc:'AE executes fleet upsell and cross-sell motions using CS-sourced expansion signals and realized safety value data',
+    acts:['Review CS-flagged fleet expansion signals in weekly CS–AE sync','Run expansion discovery with CFO/COO economic buyer — frame around new fleet division ROI','Present new fleet use cases: AI Coaching module, driver risk scoring, additional vehicle types, second-location rollout','Build incremental business case using actual fleet safety outcomes from success plan — incident rate reduction, insurance savings realized','Negotiate expansion commercial terms (multi-year fleet commitment preferred)','Align CS on updated success plan scope post-expansion'],
+    toolsDetail:[{name:'Salesforce',why:'Expansion opportunity creation and pipeline tracking'},{name:'Gainsight',why:'Realized fleet safety value data and usage metrics for expansion business case'},{name:'Gong',why:'Expansion call recording and coaching'},{name:'DocuSign',why:'Expansion order execution'}],
+    ins:['CS expansion flags','Fleet health scores','Camera coverage vs. vehicle limit','Renewal date'],
+    outs:['Expansion opportunity in CRM','Signed expansion order','Net fleet ARR expansion logged'],
+    kpis:['Net Revenue Retention (NRR) % (target >115%)','Expansion ACV ($)','Expansion sales cycle (days)','Upsell conversion rate %'],
+    failures:[{trigger:'AE pushes expansion before fleet customer has achieved camera coverage or coaching milestones',action:'RevOps blocks expansion opportunity creation until first-value milestone is logged in Gainsight'},{trigger:'Expansion deal rejected despite strong fleet usage signals',action:'Diagnose: pricing, timing, or fleet budget cycle; CS + AE debrief with VP Safety champion to understand true blocker'}],
+    handoffs:['RevOps: Expansion booking processing','CS: Updated fleet success plan reflecting new scope'] },
+
+  { id:'n28', s:7, r:4, title:'Renewal Management', health:'yellow',
+    badges:['meddpicc'],
+    desc:'AE manages the fleet renewal proactively to ensure on-time, full-value contract renewal',
+    acts:['Open renewal opportunity in CRM 90 days before expiry (automated alert)','Review fleet health score, NPS, and QBR outcomes with CS before outreach','Confirm fleet safety ROI achieved vs. success plan — use incident rate data, not assumption','Address any open fleet support escalations or camera coverage gaps before renewal conversation','Negotiate renewal terms: multi-year fleet commitment, additional vehicles, payment terms','Execute renewal contract and confirm fleet budget cycle alignment'],
+    toolsDetail:[{name:'Salesforce',why:'Renewal pipeline tracking and 90/60/30-day alert automation'},{name:'Gainsight',why:'Fleet health data, success plan outcomes, and NPS for renewal prep'},{name:'Clari',why:'Renewal forecast and at-risk renewal identification'},{name:'DocuSign',why:'Renewal contract execution'}],
+    ins:['Renewal date alert (90/60/30 days)','Fleet health scores','QBR outcomes','NPS data'],
+    outs:['Renewed and signed fleet contract','Renewal rate logged','Churn risk mitigated'],
+    kpis:['Gross Revenue Retention (GRR) % (target >90%)','Logo retention %','On-time renewal % (target >85%)','Churn rate %'],
+    failures:[{trigger:'Renewal not started until 30 days before expiry — fleet customer already shopping competitors',action:'RevOps enforces 90-day renewal creation SLA; manager accountability for any renewal not opened on time'},{trigger:'Fleet customer requests steep discount at renewal — citing Samsara pricing',action:'Diagnose root cause; involve CS and executive sponsor before any discount discussion; use realized safety ROI as anchor vs. switch cost'}],
+    handoffs:['RevOps: Renewal booking','CS: Next-cycle fleet success plan refresh'] },
+
+  { id:'n29', s:7, r:1, title:'Executive QBRs & Next-Cycle Planning', health:'green',
+    badges:['territory'],
+    desc:'Leadership runs executive fleet QBRs with top accounts and feeds learnings into next GTM planning cycle',
+    acts:['Conduct exec QBRs for top 20% of ARR fleet accounts (strategic accounts)','Review cohort-level NRR, GRR, and fleet expansion trends with CS leadership','Identify fleet churn patterns that signal ICP or motion misalignment','Participate in at-risk fleet renewal calls as executive sponsor','Feed retention and expansion learnings into next-year GTM planning and Territory Planner updates'],
+    toolsDetail:[{name:'Salesforce',why:'Strategic fleet account pipeline and revenue history'},{name:'Gainsight',why:'Cohort health analysis and expansion trend data'},{name:'Tableau',why:'Executive retention and NRR dashboards'},{name:'Google Slides',why:'Executive QBR presentation delivery'}],
+    ins:['Fleet account health data','NRR/GRR metrics','Customer NPS feedback','Win/loss on renewals vs. competitors'],
+    outs:['Executive QBR presentations','Strategic fleet account insights','GTM planning adjustments for next cycle'],
+    kpis:['NRR % (target >115%)','GRR % (target >90%)','CLV by fleet segment','Net new ARR from expansion vs. target'],
+    failures:[{trigger:'CRO never joins fleet renewal or expansion calls — key accounts feel deprioritized',action:'Establish executive sponsor program: CRO assigned to top 10 fleet accounts; quarterly touchpoints in calendar'},{trigger:"GTM planning doesn't incorporate fleet retention/expansion learnings",action:'Formal feedback loop: CS and CS leadership present retention learnings in annual planning session; feed into Territory Planner scenario updates'}],
+    handoffs:['Stage 0/1: GTM Strategy — closes the fleet planning loop'],
+    territoryLink:'Retention and churn learnings from this stage feed back into Territory Planner → TAM & Penetration and Equity Score for next-cycle planning.' },
+
+  { id:'n30', s:7, r:6, title:'Renewal Pipeline & Revenue Analytics', health:'green',
+    badges:[],
+    desc:'RevOps tracks fleet renewal pipeline, churn risk signals, and expansion metrics for leadership reporting',
+    acts:['Maintain renewal pipeline view in Salesforce with probability weighting by fleet account health','Track early-warning churn signals: camera coverage <80%, fleet health <50, support escalations, no QBR, competitor re-engagement','Report NRR, GRR, and expansion vs. targets in weekly leadership review','Reconcile renewal bookings with Finance for ARR accuracy','Analyze win/loss on fleet renewals quarterly and distribute to CS leadership'],
+    toolsDetail:[{name:'Salesforce',why:'Renewal pipeline management and stage tracking'},{name:'Gainsight',why:'Fleet churn risk scoring and early warning signals'},{name:'Clari',why:'Renewal forecast accuracy and at-risk identification'},{name:'Tableau',why:'NRR/GRR dashboard for board and leadership reporting'}],
+    ins:['Fleet health scores','Renewal dates','Contract values','Camera coverage and usage data'],
+    outs:['Renewal forecast (by month)','Churn-at-risk fleet report','NRR/GRR dashboard'],
+    kpis:['Renewal forecast accuracy (target ±5%)','Churn $ at risk (identified early)','NRR/GRR vs. target'],
+    failures:[{trigger:'Fleet churn identified only after contract expiry',action:'Implement 90-day churn-risk playbook in Gainsight; CS manager weekly review of all red fleet accounts'},{trigger:'NRR reporting inconsistent between RevOps and Finance',action:'Agree on single ARR definition and calculation methodology; RevOps and Finance co-own NRR dashboard'}],
+    handoffs:['Leadership: Monthly ARR board reporting','Stage 1: Planning inputs for next fiscal year'] },
+];
+
+const HANDOFF_ARROWS = [
+  { from:'n00',  to:'n01',  label:'Board Targets',    color:'#db2777' },
+  { from:'n04b', to:'n02',  label:'Price Book',        color:'#db2777' },
+  { from:'n04b', to:'n03',  label:'Territory Inputs',  color:'#db2777' },
+  { from:'n05',  to:'n09',  label:'MQL',               color:'#7c3aed' },
+  { from:'n09',  to:'n10',  label:'MQL Handoff',       color:'#d97706' },
+  { from:'n06',  to:'n10',  label:'Outbound Lead',     color:'#7c3aed' },
+  { from:'n10',  to:'n11',  label:'SQL',               color:'#d97706' },
+  { from:'n11',  to:'n13',  label:'Accepted Opp',      color:'#059669' },
+  { from:'n13',  to:'n15',  label:'Tech Discovery',    color:'#059669' },
+  { from:'n15',  to:'n16',  label:'Tech Win',          color:'#059669' },
+  { from:'n16',  to:'n19',  label:'Proposal',          color:'#059669' },
+  { from:'n19',  to:'n23',  label:'CS Handoff',        color:'#dc2626' },
+  { from:'n19',  to:'n22',  label:'Booking',           color:'#dc2626' },
+  { from:'n22',  to:'n24',  label:'Onboard Trigger',   color:'#0891b2' },
+  { from:'n23',  to:'n24',  label:'Warm Intro',        color:'#0891b2' },
+  { from:'n24',  to:'n26',  label:'Active Customer',   color:'#0891b2' },
+  { from:'n26',  to:'n27',  label:'Expansion Flag',    color:'#ea580c' },
+  { from:'n26',  to:'n28',  label:'Renewal Signal',    color:'#ea580c' },
+  { from:'n29',  to:'n01',  label:'Loop Back',         color:'#ea580c' },
+];
+
+const TOOLS_ALL = ['Salesforce','Gong','Clari','LinkedIn Sales Nav','ZoomInfo','6sense','HubSpot','Gainsight','Outreach / Salesloft','Territory Planner','Account Scoring Matrix'];
+
+let activeRole = null, activeNode = null, activeToolFilter = null, searchTerm = '';
+const layers = { arrows:false, health:false, failures:false };
+const nodeHealthState = {};
+NODES.forEach(n => { nodeHealthState[n.id] = n.health || 'green'; });
+
+// ── HEALTH STRIP ──
+function buildHealthStrip() {
+  const strip = document.getElementById('health-strip');
+  STAGES.forEach(s => {
+    const nodesInStage = NODES.filter(n => n.s === s.id);
+    const counts = { green:0, yellow:0, red:0 };
+    nodesInStage.forEach(n => counts[nodeHealthState[n.id] || 'green']++);
+    const dominant = counts.red > 0 ? 'red' : counts.yellow > 0 ? 'yellow' : 'green';
+    const dotColor = dominant === 'green' ? '#34d399' : dominant === 'yellow' ? '#fbbf24' : '#f87171';
+    const col = document.createElement('div');
+    col.className = 'hs-col';
+    col.style.color = s.color;
+    col.title = `Stage ${s.id}: ${s.name}`;
+    col.innerHTML = `<div class="hs-dot" style="background:${dotColor};box-shadow:0 0 4px ${dotColor}66"></div><span style="font-size:8px">${s.abbr}</span>`;
+    col.onclick = () => { document.getElementById('grid-wrapper').scrollLeft = s.id * 200; };
+    strip.appendChild(col);
+  });
+}
+
+// ── TOOL BAR ──
+function buildToolBar() {
+  const bar = document.getElementById('tool-bar');
+  TOOLS_ALL.forEach(tool => {
+    const chip = document.createElement('button');
+    chip.className = 'tool-chip';
+    chip.textContent = tool;
+    chip.onclick = () => filterByTool(tool, chip);
+    bar.appendChild(chip);
+  });
+  const clearBtn = document.createElement('button');
+  clearBtn.className = 'tool-chip';
+  clearBtn.textContent = '✕ Clear';
+  clearBtn.style.marginLeft = '4px';
+  clearBtn.onclick = () => { activeToolFilter = null; document.querySelectorAll('.tool-chip').forEach(c => c.classList.remove('active')); applyFilters(); };
+  bar.appendChild(clearBtn);
+}
+
+function filterByTool(tool, chip) {
+  document.querySelectorAll('.tool-chip').forEach(c => c.classList.remove('active'));
+  if (activeToolFilter === tool) { activeToolFilter = null; }
+  else { activeToolFilter = tool; chip.classList.add('active'); }
+  applyFilters();
+}
+
+function toggleToolBar() {
+  const bar = document.getElementById('tool-bar');
+  const btn = document.getElementById('btn-tools');
+  bar.classList.toggle('visible');
+  btn.classList.toggle('active');
+}
+
+// ── SEARCH ──
+function doSearch(val) {
+  searchTerm = val.trim().toLowerCase();
+  applyFilters();
+}
+
+// ── APPLY FILTERS ──
+function applyFilters() {
+  NODES.forEach(n => {
+    const el = document.getElementById(`node-${n.id}`);
+    if (!el) return;
+    let dimSearch = false, highlightTool = false, dimTool = false;
+    if (searchTerm) {
+      const haystack = (n.title + ' ' + n.desc + ' ' + n.acts.join(' ') + ' ' + n.toolsDetail.map(t=>t.name).join(' ')).toLowerCase();
+      dimSearch = !haystack.includes(searchTerm);
+    }
+    if (activeToolFilter) {
+      const usesTool = n.toolsDetail.some(t => t.name.includes(activeToolFilter));
+      highlightTool = usesTool; dimTool = !usesTool;
+    }
+    el.classList.toggle('search-dim', dimSearch);
+    el.classList.toggle('tool-highlight', highlightTool && !dimSearch);
+    el.classList.toggle('tool-dim', dimTool && !dimSearch);
+  });
+}
+
+// ── BADGE HELPERS ──
+function badgeHTML(badge) {
+  if (badge === 'sprint') return '<span class="nbadge nbadge-sprint">⚡ Sprint</span>';
+  if (badge === 'territory') return '<span class="nbadge nbadge-territory">📡 Territory</span>';
+  if (badge === 'comp') return '<span class="nbadge nbadge-comp">⚔ Compete</span>';
+  if (badge === 'meddpicc') return '<span class="nbadge nbadge-meddpicc">M MEDDPICC</span>';
+  return '';
+}
+
+// ── RENDER HEADER ──
+function renderHeader() {
+  const f = document.getElementById('role-filters');
+  const allBtn = document.createElement('button');
+  allBtn.className = 'tb-btn active'; allBtn.textContent = 'All'; allBtn.dataset.role = '0';
+  allBtn.onclick = () => setRole(null); f.appendChild(allBtn);
+  ROLES.forEach(r => {
+    const b = document.createElement('button');
+    b.className = 'tb-btn'; b.textContent = `${r.icon} ${r.name.split('/')[0].trim()}`;
+    b.title = r.name; b.dataset.role = r.id; b.onclick = () => setRole(r.id); f.appendChild(b);
+  });
+}
+
+// ── RENDER TABLE ──
+function renderTable() {
+  const thead = document.getElementById('pthead');
+  const tr = document.createElement('tr');
+  const corner = document.createElement('th'); corner.className = 'corner-th'; corner.textContent = 'Role / Stage →'; tr.appendChild(corner);
+  STAGES.forEach(s => {
+    const th = document.createElement('th'); th.className = 'stage-th';
+    th.style.borderBottomColor = s.color; th.style.color = s.color;
+    th.innerHTML = `<span class="stage-num">Stage ${s.id}</span>${s.name}<span class="stage-sub">${s.sub}</span>`;
+    tr.appendChild(th);
+  });
+  thead.appendChild(tr);
+
+  const tbody = document.getElementById('ptbody');
+  ROLES.forEach(role => {
+    const row = document.createElement('tr'); row.dataset.role = role.id;
+    const roleTd = document.createElement('td'); roleTd.className = 'role-td';
+    roleTd.innerHTML = `<span class="role-icon">${role.icon}</span><div class="role-name">${role.name}</div><div class="role-sub">${role.sub}</div>`;
+    row.appendChild(roleTd);
+
+    STAGES.forEach(stage => {
+      const td = document.createElement('td');
+      td.className = `cell-td cs${stage.id}`; td.dataset.stage = stage.id; td.dataset.role = role.id;
+      const nodesHere = NODES.filter(n => n.s === stage.id && n.r === role.id);
+      if (!nodesHere.length) { td.innerHTML = '<div class="empty-cell"></div>'; }
+      else {
+        nodesHere.forEach(n => {
+          const el = document.createElement('div');
+          el.className = 'node'; el.id = `node-${n.id}`;
+          el.style.borderLeftColor = STAGES[n.s].color; el.dataset.nodeId = n.id;
+          const toolsHTML = n.toolsDetail.slice(0,3).map(t=>`<span class="tool-tag">${t.name}</span>`).join('');
+          const more = n.toolsDetail.length > 3 ? `<span class="tool-tag">+${n.toolsDetail.length-3}</span>` : '';
+          const failText = n.failures && n.failures[0] ? n.failures[0].trigger : '';
+          const outArrows = HANDOFF_ARROWS.filter(a => a.from === n.id);
+          const badgeText = outArrows.length ? `↗ ${outArrows[0].label}` : '';
+          const badgesHTML = n.badges && n.badges.length ? `<div class="badge-row">${n.badges.map(badgeHTML).join('')}</div>` : '';
+          el.innerHTML = `
+            <div class="health-dot h-${nodeHealthState[n.id]}"></div>
+            ${badgeText ? `<div class="handoff-badge">${badgeText}</div>` : ''}
+            <div class="node-title">${n.title}</div>
+            ${badgesHTML}
+            <div class="node-desc">${n.desc}</div>
+            <div class="tools-row">${toolsHTML}${more}</div>
+            ${failText ? `<div class="failure-banner">${failText}</div>` : ''}`;
+          el.onclick = e => { e.stopPropagation(); openPanel(n.id); };
+          td.appendChild(el);
+        });
+      }
+      row.appendChild(td);
+    });
+    tbody.appendChild(row);
+  });
+  document.getElementById('grid-wrapper').addEventListener('click', closePanel);
+}
+
+// ── ARROWS ──
+function drawArrows() {
+  const svg = document.getElementById('arrow-svg'); svg.innerHTML = '';
+  if (!layers.arrows) return;
+  const wrapper = document.getElementById('grid-wrapper');
+  const sl = wrapper.scrollLeft, st = wrapper.scrollTop;
+  const wr = wrapper.getBoundingClientRect();
+  const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+  const usedColors = new Set(HANDOFF_ARROWS.map(a=>a.color));
+  usedColors.forEach(color => {
+    const sid = color.replace('#','');
+    const m = document.createElementNS('http://www.w3.org/2000/svg','marker');
+    m.setAttribute('id',`ah-${sid}`); m.setAttribute('markerWidth','8'); m.setAttribute('markerHeight','6');
+    m.setAttribute('refX','7'); m.setAttribute('refY','3'); m.setAttribute('orient','auto');
+    const p = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+    p.setAttribute('points','0 0, 8 3, 0 6'); p.setAttribute('fill',color);
+    m.appendChild(p); defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+  HANDOFF_ARROWS.forEach(arrow => {
+    const fe = document.getElementById(`node-${arrow.from}`);
+    const te = document.getElementById(`node-${arrow.to}`);
+    if (!fe || !te) return;
+    const fr = fe.getBoundingClientRect(), tr2 = te.getBoundingClientRect();
+    const x1 = fr.right - wr.left + sl, y1 = fr.top + fr.height/2 - wr.top + st;
+    const x2 = tr2.left - wr.left + sl, y2 = tr2.top + tr2.height/2 - wr.top + st;
+    const dx = x2 - x1;
+    const cx1 = x1 + Math.abs(dx)*.5, cy1 = y1;
+    const cx2 = x2 - Math.abs(dx)*.5, cy2 = y2;
+    const sid = arrow.color.replace('#','');
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',`M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`);
+    path.setAttribute('stroke',arrow.color); path.setAttribute('stroke-width','1.5');
+    path.setAttribute('fill','none'); path.setAttribute('stroke-dasharray','4 3');
+    path.setAttribute('opacity','.7'); path.setAttribute('marker-end',`url(#ah-${sid})`);
+    svg.appendChild(path);
+    const mx = (x1+x2)/2, my = (y1+y2)/2;
+    const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    rect.setAttribute('x',mx-28); rect.setAttribute('y',my-9);
+    rect.setAttribute('width','56'); rect.setAttribute('height','14'); rect.setAttribute('rx','3');
+    rect.setAttribute('fill','#102035'); rect.setAttribute('stroke',arrow.color);
+    rect.setAttribute('stroke-width','.8'); rect.setAttribute('opacity','.95');
+    svg.appendChild(rect);
+    const txt = document.createElementNS('http://www.w3.org/2000/svg','text');
+    txt.setAttribute('x',mx); txt.setAttribute('y',my+1);
+    txt.setAttribute('text-anchor','middle'); txt.setAttribute('dominant-baseline','middle');
+    txt.setAttribute('font-size','7'); txt.setAttribute('fill',arrow.color);
+    txt.setAttribute('font-family','\'Inter\', sans-serif'); txt.setAttribute('font-weight','700');
+    txt.textContent = arrow.label; svg.appendChild(txt);
+  });
+  const table = document.getElementById('ptable');
+  svg.setAttribute('width',table.scrollWidth); svg.setAttribute('height',table.scrollHeight);
+}
+
+// ── TOGGLES ──
+function toggleLayer(layer) {
+  layers[layer] = !layers[layer];
+  document.getElementById(`btn-${layer}`).classList.toggle('active', layers[layer]);
+  if (layer === 'health')   document.body.classList.toggle('show-health',   layers.health);
+  if (layer === 'failures') document.body.classList.toggle('show-failures', layers.failures);
+  if (layer === 'arrows')   document.body.classList.toggle('show-arrows',   layers.arrows);
+  if (layer === 'arrows') requestAnimationFrame(drawArrows);
+}
+
+function setRole(roleId) {
+  activeRole = roleId;
+  document.querySelectorAll('#role-filters .tb-btn').forEach(b => {
+    b.classList.toggle('active', roleId === null ? parseInt(b.dataset.role)===0 : parseInt(b.dataset.role)===roleId);
+  });
+  document.querySelectorAll('.cell-td').forEach(td => {
+    td.classList.toggle('dimmed', activeRole !== null && parseInt(td.dataset.role) !== activeRole);
+  });
+  if (layers.arrows) requestAnimationFrame(drawArrows);
+}
+
+// ── PANEL ──
+function openPanel(nodeId) {
+  const n = NODES.find(x => x.id === nodeId); if (!n) return;
+  if (activeNode) { const p = document.getElementById(`node-${activeNode}`); if (p) p.classList.remove('active'); }
+  activeNode = nodeId;
+  const el = document.getElementById(`node-${nodeId}`); if (el) el.classList.add('active');
+  const stage = STAGES[n.s], role = ROLES[n.r], health = nodeHealthState[n.id];
+  const hl = {green:'On Track',yellow:'Needs Attention',red:'At Risk'};
+  const hc = {green:'#34d399',yellow:'#fbbf24',red:'#f87171'};
+  const acts = n.acts.map(a=>`<div class="p-act"><span class="p-arrow">→</span>${a}</div>`).join('');
+  const tools = n.toolsDetail.map(t=>`<div class="p-tool-row"><div class="p-tool-name">${t.name}</div><div class="p-tool-why">${t.why}</div></div>`).join('');
+  const ins  = n.ins.map(i=>`<div class="p-io-item"><span class="p-io-bullet">◦</span>${i}</div>`).join('');
+  const outs = n.outs.map(o=>`<div class="p-io-item"><span class="p-io-bullet">◦</span>${o}</div>`).join('');
+  const kpis = n.kpis.map(k=>`<div class="p-kpi"><div class="p-kpi-lbl">Metric</div><div class="p-kpi-val">${k}</div></div>`).join('');
+  const fails = n.failures.map(f=>`<div class="p-fail-item"><span class="p-fail-icon">⚠</span><div><strong>${f.trigger}</strong><span class="p-fail-action">▶ ${f.action}</span></div></div>`).join('');
+  const handoffs = n.handoffs.map(h=>`<div class="p-handoff"><span class="p-handoff-icon">↳</span>${h}</div>`).join('');
+  const panelBadgesHTML = n.badges && n.badges.length ? `<div class="p-badges-row">${n.badges.map(badgeHTML).join('')}</div>` : '';
+  const meddpiccHTML = n.badges && n.badges.includes('meddpicc') ? `
+    <div class="p-section">
+      <div class="p-sec-hd">MEDDPICC Framework</div>
+      <div class="meddpicc-grid">
+        <div class="medd-cell"><div class="medd-letter">M</div><div class="medd-word">Metrics</div></div>
+        <div class="medd-cell"><div class="medd-letter">E</div><div class="medd-word">Econ. Buyer</div></div>
+        <div class="medd-cell"><div class="medd-letter">D</div><div class="medd-word">Dec. Criteria</div></div>
+        <div class="medd-cell"><div class="medd-letter">D</div><div class="medd-word">Dec. Process</div></div>
+        <div class="medd-cell"><div class="medd-letter">P</div><div class="medd-word">Paper Process</div></div>
+        <div class="medd-cell"><div class="medd-letter">I</div><div class="medd-word">Implicate Pain</div></div>
+        <div class="medd-cell"><div class="medd-letter">C</div><div class="medd-word">Champion</div></div>
+        <div class="medd-cell"><div class="medd-letter">C</div><div class="medd-word">Competition</div></div>
+      </div>
+    </div>` : '';
+  const territoryHTML = n.territoryLink ? `
+    <div class="p-section">
+      <div class="p-sec-hd">📡 Territory Planner Link</div>
+      <div class="territory-link-card">
+        <div class="tlc-title">Connected to Territory Planner</div>
+        <div class="tlc-body">${n.territoryLink}</div>
+      </div>
+    </div>` : '';
+
+  document.getElementById('panel-content').innerHTML = `
+    <div class="p-badge" style="background:${stage.color}18;color:${stage.color};border-color:${stage.color}33">Stage ${stage.id} · ${stage.abbr}</div>
+    <div class="p-title">${n.title}</div>
+    <div class="p-owner">${role.icon} ${role.name} · ${role.sub}</div>
+    ${panelBadgesHTML}
+    <div class="p-health-bar" id="panel-health-bar">
+      <div style="width:8px;height:8px;border-radius:50%;background:${hc[health]};flex-shrink:0;box-shadow:0 0 5px ${hc[health]}66"></div>
+      <div class="p-health-label" style="color:${hc[health]}">${hl[health]}</div>
+      <select class="p-health-select" onchange="updateHealth('${n.id}',this.value)">
+        <option value="green"  ${health==='green' ?'selected':''}>🟢 On Track</option>
+        <option value="yellow" ${health==='yellow'?'selected':''}>🟡 Needs Attention</option>
+        <option value="red"    ${health==='red'   ?'selected':''}>🔴 At Risk</option>
+      </select>
+    </div>
+    <div class="p-section"><div class="p-sec-hd">Activities</div>${acts}</div>
+    ${meddpiccHTML}
+    <div class="p-section"><div class="p-sec-hd">Tools & Why They're Used Here</div><div class="p-tools-detailed">${tools}</div></div>
+    <div class="p-section"><div class="p-sec-hd">Inputs → Outputs</div>
+      <div class="p-io">
+        <div class="p-io-box"><div class="p-io-title">⬇ Inputs</div>${ins}</div>
+        <div class="p-io-box"><div class="p-io-title">⬆ Outputs</div>${outs}</div>
+      </div>
+    </div>
+    <div class="p-section"><div class="p-sec-hd">KPIs & Metrics</div><div class="p-kpis">${kpis}</div></div>
+    <div class="p-section"><div class="p-sec-hd">⚠ When Things Go Wrong</div>
+      <div class="p-failure"><div class="p-failure-hd">Failure States & Recovery Actions</div>${fails}</div>
+      ${!layers.failures?'<div class="p-hint">Enable "Failures" layer to see inline warnings on map</div>':''}
+    </div>
+    ${territoryHTML}
+    <div class="p-section"><div class="p-sec-hd">Handoffs & Next Steps</div><div class="p-handoffs">${handoffs}</div></div>`;
+  document.getElementById('detail-panel').classList.add('open');
+}
+
+function closePanel() {
+  if (activeNode) { const el = document.getElementById(`node-${activeNode}`); if (el) el.classList.remove('active'); activeNode = null; }
+  document.getElementById('detail-panel').classList.remove('open');
+}
+
+function updateHealth(nodeId, value) {
+  nodeHealthState[nodeId] = value;
+  const dot = document.querySelector(`#node-${nodeId} .health-dot`);
+  if (dot) dot.className = `health-dot h-${value}`;
+  document.getElementById('health-strip').innerHTML = '';
+  buildHealthStrip();
+}
+
+document.getElementById('grid-wrapper').addEventListener('scroll', () => { if (layers.arrows) requestAnimationFrame(drawArrows); });
+
+renderHeader();
+renderTable();
+buildHealthStrip();
+buildToolBar();
+</script>
+</body>
+</html>

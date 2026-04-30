@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="cowork-artifact-meta" content='{
+  "name": "02 · ICP & Targeting · Intent-to-Action Queue",
+  "schemaVersion": "1.0",
+  "description": "Gap 10 fix. Converts Demand Signal Tracker buying intent into rep action queues and Territory Planner priority updates. Bridges Layer 02 ICP & Targeting → Layer 03 Territory. Shows intent signals, signal strength, recommended actions, and push-to-sequencer controls."
+}'>
+<title>Intent-to-Action Queue</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #21253a;
+    --border: #2a2e45;
+    --text: #e8eaf0;
+    --muted: #7b82a0;
+    --accent: #6c8fff;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --teal: #2dd4bf;
+    --orange: #fb923c;
+    --pill-bg: #1e2240;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .header-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, #6c8fff22, #a78bfa22);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+  }
+  .header-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .header-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .layer-badge {
+    background: #6c8fff18;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .gap-badge {
+    background: #a78bfa18;
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat {
+    flex: 1;
+    background: var(--surface);
+    padding: 12px 16px;
+    text-align: center;
+  }
+  .stat-val { font-size: 22px; font-weight: 800; line-height: 1; }
+  .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+  }
+  .tab {
+    padding: 11px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* CONTENT */
+  .content { padding: 16px; display: none; }
+  .content.active { display: block; }
+
+  /* TOOLBAR */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .search-input {
+    flex: 1;
+    min-width: 160px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 12px;
+    color: var(--text);
+    font-size: 12px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted); }
+  .filter-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    color: var(--muted);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .filter-btn:hover, .filter-btn.active { border-color: var(--accent); color: var(--accent); background: #6c8fff12; }
+  .push-all-btn {
+    background: linear-gradient(135deg, #6c8fff, #a78bfa);
+    border: none;
+    border-radius: 6px;
+    padding: 7px 14px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+  }
+  .push-all-btn:hover { opacity: 0.85; }
+
+  /* ACTION TABLE */
+  .queue-table { width: 100%; border-collapse: collapse; }
+  .queue-table thead th {
+    background: var(--surface2);
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .queue-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+  }
+  .queue-table tbody tr:hover { background: #ffffff06; }
+  .queue-table td {
+    padding: 10px 10px;
+    vertical-align: middle;
+  }
+
+  .acct-name { font-weight: 700; font-size: 13px; color: var(--text); }
+  .acct-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* SIGNAL TYPE PILL */
+  .signal-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .sp-job { background: #6c8fff18; border: 1px solid #6c8fff55; color: var(--accent); }
+  .sp-intent { background: #34d39918; border: 1px solid #34d39955; color: var(--green); }
+  .sp-champion { background: #fbbf2418; border: 1px solid #fbbf2455; color: var(--amber); }
+  .sp-tech { background: #2dd4bf18; border: 1px solid #2dd4bf55; color: var(--teal); }
+  .sp-event { background: #fb923c18; border: 1px solid #fb923c55; color: var(--orange); }
+  .sp-news { background: #a78bfa18; border: 1px solid #a78bfa55; color: var(--accent2); }
+
+  /* STRENGTH BAR */
+  .strength-wrap { display: flex; align-items: center; gap: 6px; }
+  .strength-bar { flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .strength-fill { height: 100%; border-radius: 2px; }
+  .s-high .strength-fill { background: var(--green); }
+  .s-med .strength-fill { background: var(--amber); }
+  .s-low .strength-fill { background: var(--muted); }
+  .strength-label { font-size: 10px; font-weight: 700; width: 26px; }
+  .s-high .strength-label { color: var(--green); }
+  .s-med .strength-label { color: var(--amber); }
+  .s-low .strength-label { color: var(--muted); }
+
+  /* ACTION REC PILL */
+  .action-rec {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ar-seq { background: #6c8fff18; border: 1px solid #6c8fff44; color: var(--accent); }
+  .ar-terr { background: #34d39918; border: 1px solid #34d39944; color: var(--green); }
+  .ar-out { background: #fbbf2418; border: 1px solid #fbbf2444; color: var(--amber); }
+  .ar-disco { background: #2dd4bf18; border: 1px solid #2dd4bf44; color: var(--teal); }
+  .ar-both { background: #a78bfa18; border: 1px solid #a78bfa44; color: var(--accent2); }
+
+  /* STATUS PILL */
+  .status-dot {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .dot-new { background: var(--red); }
+  .dot-queued { background: var(--amber); }
+  .dot-active { background: var(--green); }
+
+  /* ACTION BUTTONS */
+  .btn-push {
+    background: var(--accent);
+    border: none;
+    border-radius: 5px;
+    padding: 5px 10px;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+  }
+  .btn-push:hover { opacity: 0.8; }
+  .btn-push.pushed {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--green);
+    cursor: default;
+    opacity: 1;
+  }
+
+  /* REP AVATAR */
+  .rep-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600;
+  }
+  .rep-dot { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; }
+  .rep-a { background: #6c8fff33; color: var(--accent); }
+  .rep-m { background: #34d39933; color: var(--green); }
+  .rep-j { background: #fbbf2433; color: var(--amber); }
+  .rep-t { background: #a78bfa33; color: var(--accent2); }
+
+  /* TERRITORY PANEL */
+  .terr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .terr-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .terr-card-head {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .terr-name { font-weight: 700; font-size: 13px; }
+  .terr-rep { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .terr-score {
+    font-size: 22px; font-weight: 800;
+    line-height: 1;
+  }
+  .terr-score-lbl { font-size: 9px; color: var(--muted); text-align: right; text-transform: uppercase; }
+  .score-high { color: var(--green); }
+  .score-med { color: var(--amber); }
+  .score-low { color: var(--muted); }
+  .terr-body { padding: 12px 14px; }
+  .terr-signals { display: flex; flex-direction: column; gap: 6px; }
+  .terr-sig-row { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+  .terr-sig-row .acct-name { font-size: 11px; }
+  .terr-sig-type { flex: 1; }
+  .terr-actions {
+    display: flex; gap: 6px; padding: 10px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .btn-sm {
+    flex: 1;
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-sm.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-sm.primary:hover { opacity: 0.85; }
+
+  /* SIGNAL LOG */
+  .signal-log { display: flex; flex-direction: column; gap: 8px; }
+  .sig-entry {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .sig-entry.urgent { border-left: 3px solid var(--red); }
+  .sig-entry.warm { border-left: 3px solid var(--amber); }
+  .sig-entry.cool { border-left: 3px solid var(--muted); }
+  .sig-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .sig-body { flex: 1; }
+  .sig-title { font-weight: 700; font-size: 12px; }
+  .sig-detail { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .sig-meta { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .sig-time { font-size: 10px; color: var(--muted); }
+  .sig-actions { display: flex; gap: 6px; flex-shrink: 0; flex-direction: column; align-items: flex-end; }
+  .btn-action {
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .ba-primary { background: var(--accent); border: none; color: #fff; }
+  .ba-primary:hover { opacity: 0.8; }
+  .ba-sec { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); }
+  .ba-sec:hover { border-color: var(--accent); color: var(--accent); }
+  .ba-done { background: var(--surface2); border: 1px solid var(--border); color: var(--green); cursor: default; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 10px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    margin: 16px 0 8px;
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 40px; color: var(--muted); font-size: 12px; }
+
+  /* FLOW DIAGRAM */
+  .flow-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .flow-node {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .flow-node-icon { font-size: 18px; margin-bottom: 4px; }
+  .flow-node-name { font-size: 10px; font-weight: 700; color: var(--text); }
+  .flow-node-layer { font-size: 9px; color: var(--muted); margin-top: 2px; }
+  .flow-node.highlight { border-color: var(--accent); background: #6c8fff12; }
+  .flow-arrow {
+    flex: 1; min-width: 28px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 14px;
+    position: relative;
+  }
+  .flow-arrow-label {
+    position: absolute; top: -14px;
+    font-size: 9px; color: var(--accent); font-weight: 700;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="header-icon">⚡</div>
+    <div>
+      <div class="header-title">Intent-to-Action Queue</div>
+      <div class="header-sub">Demand Signal Tracker → Rep Action Queue + Territory Priority</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+    <span class="layer-badge">02 · ICP & Targeting</span>
+    <span class="gap-badge">Gap 10 Fix</span>
+  </div>
+</div>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-val" style="color:var(--red)">14</div>
+    <div class="stat-lbl">New Signals</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" style="color:var(--amber)">7</div>
+    <div class="stat-lbl">Queued Actions</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" style="color:var(--green)">5</div>
+    <div class="stat-lbl">Active This Week</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" style="color:var(--accent)">26</div>
+    <div class="stat-lbl">Accounts Tracked</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" style="color:var(--accent2)">3.2×</div>
+    <div class="stat-lbl">Signal-to-Meeting</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="sw('queue')">Action Queue</div>
+  <div class="tab" onclick="sw('territory')">Territory Priorities</div>
+  <div class="tab" onclick="sw('signals')">Signal Feed</div>
+</div>
+
+<!-- ===== TAB 1: ACTION QUEUE ===== -->
+<div id="tab-queue" class="content active">
+
+  <!-- Flow diagram -->
+  <div class="flow-diagram">
+    <div class="flow-node">
+      <div class="flow-node-icon">📡</div>
+      <div class="flow-node-name">Demand Signal Tracker</div>
+      <div class="flow-node-layer">Layer 02 · ICP & Targeting</div>
+    </div>
+    <div class="flow-arrow">
+      <span class="flow-arrow-label">intent detected</span>
+      →
+    </div>
+    <div class="flow-node highlight">
+      <div class="flow-node-icon">⚡</div>
+      <div class="flow-node-name">Intent-to-Action Queue</div>
+      <div class="flow-node-layer">Layer 02 · This Artifact</div>
+    </div>
+    <div class="flow-arrow">
+      <span class="flow-arrow-label">push action</span>
+      →
+    </div>
+    <div class="flow-node">
+      <div class="flow-node-icon">📬</div>
+      <div class="flow-node-name">Outreach Sequencer</div>
+      <div class="flow-node-layer">Layer 04 · Sales Execution</div>
+    </div>
+    <div class="flow-arrow" style="color:var(--border)">+</div>
+    <div class="flow-node">
+      <div class="flow-node-icon">🗺️</div>
+      <div class="flow-node-name">Territory Planner</div>
+      <div class="flow-node-layer">Layer 03 · Territory</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input class="search-input" type="text" placeholder="Search accounts…" oninput="filterQueue(this.value)" id="queue-search">
+    <button class="filter-btn active" onclick="setFilter('all', this)" id="f-all">All (14)</button>
+    <button class="filter-btn" onclick="setFilter('new', this)" id="f-new">New (6)</button>
+    <button class="filter-btn" onclick="setFilter('queued', this)" id="f-queued">Queued (5)</button>
+    <button class="filter-btn" onclick="setFilter('active', this)" id="f-active">Active (3)</button>
+    <button class="push-all-btn" onclick="pushAll()">⚡ Push All High-Priority</button>
+  </div>
+
+  <table class="queue-table" id="queue-table-el">
+    <thead>
+      <tr>
+        <th>Account</th>
+        <th>Signal Type</th>
+        <th>Strength</th>
+        <th>Assigned Rep</th>
+        <th>Recommended Action</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="queue-body">
+    </tbody>
+  </table>
+</div>
+
+<!-- ===== TAB 2: TERRITORY PRIORITIES ===== -->
+<div id="tab-territory" class="content">
+  <p style="color:var(--muted);font-size:12px;margin-bottom:14px;">Intent signal density by territory. High-signal accounts bubble up to the top of each rep's priority list. Updates feed directly to Territory Planner (Layer 03).</p>
+
+  <div class="terr-grid" id="terr-grid">
+  </div>
+</div>
+
+<!-- ===== TAB 3: SIGNAL FEED ===== -->
+<div id="tab-signals" class="content">
+  <p style="color:var(--muted);font-size:12px;margin-bottom:14px;">Raw signal feed from the Demand Signal Tracker. Each signal is classified by type, urgency, and account ICP fit before surfacing in the Action Queue.</p>
+
+  <div class="section-label">🔴 Urgent — Requires Action Today</div>
+  <div class="signal-log" id="sig-urgent"></div>
+
+  <div class="section-label" style="margin-top:16px;">🟡 Warm — Queue Within 48h</div>
+  <div class="signal-log" id="sig-warm"></div>
+
+  <div class="section-label" style="margin-top:16px;">⚪ Monitoring — No Action Yet</div>
+  <div class="signal-log" id="sig-cool"></div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────
+const reps = {
+  A: { name: 'Alex Rivera', cls: 'rep-a', init: 'AR' },
+  M: { name: 'Morgan Lee',  cls: 'rep-m', init: 'ML' },
+  J: { name: 'Jordan Chen', cls: 'rep-j', init: 'JC' },
+  T: { name: 'Taylor Kim',  cls: 'rep-t', init: 'TK' }
+};
+
+const queueData = [
+  // id, account, vertical, signalType, signalClass, strength, rep, action, actionClass, status
+  { id:1,  account:'Vanguard Freight Systems', vert:'Trucking · 850 trucks', signal:'Job Posting', sCls:'sp-job',     str:92, rep:'A', action:'Launch Sequence', aCls:'ar-seq',  status:'new' },
+  { id:2,  account:'Summit Hauling Co.',       vert:'Regional Fleet · 420 units', signal:'Intent Data', sCls:'sp-intent',  str:88, rep:'M', action:'Seq + Terr Update', aCls:'ar-both', status:'new' },
+  { id:3,  account:'Blue Ridge Logistics',     vert:'LTL · 1,200 assets', signal:'Champion Move',sCls:'sp-champion', str:85, rep:'J', action:'Outreach Call',  aCls:'ar-out',  status:'new' },
+  { id:4,  account:'Cascade Transport',        vert:'Last-mile · 300 vehicles', signal:'Tech Refresh',  sCls:'sp-tech',    str:81, rep:'T', action:'Launch Sequence', aCls:'ar-seq',  status:'new' },
+  { id:5,  account:'Iron Horse Carriers',      vert:'OTR · 600 trucks', signal:'Intent Data', sCls:'sp-intent',  str:78, rep:'A', action:'Terr Priority ↑', aCls:'ar-terr', status:'new' },
+  { id:6,  account:'Keystone Freight',         vert:'Intermodal · 950 assets', signal:'Industry Event',sCls:'sp-event',   str:74, rep:'M', action:'Discovery Call', aCls:'ar-disco', status:'new' },
+  { id:7,  account:'Pacific Star Delivery',    vert:'Parcel · 180 vehicles', signal:'Job Posting', sCls:'sp-job',     str:71, rep:'J', action:'Launch Sequence', aCls:'ar-seq',  status:'queued' },
+  { id:8,  account:'Heartland Express Co.',    vert:'Dry Van · 2,100 trucks', signal:'Intent Data', sCls:'sp-intent',  str:69, rep:'T', action:'Seq + Terr Update', aCls:'ar-both', status:'queued' },
+  { id:9,  account:'Great Lakes Transport',    vert:'Regional · 520 units', signal:'News Signal',  sCls:'sp-news',    str:65, rep:'A', action:'Outreach Call',  aCls:'ar-out',  status:'queued' },
+  { id:10, account:'Lone Star Logistics',      vert:'Flatbed · 380 trucks', signal:'Champion Move',sCls:'sp-champion', str:62, rep:'M', action:'Discovery Call', aCls:'ar-disco', status:'queued' },
+  { id:11, account:'Gulf Coast Transport',     vert:'Tanker · 220 assets', signal:'Tech Refresh',  sCls:'sp-tech',    str:58, rep:'J', action:'Terr Priority ↑', aCls:'ar-terr', status:'queued' },
+  { id:12, account:'Midwest Freight Lines',    vert:'LTL · 700 units', signal:'Intent Data', sCls:'sp-intent',  str:72, rep:'T', action:'Launch Sequence', aCls:'ar-seq',  status:'active' },
+  { id:13, account:'Northeast Courier',        vert:'Last-mile · 150 vans', signal:'Job Posting', sCls:'sp-job',     str:68, rep:'A', action:'Launch Sequence', aCls:'ar-seq',  status:'active' },
+  { id:14, account:'Atlantic Delivery Group',  vert:'Regional · 290 vehicles', signal:'Industry Event',sCls:'sp-event',   str:61, rep:'M', action:'Discovery Call', aCls:'ar-disco', status:'active' },
+];
+
+const pushed = {};
+
+const territories = [
+  {
+    name: 'Pacific Northwest', rep: 'Alex Rivera', repKey: 'A', score: 87,
+    signals: [
+      { account:'Vanguard Freight Systems', type:'Job Posting', str:92, status:'new' },
+      { account:'Iron Horse Carriers',      type:'Intent Data', str:78, status:'new' },
+      { account:'Northeast Courier',        type:'Job Posting', str:68, status:'active' },
+    ]
+  },
+  {
+    name: 'Central Midwest', rep: 'Morgan Lee', repKey: 'M', score: 74,
+    signals: [
+      { account:'Summit Hauling Co.',    type:'Intent Data',    str:88, status:'new' },
+      { account:'Keystone Freight',      type:'Industry Event', str:74, status:'new' },
+      { account:'Lone Star Logistics',   type:'Champion Move',  str:62, status:'queued' },
+      { account:'Atlantic Delivery',     type:'Industry Event', str:61, status:'active' },
+    ]
+  },
+  {
+    name: 'Southeast & Gulf', rep: 'Jordan Chen', repKey: 'J', score: 66,
+    signals: [
+      { account:'Blue Ridge Logistics',  type:'Champion Move', str:85, status:'new' },
+      { account:'Pacific Star Delivery', type:'Job Posting',   str:71, status:'queued' },
+      { account:'Gulf Coast Transport',  type:'Tech Refresh',  str:58, status:'queued' },
+    ]
+  },
+  {
+    name: 'Northeast Corridor', rep: 'Taylor Kim', repKey: 'T', score: 71,
+    signals: [
+      { account:'Cascade Transport',     type:'Tech Refresh', str:81, status:'new' },
+      { account:'Heartland Express Co.', type:'Intent Data',  str:69, status:'queued' },
+      { account:'Midwest Freight Lines', type:'Intent Data',  str:72, status:'active' },
+    ]
+  },
+];
+
+const signalFeed = {
+  urgent: [
+    {
+      icon:'💼', cls:'urgent',
+      title:'Vanguard Freight Systems · Job Posting Detected',
+      detail:'Posted 3 fleet safety/compliance roles in the past 7 days. Historical pattern: safety hiring precedes fleet tech buying by 45–60 days. 850-unit fleet, strong ICP fit.',
+      time:'2h ago', rep:'A',
+      pills:['sp-job','sp-intent'],
+      pillLabels:['Job Signal','ICP: Tier 1'],
+      action1:'Push to Sequence', action2:'Update Territory',
+    },
+    {
+      icon:'🔄', cls:'urgent',
+      title:'Blue Ridge Logistics · Champion Movement',
+      detail:'Former champion (Director of Safety, Maria Chen) moved to Blue Ridge from Pacific Coast Freight. Warm contact, knows Lytx product. Reachout window: 30 days.',
+      time:'5h ago', rep:'J',
+      pills:['sp-champion'],
+      pillLabels:['Champion Move'],
+      action1:'Outreach Now', action2:'Flag in CRM',
+    },
+    {
+      icon:'📊', cls:'urgent',
+      title:'Summit Hauling Co. · High Intent Score',
+      detail:'G2 category pages viewed 11× in 7 days. Competitor comparison pages: Lytx vs Samsara viewed 4×. Decision phase signals.',
+      time:'8h ago', rep:'M',
+      pills:['sp-intent'],
+      pillLabels:['Intent: 88/100'],
+      action1:'Push to Sequence', action2:'Update Territory',
+    },
+  ],
+  warm: [
+    {
+      icon:'🔧', cls:'warm',
+      title:'Cascade Transport · Tech Refresh Cycle',
+      detail:'Contract with Motive (Keeptruckin) expires in ~90 days based on LinkedIn post from their IT director. Typical re-evaluation window opens 60 days before renewal.',
+      time:'1d ago', rep:'T',
+      pills:['sp-tech'],
+      pillLabels:['Tech Refresh'],
+      action1:'Queue Sequence', action2:'Note in Territory',
+    },
+    {
+      icon:'🎤', cls:'warm',
+      title:'Keystone Freight · ATA Safety Conference',
+      detail:'VP of Fleet Operations registered for ATA Trucking Solutions Conference next month. Jordan and Keystone both attending — warm intro opportunity.',
+      time:'2d ago', rep:'M',
+      pills:['sp-event'],
+      pillLabels:['Event Signal'],
+      action1:'Queue Discovery', action2:'Flag for Event',
+    },
+    {
+      icon:'📰', cls:'warm',
+      title:'Great Lakes Transport · Acquisition News',
+      detail:'Acquired regional carrier adding 180 vehicles to their fleet. Consolidation events often trigger safety/compliance re-evaluation. New fleet = new contract opportunity.',
+      time:'2d ago', rep:'A',
+      pills:['sp-news'],
+      pillLabels:['M&A Signal'],
+      action1:'Queue Outreach', action2:'Research Account',
+    },
+    {
+      icon:'💼', cls:'warm',
+      title:'Iron Horse Carriers · Safety Role Hiring',
+      detail:'Posted Director of Safety — new hire suggests safety investment cycle beginning. 600-unit OTR fleet with no visible telematics presence on LinkedIn.',
+      time:'3d ago', rep:'A',
+      pills:['sp-job'],
+      pillLabels:['Job Signal'],
+      action1:'Bump Priority', action2:'Add to Queue',
+    },
+  ],
+  cool: [
+    {
+      icon:'🔄', cls:'cool',
+      title:'Lone Star Logistics · Champion Promotion',
+      detail:'Safety Manager promoted to VP of Safety & Compliance. New authority, new budget cycle likely. Timing uncertain — monitor for 30 days.',
+      time:'4d ago', rep:'M',
+      pills:['sp-champion'],
+      pillLabels:['Champion Move'],
+      action1:'Monitor', action2:'Set Reminder',
+    },
+    {
+      icon:'📊', cls:'cool',
+      title:'Gulf Coast Transport · Low Intent Score',
+      detail:'Category research detected but volume is low (3 pageviews). Not yet in buying mode. Continue monitoring for intent escalation.',
+      time:'5d ago', rep:'J',
+      pills:['sp-intent'],
+      pillLabels:['Intent: 31/100'],
+      action1:'Monitor', action2:'Note',
+    },
+    {
+      icon:'🔧', cls:'cool',
+      title:'Heartland Express Co. · Contract Monitoring',
+      detail:'Estimated renewal 180+ days out. Current contract not confirmed. No active buying signals detected. Standard monitoring cadence.',
+      time:'6d ago', rep:'T',
+      pills:['sp-tech'],
+      pillLabels:['Tech Refresh'],
+      action1:'Monitor', action2:'Note',
+    },
+  ]
+};
+
+// ─── RENDER QUEUE ────────────────────────────────────────────────────────
+let currentFilter = 'all';
+let currentSearch = '';
+
+function renderQueue() {
+  const tbody = document.getElementById('queue-body');
+  const rows = queueData.filter(d => {
+    const matchFilter = currentFilter === 'all' || d.status === currentFilter;
+    const matchSearch = !currentSearch || d.account.toLowerCase().includes(currentSearch.toLowerCase()) || d.vert.toLowerCase().includes(currentSearch.toLowerCase());
+    return matchFilter && matchSearch;
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">No signals match this filter.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(d => {
+    const rep = reps[d.rep];
+    const isPushed = pushed[d.id];
+    const statusMap = { new:'dot-new', queued:'dot-queued', active:'dot-active' };
+    const statusLabel = { new:'New', queued:'Queued', active:'Active' };
+    const strClass = d.str >= 80 ? 's-high' : d.str >= 60 ? 's-med' : 's-low';
+    const fillW = d.str + '%';
+
+    return `<tr>
+      <td>
+        <div class="acct-name">${d.account}</div>
+        <div class="acct-sub">${d.vert}</div>
+      </td>
+      <td><span class="signal-pill ${d.sCls}">${d.signal}</span></td>
+      <td>
+        <div class="strength-wrap ${strClass}" style="min-width:80px">
+          <div class="strength-bar"><div class="strength-fill" style="width:${fillW}"></div></div>
+          <div class="strength-label">${d.str}</div>
+        </div>
+      </td>
+      <td>
+        <div class="rep-tag">
+          <div class="rep-dot ${rep.cls}">${rep.init}</div>
+          ${rep.name}
+        </div>
+      </td>
+      <td><span class="action-rec ${d.aCls}">${d.action}</span></td>
+      <td>
+        <div class="status-dot">
+          <div class="dot ${statusMap[d.status]}"></div>
+          ${statusLabel[d.status]}
+        </div>
+      </td>
+      <td>
+        ${isPushed
+          ? `<button class="btn-push pushed">✓ Pushed</button>`
+          : `<button class="btn-push" onclick="pushItem(${d.id}, this)">⚡ Push</button>`
+        }
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderQueue();
+}
+
+function filterQueue(v) {
+  currentSearch = v;
+  renderQueue();
+}
+
+function pushItem(id, btn) {
+  pushed[id] = true;
+  btn.textContent = '✓ Pushed';
+  btn.classList.add('pushed');
+}
+
+function pushAll() {
+  queueData.filter(d => d.str >= 75 && d.status === 'new').forEach(d => { pushed[d.id] = true; });
+  renderQueue();
+}
+
+// ─── RENDER TERRITORY ────────────────────────────────────────────────────
+function renderTerritory() {
+  const el = document.getElementById('terr-grid');
+  el.innerHTML = territories.map(t => {
+    const scoreClass = t.score >= 80 ? 'score-high' : t.score >= 65 ? 'score-med' : 'score-low';
+    const rep = reps[t.repKey];
+    const statusDot = { new:'dot-new', queued:'dot-queued', active:'dot-active' };
+
+    const sigRows = t.signals.map(s => `
+      <div class="terr-sig-row">
+        <div class="dot ${statusDot[s.status]}"></div>
+        <div class="terr-sig-type" style="flex:1">
+          <div class="acct-name" style="font-size:11px">${s.account}</div>
+          <div class="acct-sub">${s.type} · Str ${s.str}</div>
+        </div>
+      </div>
+    `).join('');
+
+    return `
+      <div class="terr-card">
+        <div class="terr-card-head">
+          <div>
+            <div class="terr-name">${t.name}</div>
+            <div class="terr-rep">
+              <span class="rep-dot ${rep.cls}" style="display:inline-flex;margin-right:4px">${rep.init}</span>
+              ${rep.name}
+            </div>
+          </div>
+          <div>
+            <div class="terr-score ${scoreClass}">${t.score}</div>
+            <div class="terr-score-lbl">Intent Score</div>
+          </div>
+        </div>
+        <div class="terr-body">
+          <div style="font-size:10px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Top Intent Signals</div>
+          <div class="terr-signals">${sigRows}</div>
+        </div>
+        <div class="terr-actions">
+          <button class="btn-sm primary" onclick="this.textContent='✓ Updated'">Update Territory Plan</button>
+          <button class="btn-sm" onclick="this.textContent='✓ Pushed'">Push to Sequencer</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ─── RENDER SIGNAL FEED ──────────────────────────────────────────────────
+const sigActionState = {};
+
+function renderSignals() {
+  ['urgent','warm','cool'].forEach(tier => {
+    const el = document.getElementById('sig-' + tier);
+    el.innerHTML = signalFeed[tier].map((s, i) => {
+      const key = tier + i;
+      const rep = reps[s.rep];
+      const pillHtml = s.pills.map((p, pi) => `<span class="signal-pill ${p}">${s.pillLabels[pi]}</span>`).join('');
+      const isDone = sigActionState[key];
+
+      return `
+        <div class="sig-entry ${s.cls}">
+          <div class="sig-icon">${s.icon}</div>
+          <div class="sig-body">
+            <div class="sig-title">${s.title}</div>
+            <div class="sig-detail">${s.detail}</div>
+            <div class="sig-meta">
+              ${pillHtml}
+              <div class="rep-tag" style="margin-left:4px">
+                <div class="rep-dot ${rep.cls}">${rep.init}</div>
+                ${rep.name}
+              </div>
+              <div class="sig-time">${s.time}</div>
+            </div>
+          </div>
+          <div class="sig-actions">
+            ${isDone
+              ? `<button class="btn-action ba-done">✓ Done</button>`
+              : `<button class="btn-action ba-primary" onclick="sigAct('${key}',this)">${s.action1}</button>
+                 <button class="btn-action ba-sec">${s.action2}</button>`
+            }
+          </div>
+        </div>
+      `;
+    }).join('');
+  });
+}
+
+function sigAct(key, btn) {
+  sigActionState[key] = true;
+  const wrap = btn.parentElement;
+  wrap.innerHTML = '<button class="btn-action ba-done">✓ Done</button>';
+}
+
+// ─── TAB SWITCH ──────────────────────────────────────────────────────────
+function sw(id) {
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────
+renderQueue();
+renderTerritory();
+renderSignals();
+</script>
+</body>
+</html>

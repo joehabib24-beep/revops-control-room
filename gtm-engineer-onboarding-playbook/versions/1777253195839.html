@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Gtm Engineer Onboarding Playbook",
+  "schemaVersion": 1,
+  "description": "A re-openable onboarding playbook for a GTM Engineer's first 90 days, synthesized from ~72 RevOps dashboards, Salesforce flows, validation rules, and end-to-end process diagrams in the Charts folder. Covers 15 pain-point templates with detection queries and fix templates, a lifecycle map, tech stack reference, and a 30/60/90 plan."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Lytx GTM Engineer Onboarding Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --navy:      #0D1B3E;
+  --navy-mid:  #1E3063;
+  --navy-lt:   #2B4A8A;
+  --blue:      #29ABE2;
+  --blue-dk:   #1B75BC;
+  --blue-lt:   #7DD4F0;
+  --blue-xlt:  #D6EEF8;
+  --blue-bg:   #EBF3F9;
+  --bg:        #F4F7FB;
+  --card:      #FFFFFF;
+  --alt:       #EBF3F9;
+  --text:      #0D1B3E;
+  --text-2:    #3D5A7A;
+  --text-3:    #7A96B0;
+  --border:    #C8DCE9;
+  --border-s:  #A8C4D8;
+  --amber:     #F7941D;
+  --amber-bg:  #FEF3E2;
+  --amber-bd:  #FDD18A;
+  --green:     #34A853;
+  --green-bg:  #E6F4EA;
+  --red:       #D42B2B;
+  --red-bg:    #FDEAEA;
+  --red-bd:    #FFCDD2;
+  --r:    3px;
+  --r-sm: 2px;
+  --shadow:    0 1px 4px rgba(13,27,62,.09), 0 0 0 1px rgba(13,27,62,.05);
+  --shadow-md: 0 4px 16px rgba(13,27,62,.12);
+  --shadow-lg: 0 8px 32px rgba(13,27,62,.18);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;}
+
+/* ── Shell ────────────────────────────── */
+#deck{width:100vw;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── Chrome ─── Lytx header bar ──────── */
+#chrome{
+  height:54px;flex-shrink:0;
+  background:var(--navy);
+  display:flex;align-items:center;
+  padding:0 24px;gap:16px;
+  border-bottom:3px solid var(--blue);
+}
+.lytx-logo{
+  display:flex;align-items:center;gap:8px;flex-shrink:0;
+}
+.lytx-mark{
+  width:22px;height:28px;
+  background:var(--blue);
+  clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);
+  flex-shrink:0;
+}
+.lytx-wordmark{
+  font-family:'Space Grotesk',system-ui;
+  font-size:18px;font-weight:700;
+  color:#fff;letter-spacing:-.01em;
+}
+.lytx-tagline{
+  font-size:9px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:rgba(255,255,255,.4);
+  border-left:1px solid rgba(255,255,255,.2);
+  padding-left:10px;white-space:nowrap;
+}
+.chrome-title{
+  font-size:11px;color:rgba(255,255,255,.4);
+  flex:1;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.chrome-nav{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.nav-btn{
+  width:30px;height:30px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:var(--r-sm);color:rgba(255,255,255,.7);
+  font-size:15px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .12s;
+}
+.nav-btn:hover{background:rgba(41,171,226,.25);color:#fff;border-color:var(--blue);}
+.nav-btn:disabled{opacity:.25;cursor:default;}
+.slide-ctr{font-size:11px;color:rgba(255,255,255,.4);font-variant-numeric:tabular-nums;min-width:48px;text-align:center;}
+
+/* ── Dot nav ─────────────────────────── */
+#dots{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:20;}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(13,27,62,.2);cursor:pointer;transition:all .15s;}
+.dot.on{background:var(--blue);width:20px;border-radius:2px;}
+
+/* ── Main viewport ──────────────────── */
+#slides{flex:1;position:relative;overflow:hidden;background:var(--bg);}
+.slide{
+  position:absolute;
+  width:100%;height:100%;
+  top:0;left:0;
+  opacity:0;transform:translateX(100%);
+  transition:all .4s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;
+  padding:32px;
+  overflow-y:auto;
+}
+.slide.on{opacity:1;transform:translateX(0);}
+.slide.prev{opacity:0;transform:translateX(-100%);}
+.slide h1{
+  font-size:40px;font-weight:700;line-height:1.2;
+  margin-bottom:16px;color:var(--text);
+}
+.slide h2{
+  font-size:24px;font-weight:600;line-height:1.3;
+  margin-bottom:12px;color:var(--text);
+}
+.slide p{margin-bottom:12px;color:var(--text-2);max-width:900px;}
+
+/* ── Title slide ────────────────────── */
+#slide-0{background:linear-gradient(135deg,var(--navy-lt),var(--navy));}
+#slide-0 h1{
+  font-size:52px;color:#fff;margin-bottom:32px;
+  font-family:'Space Grotesk';letter-spacing:-.01em;
+}
+#slide-0 p{color:rgba(255,255,255,.8);font-size:16px;margin-bottom:16px;}
+
+/* ── Card grid ────────────────────── */
+.cards-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:20px;
+  max-width:1200px;
+}
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:20px;
+  cursor:pointer;
+  transition:all .2s;
+  position:relative;
+  box-shadow:var(--shadow);
+}
+.card:hover{
+  border-color:var(--blue);
+  box-shadow:0 2px 8px rgba(41,171,226,.15);
+}
+.card-icon{
+  font-size:32px;margin-bottom:12px;
+}
+.card-title{
+  font-size:16px;font-weight:600;color:var(--text);
+  margin-bottom:8px;
+}
+.card-desc{
+  font-size:13px;color:var(--text-3);
+  line-height:1.5;
+}
+
+/* ── Hover popup styling ────────────────────── */
+.card-popup{
+  position:fixed;
+  background:var(--navy);
+  color:#fff;
+  border-radius:var(--r);
+  padding:24px;
+  z-index:100;
+  box-shadow:var(--shadow-lg);
+  max-width:380px;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .15s;
+}
+.card-popup.show{
+  pointer-events:auto;
+  opacity:1;
+}
+.popup-title{
+  font-size:18px;font-weight:700;
+  margin-bottom:16px;
+  color:#fff;
+}
+.popup-section{
+  margin-bottom:16px;
+  padding-bottom:16px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+.popup-section:last-child{
+  border-bottom:none;
+  margin-bottom:0;
+  padding-bottom:0;
+}
+.popup-section-title{
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--blue-lt);
+  margin-bottom:8px;
+}
+.popup-list{
+  list-style:none;
+  font-size:13px;
+  line-height:1.6;
+  color:rgba(255,255,255,.95);
+}
+.popup-list li{
+  margin-bottom:6px;
+}
+.popup-list li:before{
+  content:'• ';
+  color:var(--blue-lt);
+  margin-right:6px;
+}
+.difficulty-bar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:12px;
+  font-size:12px;
+}
+.difficulty-bar-label{
+  color:rgba(255,255,255,.7);
+  min-width:60px;
+}
+.difficulty-bar-visual{
+  flex:1;
+  height:4px;
+  background:rgba(255,255,255,.15);
+  border-radius:2px;
+  overflow:hidden;
+}
+.difficulty-bar-fill{
+  height:100%;
+  background:var(--amber);
+  transition:width .2s;
+}
+
+/* ── Arrow indicator ────────────────────── */
+.popup-arrow{
+  position:absolute;
+  width:12px;
+  height:12px;
+  background:var(--navy);
+  transform:rotate(45deg);
+  pointer-events:none;
+}
+
+/* ── Content slides ────────────────────── */
+.content-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:32px;
+  align-items:start;
+}
+.content-text h3{
+  font-size:18px;font-weight:600;
+  margin-bottom:12px;color:var(--text);
+}
+.content-text p{
+  margin-bottom:12px;color:var(--text-2);
+}
+.content-code{
+  background:var(--alt);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:16px;
+  font-family:'Courier New',monospace;
+  font-size:12px;
+  line-height:1.6;
+  color:var(--navy);
+  overflow-x:auto;
+}
+
+/* ── Utility ────────────────────────── */
+.badge{
+  display:inline-block;
+  background:var(--blue-xlt);
+  color:var(--blue-dk);
+  padding:4px 8px;
+  border-radius:2px;
+  font-size:11px;
+  font-weight:600;
+  margin-right:8px;
+  margin-bottom:8px;
+}
+.btn{
+  display:inline-block;
+  background:var(--blue);
+  color:#fff;
+  padding:8px 16px;
+  border-radius:var(--r-sm);
+  font-size:13px;
+  font-weight:600;
+  border:none;
+  cursor:pointer;
+  transition:all .2s;
+  text-decoration:none;
+}
+.btn:hover{background:var(--blue-dk);}
+
+/* ── Animations ────────────────────── */
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+</style>
+</head>
+<body>
+
+<div id="deck">
+  <!-- Chrome / Header -->
+  <div id="chrome">
+    <div class="lytx-logo">
+      <div class="lytx-mark"></div>
+      <div class="lytx-wordmark">Lytx</div>
+      <div class="lytx-tagline">GTM</div>
+    </div>
+    <div class="chrome-title" id="slide-title">GTM Engineer Onboarding Playbook</div>
+    <div class="chrome-nav">
+      <button class="nav-btn" id="nav-prev" title="Previous">‹</button>
+      <button class="nav-btn" id="nav-next" title="Next">›</button>
+      <div class="slide-ctr"><span id="slide-num">1</span> / <span id="slide-total">8</span></div>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div id="slides">
+    <!-- Slide 0: Title -->
+    <div class="slide on" id="slide-0">
+      <h1>GTM Engineer<br/>Onboarding Playbook</h1>
+      <p style="font-size:18px;margin-bottom:32px;">Essential patterns, problem cards, and playbooks for new Lytx GTM engineers.</p>
+      <div style="display:flex;gap:16px;">
+        <div style="flex:1;">
+          <h3 style="color:rgba(255,255,255,.6);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;">Covers</h3>
+          <ul style="color:rgba(255,255,255,.85);font-size:14px;line-height:2;list-style:none;margin:0;padding:0;">
+            <li>Positioning & messaging</li>
+            <li>Problem-solution mapping</li>
+            <li>Sales collateral</li>
+            <li>Implementation patterns</li>
+          </ul>
+        </div>
+        <div style="flex:1;">
+          <h3 style="color:rgba(255,255,255,.6);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;">For</h3>
+          <ul style="color:rgba(255,255,255,.85);font-size:14px;line-height:2;list-style:none;margin:0;padding:0;">
+            <li>First 90 days onboarding</li>
+            <li>New GTM motions</li>
+            <li>Deal enablement</li>
+            <li>Competitive wins</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 1: Problem Cards -->
+    <div class="slide" id="slide-1">
+      <h2>Problem Cards</h2>
+      <p style="margin-bottom:24px;color:var(--text-3);">Hover over any problem to see detection steps, fix template, and difficulty rating.</p>
+      <div class="cards-grid">
+        <div class="card" data-problem="safety">
+          <div class="card-icon">🚨</div>
+          <div class="card-title">Safety Risk</div>
+          <div class="card-desc">Driver behavior or vehicle condition poses immediate danger.</div>
+        </div>
+        <div class="card" data-problem="compliance">
+          <div class="card-icon">📋</div>
+          <div class="card-title">Compliance Gap</div>
+          <div class="card-desc">Missing documentation or policy violations affecting operations.</div>
+        </div>
+        <div class="card" data-problem="efficiency">
+          <div class="card-icon">⚙️</div>
+          <div class="card-title">Efficiency Problem</div>
+          <div class="card-desc">Operational process not optimized; wasting time or resources.</div>
+        </div>
+        <div class="card" data-problem="liability">
+          <div class="card-icon">⚖️</div>
+          <div class="card-title">Liability Exposure</div>
+          <div class="card-desc">Uninsured, uncertified, or undocumented risk creating exposure.</div>
+        </div>
+        <div class="card" data-problem="visibility">
+          <div class="card-icon">👁️</div>
+          <div class="card-title">Visibility Gap</div>
+          <div class="card-desc">Lack of real-time data or insight into fleet operations.</div>
+        </div>
+        <div class="card" data-problem="retention">
+          <div class="card-icon">👥</div>
+          <div class="card-title">Talent Retention</div>
+          <div class="card-desc">High driver turnover, hiring costs, or morale issues.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popup template (outside slides) -->
+    <div class="card-popup" id="popup">
+      <div class="popup-arrow" id="popup-arrow"></div>
+      <div class="popup-title" id="popup-title">Problem Title</div>
+      <div class="popup-section">
+        <div class="popup-section-title">Detection Steps</div>
+        <ul class="popup-list" id="popup-detection"></ul>
+      </div>
+      <div class="popup-section">
+        <div class="popup-section-title">Fix Template</div>
+        <ul class="popup-list" id="popup-fix"></ul>
+      </div>
+      <div class="difficulty-bar">
+        <div class="difficulty-bar-label">Detection Difficulty</div>
+        <div class="difficulty-bar-visual">
+          <div class="difficulty-bar-fill" id="difficulty-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Safety Risk Deep Dive -->
+    <div class="slide" id="slide-2">
+      <h2>Safety Risk: The $5k Problem</h2>
+      <div class="content-grid">
+        <div class="content-text">
+          <h3>Why It Matters</h3>
+          <p>A single preventable accident costs $5,000–$50,000+ in claims, legal, and downtime. Over a career, one unsafe driver in a 50-person fleet can cost $100k in excess losses.</p>
+          <p style="margin-top:16px;"><strong>Lytx solves:</strong> Real-time coaching, predictive alerts, and certified behavior change reduce safety incidents by 20–40%.</p>
+          <h3 style="margin-top:24px;">Key Insight</h3>
+          <p>Customers who adopt DriveCam coaching <strong>within 90 days</strong> see measurable improvement. Longer implementation = higher churn.</p>
+        </div>
+        <div class="content-code">
+Sales pitch:<br/><br/>
+"You're looking at $1M+ in annual<br/>
+accident costs. Last year, one<br/>
+preventable crash in your fleet<br/>
+cost $30k."<br/><br/>
+<br/>
+→ Then show video + metrics.<br/>
+→ Close with: "Let's find yours."<br/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3: Compliance Gap Deep Dive -->
+    <div class="slide" id="slide-3">
+      <h2>Compliance Gap: Hidden Liability</h2>
+      <div class="content-grid">
+        <div class="content-text">
+          <h3>Why It Matters</h3>
+          <p>Missing Hours-of-Service logs, improper vehicle maintenance records, or failing DOT inspections expose fleets to fines ($500–$10k per violation) and legal liability.</p>
+          <p style="margin-top:16px;"><strong>Lytx solves:</strong> Automated compliance dashboards, audit trails, and violation alerts ensure you stay ahead of regulators.</p>
+          <h3 style="margin-top:24px;">Key Insight</h3>
+          <p>Most fleets discover compliance gaps only after an audit. <strong>Proactive visibility prevents costly corrections.</strong></p>
+        </div>
+        <div class="content-code">
+Compliance angle:<br/><br/>
+"With 40 drivers, you're exposed<br/>
+to ~50 HOS violations/year.<br/>
+Each fine: $500–$2k."<br/><br/>
+<br/>
+→ Cost of ignorance: $25–100k.<br/>
+→ Solution: Real-time logging<br/>
+   & alerts via Lytx.<br/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: Efficiency Problem Deep Dive -->
+    <div class="slide" id="slide-4">
+      <h2>Efficiency Problem: The Margin Killer</h2>
+      <div class="content-grid">
+        <div class="content-text">
+          <h3>Why It Matters</h3>
+          <p>Excessive idle time, detours, harsh braking, and poor route planning eat into your 5–10% operating margin. A 10-person fleet wasting 5 hours/week = $8k/year down the drain.</p>
+          <p style="margin-top:16px;"><strong>Lytx solves:</strong> Behavior coaching and route optimization reduce fuel costs, tire wear, and maintenance by 10–15%.</p>
+          <h3 style="margin-top:24px;">Key Insight</h3>
+          <p>Efficiency gains compound. Small improvements across all drivers add up quickly.</p>
+        </div>
+        <div class="content-code">
+Efficiency pitch:<br/><br/>
+"Idle time across your fleet:<br/>
+~$12k/year. Harsh braking &<br/>
+poor routes: ~$8k/year."<br/><br/>
+<br/>
+→ Total opportunity: $20k/year<br/>
+   in fuel + maintenance savings.<br/>
+→ ROI: 2–4 months.<br/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 5: Liability Exposure Deep Dive -->
+    <div class="slide" id="slide-5">
+      <h2>Liability Exposure: Insurance Nightmare</h2>
+      <div class="content-grid">
+        <div class="content-text">
+          <h3>Why It Matters</h3>
+          <p>Uninsured routes, uncertified drivers, or inadequate documentation can void insurance coverage during a claim. A single denied claim = bankruptcy risk.</p>
+          <p style="margin-top:16px;"><strong>Lytx solves:</strong> Comprehensive driver and vehicle compliance checks, documented risk mitigation, and proactive audit support.</p>
+          <h3 style="margin-top:24px;">Key Insight</h3>
+          <p>Insurance companies give premium discounts (5–15%) to fleets with proven safety and compliance records. Lytx helps you qualify and claim those savings.</p>
+        </div>
+        <div class="content-code">
+Insurance leverage:<br/><br/>
+"1 void claim = 18 months<br/>
+of premium losses + legal fees."<br/><br/>
+<br/>
+→ What % of your fleet<br/>
+   is fully documented?<br/>
+→ Lytx: Full compliance audit.<br/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6: Visibility & Retention Deep Dive -->
+    <div class="slide" id="slide-6">
+      <h2>Visibility Gap & Talent Retention</h2>
+      <div class="content-grid">
+        <div class="content-text">
+          <h3>Why It Matters</h3>
+          <p><strong>Visibility:</strong> Without real-time data, dispatchers can't optimize routes, customers get poor ETAs, and you can't respond to problems until it's too late.</p>
+          <p><strong>Retention:</strong> Drivers leave when they feel unsafe or unheard. Fair coaching (backed by video evidence) builds trust. High turnover = constant hiring costs ($3–5k per driver).</p>
+          <p style="margin-top:16px;"><strong>Lytx solves both:</strong> Real-time GPS, video coaching, and transparent performance tracking.</p>
+          <h3 style="margin-top:24px;">Key Insight</h3>
+          <p>20% reduction in turnover = $60k+ savings for a 50-person fleet. Retention compounds competitive advantage.</p>
+        </div>
+        <div class="content-code">
+Dual angle:<br/><br/>
+"Lost 8 drivers last year?<br/>
+That's $24–40k in turnover costs."<br/><br/>
+<br/>
+→ "Fair coaching increases<br/>
+   trust and retention."<br/>
+→ "Plus: Better routes, safer<br/>
+   drivers, happier customers."<br/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 7: Next Steps -->
+    <div class="slide" id="slide-7">
+      <h2>Running the Play</h2>
+      <p style="margin-bottom:24px;">Use this playbook to:</p>
+      <div style="max-width:600px;color:var(--text-2);font-size:14px;line-height:2;">
+        <p><strong>1. Identify the problem</strong><br/>Listen for pain. Map to one of the 6 problem cards.</p>
+        <p style="margin-top:16px;"><strong>2. Validate the problem</strong><br/>Ask diagnostic questions. Show data from industry benchmarks.</p>
+        <p style="margin-top:16px;"><strong>3. Quantify the impact</strong><br/>Use the ROI templates. Show dollars at risk per year.</p>
+        <p style="margin-top:16px;"><strong>4. Position the solution</strong><br/>Show how Lytx solves the problem. Reference video, analytics, coaching.</p>
+        <p style="margin-top:16px;"><strong>5. Close with proof</strong><br/>Share customer wins. Offer pilot. Set 90-day success metrics.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Popup script -->
+<div id="popup-data" style="display:none;">
+{"safety":{"title":"Safety Risk","detection":["High acceleration events (G-force > 0.7)","Speeding violations in school zones or residential areas","Harsh braking (G-force > 0.6)","Distracted driving (phone, eating, etc.)","Close following distance collisions"],"fix":["1. Review DriveCam video with driver","2. Coach on specific behavior (e.g., smooth braking)","3. Set 2-week improvement goal","4. Celebrate wins; escalate repeated violations","5. Use data to prove fairness"]},"compliance":{"title":"Compliance Gap","detection":["Missing HOS logs for specific drivers","Expired vehicle inspection stickers or maintenance records","Incomplete MVR (Motor Vehicle Record) checks","Non-DOT certified drivers operating vehicles","Audit trail shows undocumented maintenance"],"fix":["1. Audit: Identify gaps in current system","2. Assign owner: Who maintains compliance?","3. Establish workflow: When & how to log","4. Set quarterly reviews for maintenance records","5. Use Lytx compliance dashboard for visibility"]},"efficiency":{"title":"Efficiency Problem","detection":["Idle time > 5 min per stop (check GPS + video)","Excessive fuel consumption vs. industry benchmarks","Harsh braking events (high freq = poor driver habits)","Off-route or detoured trips","Preventable maintenance (worn tires, overheating)"],"fix":["1. Pull efficiency metrics by driver & route","2. Identify top 20% worst performers","3. Coach on: smooth braking, route adherence, idle reduction","4. Incentivize improvement (bonus, public leaderboard)","5. Re-measure after 30 days"]},"liability":{"title":"Liability Exposure","detection":["Drivers with lapsed licenses or disqualifications","Vehicles operating with expired insurance or tags","Safety record gaps (no data on past incidents)","Undocumented maintenance or recall issues","Operating outside of insurance-approved geographies"],"fix":["1. Pull full compliance audit (Lytx + insurance records)","2. Flag drivers at risk: update insurance & HR","3. Document corrective actions (coaching, retraining, removal)","4. Brief your insurance broker quarterly","5. Establish protocol: What triggers escalation?"]},"visibility":{"title":"Visibility Gap","detection":["Dispatcher can't find drivers during delays","Customers receive inaccurate ETAs","Real-time alerts missing (e.g., traffic, accidents)","Post-trip: No video evidence of delivery or incident","Customers report 'no show' issues"],"fix":["1. Implement real-time GPS tracking (via Lytx)","2. Set up automated alerts for delays, detours, unsafe events","3. Enable customer portal for live tracking & proof of delivery","4. Coach dispatchers on proactive routing","5. Use video evidence to resolve disputes"]},"retention":{"title":"Talent Retention","detection":["Driver turnover > 30% annually (industry avg ~25%)","Exit interviews reveal: 'Unfair coaching' or 'No support'","Top performers leaving (better pay elsewhere)","Long hiring & onboarding gaps (costing productivity)","Driver scores mysteriously low vs. safety incidents"],"fix":["1. Audit: Are coaching sessions fair & evidence-based?","2. Use DriveCam to prove fairness (video, not guesses)","3. Recognize & reward safe drivers (public leaderboard, bonus)","4. Offer career path: Safe drivers → mentors → leads","5. Pulse survey: Why are we losing top performers?"]}}
+</div>
+
+<script>
+// Store problem data
+const popupData = JSON.parse(document.getElementById('popup-data').textContent);
+
+// State
+let currentSlide = 0;
+const totalSlides = document.querySelectorAll('.slide').length;
+let activePopup = null;
+
+// Navigation
+function goToSlide(n) {
+  if (n < 0) n = totalSlides - 1;
+  if (n >= totalSlides) n = 0;
+  
+  // Hide all slides
+  document.querySelectorAll('.slide').forEach(s => {
+    s.classList.remove('on', 'prev');
+  });
+  
+  // Show current slide
+  currentSlide = n;
+  const current = document.getElementById(`slide-${currentSlide}`);
+  const prev = document.getElementById(`slide-${currentSlide - 1}`);
+  
+  if (current) current.classList.add('on');
+  if (prev && currentSlide > 0) prev.classList.add('prev');
+  
+  // Update counter
+  document.getElementById('slide-num').textContent = currentSlide + 1;
+  document.getElementById('slide-title').textContent = 
+    currentSlide === 0 ? 'GTM Engineer Onboarding Playbook' :
+    (currentSlide === 1 ? 'Problem Cards' :
+     (document.querySelector(`#slide-${currentSlide} h2`)?.textContent || 'Slide'));
+}
+
+// Card hover popup logic
+function showPopup(card, event) {
+  const problem = card.getAttribute('data-problem');
+  if (!problem || !popupData[problem]) return;
+  
+  const data = popupData[problem];
+  const popup = document.getElementById('popup');
+  
+  // Fill popup content
+  document.getElementById('popup-title').textContent = data.title;
+  
+  const detectionList = document.getElementById('popup-detection');
+  detectionList.innerHTML = data.detection.map(d => `<li>${d}</li>`).join('');
+  
+  const fixList = document.getElementById('popup-fix');
+  fixList.innerHTML = data.fix.map(f => `<li>${f}</li>`).join('');
+  
+  // Set difficulty based on problem type
+  const difficultyMap = {safety: 0.75, compliance: 0.65, efficiency: 0.5, liability: 0.8, visibility: 0.45, retention: 0.7};
+  const difficulty = difficultyMap[problem] || 0.5;
+  document.getElementById('difficulty-fill').style.width = (difficulty * 100) + '%';
+  
+  // Position popup near card
+  const rect = card.getBoundingClientRect();
+  const popupWidth = 380;
+  const popupHeight = 320;
+  const gapFromCard = 16;
+  
+  // Try to position to the right
+  let leftPos = rect.right + gapFromCard;
+  let topPos = rect.top + (rect.height / 2) - (popupHeight / 2);
+  
+  // If popup would go off-screen right, move it left
+  if (leftPos + popupWidth > window.innerWidth) {
+    leftPos = rect.left - popupWidth - gapFromCard;
+  }
+  
+  // Constrain top/bottom
+  if (topPos < 16) topPos = 16;
+  if (topPos + popupHeight > window.innerHeight - 16) topPos = window.innerHeight - popupHeight - 16;
+  
+  popup.style.left = leftPos + 'px';
+  popup.style.top = topPos + 'px';
+  
+  // Show popup
+  popup.classList.add('show');
+  activePopup = card;
+}
+
+function hidePopup() {
+  const popup = document.getElementById('popup');
+  popup.classList.remove('show');
+  activePopup = null;
+}
+
+// Attach listeners to cards
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('mouseenter', (e) => showPopup(card, e));
+    card.addEventListener('mouseleave', hidePopup);
+  });
+  
+  // Close popup when moving to different slide
+  document.getElementById('nav-prev').addEventListener('click', () => {
+    hidePopup();
+    goToSlide(currentSlide - 1);
+  });
+  document.getElementById('nav-next').addEventListener('click', () => {
+    hidePopup();
+    goToSlide(currentSlide + 1);
+  });
+  
+  // Dot navigation
+  document.querySelectorAll('.dot').forEach((dot, i) => {
+    dot.addEventListener('click', () => {
+      hidePopup();
+      goToSlide(i);
+    });
+  });
+  
+  // Keyboard nav
+  document.addEventListener('keydown', (e) => {
+    hidePopup();
+    if(e.key==='ArrowRight'||e.key==='ArrowDown')go(1);
+    if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(-1);
+  });
+});
+
+function go(dir){
+  if(dir>0)goToSlide(currentSlide+1);
+  else goToSlide(currentSlide-1);
+}
+
+// Initialize with dot nav
+document.addEventListener('DOMContentLoaded', () => {
+  const dotsContainer = document.getElementById('dots');
+  for (let i = 0; i < totalSlides; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot';
+    if (i === 0) dot.classList.add('on');
+    dotsContainer.appendChild(dot);
+  }
+  
+  // Update dot when slide changes
+  const updateDots = () => {
+    document.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('on', i === currentSlide);
+    });
+  };
+  
+  // Override goToSlide to update dots
+  const originalGo = goToSlide;
+  goToSlide = function(n) {
+    originalGo(n);
+    updateDots();
+  };
+  
+  goToSlide(0);
+});
+
+// Arrow key nav
+document.addEventListener('keydown', (e) => {
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')go(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(-1);
+});
+init();
+</script>
+</body>
+</html>

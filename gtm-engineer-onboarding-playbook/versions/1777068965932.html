@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Gtm Engineer Onboarding Playbook",
+  "schemaVersion": 1,
+  "description": "A re-openable onboarding playbook for a GTM Engineer's first 90 days, synthesized from ~72 RevOps dashboards, Salesforce flows, validation rules, and end-to-end process diagrams in the Charts folder. Covers 15 pain-point templates with detection queries and fix templates, a lifecycle map, tech stack reference, and a 30/60/90 plan."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GTM Engineer Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#EEF2F7;--card:#FFFFFF;--alt:#E4EBF3;--deep:#DAE3EE;
+  --navy:#1E3A5F;--navy-h:#264870;--text:#1A2B3C;--text-2:#4A6080;--text-3:#8AA0BA;
+  --border:#D0D9E4;--border-s:#B0C4D8;
+  --blue:#4285F4;--blue-dk:#1557B0;--blue-bg:#E8F0FE;--blue-bd:#C5D9FA;
+  --green:#34A853;--green-bg:#E6F4EA;--green-bd:#B7DEC3;
+  --red:#EA4335;--red-bg:#FCE8E6;--red-bd:#F5C4C0;
+  --amber:#FBBC04;--amber-bg:#FEF7E0;--amber-bd:#F8E4A0;
+  --purple:#7e22ce;--purple-bg:#F3E8FF;--purple-bd:#D8B4FE;
+  --shadow:0 1px 3px rgba(30,58,95,.10),0 0 0 1px rgba(30,58,95,.05);
+  --shadow-md:0 4px 16px rgba(30,58,95,.14),0 0 0 1px rgba(30,58,95,.06);
+  --shadow-lg:0 8px 32px rgba(30,58,95,.18);
+  --r:6px;--r-sm:4px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;}
+#deck{width:100vw;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+#chrome{height:52px;flex-shrink:0;background:var(--navy);display:flex;align-items:center;padding:0 24px;gap:16px;border-bottom:1px solid rgba(255,255,255,.08);}
+.chrome-logo{font-family:'Space Grotesk',system-ui;font-size:13px;font-weight:600;color:rgba(255,255,255,.9);display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.chrome-dot{width:7px;height:7px;border-radius:2px;background:var(--blue);}
+.chrome-title{font-size:12px;color:rgba(255,255,255,.45);flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chrome-nav{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.nav-btn{width:30px;height:30px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:var(--r-sm);color:rgba(255,255,255,.7);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;}
+.nav-btn:hover{background:rgba(255,255,255,.16);color:#fff;}
+.nav-btn:disabled{opacity:.25;cursor:default;}
+.slide-ctr{font-size:12px;color:rgba(255,255,255,.45);font-variant-numeric:tabular-nums;min-width:48px;text-align:center;}
+#dots{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:20;}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(30,58,95,.20);cursor:pointer;transition:all .15s;}
+.dot.on{background:var(--blue);width:18px;border-radius:3px;}
+#viewport{flex:1;overflow:hidden;position:relative;}
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .25s;overflow:hidden;display:flex;flex-direction:column;}
+.slide.on{opacity:1;pointer-events:auto;}
+.si{flex:1;overflow-y:auto;padding:28px 44px 72px;}
+.si::-webkit-scrollbar{width:4px;}
+.si::-webkit-scrollbar-thumb{background:var(--border-s);border-radius:2px;}
+.sh{margin-bottom:20px;}
+.eyebrow{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.eyebrow::before{content:'';width:16px;height:2px;background:var(--blue);border-radius:1px;}
+.st{font-family:'Space Grotesk',system-ui;font-size:26px;font-weight:500;color:var(--text);letter-spacing:-.02em;line-height:1.2;margin-bottom:6px;}
+.sd{font-size:14px;color:var(--text-2);max-width:640px;line-height:1.7;}
+
+/* ── Cover ───── */
+#slide-0{background:linear-gradient(135deg,#EEF2F7 0%,#E0EAF5 100%);}
+.cov{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 60px;}
+.cov-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:var(--navy);color:rgba(255,255,255,.8);font-size:11px;font-weight:600;letter-spacing:.10em;text-transform:uppercase;margin-bottom:20px;}
+.cov-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);box-shadow:0 0 6px rgba(66,133,244,.8);}
+.cov-title{font-family:'Space Grotesk',system-ui;font-size:44px;font-weight:500;color:var(--text);letter-spacing:-.03em;line-height:1.1;margin-bottom:14px;max-width:700px;}
+.cov-sub{font-size:15px;color:var(--text-2);max-width:500px;line-height:1.7;margin-bottom:36px;}
+.cov-stats{display:flex;gap:2px;border-radius:var(--r);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-md);}
+.cov-stat{background:var(--card);padding:16px 28px;text-align:center;border-right:1px solid var(--border);}
+.cov-stat:last-child{border-right:none;}
+.cov-stat .n{font-family:'Space Grotesk',system-ui;font-size:26px;font-weight:500;letter-spacing:-.02em;line-height:1;margin-bottom:3px;}
+.cov-stat .l{font-size:10px;color:var(--text-3);letter-spacing:.04em;text-transform:uppercase;}
+
+/* ── Priority matrix (Slide 2) ─── */
+.matrix-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;}
+.matrix-header{display:grid;grid-template-columns:80px 1fr 1fr 1fr 1fr 1fr;border-bottom:2px solid var(--border);}
+.mh-cell{padding:10px 12px;font-size:10px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--text-3);border-right:1px solid var(--border);text-align:center;}
+.mh-cell:first-child{text-align:left;}
+.mh-cell:last-child{border-right:none;}
+.matrix-row{display:grid;grid-template-columns:80px 1fr 1fr 1fr 1fr 1fr;border-bottom:1px solid var(--border);}
+.matrix-row:last-child{border-bottom:none;}
+.pri-cell{padding:12px 10px;border-right:1px solid var(--border);display:flex;align-items:center;justify-content:center;}
+.pri-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:var(--r-sm);font-size:11px;font-weight:700;letter-spacing:.05em;}
+.pb-p0{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd);}
+.pb-p1{background:var(--amber-bg);color:#8B5E00;border:1px solid var(--amber-bd);}
+.pb-p2{background:var(--blue-bg);color:var(--blue-dk);border:1px solid var(--blue-bd);}
+.mat-cell{padding:8px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:4px;}
+.mat-cell:last-child{border-right:none;}
+.mat-chip{padding:5px 8px;border-radius:var(--r-sm);font-size:11px;font-weight:500;cursor:pointer;transition:all .15s;line-height:1.3;border:1px solid transparent;}
+.mat-chip:hover{transform:translateY(-1px);box-shadow:var(--shadow);}
+.mc-p0{background:var(--red-bg);color:var(--red);border-color:var(--red-bd);}
+.mc-p1{background:var(--amber-bg);color:#7B5800;border-color:var(--amber-bd);}
+.mc-p2{background:var(--blue-bg);color:var(--blue-dk);border-color:var(--blue-bd);}
+.mat-num{font-size:9px;font-weight:700;opacity:.6;display:block;margin-bottom:1px;}
+
+/* ── Problem cards ─── */
+.prob-grid{display:grid;gap:12px;}
+.sg-2{grid-template-columns:1fr 1fr;}
+.sg-3{grid-template-columns:1fr 1fr 1fr;}
+.prob-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);cursor:pointer;overflow:hidden;transition:all .15s;}
+.prob-card:hover{border-color:var(--blue-bd);box-shadow:var(--shadow-md);transform:translateY(-1px);}
+.pc-head{padding:14px 16px 12px;border-bottom:1px solid var(--border);}
+.pc-num{font-family:'Space Grotesk',system-ui;font-size:22px;font-weight:500;color:var(--text-3);letter-spacing:-.02em;line-height:1;float:right;margin-left:8px;}
+.pc-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px;line-height:1.3;}
+.pc-sub{font-size:12px;color:var(--text-2);}
+.pc-meta{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;}
+.pc-body{padding:12px 16px;}
+.pc-lbl{font-size:9.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--text-3);margin-bottom:4px;}
+.pc-val{font-size:12px;color:var(--text-2);line-height:1.6;}
+/* Detection bar */
+.det-bar{margin-top:10px;}
+.det-bar-label{font-size:9.5px;font-weight:600;letter-spacing:.10em;text-transform:uppercase;color:var(--text-3);margin-bottom:4px;display:flex;justify-content:space-between;}
+.det-track{height:5px;background:var(--alt);border-radius:999px;overflow:hidden;}
+.det-fill{height:100%;border-radius:999px;transition:width .3s ease;}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:var(--r-sm);font-size:11px;font-weight:600;}
+.b-p0{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd);}
+.b-p1{background:var(--amber-bg);color:#8B5E00;border:1px solid var(--amber-bd);}
+.b-p2{background:var(--blue-bg);color:var(--blue-dk);border:1px solid var(--blue-bd);}
+.b-gray{background:var(--alt);color:var(--text-2);border:1px solid var(--border);}
+.cat-icon{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--r-sm);font-size:10.5px;font-weight:500;background:var(--alt);color:var(--text-2);border:1px solid var(--border);}
+
+/* ── Visual timeline (Slide 7) ─── */
+.tl-wrap{position:relative;}
+.tl-header{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;margin-bottom:0;border-radius:var(--r) var(--r) 0 0;overflow:hidden;border:1px solid var(--border);border-bottom:none;}
+.tl-phase{padding:14px 20px;text-align:center;}
+.tl-ph-0{background:var(--blue-bg);border-right:1px solid var(--blue-bd);}
+.tl-ph-1{background:var(--green-bg);border-right:1px solid var(--green-bd);}
+.tl-ph-2{background:var(--navy);color:rgba(255,255,255,.9);}
+.tl-ph-label{font-family:'Space Grotesk',system-ui;font-size:13px;font-weight:600;margin-bottom:2px;}
+.tl-ph-theme{font-size:11px;opacity:.7;}
+.tl-ph-0 .tl-ph-label{color:var(--blue-dk);}
+.tl-ph-1 .tl-ph-label{color:#137333;}
+.tl-ph-2 .tl-ph-label{color:#fff;}
+.tl-ph-0 .tl-ph-theme{color:var(--blue);}
+.tl-ph-1 .tl-ph-theme{color:var(--green);}
+.tl-ph-2 .tl-ph-theme{color:rgba(255,255,255,.5);}
+
+/* Timeline bar */
+.tl-bar-row{display:flex;align-items:center;height:32px;background:var(--alt);border:1px solid var(--border);border-top:none;border-bottom:none;position:relative;overflow:visible;}
+.tl-bar-fill{position:absolute;top:50%;transform:translateY(-50%);height:3px;border-radius:999px;}
+.tl-bf-0{left:0;width:33.33%;background:var(--blue);}
+.tl-bf-1{left:33.33%;width:33.33%;background:var(--green);}
+.tl-bf-2{left:66.66%;width:33.34%;background:var(--navy);}
+.tl-marker{position:absolute;top:50%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;border:2px solid var(--card);z-index:2;}
+.tl-mk-0{background:var(--blue);}
+.tl-mk-1{background:var(--green);}
+.tl-mk-2{background:var(--navy);}
+.tl-mk-end{background:var(--navy);}
+.tl-label{position:absolute;top:100%;margin-top:4px;transform:translateX(-50%);font-size:10px;font-weight:600;white-space:nowrap;color:var(--text-2);}
+
+/* Milestone items */
+.tl-items-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r) var(--r);overflow:hidden;}
+.tl-col{padding:14px 14px 16px;border-right:1px solid var(--border);}
+.tl-col:last-child{border-right:none;}
+.tl-col-0{background:rgba(66,133,244,.03);}
+.tl-col-1{background:rgba(52,168,83,.03);}
+.tl-col-2{background:rgba(30,58,95,.03);}
+.tl-item{display:flex;align-items:flex-start;gap:7px;padding:6px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .12s;border-radius:var(--r-sm);padding:6px 4px;}
+.tl-item:last-child{border-bottom:none;}
+.tl-item:hover{background:var(--alt);padding-left:8px;}
+.tl-item .ti-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.ti-dot-0{background:var(--blue);}
+.ti-dot-1{background:var(--green);}
+.ti-dot-2{background:var(--navy);}
+.tl-item .ti-text{font-size:12px;color:var(--text-2);line-height:1.5;flex:1;}
+.tl-item .ti-text strong{color:var(--text);font-weight:600;}
+.tl-item .ti-ref{font-size:10.5px;font-weight:600;flex-shrink:0;margin-top:1px;padding:1px 5px;border-radius:3px;}
+.ti-ref-0{color:var(--blue);background:var(--blue-bg);}
+.ti-ref-1{color:#137333;background:var(--green-bg);}
+.ti-ref-2{color:rgba(255,255,255,.9);background:var(--navy);}
+
+/* ── Cadence rhythm grid (Slide 8) ─── */
+.cad-grid-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;}
+.cad-freq-header{display:grid;grid-template-columns:100px repeat(4,1fr);border-bottom:2px solid var(--border);}
+.cfh-lbl{padding:11px 14px;font-size:10px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;border-right:1px solid var(--border);text-align:center;color:var(--text-3);}
+.cfh-lbl:first-child{text-align:left;}
+.cfh-lbl:last-child{border-right:none;}
+.cad-aud-row{display:grid;grid-template-columns:100px repeat(4,1fr);border-bottom:1px solid var(--border);}
+.cad-aud-row:last-child{border-bottom:none;}
+.cad-aud-label{padding:10px 14px;font-size:11px;font-weight:600;color:var(--text-2);border-right:1px solid var(--border);display:flex;align-items:center;background:var(--alt);}
+.cad-freq-cell{padding:8px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:4px;}
+.cad-freq-cell:last-child{border-right:none;}
+.cad-chip{padding:5px 9px;border-radius:var(--r-sm);font-size:11px;font-weight:500;cursor:pointer;transition:all .15s;line-height:1.3;border:1px solid transparent;}
+.cad-chip:hover{transform:translateY(-1px);box-shadow:var(--shadow);}
+.cc-sales{background:#EBF4FF;color:#1d4ed8;border-color:#BFDBFE;}
+.cc-revops{background:var(--alt);color:var(--text-2);border-color:var(--border);}
+.cc-cs{background:var(--green-bg);color:#137333;border-color:var(--green-bd);}
+.cc-exec{background:var(--navy);color:rgba(255,255,255,.9);border-color:var(--navy-h);}
+.cad-chip-sub{font-size:9.5px;opacity:.7;display:block;margin-top:1px;}
+
+/* ── Modal ─── */
+.modal-overlay{position:fixed;inset:0;z-index:100;background:rgba(30,58,95,.4);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay.on{opacity:1;pointer-events:auto;}
+.modal{background:var(--card);border-radius:10px;border:1px solid var(--border-s);box-shadow:var(--shadow-lg);max-width:720px;width:100%;max-height:82vh;overflow:hidden;display:flex;flex-direction:column;transform:translateY(8px);transition:transform .2s;}
+.modal-overlay.on .modal{transform:translateY(0);}
+.mh{padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:12px;}
+.m-num{font-family:'Space Grotesk',system-ui;font-size:28px;font-weight:500;color:var(--text-3);letter-spacing:-.02em;flex-shrink:0;line-height:1;margin-top:2px;}
+.m-name{font-size:17px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.m-sub{font-size:13px;color:var(--text-2);}
+.mclose{width:28px;height:28px;border-radius:var(--r-sm);background:var(--alt);border:1px solid var(--border);color:var(--text-2);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.mclose:hover{background:var(--deep);}
+.mb{padding:18px 22px;overflow-y:auto;flex:1;}
+.mb::-webkit-scrollbar{width:4px;}
+.mb::-webkit-scrollbar-thumb{background:var(--border-s);border-radius:2px;}
+.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;}
+.ms h5{font-size:9.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--text-3);margin-bottom:7px;}
+.ms ul{padding-left:14px;}
+.ms li{font-size:12.5px;color:var(--text-2);line-height:1.6;padding:1px 0;}
+.m-evidence{grid-column:1/-1;background:var(--alt);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 14px;font-size:12px;color:var(--text-2);line-height:1.65;}
+.m-evidence strong{color:var(--text);}
+</style>
+</head>
+<body>
+
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mh">
+      <div class="m-num" id="m-num"></div>
+      <div style="flex:1;">
+        <div class="m-name" id="m-name"></div>
+        <div class="m-sub" id="m-sub"></div>
+        <div style="display:flex;gap:5px;margin-top:8px;" id="m-tags"></div>
+      </div>
+      <button class="mclose" onclick="closeModal()">✕</button>
+    </div>
+    <div class="mb" id="m-body"></div>
+  </div>
+</div>
+
+<div id="deck">
+  <div id="chrome">
+    <div class="chrome-logo"><div class="chrome-dot"></div>RevOps AI</div>
+    <div class="chrome-title" id="chrome-title">GTM Engineer Onboarding Playbook</div>
+    <div class="chrome-nav">
+      <button class="nav-btn" id="btn-prev" onclick="go(-1)">‹</button>
+      <span class="slide-ctr" id="ctr">1 / 8</span>
+      <button class="nav-btn" id="btn-next" onclick="go(1)">›</button>
+    </div>
+  </div>
+
+  <div id="viewport">
+
+    <!-- SLIDE 1: COVER -->
+    <div class="slide on" id="slide-0" data-title="GTM Engineer Onboarding Playbook">
+      <div class="cov">
+        <div class="cov-badge"><span class="cov-dot"></span>For the new GTM Engineer · The DOING doc</div>
+        <div class="cov-title">Walk in with answers,<br/>not questions.</div>
+        <div class="cov-sub">Fifteen problems every revenue team has. Week-1 detection for each. Ship-ready fixes for your first ninety days.</div>
+        <div class="cov-stats">
+          <div class="cov-stat"><div class="n" style="color:var(--blue)">15</div><div class="l">Pain templates</div></div>
+          <div class="cov-stat"><div class="n" style="color:var(--navy)">30·60·90</div><div class="l">Days to ship</div></div>
+          <div class="cov-stat"><div class="n" style="color:var(--green)">10</div><div class="l">Cadences mapped</div></div>
+          <div class="cov-stat"><div class="n" style="color:var(--red)">4</div><div class="l">P0 must-ships</div></div>
+        </div>
+        <div style="margin-top:20px;font-size:12px;color:var(--text-3);">← → to navigate · hover matrix cells for detail · click any card to expand</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: PRIORITY MATRIX -->
+    <div class="slide" id="slide-1" data-title="The 15 Problems — Priority Matrix">
+      <div class="si">
+        <div class="sh">
+          <div class="eyebrow">Overview</div>
+          <div class="st">Every GTM team has these 15 problems.</div>
+          <div class="sd">Mapped by priority and category. Click any cell to open the full detection + fix detail.</div>
+        </div>
+        <div class="matrix-wrap">
+          <div class="matrix-header">
+            <div class="mh-cell">Priority</div>
+            <div class="mh-cell">Attribution</div>
+            <div class="mh-cell">Forecast</div>
+            <div class="mh-cell">Hygiene</div>
+            <div class="mh-cell">Process</div>
+            <div class="mh-cell">Governance</div>
+          </div>
+          <div class="matrix-row">
+            <div class="pri-cell"><span class="pri-badge pb-p0">P0</span></div>
+            <div class="mat-cell">
+              <div class="mat-chip mc-p0" onclick="openModal('a1')"><span class="mat-num">01</span>Know who moved the deal</div>
+            </div>
+            <div class="mat-cell">
+              <div class="mat-chip mc-p0" onclick="openModal('a2')"><span class="mat-num">02</span>Close dates can't quietly slip</div>
+            </div>
+            <div class="mat-cell">
+              <div class="mat-chip mc-p0" onclick="openModal('a3')"><span class="mat-num">03</span>The Zero Board</div>
+            </div>
+            <div class="mat-cell"></div>
+            <div class="mat-cell">
+              <div class="mat-chip mc-p0" onclick="openModal('a4')"><span class="mat-num">04</span>Every handoff, on the record</div>
+            </div>
+          </div>
+          <div class="matrix-row">
+            <div class="pri-cell"><span class="pri-badge pb-p1">P1</span></div>
+            <div class="mat-cell"></div>
+            <div class="mat-cell"></div>
+            <div class="mat-cell">
+              <div class="mat-chip mc-p1" onclick="openModal('a5')"><span class="mat-num">05</span>Territory stays true</div>
+              <div class="mat-chip mc-p1" onclick="openModal('a6')"><span class="mat-num">06</span>Sales vs SDR effort apart</div>
+              <div class="mat-chip mc-p1" onclick="openModal('a7')"><span class="mat-num">07</span>Contact DB you can trust</div>
+            </div>
+            <div class="mat-cell">
+              <div class="mat-chip mc-p1" onclick="openModal('a8')"><span class="mat-num">08</span>Every inbound path, tested</div>
+              <div class="mat-chip mc-p1" onclick="openModal('a9')"><span class="mat-num">09</span>Stage 1 not a waiting room</div>
+              <div class="mat-chip mc-p1" onclick="openModal('a11')"><span class="mat-num">11</span>Renewals on own rails</div>
+            </div>
+            <div class="mat-cell">
+              <div class="mat-chip mc-p1" onclick="openModal('a10')"><span class="mat-num">10</span>Chase logos you'll keep</div>
+            </div>
+          </div>
+          <div class="matrix-row">
+            <div class="pri-cell"><span class="pri-badge pb-p2">P2</span></div>
+            <div class="mat-cell"></div>
+            <div class="mat-cell">
+              <div class="mat-chip mc-p2" onclick="openModal('a13')"><span class="mat-num">13</span>Won = Commit</div>
+            </div>
+            <div class="mat-cell"></div>
+            <div class="mat-cell">
+              <div class="mat-chip mc-p2" onclick="openModal('a12')"><span class="mat-num">12</span>Next step never a mystery</div>
+            </div>
+            <div class="mat-cell">
+              <div class="mat-chip mc-p2" onclick="openModal('a14')"><span class="mat-num">14</span>New tools earn their way in</div>
+              <div class="mat-chip mc-p2" onclick="openModal('a15')"><span class="mat-num">15</span>Fewer flows, more work</div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:12px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);flex-wrap:wrap;">
+          <span style="font-size:12px;color:var(--text-2);">Read as: <strong style="color:var(--text)">priority row × category column</strong>. Click any chip to open its full detection + fix detail.</span>
+          <div style="display:flex;gap:8px;margin-left:auto;">
+            <span class="badge b-p0">P0 · Fix first</span>
+            <span class="badge b-p1">P1 · Days 31–60</span>
+            <span class="badge b-p2">P2 · Days 61–90</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: P0 PROBLEMS -->
+    <div class="slide" id="slide-2" data-title="P0 — Fix These First">
+      <div class="si">
+        <div class="sh">
+          <div class="eyebrow"><span class="badge b-p0" style="margin-right:6px;">P0</span> Must-ship first · 4 problems</div>
+          <div class="st">Revenue integrity depends on these four.</div>
+          <div class="sd">Attribution, forecast accuracy, data visibility, and handoff accountability. Nothing else lands cleanly without these in place first.</div>
+        </div>
+        <div class="prob-grid sg-2" id="grid-p0"></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: P1 (1-4) -->
+    <div class="slide" id="slide-3" data-title="P1 — High Impact (1 of 2)">
+      <div class="si">
+        <div class="sh">
+          <div class="eyebrow"><span class="badge b-p1" style="margin-right:6px;">P1</span> High impact · days 31–60 · part 1</div>
+          <div class="st">Top-of-funnel and operational fixes.</div>
+          <div class="sd">Territory integrity, activity intelligence, contact hygiene, and routing. Problems you'll feel in every pipeline meeting.</div>
+        </div>
+        <div class="prob-grid sg-2" id="grid-p1a"></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: P1 (5-7) -->
+    <div class="slide" id="slide-4" data-title="P1 — High Impact (2 of 2)">
+      <div class="si">
+        <div class="sh">
+          <div class="eyebrow"><span class="badge b-p1" style="margin-right:6px;">P1</span> High impact · days 31–60 · part 2</div>
+          <div class="st">Stage discipline and downstream velocity.</div>
+          <div class="sd">Stage 1 hygiene, ICP gating, and renewal infrastructure. These prevent the pipeline leakage that shows up in your first QBR.</div>
+        </div>
+        <div class="prob-grid sg-3" id="grid-p1b"></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: P2 PROBLEMS -->
+    <div class="slide" id="slide-5" data-title="P2 — Governance Layer">
+      <div class="si">
+        <div class="sh">
+          <div class="eyebrow"><span class="badge b-p2" style="margin-right:6px;">P2</span> Governance · days 61–90</div>
+          <div class="st">The layer that keeps everything clean.</div>
+          <div class="sd">Next step accountability, forecast accuracy rules, tech stack discipline, and flow architecture. These compound over time.</div>
+        </div>
+        <div class="prob-grid sg-2" id="grid-p2"></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: VISUAL TIMELINE -->
+    <div class="slide" id="slide-6" data-title="30 · 60 · 90 Day Plan">
+      <div class="si">
+        <div class="sh">
+          <div class="eyebrow">Shipping plan</div>
+          <div class="st">Your 30 · 60 · 90.</div>
+          <div class="sd">Seven milestones per phase. Hover any item for detail. Pain references link back to the matrix.</div>
+        </div>
+
+        <div class="tl-wrap">
+          <!-- Phase headers -->
+          <div class="tl-header">
+            <div class="tl-phase tl-ph-0">
+              <div class="tl-ph-label">Days 0 · 30</div>
+              <div class="tl-ph-theme">Landscape & Zero Board</div>
+            </div>
+            <div class="tl-phase tl-ph-1">
+              <div class="tl-ph-label">Days 31 · 60</div>
+              <div class="tl-ph-theme">Top-of-funnel & forecast truth</div>
+            </div>
+            <div class="tl-phase tl-ph-2">
+              <div class="tl-ph-label">Days 61 · 90</div>
+              <div class="tl-ph-theme">Attribution, renewals & governance</div>
+            </div>
+          </div>
+
+          <!-- Timeline bar -->
+          <div class="tl-bar-row">
+            <div class="tl-bar-fill tl-bf-0"></div>
+            <div class="tl-bar-fill tl-bf-1"></div>
+            <div class="tl-bar-fill tl-bf-2"></div>
+            <div class="tl-marker tl-mk-0" style="left:0%"></div>
+            <div class="tl-marker tl-mk-0" style="left:33.33%"><div class="tl-label">Day 30</div></div>
+            <div class="tl-marker tl-mk-1" style="left:66.66%"><div class="tl-label">Day 60</div></div>
+            <div class="tl-marker tl-mk-2" style="left:100%"><div class="tl-label">Day 90</div></div>
+          </div>
+
+          <!-- Milestone columns -->
+          <div class="tl-items-row">
+            <div class="tl-col tl-col-0">
+              <div class="tl-item"><div class="ti-dot ti-dot-0"></div><div class="ti-text">Shadow one SDR, AE, AM, CSM (half-day each)</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-0"></div><div class="ti-text">Whiteboard the Lead-to-Cash handoffs with each VP</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-0"></div><div class="ti-text">Inventory Flows + VRs — flag anything > V5</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-0"></div><div class="ti-text"><strong>Ship the Zero Board</strong> — 12 near-zero tiles</div><div class="ti-ref ti-ref-0">→ 03</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-0"></div><div class="ti-text">Run the 10-lead inbound routing test</div><div class="ti-ref ti-ref-0">→ 08</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-0"></div><div class="ti-text">Audit Stage 0 deals >30d against booking rule</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-0"></div><div class="ti-text">Pull 12 open questions from the process map — get answers in writing</div></div>
+            </div>
+            <div class="tl-col tl-col-1">
+              <div class="tl-item"><div class="ti-dot ti-dot-1"></div><div class="ti-text">Ship the three-piece Slipped Deal pattern</div><div class="ti-ref ti-ref-1">→ 02</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-1"></div><div class="ti-text">Sales-vs-SDR activity timestamps</div><div class="ti-ref ti-ref-1">→ 06</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-1"></div><div class="ti-text">Backfill Opp territory + daily sweep</div><div class="ti-ref ti-ref-1">→ 05</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-1"></div><div class="ti-text">Force-commit-on-won flow + VR guard</div><div class="ti-ref ti-ref-1">→ 13</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-1"></div><div class="ti-text">ICP approval gate: Stage 0 → Stage 1</div><div class="ti-ref ti-ref-1">→ 10</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-1"></div><div class="ti-text">VRs for Stage 1 exit: Pain, Why Now, Why Change, Next Step</div><div class="ti-ref ti-ref-1">→ 09</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-1"></div><div class="ti-text">First contact-deletion phase live</div><div class="ti-ref ti-ref-1">→ 07</div></div>
+            </div>
+            <div class="tl-col tl-col-2">
+              <div class="tl-item"><div class="ti-dot ti-dot-2"></div><div class="ti-text">Ship deterministic Opp Attribution Source</div><div class="ti-ref ti-ref-2">→ 01</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-2"></div><div class="ti-text">Renewal record type + auto-create flow</div><div class="ti-ref ti-ref-2">→ 11</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-2"></div><div class="ti-text">Next Step record history flow</div><div class="ti-ref ti-ref-2">→ 12</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-2"></div><div class="ti-text">Stage 2/3/4 exit-criteria VRs: Champion, Decision Criteria, Paper Process, Quote</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-2"></div><div class="ti-text">Tech Stack Committee intake form</div><div class="ti-ref ti-ref-2">→ 14</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-2"></div><div class="ti-text">First flow-debt review</div><div class="ti-ref ti-ref-2">→ 15</div></div>
+              <div class="tl-item"><div class="ti-dot ti-dot-2"></div><div class="ti-text"><strong>Publish the team playbook</strong> — handoffs, flows, dashboards, cadences, stage gates, data dictionary</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: CADENCE RHYTHM GRID -->
+    <div class="slide" id="slide-7" data-title="Operating Cadence">
+      <div class="si">
+        <div class="sh">
+          <div class="eyebrow">Operating rhythm</div>
+          <div class="st">Every meeting, a matching dashboard.</div>
+          <div class="sd">If a cadence is missing its dashboard, build it. If a dashboard has no cadence, retire it. Hover any session for detail.</div>
+        </div>
+
+        <div class="cad-grid-wrap">
+          <div class="cad-freq-header">
+            <div class="cfh-lbl">Audience</div>
+            <div class="cfh-lbl">Daily</div>
+            <div class="cfh-lbl">Weekly</div>
+            <div class="cfh-lbl">Monthly</div>
+            <div class="cfh-lbl">Quarterly</div>
+          </div>
+
+          <!-- Sales -->
+          <div class="cad-aud-row">
+            <div class="cad-aud-label">Sales Mgmt</div>
+            <div class="cad-freq-cell"></div>
+            <div class="cad-freq-cell">
+              <div class="cad-chip cc-sales" title="Dashboard: Momentum Monday&#10;Signals: Days left in Q · pipeline closing this week · YTD won · new vs renewal leaderboard">
+                Momentum Monday
+                <span class="cad-chip-sub">Momentum Monday dashboard</span>
+              </div>
+              <div class="cad-chip cc-sales" title="Dashboard: Pipeline Coverage & Pacing&#10;Signals: Coverage ratio · commit vs most-likely · pacing curve">
+                Forecast Call
+                <span class="cad-chip-sub">Pipeline Coverage & Pacing</span>
+              </div>
+            </div>
+            <div class="cad-freq-cell">
+              <div class="cad-chip cc-sales" title="Dashboard: Win Wednesday · WW Pipe Gen&#10;Signals: New-logo wins · source of wins · rep call-outs">
+                Win Wednesday
+                <span class="cad-chip-sub">Win Wednesday · WW Pipe Gen</span>
+              </div>
+            </div>
+            <div class="cad-freq-cell">
+              <div class="cad-chip cc-exec" title="Dashboard: Company Scorecard · Sales Ops QBR · Sales Velocity&#10;Signals: ARR vs budget · churn · win rate · ASP · cycle length · segment mix">
+                QBR
+                <span class="cad-chip-sub">Company Scorecard · Sales Velocity</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- AE/SDR -->
+          <div class="cad-aud-row">
+            <div class="cad-aud-label">AE + SDR</div>
+            <div class="cad-freq-cell"></div>
+            <div class="cad-freq-cell">
+              <div class="cad-chip cc-sales" title="Dashboard: SDR Scoreboard · Head2Head · Trendlines&#10;Signals: FMS / FMO / SQO progress · individual pacing">
+                SDR Standup
+                <span class="cad-chip-sub">SDR Scoreboard · Trendlines</span>
+              </div>
+              <div class="cad-chip cc-sales" title="Dashboard: Pipeline Hygiene · Stage 1 Hygiene&#10;Signals: Stage 0/1 aging · missing next step · exit-criteria nulls">
+                Pipeline Hygiene 1:1
+                <span class="cad-chip-sub">Pipeline Hygiene · Stage 1 Hygiene</span>
+              </div>
+            </div>
+            <div class="cad-freq-cell">
+              <div class="cad-chip cc-sales" title="Dashboard: Territory Onboarding · Penetration · Waterfall&#10;Signals: P1/P2 coverage · untouched territory · in-territory pipeline">
+                Territory Review
+                <span class="cad-chip-sub">Penetration · Waterfall</span>
+              </div>
+            </div>
+            <div class="cad-freq-cell"></div>
+          </div>
+
+          <!-- RevOps -->
+          <div class="cad-aud-row">
+            <div class="cad-aud-label">RevOps</div>
+            <div class="cad-freq-cell"></div>
+            <div class="cad-freq-cell">
+              <div class="cad-chip cc-revops" title="Dashboard: Zero Board · Rev Ops Blind Spots&#10;Signals: Near-zero tiles trending · blocked handoffs · data hygiene score">
+                RevOps Weekly
+                <span class="cad-chip-sub">Zero Board · Rev Ops Blind Spots</span>
+              </div>
+              <div class="cad-chip cc-revops" title="Dashboard: Factory Floor GTM Dash · CoS Play Checkin&#10;Signals: Play enrollment · penetration · step progress · contacts per account">
+                Factory Floor
+                <span class="cad-chip-sub">Factory Floor GTM Dash</span>
+              </div>
+            </div>
+            <div class="cad-freq-cell"></div>
+            <div class="cad-freq-cell"></div>
+          </div>
+
+          <!-- CS / CX -->
+          <div class="cad-aud-row">
+            <div class="cad-aud-label">CS / CX</div>
+            <div class="cad-freq-cell"></div>
+            <div class="cad-freq-cell"></div>
+            <div class="cad-freq-cell"></div>
+            <div class="cad-freq-cell">
+              <div class="cad-chip cc-cs" title="Dashboard: CY ATR – GRR/NRR · Renewals · NB Deep Dive&#10;Signals: GRR / NRR by CSM · at-risk accounts · expansion pipeline">
+                CS QBR
+                <span class="cad-chip-sub">CY ATR – GRR/NRR · Renewals</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center;">
+          <span style="font-size:12px;color:var(--text-2);">Hover any session to see its dashboard and primary signals.</span>
+          <div style="display:flex;gap:6px;margin-left:auto;">
+            <span class="cad-chip cc-sales" style="cursor:default;padding:3px 8px;font-size:10.5px;">Sales</span>
+            <span class="cad-chip cc-revops" style="cursor:default;padding:3px 8px;font-size:10.5px;">RevOps</span>
+            <span class="cad-chip cc-cs" style="cursor:default;padding:3px 8px;font-size:10.5px;">CS / CX</span>
+            <span class="cad-chip cc-exec" style="cursor:default;padding:3px 8px;font-size:10.5px;">Exec</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div id="dots"></div>
+</div>
+
+<script>
+const CAT_COLORS={Attribution:{fill:'var(--purple-bg)',color:'var(--purple)',bd:'var(--purple-bd)'},Forecast:{fill:'var(--blue-bg)',color:'var(--blue-dk)',bd:'var(--blue-bd)'},Hygiene:{fill:'var(--green-bg)',color:'#137333',bd:'var(--green-bd)'},Process:{fill:'var(--amber-bg)',color:'#7B5800',bd:'var(--amber-bd)'},Governance:{fill:'var(--red-bg)',color:'var(--red)',bd:'var(--red-bd)'}};
+
+const PROBLEMS=[
+  {id:'a1',num:'01',pri:'p0',cat:'Attribution',stages:'0 · 1',name:'Know who moved the deal.',sub:'Deterministic source-of-revenue, read-only to reps.',signal:'Opp Attribution Source null/"Other" >20%. Marketing and the AE disagree on >30% of closed-won.',fix:'Record-triggered flow on Opp create → priority stack (Referral → SDR → Marketing → Sales → Other). Field read-only. Daily repair sweep.',detect:['Group-by report on Opp.Attribution_Source — null/"Other" %. Over 20% = rep-controlled garbage.','Pull 20 random closed-won deals. Ask Marketing and the AE separately who sourced them. Count disagreements.','Check if Contact Role order on Opp is set deterministically. It almost never is.'],fixsteps:['Record-triggered flow on Opp create writes Attribution_Source via priority stack.','Make the field read-only for reps. Re-run daily to repair stragglers.','Mirror logic to Contact via formula so MQL scoring has it upstream.'],evidence:'Opp Attribution Source V4 (5-branch decision flow). Attribution Source formula on Contact using Last_Campaign_Association_Date__c. Campaign Member – Fill Contact Last Campaign Info V16.',detScore:75},
+  {id:'a2',num:'02',pri:'p0',cat:'Forecast',stages:'2 · 3 · 4',name:'Close dates can\'t quietly slip.',sub:'Required reason + field lock + history record.',signal:'CloseDate pushed across a quarter >1 time in 180d with Slipped_Reason__c IS NULL. Usually no audit table exists.',fix:'VR require Slipped Reason on quarter-jump + VR block edits without ISCHANGED(CloseDate) + Flow creates child Slipped_Deal__c snapshot.',detect:['Late-stage pipeline with CloseDate quarter-jump >1 in last 180d AND Slipped_Reason__c IS NULL. Over 10% = problem.','Check if a slip audit table exists. Usually it doesn\'t.'],fixsteps:['VR 1: Require Slipped Reason when CEILING(MONTH(CloseDate)/3) changes.','VR 2: Block Slipped_Reason__c edits unless ISCHANGED(CloseDate).','Flow: On Slipped Reason change, write child Slipped_Deal__c with ARR, stage, old/new close date.'],evidence:'VR Require_Slipped_Reason. VR Slipped_Reason_With_Closed_Date. Flow Create Slipped Deal Record V2 snapshots ARR, old/new CloseDate, stage at slip.',detScore:90},
+  {id:'a3',num:'03',pri:'p0',cat:'Hygiene',stages:'All',name:'The one dashboard that stays empty.',sub:'Zero Board — the green-build signal for revenue.',signal:'No dashboard of "things that shouldn\'t exist." When built, expect 5–6 figure counts on inactive P1s, stage-0 aging, unactioned MQLs >72h.',fix:'12–16 near-zero tiles, one owner, weekly RevOps review. Every new Flow adds a tile for the thing it\'s preventing.',detect:['Likely hits: inactive P1s >60d, stage-0 aging, handoff tasks >7d, duplicate domains, unactioned MQLs >72h.'],fixsteps:['One dashboard, one owner, weekly review. Every tile links to its offending record list.','Stage-wise tiles: Stage 1 null Identify_Pain__c, Stage 2 null Champion, Stage 3 null Decision_Criteria__c.','Every new Flow you build adds a tile for the thing it\'s preventing.'],evidence:'Zero Board (inactive P1/P2 accounts, unactioned MQLs, open handoffs >7d, out-of-territory accounts, Stage 0 aging). Rev Ops Blind Spots.',detScore:60},
+  {id:'a4',num:'04',pri:'p0',cat:'Governance',stages:'0 · 5',name:'Every handoff, on the record.',sub:'Replace email-based handoffs with Salesforce objects.',signal:'Whiteboard the 16-step Lead-to-Cash map. Any arrow that resolves to "Slack" or "email" is a P1 ticket.',fix:'Handoff objects: Handoff Task, Slipped Deal, CX Handoff, Renewal Created. Required fields + notifications. Log hand-off time for cycle-time reporting.',detect:['Draw the handoff map with each VP. For each arrow: "What\'s the record? What validates it? Who gets notified?"','Any arrow that answers "Slack" or "email" becomes a P1 ticket.'],fixsteps:['Replace each email-handoff with a Salesforce object.','Stage 0 needs Meeting Booked, Sales Notes, Close Date; Stage 5 needs Deal Perfection review, CSM intro, first QBR.','Log the hand-off time so you can report cycle time per transition.'],evidence:'16-step Lead-to-Cash swimlane (Marketo → RingLead → Clari → Opp → Quote → Conga → Signature → Netsuite → Rocketlane). Sales-to-CX handoff doc.',detScore:85},
+  {id:'a5',num:'05',pri:'p1',cat:'Hygiene',stages:'All',name:'Territory stays true as the org shifts.',sub:'Daily sync keeps Opp territory in step with Account.',signal:'Opps where Opp.Sales_Territory__c ≠ Account.Sales_Territory__c. A few dozen = active drift.',fix:'Record-triggered flow pulls territory from Account on Opp create/update. Daily scheduled flow sweeps open Opps.',detect:['Opps where Opp.Sales_Territory__c <> Account.Sales_Territory__c. More than a few dozen = drift.'],fixsteps:['Record-triggered flow on Opp create/update pulls all territory fields from Account.','Daily scheduled flow sweeps open Opps for drift.','Add "Opp/Account territory mismatch" as a Zero Board tile.'],evidence:'Fill Opp Territory with Account Territory V3 backfills GTM_Segment, Sales_Territory, Renewal_Territory on Opp.',detScore:95},
+  {id:'a6',num:'06',pri:'p1',cat:'Hygiene',stages:'0 · 1',name:'Tell Sales effort and SDR effort apart.',sub:'Separate Last-Sales-Touch vs Last-SDR-Touch timestamps.',signal:'Only LastActivityDate exists. No way to filter dashboards on "SDR activity only."',fix:'Record-triggered flow on Task completion branches on OwnerId.Role, writes 4–6 timestamps per channel to Account + Contact.',detect:['Check for separate Last Sales Touch vs Last SDR Touch. If only LastActivityDate, build the split.','Any dashboard filtering on "SDR activity only" is impossible without it.'],fixsteps:['Record-triggered flow on Task completion checks OwnerId.Role, updates 4–6 timestamps.','Use them to drive Contact Status cadence (Nurture after 30d no activity, etc).'],evidence:'Sales & SDR Activity Timestamps V14 — branches on OwnerId role, writes Last_Sales_Touch__c / Last_SDR_Touch__c per channel.',detScore:98},
+  {id:'a7',num:'07',pri:'p1',cat:'Hygiene',stages:'All',name:'A contact database you can trust.',sub:'Staged six-phase deletion, safest first.',signal:'COUNT(Contact) where email null/bounced, no Campaign Member in 2y, no activity in 2y. Always 5–6 figures.',fix:'6 phases: PHM+no-activity → PHM+2y → TBD accounts → no-opp/no-ZI/no-reply → NAM-no-customer → no-campaign-ever.',detect:['Count contacts with email null OR bounced, no Campaign Member in 2y, no activity in 2y.'],fixsteps:['Phase 1: PHM + no activity. Phase 2: PHM + no 2-year activity.','Phase 3: TBD accounts. Phase 4: No opp, no ZI match, never replied.','Phase 5: NAM territory + no customer. Phase 6: No campaign/sales activity ever.','Guardrail: never delete a contact on an Account with an active contract or renewal opp.'],evidence:'Contact Hygiene Analysis (57k Sales/SDR-touched vs 77k Marketo vs 107k combined). Contact Deletion Order of Operations — 92k in queue.',detScore:100},
+  {id:'a8',num:'08',pri:'p1',cat:'Process',stages:'Pre-0',name:'Every inbound path, tested.',sub:'Routing is a multi-dim grid — most cells aren\'t tested.',signal:'Submit 10 test leads covering 10 cells. Expect 3–4 broken paths. Any per-cell weekly volume at zero = dead/broken.',fix:'Document the matrix in Lucidchart. Implement in LeanData/RingLead with per-cell tagging. "Routed to default bucket" tile on Zero Board.',detect:['Build 10 test leads for 10 cells. Submit them. Expect 3–4 broken paths.','Inbound Lead count per route per week. Any cell at zero is dead or broken.'],fixsteps:['Document the matrix in Lucidchart — single source of truth.','Implement in LeanData/RingLead with per-cell tagging.','Add "routed to default bucket" tile to Zero Board.'],evidence:'Funnel Audit PDF documents the explicit grid. End-to-End Rev Cycle adds the Account routing grid with 8 gating questions.',detScore:80},
+  {id:'a9',num:'09',pri:'p1',cat:'Process',stages:'0 · 1',name:'Stage 1 stops being a waiting room.',sub:'Exit-criteria VRs turn Stage 1 into a working queue.',signal:'Stage 1 deals >90d old, grouped by owner. Cross with last-activity date for parking-lot signal.',fix:'VR: require Identify Pain, Why Now, Why Change, Next Step, Next Step Date to advance. Scheduled flow flags stale Stage 1.',detect:['Stage 1 deals with CreatedDate > 90 days. Group by owner.','Cross-reference last activity date. Parking-lot = old Stage 1 + no activity >21d.'],fixsteps:['Scheduled flow: flag Stage 1 with no progression in X days → notify manager.','VR: require Identify_Pain__c, Why_Now__c, Why_Change__c, Next_Step__c, Next_Step_Date__c.','Add "Stale Stage 1" + "Stage 0 >30 days no meeting" tiles on Zero Board.'],evidence:'Stage 1 Hygiene dashboard (Avg Age 68 days). Pipeline Leakage (127 CY / 57 CQ lost opps broken out by reason).',detScore:92},
+  {id:'a10',num:'10',pri:'p1',cat:'Governance',stages:'0 · 1',name:'Chase the logos you\'ll keep.',sub:'ICP gate between Stage 0 and Stage 1, enforced by VR.',signal:'Opps on Accounts with ICP_Status != Approved past Stage 1 should be zero.',fix:'VR: Opp can\'t progress past Stage 1 if Account ICP_Status ≠ Approved. Approval process auto-created on non-ICP Account creation.',detect:['Opps on Accounts with ICP_Status != Approved. Should be zero beyond Stage 1.','What % of last year\'s churn was from never-approved ICP accounts?'],fixsteps:['VR: Opp can\'t progress past Stage 1 if Account ICP_Status is Pending or Rejected.','Approval process auto-created on non-ICP Account creation.','Delete stale rejected Accounts after X weeks.'],evidence:'End-to-End Rev Cycle ICP Approval process — SDR/AE adds Account → SF checks ICP → if fail, auto-create Approval record.',detScore:95},
+  {id:'a11',num:'11',pri:'p1',cat:'Process',stages:'4 · 5',name:'Renewals run on their own rails.',sub:'Separate Record Type; different fields, stages, owners.',signal:'Opp Record Type = single. Can\'t separate GRR/NRR/New. No auto-create of Renewal Opps at lead time.',fix:'Three Record Types (New, Upsell, Renewal). Scheduled flow auto-creates flat-renewal quote via CPQ at T-90.',detect:['Check Opp Record Types. One = can\'t separate GRR/NRR/New.','Check if Renewal Opps auto-create at a lead time before contract end.'],fixsteps:['Three Record Types: New, Upsell, Renewal. Different page layouts + stages.','Scheduled flow creates flat-renewal quote via CPQ at T-90.','Separate Renewal Territory + Renewal Manager lookups on Account and Opp.'],evidence:'CY ATR — GRR/NRR by CSM/BVC. In Quarter + Rolling 3 Quarters Renewals.',detScore:99},
+  {id:'a12',num:'12',pri:'p2',cat:'Process',stages:'1 – 4',name:'Next step is never a mystery.',sub:'Child record per update; a timeline you can audit.',signal:'% of active pipeline with blank Next Step or Next Step updated >14d ago. Expect 40–60%.',fix:'Child Next_Step__c record on every Opp update. VR: require Next Step + Due Date on Stage 2+.',detect:['% of active pipeline with blank Next Step or updated >14 days ago. Expect 40–60%.'],fixsteps:['Child Next_Step__c record on every update → historical trail.','VR: require Next Step + Next Step Due Date on Stage 2+.','Dashboard tile: stale Next Step by owner.'],evidence:'Create Next Step Record V3 flow on Opp update — creates a child Next_Step__c record per change.',detScore:98},
+  {id:'a13',num:'13',pri:'p2',cat:'Forecast',stages:'4 · 5',name:'When it says Won, forecast says Commit.',sub:'Before-save flow forces Forecast on Won.',signal:'% of Closed Won last quarter with Forecast = Most Likely / Best Case. Should be 0; usually 5–15%.',fix:'Before-save flow force-commits on Closed Won. VR prevents moving Closed Won back out of Commit.',detect:['% of Closed Won last quarter with Forecast = Most Likely / Best Case. Should be 0; usually 5–15%.'],fixsteps:['Before-save flow to force-commit on Closed Won.','VR: prevent moving a Closed Won Opp back out of Commit.','Two forecast fields (Manager + Rep) so you can report variance.'],evidence:'Mark Won Deals as Commit V2 fast-field-update flow — on Closed Won, forces all Forecast fields to "Commit".',detScore:100},
+  {id:'a14',num:'14',pri:'p2',cat:'Governance',stages:'All',name:'New tools earn their way in.',sub:'Pressure-test intake before the stack grows.',signal:'Pull procurement list. Count SaaS touching revenue workflow. Over 25 = sprawl. Ask SDRs how many tools they log into daily — over 8 = problem.',fix:'Intake form → Pressure Test → Budget check → Tech Committee review. RevOps named on every request touching SFDC/Gong/Clari/Planhat.',detect:['Pull the Tropic/procurement list. Count SaaS tools touching revenue. Over 25 = sprawl.','Ask an SDR how many tools they log into daily. Over 8 = problem.'],fixsteps:['Intake form → Pressure Test → Budget check → Tech Committee review.','RevOps named on every request touching Salesforce / Gong / Clari / Planhat.','Track in PM tool alongside RevOps projects.'],evidence:'End-to-End Rev Cycle "Tech Stack Committee" process. 27+ tools cataloged.',detScore:50},
+  {id:'a15',num:'15',pri:'p2',cat:'Governance',stages:'All',name:'Fewer flows, doing more work.',sub:'Quarterly debt review; one before-save + one after-save per object.',signal:'Any active flow > V5, >15 nodes, or >3 record-triggered flows on same object/trigger.',fix:'Consolidate to one "Opp Before Save" + one "Opp After Save" with subflows. Quarterly flow-debt review.',detect:['Flow inventory audit: any active flow > V5, >15 nodes, or >3 record-triggered flows on same trigger.','Flow execution logs — loops, redundant DML.'],fixsteps:['One "Opp Before Save" and one "Opp After Save" per object, with sub-flows per concern.','Quarterly flow-debt review. Archive retired versions.','Flow inventory as a Notion page: trigger, object, purpose, owner, last touched.'],evidence:'Active flow versions: Sales & SDR Activity Timestamps V14, Campaign Member Fill Last Campaign Info V16.',detScore:40},
+];
+
+const TITLES=['GTM Engineer Onboarding Playbook','The 15 Problems — Priority Matrix','P0 — Fix These First','P1 — High Impact (1 of 2)','P1 — High Impact (2 of 2)','P2 — Governance Layer','30 · 60 · 90 Day Plan','Operating Cadence'];
+const TOTAL=8;let current=0;
+
+function pBadge(pri){return `<span class="badge b-${pri}">${pri.toUpperCase()}</span>`;}
+function catBadge(cat){const c=CAT_COLORS[cat]||{fill:'var(--alt)',color:'var(--text-2)',bd:'var(--border)'};return `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:var(--r-sm);font-size:10.5px;font-weight:500;background:${c.fill};color:${c.color};border:1px solid ${c.bd};">${cat}</span>`;}
+
+function buildCard(p){
+  const det=p.detScore;
+  let detColor=det>=80?'var(--green)':det>=50?'var(--amber)':'var(--red)';
+  let detLabel=det>=80?'Easy to detect':det>=50?'Moderate':'Hard to spot';
+  return `<div class="prob-card" onclick="openModal('${p.id}')">
+    <div class="pc-head">
+      <div class="pc-num">${p.num}</div>
+      <div class="pc-name">${p.name}</div>
+      <div class="pc-sub">${p.sub}</div>
+      <div class="pc-meta">${pBadge(p.pri)}${catBadge(p.cat)}<span class="badge b-gray">Stages: ${p.stages}</span></div>
+    </div>
+    <div class="pc-body">
+      <div class="pc-lbl">Week-1 Signal</div>
+      <div class="pc-val">${p.signal}</div>
+      <div class="det-bar">
+        <div class="det-bar-label"><span>Detection difficulty</span><span style="color:${detColor};font-weight:600;">${detLabel}</span></div>
+        <div class="det-track"><div class="det-fill" style="width:${det}%;background:${detColor};"></div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildGrid(id,ids){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.innerHTML=PROBLEMS.filter(p=>ids.includes(p.id)).map(p=>buildCard(p)).join('');
+}
+
+function openModal(id){
+  const p=PROBLEMS.find(x=>x.id===id);if(!p)return;
+  document.getElementById('m-num').textContent=p.num;
+  document.getElementById('m-name').textContent=p.name;
+  document.getElementById('m-sub').textContent=p.sub;
+  document.getElementById('m-tags').innerHTML=`${pBadge(p.pri)}${catBadge(p.cat)}<span class="badge b-gray">Stages: ${p.stages}</span>`;
+  document.getElementById('m-body').innerHTML=`
+    <div class="m-evidence"><strong>Evidence from source files:</strong> ${p.evidence}</div>
+    <div class="m-grid" style="margin-top:14px;">
+      <div class="ms"><h5>Week-1 Detection</h5><ul>${p.detect.map(d=>`<li>${d}</li>`).join('')}</ul></div>
+      <div class="ms"><h5>Fix Template</h5><ul>${p.fixsteps.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+    </div>`;
+  document.getElementById('modal').classList.add('on');
+}
+function closeModal(e){if(e&&e.target!==document.getElementById('modal'))return;document.getElementById('modal').classList.remove('on');}
+
+function go(d){const n=current+d;if(n>=0&&n<TOTAL){current=n;update();}}
+function goTo(i){current=i;update();}
+function update(){
+  document.querySelectorAll('.slide').forEach((s,i)=>s.classList.toggle('on',i===current));
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===current));
+  document.getElementById('ctr').textContent=(current+1)+' / '+TOTAL;
+  document.getElementById('chrome-title').textContent=TITLES[current];
+  document.getElementById('btn-prev').disabled=current===0;
+  document.getElementById('btn-next').disabled=current===TOTAL-1;
+}
+function init(){
+  const d=document.getElementById('dots');
+  d.innerHTML=Array.from({length:TOTAL},(_,i)=>`<div class="dot${i===0?' on':''}" onclick="goTo(${i})"></div>`).join('');
+  buildGrid('grid-p0',['a1','a2','a3','a4']);
+  buildGrid('grid-p1a',['a5','a6','a7','a8']);
+  buildGrid('grid-p1b',['a9','a10','a11']);
+  buildGrid('grid-p2',['a12','a13','a14','a15']);
+  update();
+}
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('modal').classList.contains('on')){if(e.key==='Escape')closeModal();return;}
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')go(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(-1);
+});
+init();
+</script>
+</body>
+</html>

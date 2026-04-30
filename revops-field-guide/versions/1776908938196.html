@@ -1,0 +1,808 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Revops Field Guide",
+  "schemaVersion": 1,
+  "description": "Interactive RevOps AI Field Guide — navigable sections covering what Claude can do by domain, prompt patterns, workflow cadences, a searchable starter kit, and a 90-day ramp plan."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RevOps AI Field Guide</title>
+<style>
+:root {
+  color-scheme: light;
+  --navy: #1B2A4A;
+  --blue: #2E75B6;
+  --blue-light: #E8F0F7;
+  --blue-mid: #C5D9EE;
+  --accent: #3B97D3;
+  --green: #2E8B57;
+  --green-bg: #EAF5EF;
+  --purple: #6A30C0;
+  --purple-light: #F3EEFF;
+  --orange: #B85C00;
+  --orange-light: #FFF4E6;
+  --text: #1A1A2E;
+  --muted: #596070;
+  --border: #D8E2EE;
+  --bg: #F5F8FC;
+  --card: #FFFFFF;
+  --sidebar-w: 220px;
+  --radius: 10px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; font-size: 14px; }
+
+/* ── Sidebar ── */
+#sidebar { width: var(--sidebar-w); min-width: var(--sidebar-w); background: var(--navy); color: #fff; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+#sidebar-header { padding: 20px 16px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+#sidebar-header .logo { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #A8C4E0; margin-bottom: 4px; }
+#sidebar-header h1 { font-size: 15px; font-weight: 700; line-height: 1.3; color: #fff; }
+nav { padding: 12px 8px; flex: 1; }
+.nav-section-label { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #7A9BBE; padding: 10px 8px 4px; margin-top: 4px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 7px; cursor: pointer; color: #C8D8EA; font-size: 13px; font-weight: 500; transition: background 0.15s, color 0.15s; margin-bottom: 2px; }
+.nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.nav-item.active { background: var(--blue); color: #fff; }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+.nav-new { font-size: 9px; font-weight: 800; background: #F59E0B; color: #fff; padding: 1px 6px; border-radius: 8px; letter-spacing: 0.3px; margin-left: auto; }
+
+/* ── Main ── */
+#main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+.view { display: none; padding: 28px 32px 48px; max-width: 880px; width: 100%; }
+.view.active { display: block; }
+
+/* ── Page header ── */
+.page-header { margin-bottom: 24px; }
+.page-header h2 { font-size: 22px; font-weight: 700; color: var(--navy); }
+.page-header p { color: var(--muted); margin-top: 5px; font-size: 13.5px; line-height: 1.6; }
+
+/* ── Cards ── */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 14px; }
+.card h3 { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.card p, .card li { color: var(--muted); line-height: 1.65; font-size: 13.5px; }
+.card ul { padding-left: 18px; }
+.card ul li { margin-bottom: 5px; }
+
+/* ── Callout ── */
+.callout { background: var(--blue-light); border-left: 4px solid var(--blue); border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 16px 0; }
+.callout strong { color: var(--navy); display: block; margin-bottom: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+.callout p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.callout.green { background: var(--green-bg); border-color: var(--green); }
+.callout.green strong { color: #1A5C38; }
+.callout.purple { background: var(--purple-light); border-color: var(--purple); }
+.callout.purple strong { color: var(--purple); }
+
+/* ── Prompt box ── */
+.prompt-box { background: #F6F9FD; border: 1px solid var(--border); border-left: 4px solid var(--blue); border-radius: 0 8px 8px 0; padding: 14px 16px; margin: 12px 0; position: relative; }
+.prompt-box .prompt-text { font-family: 'Courier New', monospace; font-size: 12.5px; color: #334; line-height: 1.7; white-space: pre-wrap; }
+.copy-btn { position: absolute; top: 10px; right: 10px; background: var(--blue); color: #fff; border: none; border-radius: 5px; padding: 4px 10px; font-size: 11px; cursor: pointer; font-weight: 600; opacity: 0.85; transition: opacity 0.15s; }
+.copy-btn:hover { opacity: 1; }
+.copy-btn.copied { background: var(--green); }
+
+/* ── Pattern card ── */
+.pattern-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 18px; }
+.pattern-header { background: var(--navy); color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 12px; }
+.pattern-number { background: var(--blue); color: #fff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0; }
+.pattern-header h3 { font-size: 15px; font-weight: 700; }
+.pattern-body { padding: 16px 20px; }
+.pattern-body p { color: var(--muted); font-size: 13.5px; line-height: 1.65; margin-bottom: 10px; }
+
+/* ── Workflow timeline ── */
+.timeline { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.timeline-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.timeline-header { padding: 12px 16px; font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.timeline-header.daily   { background: #EEF6FF; color: #1B6EC0; border-bottom: 1px solid #CBE0F7; }
+.timeline-header.weekly  { background: #EDF7F2; color: #1E7A4E; border-bottom: 1px solid #C3E8D5; }
+.timeline-header.monthly { background: #FFF4E6; color: #B85C00; border-bottom: 1px solid #FFD9A8; }
+.timeline-header.quarterly{ background: #F4EEFF; color: #6A30C0; border-bottom: 1px solid #D5C0F4; }
+.timeline-body { padding: 12px 16px; }
+.timeline-body ul { list-style: none; padding: 0; }
+.timeline-body li { padding: 6px 0; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 13px; line-height: 1.5; display: flex; gap: 8px; }
+.timeline-body li:last-child { border-bottom: none; }
+.timeline-body li::before { content: "→"; color: var(--blue); font-weight: 700; flex-shrink: 0; }
+.tl-label { font-weight: 700; color: var(--navy); white-space: nowrap; }
+
+/* ── Starter kit ── */
+#prompt-search { width: 100%; padding: 10px 16px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; background: var(--card); margin-bottom: 14px; transition: border-color 0.15s; }
+#prompt-search:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(46,117,182,0.12); }
+.kit-filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.filter-btn { padding: 5px 13px; border: 1px solid var(--border); border-radius: 20px; background: var(--card); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+.filter-btn:hover { border-color: var(--blue); color: var(--blue); }
+.filter-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+.kit-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 10px; transition: box-shadow 0.15s; }
+.kit-item:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+.kit-header { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; gap: 12px; }
+.kit-title { font-weight: 700; font-size: 13.5px; color: var(--navy); flex: 1; }
+.kit-tag { font-size: 10.5px; font-weight: 700; padding: 2px 9px; border-radius: 12px; flex-shrink: 0; }
+.kit-tag.salesforce { background: #E0EFF9; color: #1B6EC0; }
+.kit-tag.stack      { background: #E5F4EC; color: #1E7A4E; }
+.kit-tag.data       { background: #FFF0E0; color: #B85C00; }
+.kit-tag.docs       { background: #F3EEFF; color: #6A30C0; }
+.kit-tag.cross-func { background: #FFE8EE; color: #B8003C; }
+.kit-tag.day-to-day { background: #E8F7FF; color: #006B99; }
+.kit-tag.ramp       { background: #E8FFF1; color: #006B4A; }
+.kit-tag.automate   { background: #FFF3E0; color: #E65100; }
+.kit-body { display: none; padding: 0 16px 14px; }
+.kit-body.open { display: block; }
+.kit-item .prompt-box { margin-top: 0; }
+#kit-empty { display: none; text-align: center; color: var(--muted); padding: 32px; font-size: 13px; }
+
+/* ── 90 Day Plan ── */
+.phase { margin-bottom: 22px; }
+.phase-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.phase-badge { font-size: 11px; font-weight: 800; padding: 4px 13px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
+.phase-badge.p1 { background: #E0EFF9; color: #1B5C9E; }
+.phase-badge.p2 { background: #E5F4EC; color: #1A6E47; }
+.phase-badge.p3 { background: #F4EEFF; color: #5D27B0; }
+.phase-header h3 { font-size: 16px; font-weight: 700; color: var(--navy); }
+.phase-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 13px 16px; margin-bottom: 8px; display: flex; gap: 14px; align-items: flex-start; }
+.phase-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.phase-item-content strong { font-size: 13.5px; color: var(--navy); display: block; margin-bottom: 3px; }
+.phase-item-content p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+/* ── Home ── */
+.home-hero { background: linear-gradient(135deg, var(--navy) 0%, #2A4A7A 100%); border-radius: var(--radius); padding: 28px 30px; color: #fff; margin-bottom: 20px; }
+.home-hero .tag { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #A8C4E0; margin-bottom: 10px; }
+.home-hero h2 { font-size: 24px; font-weight: 800; margin-bottom: 10px; line-height: 1.2; }
+.home-hero p { color: #C8D8EA; font-size: 13.5px; line-height: 1.65; max-width: 560px; }
+.home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.home-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; cursor: pointer; transition: box-shadow 0.15s, border-color 0.15s; }
+.home-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); border-color: var(--blue); }
+.home-card.featured { border-color: #F59E0B; background: linear-gradient(135deg, #FFFBF0 0%, #FFF8E6 100%); grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; }
+.home-card.featured:hover { border-color: #D97706; }
+.home-card.featured .hc-content { flex: 1; }
+.home-card.featured .hc-badge { font-size: 10px; font-weight: 800; background: #F59E0B; color: #fff; padding: 2px 8px; border-radius: 10px; display: inline-block; margin-bottom: 6px; letter-spacing: 0.5px; }
+.home-card .hc-icon { font-size: 24px; margin-bottom: 8px; }
+.home-card.featured .hc-icon { font-size: 36px; margin-bottom: 0; flex-shrink: 0; }
+.home-card h3 { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 5px; }
+.home-card p { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+.principles-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.principle { background: var(--blue-light); border-radius: 9px; padding: 16px; }
+.principle .num { font-size: 20px; font-weight: 900; color: var(--blue); opacity: 0.4; margin-bottom: 6px; }
+.principle h4 { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 5px; }
+.principle p { font-size: 12px; color: var(--muted); line-height: 1.55; }
+
+/* ── Domain detail ── */
+.domain-tab-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.domain-tab { padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 5px; }
+.domain-tab:hover { border-color: var(--blue); color: var(--blue); }
+.domain-tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+.domain-view { display: none; }
+.domain-view.active { display: block; }
+.use-case { padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; gap: 14px; align-items: flex-start; }
+.use-case:last-child { border-bottom: none; }
+.use-case-icon { font-size: 17px; flex-shrink: 0; }
+.use-case strong { font-size: 13.5px; color: var(--navy); display: block; margin-bottom: 3px; }
+.use-case p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+/* ── Automation section ── */
+.mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.mode-card { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+.mode-header { padding: 14px 18px; display: flex; align-items: center; gap: 12px; }
+.mode-header.scheduled { background: linear-gradient(135deg, #1B2A4A, #2A4A7A); color: #fff; }
+.mode-header.connector { background: linear-gradient(135deg, #4A1B6A, #6A30C0); color: #fff; }
+.mode-header h3 { font-size: 14px; font-weight: 700; }
+.mode-header .mode-icon { font-size: 22px; }
+.mode-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+.mode-badge.now { background: #22C55E; color: #fff; }
+.mode-badge.plugin { background: #F59E0B; color: #fff; }
+.mode-body { background: var(--card); padding: 14px 18px; }
+.mode-body p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 10px; }
+.mode-body ul { list-style: none; padding: 0; }
+.mode-body li { font-size: 12.5px; color: var(--muted); padding: 5px 0; border-bottom: 1px solid var(--border); display: flex; gap: 8px; }
+.mode-body li:last-child { border-bottom: none; }
+.mode-body li::before { content: "→"; color: var(--blue); font-weight: 700; flex-shrink: 0; }
+
+.rockstar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.rockstar-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.rockstar-header { padding: 13px 16px; display: flex; align-items: center; gap: 10px; }
+.rockstar-header.r1 { background: #EEF6FF; border-bottom: 1px solid #CBE0F7; }
+.rockstar-header.r2 { background: #EDF7F2; border-bottom: 1px solid #C3E8D5; }
+.rockstar-header.r3 { background: #FFF4E6; border-bottom: 1px solid #FFD9A8; }
+.rockstar-header.r4 { background: #F3EEFF; border-bottom: 1px solid #D5C0F4; }
+.rockstar-header .r-icon { font-size: 20px; }
+.rockstar-header h4 { font-size: 13px; font-weight: 700; color: var(--navy); flex: 1; }
+.rockstar-body { padding: 12px 16px; }
+.rockstar-body p { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-bottom: 8px; }
+.rockstar-body .r-result { font-size: 12px; font-weight: 700; color: var(--green); background: var(--green-bg); padding: 4px 10px; border-radius: 20px; display: inline-block; }
+
+.setup-step { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 14px 18px; margin-bottom: 10px; display: flex; gap: 14px; align-items: flex-start; }
+.setup-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0; }
+.setup-num.done { background: var(--green-bg); color: var(--green); }
+.setup-num.needs { background: var(--orange-light); color: var(--orange); }
+.setup-content strong { font-size: 13.5px; color: var(--navy); display: block; margin-bottom: 3px; }
+.setup-content p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+.setup-content .s-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; display: inline-block; margin-top: 6px; }
+.s-badge.available { background: #DCFCE7; color: #15803D; }
+.s-badge.required  { background: #FEF3C7; color: #B45309; }
+
+/* ── Scrollbar ── */
+#main::-webkit-scrollbar { width: 6px; }
+#main::-webkit-scrollbar-track { background: transparent; }
+#main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<div id="sidebar">
+  <div id="sidebar-header">
+    <div class="logo">RevOps</div>
+    <h1>AI Field Guide</h1>
+  </div>
+  <nav>
+    <div class="nav-section-label">Overview</div>
+    <div class="nav-item active" data-view="home"><span class="nav-icon">🏠</span> Home</div>
+
+    <div class="nav-section-label">Reference</div>
+    <div class="nav-item" data-view="domains"><span class="nav-icon">⚙️</span> What Claude Can Do</div>
+    <div class="nav-item" data-view="patterns"><span class="nav-icon">💬</span> How to Ask</div>
+    <div class="nav-item" data-view="workflows"><span class="nav-icon">📅</span> Workflows</div>
+
+    <div class="nav-section-label">Tools</div>
+    <div class="nav-item" data-view="automate"><span class="nav-icon">🤖</span> Scale &amp; Automate <span class="nav-new">NEW</span></div>
+    <div class="nav-item" data-view="kit"><span class="nav-icon">📋</span> Prompt Starter Kit</div>
+    <div class="nav-item" data-view="ramp"><span class="nav-icon">🚀</span> First 90 Days</div>
+  </nav>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<div id="main">
+
+  <!-- ── HOME ── -->
+  <div class="view active" id="view-home">
+    <div class="home-hero">
+      <div class="tag">RevOps · AI Field Guide</div>
+      <h2>Your AI-Powered<br>RevOps Playbook</h2>
+      <p>Everything you need to get the most out of Claude in your role — what to ask, how to ask it, and how to build it into your daily workflow.</p>
+    </div>
+
+    <div class="home-grid">
+      <div class="home-card featured" onclick="goTo('automate')">
+        <div class="hc-icon">🤖</div>
+        <div class="hc-content">
+          <span class="hc-badge">NEW</span>
+          <h3>Scale & Automate — Make Claude Proactive</h3>
+          <p>Scheduled tasks, connector-powered intelligence, and four rockstar workflows that run without you asking.</p>
+        </div>
+      </div>
+      <div class="home-card" onclick="goTo('domains')">
+        <div class="hc-icon">⚙️</div>
+        <h3>What Claude Can Do</h3>
+        <p>Use cases by domain: Salesforce, stack management, data, docs, and more.</p>
+      </div>
+      <div class="home-card" onclick="goTo('patterns')">
+        <div class="hc-icon">💬</div>
+        <h3>How to Ask</h3>
+        <p>Six prompt patterns with real examples you can steal and reuse.</p>
+      </div>
+      <div class="home-card" onclick="goTo('workflows')">
+        <div class="hc-icon">📅</div>
+        <h3>Workflows</h3>
+        <p>Daily, weekly, monthly, and quarterly rituals to build Claude into your rhythm.</p>
+      </div>
+      <div class="home-card" onclick="goTo('kit')">
+        <div class="hc-icon">📋</div>
+        <h3>Prompt Starter Kit</h3>
+        <p>17 copy-ready prompts for the most common RevOps tasks.</p>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px">
+      <div class="page-header" style="margin-bottom:12px"><h2 style="font-size:16px;">Three Core Principles</h2></div>
+      <div class="principles-row">
+        <div class="principle">
+          <div class="num">01</div>
+          <h4>Context First</h4>
+          <p>The more you explain your situation, goal, and audience — the better the output.</p>
+        </div>
+        <div class="principle">
+          <div class="num">02</div>
+          <h4>Dump the Mess</h4>
+          <p>Paste Slack threads, notes, and raw data. Don't wait until things are tidy.</p>
+        </div>
+        <div class="principle">
+          <div class="num">03</div>
+          <h4>Iterate, Don't Restart</h4>
+          <p>Push back with specifics: "Make section 2 shorter" beats starting over.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>💡 Pro Tip</strong>
+      <p>Build a "context doc" — a note with key facts about your company, org structure, stack, and goals. Paste it at the start of new conversations so you never have to re-explain your setup.</p>
+    </div>
+  </div>
+
+  <!-- ── DOMAINS ── -->
+  <div class="view" id="view-domains">
+    <div class="page-header">
+      <h2>What Claude Can Do For You</h2>
+      <p>Pick a domain to explore specific use cases and capabilities.</p>
+    </div>
+    <div class="domain-tab-row">
+      <div class="domain-tab active" data-domain="sf">🔵 Salesforce</div>
+      <div class="domain-tab" data-domain="stack">🔧 Stack Mgmt</div>
+      <div class="domain-tab" data-domain="data">📊 Data & Reporting</div>
+      <div class="domain-tab" data-domain="docs">📝 Docs & Process</div>
+      <div class="domain-tab" data-domain="cross">🤝 Cross-Functional</div>
+      <div class="domain-tab" data-domain="daily">⚡ Day-to-Day</div>
+    </div>
+    <div class="card domain-view active" id="domain-sf">
+      <h3>🔵 Salesforce — Your Core Platform</h3>
+      <div class="use-case"><span class="use-case-icon">🔍</span><div><strong>Org Audit & Docs</strong><p>Document a Salesforce org you've just inherited: fields, flows, page layouts, automations, integrations. Great for new-role or acquisition scenarios.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">💻</span><div><strong>Apex Code</strong><p>Write, review, debug, and add test coverage to Apex triggers, classes, and batch jobs.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">🔎</span><div><strong>SOQL Queries</strong><p>Build and debug any SOQL query — from simple field pulls to complex cross-object aggregations.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">🏗️</span><div><strong>Data Model Design</strong><p>Design or redesign object relationships, custom fields, and schema architecture for any use case.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">⚡</span><div><strong>Automation Review</strong><p>Audit and optimize Flows, Process Builders, and workflow rules. Spot conflicts and performance issues.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">🧹</span><div><strong>Org Cleanup Plans</strong><p>Build a prioritized plan to eliminate unused fields, zombie automations, and duplicate rules.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">📊</span><div><strong>Reports & Dashboards</strong><p>Create report specs or full report logic for any metric your team needs.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">🔌</span><div><strong>Integration Troubleshooting</strong><p>Debug sync errors and data mismatches between Salesforce and tools like Marketo, Outreach, or HubSpot.</p></div></div>
+    </div>
+    <div class="card domain-view" id="domain-stack">
+      <h3>🔧 Stack Management</h3>
+      <div class="use-case"><span class="use-case-icon">🔬</span><div><strong>Tool Research</strong><p>Get a structured breakdown of any tool: capabilities, pricing model, Salesforce integration, common pitfalls, and alternatives.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">🗺️</span><div><strong>Integration Maps</strong><p>Document how all your tools connect — what data flows where, who owns each integration, and where there are gaps.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">📋</span><div><strong>RFPs & Vendor Evaluation</strong><p>Write structured RFPs, vendor questionnaires, and demo question lists that surface the right information.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">📃</span><div><strong>Contract Review</strong><p>Flag auto-renewal clauses, unfavorable termination terms, and data ownership issues in SaaS contracts.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">💰</span><div><strong>Business Cases & ROI Models</strong><p>Build the case for new tool purchases or platform migrations — with numbers, not just talking points.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">📚</span><div><strong>Tool Onboarding Docs</strong><p>Write user guides and enablement docs for any tool in your stack.</p></div></div>
+    </div>
+    <div class="card domain-view" id="domain-data">
+      <h3>📊 Data & Reporting</h3>
+      <div class="use-case"><span class="use-case-icon">🐍</span><div><strong>Data Scripts</strong><p>Write Python or SQL to clean, transform, deduplicate, and prepare data for any system.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">📤</span><div><strong>Import File Prep</strong><p>Format and validate CSV imports for Salesforce — field mapping, data type checks, and pre-flight error flagging.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">📈</span><div><strong>Pipeline & Forecast Models</strong><p>Build coverage ratios, stage-weighted forecasts, and pipeline analysis in Excel.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">🔗</span><div><strong>Attribution Models</strong><p>Design attribution logic and explain the methodology to marketing and finance stakeholders.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">🚨</span><div><strong>Data QA & Anomaly Detection</strong><p>Paste a dataset and ask Claude to flag outliers, missing values, duplicates, and inconsistencies.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">⭐</span><div><strong>Lead Scoring Models</strong><p>Build and document lead scoring logic — criteria, weights, and thresholds — for any ICP definition.</p></div></div>
+    </div>
+    <div class="card domain-view" id="domain-docs">
+      <h3>📝 Documentation & Process</h3>
+      <div class="use-case"><span class="use-case-icon">📋</span><div><strong>SOPs</strong><p>Write and maintain standard operating procedures for any repeatable RevOps process.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">📖</span><div><strong>Runbooks</strong><p>Create runbooks for system maintenance, integration management, and data workflows.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">🗂️</span><div><strong>Stack Documentation</strong><p>Document your full tech stack for audits, new hire onboarding, or leadership reviews.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">📣</span><div><strong>Change Comms</strong><p>Write internal communications for process changes, new tool rollouts, and policy updates.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">🗺️</span><div><strong>Process Maps</strong><p>Describe a process in structured prose or diagram spec for Miro, Lucid, or Visio.</p></div></div>
+    </div>
+    <div class="card domain-view" id="domain-cross">
+      <h3>🤝 Cross-Functional Deliverables</h3>
+      <div class="use-case"><span class="use-case-icon">🎯</span><div><strong>QBR & Pipeline Decks</strong><p>Build quarterly business review decks, pipeline review summaries, and board-ready materials.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">👥</span><div><strong>Capacity Planning</strong><p>Model headcount needs, ramp curves, and quota capacity against targets for future quarters.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">💵</span><div><strong>Comp Plan Documentation</strong><p>Write clean, unambiguous comp plan docs with examples — for AEs, SDRs, CSMs, or any GTM role.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">🗺️</span><div><strong>Territory Design</strong><p>Document territory segmentation logic and the rationale for how accounts are allocated.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">📝</span><div><strong>Requirements Translation</strong><p>Turn messy stakeholder asks into clean, structured specs for your tech or engineering team.</p></div></div>
+    </div>
+    <div class="card domain-view" id="domain-daily">
+      <h3>⚡ Day-to-Day Leverage</h3>
+      <div class="use-case"><span class="use-case-icon">💬</span><div><strong>Thread → Spec</strong><p>Paste a Slack thread or meeting notes and get a clean action list, project spec, or decision summary.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">🎫</span><div><strong>Tickets & Issues</strong><p>Draft Jira, Linear, or GitHub issues with proper context, acceptance criteria, and priority rationale.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">📧</span><div><strong>Stakeholder Comms</strong><p>Draft polished internal emails and Slack updates — clear, professional, and calibrated to your audience.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">🎤</span><div><strong>Meeting Prep</strong><p>Before any call, share the agenda and context and get talking points, questions to ask, and likely objections.</p></div></div>
+      <div class="use-case"><span class="use-case-icon">📰</span><div><strong>Docs TL;DR</strong><p>Summarize long vendor docs, release notes, or contract language into what actually matters for RevOps.</p></div></div>
+    </div>
+  </div>
+
+  <!-- ── PATTERNS ── -->
+  <div class="view" id="view-patterns">
+    <div class="page-header">
+      <h2>How to Ask — Six Prompt Patterns</h2>
+      <p>The pattern you use matters more than almost anything else. These six cover the vast majority of RevOps work.</p>
+    </div>
+    <div class="pattern-card">
+      <div class="pattern-header"><div class="pattern-number">1</div><h3>The Context Dump</h3></div>
+      <div class="pattern-body">
+        <p><strong>Use when:</strong> You have raw material — Slack threads, notes, emails — that needs to be organized or extracted. Paste the mess first, then tell Claude what to do with it.</p>
+        <div class="prompt-box"><button class="copy-btn" onclick="copyPrompt(this)">Copy</button><div class="prompt-text">"Here's a Slack thread from the last week about our MQL definition disagreement between Marketing and Sales. [paste thread]
+
+Can you: (1) summarize the core disagreement, (2) list what each side actually wants, and (3) suggest 3 potential compromises?"</div></div>
+      </div>
+    </div>
+    <div class="pattern-card">
+      <div class="pattern-header"><div class="pattern-number">2</div><h3>The Starting-Point Request</h3></div>
+      <div class="pattern-body">
+        <p><strong>Use when:</strong> You know your end goal but don't have raw material yet. Give Claude your goal, constraints, and relevant context — then ask for a first draft.</p>
+        <div class="prompt-box"><button class="copy-btn" onclick="copyPrompt(this)">Copy</button><div class="prompt-text">"I'm new to this RevOps role and need to audit our Salesforce org. I have admin access but no documentation exists.
+
+Give me a structured 2-week audit checklist covering: data model, automations, integrations, user permissions, and reporting health."</div></div>
+      </div>
+    </div>
+    <div class="pattern-card">
+      <div class="pattern-header"><div class="pattern-number">3</div><h3>The Review & Improve</h3></div>
+      <div class="pattern-body">
+        <p><strong>Use when:</strong> You have a draft, a query, a process, or a document and want a second opinion. Share what you have and ask for a specific kind of critique.</p>
+        <div class="prompt-box"><button class="copy-btn" onclick="copyPrompt(this)">Copy</button><div class="prompt-text">"Here's a SOQL query I wrote to pull all open opportunities by owner and stage with close date in the next 60 days:
+
+[paste query]
+
+Review it: are there performance issues, anything missing, or a cleaner way to write this?"</div></div>
+      </div>
+    </div>
+    <div class="pattern-card">
+      <div class="pattern-header"><div class="pattern-number">4</div><h3>The Research Brief</h3></div>
+      <div class="pattern-body">
+        <p><strong>Use when:</strong> Evaluating tools, building business cases, or preparing for vendor calls. Ask for structured research output — not just a general summary.</p>
+        <div class="prompt-box"><button class="copy-btn" onclick="copyPrompt(this)">Copy</button><div class="prompt-text">"I need to evaluate Gong as a potential addition to our sales tech stack. Give me:
+1. What it actually does and its core differentiators
+2. How it typically integrates with Salesforce
+3. Common RevOps concerns or pitfalls
+4. Top alternatives to compare it against
+5. The 10 best questions to ask in a demo"</div></div>
+      </div>
+    </div>
+    <div class="pattern-card">
+      <div class="pattern-header"><div class="pattern-number">5</div><h3>The Format Converter</h3></div>
+      <div class="pattern-body">
+        <p><strong>Use when:</strong> You have good content but need it in a different shape: a table, a script, a slide outline, a policy doc, or a CSV.</p>
+        <div class="prompt-box"><button class="copy-btn" onclick="copyPrompt(this)">Copy</button><div class="prompt-text">"Here's my messy notes from our pipeline review call today:
+[paste notes]
+
+Convert these into:
+- A clean action item list with owners and due dates
+- A 3-sentence exec summary I can post in #leadership Slack"</div></div>
+      </div>
+    </div>
+    <div class="pattern-card">
+      <div class="pattern-header"><div class="pattern-number">6</div><h3>The Iterative Build</h3></div>
+      <div class="pattern-body">
+        <p><strong>Use when:</strong> Building complex deliverables where you don't know exactly what you want yet. Start broad, react, and refine.</p>
+        <div class="prompt-box"><button class="copy-btn" onclick="copyPrompt(this)">Copy</button><div class="prompt-text">Step 1: "Build me a template for a quarterly RevOps business review. Include: pipeline metrics, funnel performance, tech stack health, and key initiatives."
+
+Step 2 (after reviewing): "Good structure. Make the pipeline section more granular — I need conversion rates by stage, not just overall. And add a section for forecast accuracy."</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── WORKFLOWS ── -->
+  <div class="view" id="view-workflows">
+    <div class="page-header">
+      <h2>Workflows to Build Into Your Routine</h2>
+      <p>The real leverage comes from recurring workflows, not one-off requests. Map Claude into your cadence.</p>
+    </div>
+    <div class="callout" style="margin-bottom:20px">
+      <strong>💡 Rule of Thumb</strong>
+      <p>If you'd spend more than 15 minutes writing something yourself, ask Claude to draft it first. Your job becomes editing and deciding — not starting from a blank page.</p>
+    </div>
+    <div class="timeline">
+      <div class="timeline-card">
+        <div class="timeline-header daily">⚡ Daily (5–10 min)</div>
+        <div class="timeline-body"><ul>
+          <li><span><span class="tl-label">Triage:</span> Paste your Slack inbox or task list — ask Claude to help prioritize</span></li>
+          <li><span><span class="tl-label">Comms:</span> Draft stakeholder messages before sending</span></li>
+          <li><span><span class="tl-label">Prep:</span> Before any call, share the agenda for talking points and questions</span></li>
+        </ul></div>
+      </div>
+      <div class="timeline-card">
+        <div class="timeline-header weekly">📆 Weekly</div>
+        <div class="timeline-body"><ul>
+          <li><span><span class="tl-label">Planning:</span> Share open tickets — ask Claude to structure the week</span></li>
+          <li><span><span class="tl-label">Pipeline:</span> Paste pipeline data — get commentary draft for leadership</span></li>
+          <li><span><span class="tl-label">Docs catch-up:</span> Turn the week's notes into documentation</span></li>
+        </ul></div>
+      </div>
+      <div class="timeline-card">
+        <div class="timeline-header monthly">📅 Monthly</div>
+        <div class="timeline-body"><ul>
+          <li><span><span class="tl-label">Pipeline review:</span> Paste data, get summary, anomaly flags, talking points</span></li>
+          <li><span><span class="tl-label">Incremental audit:</span> One Salesforce object or one tool per month</span></li>
+          <li><span><span class="tl-label">Renewals:</span> Review upcoming SaaS renewals for negotiation angles</span></li>
+        </ul></div>
+      </div>
+      <div class="timeline-card">
+        <div class="timeline-header quarterly">🗓️ Quarterly</div>
+        <div class="timeline-body"><ul>
+          <li><span><span class="tl-label">QBR prep:</span> Claude drafts the deck — you edit and decide</span></li>
+          <li><span><span class="tl-label">Tool evals:</span> Get a structured research brief before any evaluation</span></li>
+          <li><span><span class="tl-label">SOP sprints:</span> Document the quarter's new processes</span></li>
+          <li><span><span class="tl-label">SFDC projects:</span> Requirements docs and code review for dev work</span></li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── AUTOMATE ── -->
+  <div class="view" id="view-automate">
+    <div class="page-header">
+      <h2>Scale & Automate — Make Claude Proactive</h2>
+      <p>The difference between good and rockstar RevOps is what shows up <em>before</em> anyone asks. Here's how to get there.</p>
+    </div>
+
+    <div class="mode-grid">
+      <div class="mode-card">
+        <div class="mode-header scheduled">
+          <span class="mode-icon">⏰</span>
+          <div>
+            <h3>Mode 1: Scheduled Tasks</h3>
+            <span class="mode-badge now">Available Now</span>
+          </div>
+        </div>
+        <div class="mode-body">
+          <p>Claude runs on a timer and does work without you asking — daily, weekly, or on any cadence you set.</p>
+          <ul>
+            <li>Monday morning pipeline briefing, ready before standup</li>
+            <li>Weekly stakeholder update drafted and waiting for your review</li>
+            <li>Pre-meeting prep notes assembled before every recurring call</li>
+            <li>End-of-week action item roundup from your notes</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mode-card">
+        <div class="mode-header connector">
+          <span class="mode-icon">🔌</span>
+          <div>
+            <h3>Mode 2: Connector Intelligence</h3>
+            <span class="mode-badge plugin">Needs Plugins</span>
+          </div>
+        </div>
+        <div class="mode-body">
+          <p>Connect your tools (Salesforce, Slack, etc.) and Claude pulls live data itself — no copy-paste needed.</p>
+          <ul>
+            <li>Deal risk flags based on last activity and stage age</li>
+            <li>Pipeline anomaly alerts before your CRO spots them</li>
+            <li>Data quality monitoring across your SFDC org</li>
+            <li>Renewal calendar with live contract data</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-header" style="margin-bottom:14px"><h2 style="font-size:17px;">🌟 Four Rockstar Workflows</h2></div>
+    <div class="rockstar-grid">
+      <div class="rockstar-card">
+        <div class="rockstar-header r1"><span class="r-icon">☀️</span><h4>Monday Morning Briefing</h4></div>
+        <div class="rockstar-body">
+          <p>Runs Sunday night. Delivers: pipeline coverage vs. target, deals that went stale last week, opps missing next steps, and any SFDC anomalies. You walk into Monday already knowing what to say.</p>
+          <span class="r-result">→ You look prepared before anyone asks</span>
+        </div>
+      </div>
+      <div class="rockstar-card">
+        <div class="rockstar-header r2"><span class="r-icon">📊</span><h4>Pre-QBR Package</h4></div>
+        <div class="rockstar-body">
+          <p>Auto-assembles 2 days before every quarterly review. Pulls relevant pipeline data, flags gaps vs. last quarter, and drafts the talking points. You review and edit — not build from scratch.</p>
+          <span class="r-result">→ QBR prep in minutes, not hours</span>
+        </div>
+      </div>
+      <div class="rockstar-card">
+        <div class="rockstar-header r3"><span class="r-icon">🚨</span><h4>Deal Risk Radar</h4></div>
+        <div class="rockstar-body">
+          <p>Runs weekly. Cross-references close dates, last activity, and stage age to surface deals that are quietly slipping before leadership notices. Flags the top risks with context and suggested action.</p>
+          <span class="r-result">→ You spot problems before they're problems</span>
+        </div>
+      </div>
+      <div class="rockstar-card">
+        <div class="rockstar-header r4"><span class="r-icon">📅</span><h4>Renewal Intelligence</h4></div>
+        <div class="rockstar-body">
+          <p>Pings you 60 days before any contract expires with: tool usage summary, renewal vs. replace analysis, alternative options, and negotiation leverage points. No more surprise renewals.</p>
+          <span class="r-result">→ Every renewal is a strategic decision</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-header" style="margin-bottom:14px"><h2 style="font-size:17px;">🛠️ What You Need to Set This Up</h2></div>
+
+    <div class="setup-step">
+      <div class="setup-num done">1</div>
+      <div class="setup-content">
+        <strong>Build Your Context Doc</strong>
+        <p>A short note with: company stage, team structure, key metrics, tech stack, your top priorities, and what "good" looks like for your role. Paste it at the start of any conversation — or reference it in scheduled tasks. The more Claude knows about your world, the more specific and useful every output becomes.</p>
+        <span class="s-badge available">✓ Available right now — no setup needed</span>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="setup-num needs">2</div>
+      <div class="setup-content">
+        <strong>Connect Your Tools via Plugins</strong>
+        <p>Install Salesforce, Slack, or other connectors from the Cowork plugin marketplace. Once connected, Claude can pull live data directly — no copy-paste, no manual exports. This is what unlocks the connector-powered workflows above.</p>
+        <span class="s-badge required">⚙ Requires plugin install — ask Claude to search for available connectors</span>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="setup-num done">3</div>
+      <div class="setup-content">
+        <strong>Define Your 3–5 Recurring Outputs</strong>
+        <p>Pick the deliverables that currently eat the most time and that you produce on a predictable cadence. These are your automation candidates. Start with one — the Monday briefing is the easiest first win — and build from there. Use the schedule skill to set it up.</p>
+        <span class="s-badge available">✓ Available right now — say "set up a scheduled task" to get started</span>
+      </div>
+    </div>
+
+    <div class="callout green" style="margin-top:8px">
+      <strong>💡 Where to Start Today</strong>
+      <p>Say: <em>"Help me build a context doc for my RevOps role"</em> — then once that's done, <em>"Set up a weekly Monday morning pipeline briefing as a scheduled task."</em> Those two things alone will change how you show up at work every week.</p>
+    </div>
+
+    <div class="callout purple" style="margin-top:8px">
+      <strong>🔌 Ready to Connect Your Tools?</strong>
+      <p>Say: <em>"Search for Salesforce and Slack plugins in the marketplace."</em> Claude will find and suggest the right connectors for your stack — and once they're installed, the connector-powered workflows above become possible.</p>
+    </div>
+  </div>
+
+  <!-- ── STARTER KIT ── -->
+  <div class="view" id="view-kit">
+    <div class="page-header">
+      <h2>Prompt Starter Kit</h2>
+      <p>17 ready-to-use prompts. Customize the bracketed parts for your context, then copy and paste.</p>
+    </div>
+    <input type="text" id="prompt-search" placeholder="🔍  Search prompts..."/>
+    <div class="kit-filter">
+      <div class="filter-btn active" data-tag="all">All</div>
+      <div class="filter-btn" data-tag="salesforce">Salesforce</div>
+      <div class="filter-btn" data-tag="stack">Stack</div>
+      <div class="filter-btn" data-tag="data">Data</div>
+      <div class="filter-btn" data-tag="docs">Docs</div>
+      <div class="filter-btn" data-tag="cross-func">Cross-Func</div>
+      <div class="filter-btn" data-tag="day-to-day">Day-to-Day</div>
+      <div class="filter-btn" data-tag="automate">Automate</div>
+      <div class="filter-btn" data-tag="ramp">Ramp</div>
+    </div>
+    <div id="kit-list"></div>
+    <div id="kit-empty">No prompts match your search.</div>
+  </div>
+
+  <!-- ── 90 DAYS ── -->
+  <div class="view" id="view-ramp">
+    <div class="page-header">
+      <h2>Your First 90 Days</h2>
+      <p>The first 90 days in a new RevOps role are about listening, understanding, and building credibility before making big moves.</p>
+    </div>
+    <div class="phase">
+      <div class="phase-header"><span class="phase-badge p1">Days 1–30</span><h3>Listen, Audit & Document</h3></div>
+      <div class="phase-item"><span class="phase-icon">🔍</span><div class="phase-item-content"><strong>Before you start</strong><p>Ask Claude to build you a Salesforce org audit checklist before your first login — so you know what to look for.</p></div></div>
+      <div class="phase-item"><span class="phase-icon">🗣️</span><div class="phase-item-content"><strong>After every stakeholder meeting</strong><p>Paste your notes and ask Claude to extract key pain points, requests, and recurring themes.</p></div></div>
+      <div class="phase-item"><span class="phase-icon">📂</span><div class="phase-item-content"><strong>Org documentation</strong><p>Share what you're finding in the Salesforce org. Claude can help you structure it into a clean reference document.</p></div></div>
+      <div class="phase-item"><span class="phase-icon">🗂️</span><div class="phase-item-content"><strong>Tech stack inventory</strong><p>Build a stack inventory with Claude's help as you discover each tool — ownership, cost, integrations, renewal date.</p></div></div>
+      <div class="phase-item"><span class="phase-icon">📊</span><div class="phase-item-content"><strong>Month 1 report</strong><p>Ask Claude to help you write a "what I've found" summary for your manager — structured, honest, and clear on priorities.</p></div></div>
+    </div>
+    <div class="phase">
+      <div class="phase-header"><span class="phase-badge p2">Days 31–60</span><h3>Quick Wins & Relationship Building</h3></div>
+      <div class="phase-item"><span class="phase-icon">✅</span><div class="phase-item-content"><strong>Quick wins</strong><p>Pick 2–3 Salesforce improvements. Ask Claude to help write requirements and build the solution — one at a time.</p></div></div>
+      <div class="phase-item"><span class="phase-icon">📝</span><div class="phase-item-content"><strong>Documentation</strong><p>Find one documentation gap per week and ask Claude to fill it from your notes or your understanding of the process.</p></div></div>
+      <div class="phase-item"><span class="phase-icon">🔁</span><div class="phase-item-content"><strong>Renewals</strong><p>Research upcoming contract renewals with Claude and prepare negotiation angles before those conversations happen.</p></div></div>
+      <div class="phase-item"><span class="phase-icon">🗒️</span><div class="phase-item-content"><strong>Backlog</strong><p>Ask Claude to help you build a prioritized backlog of what needs fixing — ranked by impact and effort.</p></div></div>
+    </div>
+    <div class="phase">
+      <div class="phase-header"><span class="phase-badge p3">Days 61–90</span><h3>Strategic Foundations</h3></div>
+      <div class="phase-item"><span class="phase-icon">🗺️</span><div class="phase-item-content"><strong>RevOps roadmap</strong><p>Build your first roadmap with Claude's help — what you're fixing, building, and eliminating over the next two quarters.</p></div></div>
+      <div class="phase-item"><span class="phase-icon">🎯</span><div class="phase-item-content"><strong>90-day review</strong><p>Ask Claude to help you build the deck: what you found, what you've done, what's coming, and what you need.</p></div></div>
+      <div class="phase-item"><span class="phase-icon">🌟</span><div class="phase-item-content"><strong>Vision doc</strong><p>Ask Claude to help you define what a healthy RevOps function looks like at your company's stage — then use it to align stakeholders.</p></div></div>
+      <div class="phase-item"><span class="phase-icon">📋</span><div class="phase-item-content"><strong>SOP sprint</strong><p>Use Claude to write SOPs for any repeatable process you've identified in the first two months.</p></div></div>
+    </div>
+    <div class="callout">
+      <strong>💡 Context Doc Tip</strong>
+      <p>Keep a running note with key facts about your company, org structure, tech stack, and goals. Paste it at the start of any new Claude conversation. This single habit compounds over time — you'll stop re-explaining your context and start getting better answers immediately.</p>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ── Navigation ──
+const navItems = document.querySelectorAll('.nav-item');
+const views    = document.querySelectorAll('.view');
+function goTo(viewId) {
+  navItems.forEach(n => n.classList.toggle('active', n.dataset.view === viewId));
+  views.forEach(v => v.classList.toggle('active', v.id === 'view-' + viewId));
+  document.getElementById('main').scrollTop = 0;
+}
+navItems.forEach(item => item.addEventListener('click', () => goTo(item.dataset.view)));
+
+// ── Domain tabs ──
+document.querySelectorAll('.domain-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.domain-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.domain-view').forEach(v => v.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('domain-' + tab.dataset.domain).classList.add('active');
+  });
+});
+
+// ── Copy prompts ──
+function copyPrompt(btn) {
+  const text = btn.closest('.prompt-box').querySelector('.prompt-text').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ── Starter Kit ──
+const prompts = [
+  { title: 'Org Audit Checklist', tag: 'salesforce', tagLabel: 'Salesforce',
+    text: 'I just inherited a Salesforce org with [X users] in a [industry] company. No documentation exists.\n\nGive me a structured 2-week audit plan covering: data model, automations, integrations, permissions, and reporting health.' },
+  { title: 'SOQL Query Builder', tag: 'salesforce', tagLabel: 'Salesforce',
+    text: 'Write a SOQL query that pulls [describe what you need, e.g., all open opportunities owned by SDRs, closing in Q2, with amount > $10k].\n\nInclude: account name, stage, owner name, close date, and last activity date.' },
+  { title: 'Flow / Automation Review', tag: 'salesforce', tagLabel: 'Salesforce',
+    text: 'Here\'s a description of a Salesforce Flow I built: [describe the flow or paste the logic]\n\nReview it for: logical errors, performance issues, missing edge cases, and suggest improvements.' },
+  { title: 'Stack Inventory Template', tag: 'stack', tagLabel: 'Stack',
+    text: 'I\'m new to this RevOps role. Help me build a tech stack inventory template I can fill out to document every tool we use.\n\nInclude columns for: tool name, category, primary use case, owner, integrations, monthly cost, and contract renewal date.' },
+  { title: 'Tool Evaluation', tag: 'stack', tagLabel: 'Stack',
+    text: 'I\'m evaluating [tool name] for our RevOps stack. We\'re a [stage] company with a [size] sales team using Salesforce as our CRM.\n\nGive me a structured evaluation covering: capabilities, Salesforce integration, pricing model, alternatives, and the 10 best demo questions.' },
+  { title: 'SaaS Contract Review', tag: 'stack', tagLabel: 'Stack',
+    text: 'Here\'s a SaaS renewal contract for [tool]. [Paste relevant sections]\n\nFlag any: auto-renewal clauses, unfavorable termination terms, data ownership issues, and give me 3 negotiation angles I should push on.' },
+  { title: 'Pipeline Commentary', tag: 'data', tagLabel: 'Data',
+    text: 'Here\'s our pipeline data for this week:\n[paste data]\n\nWrite a 3-paragraph pipeline commentary for our weekly leadership update. Highlight: coverage vs. target, stage-to-stage movement, and top 3 risks.' },
+  { title: 'Data Import Prep', tag: 'data', tagLabel: 'Data',
+    text: 'I need to import [X records] into Salesforce [Object Name]. Here\'s the source data: [paste CSV or describe fields]\n\nHelp me: (1) map source fields to SFDC fields, (2) flag any data quality issues, (3) identify required fields I might be missing.' },
+  { title: 'Process → SOP', tag: 'docs', tagLabel: 'Docs',
+    text: 'Here are my rough notes on how our [process name] works:\n[paste notes]\n\nTurn this into a clean SOP with: overview, step-by-step process, who owns each step, system touchpoints, and edge cases to watch for.' },
+  { title: 'Slack Thread → Spec', tag: 'day-to-day', tagLabel: 'Day-to-Day',
+    text: 'Here\'s a Slack thread where the [team] is requesting changes to [system/process]:\n[paste thread]\n\nExtract the actual requirements, identify conflicting asks, and write a clean spec I can hand to our admin or engineering team.' },
+  { title: 'QBR Deck Structure', tag: 'cross-func', tagLabel: 'Cross-Func',
+    text: 'Build me a QBR deck outline for RevOps. Audience is our CRO and CFO. We\'re a [stage] B2B SaaS company.\n\nInclude sections for: pipeline, funnel health, forecast accuracy, tech stack ROI, and Q[X] priorities.' },
+  { title: 'Capacity Model', tag: 'cross-func', tagLabel: 'Cross-Func',
+    text: 'Help me build a sales capacity model.\n- [X] AEs ramping at [Y months], [Z] fully ramped\n- Quota: $[amount] per rep\n- Average deal size: $[amount]\n- Average sales cycle: [X] months\n\nModel out capacity vs. target for the next 4 quarters.' },
+  { title: 'Meeting Prep', tag: 'day-to-day', tagLabel: 'Day-to-Day',
+    text: 'I have a meeting tomorrow with [stakeholder role] about [topic]. Here\'s what I know going in:\n[brief context]\n\nGive me: 5 questions to ask, 3 potential objections and how to handle them, and my recommended outcome from the meeting.' },
+  { title: '30-60-90 Day Plan', tag: 'ramp', tagLabel: 'Ramp',
+    text: 'I\'m starting a new RevOps role in [X days]. I\'ll own the full GTM tech stack with Salesforce as the core system.\n\nBuild me a 30-60-90 day plan that prioritizes: listening and auditing in month 1, quick wins in month 2, and strategic initiatives in month 3.' },
+  { title: 'Vendor Negotiation Prep', tag: 'stack', tagLabel: 'Stack',
+    text: 'Our [tool name] contract renews in [X weeks] at $[amount]/year. We have [X] seats and use it primarily for [use cases].\n\nGive me a negotiation strategy: what to push for, what leverage I have, and a suggested opening position.' },
+  { title: 'Build My Context Doc', tag: 'automate', tagLabel: 'Automate',
+    text: 'Help me build a context doc I can paste at the start of future conversations with you so you always know my setup.\n\nAsk me the questions you need answered to build it — company stage, team structure, key metrics, tech stack, current priorities, and what success looks like in my role.' },
+  { title: 'Set Up Monday Briefing', tag: 'automate', tagLabel: 'Automate',
+    text: 'I want to set up a recurring Monday morning pipeline briefing that runs automatically each week.\n\nHere\'s what I want it to cover:\n- Pipeline coverage vs. target for the current quarter\n- Deals that have gone stale (no activity in 14+ days)\n- Open opportunities missing a next step\n- Any data anomalies I should know about\n\nHelp me set this up as a scheduled task.' },
+];
+
+let activeTag = 'all';
+let searchVal = '';
+
+function renderKit() {
+  const list = document.getElementById('kit-list');
+  const empty = document.getElementById('kit-empty');
+  const filtered = prompts.filter(p => {
+    const tagMatch = activeTag === 'all' || p.tag === activeTag;
+    const searchMatch = searchVal === '' || p.title.toLowerCase().includes(searchVal) || p.text.toLowerCase().includes(searchVal);
+    return tagMatch && searchMatch;
+  });
+  list.innerHTML = '';
+  if (filtered.length === 0) { empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  filtered.forEach(p => {
+    const item = document.createElement('div');
+    item.className = 'kit-item';
+    item.innerHTML = `
+      <div class="kit-header" onclick="toggleKit(this)">
+        <span class="kit-title">${p.title}</span>
+        <span class="kit-tag ${p.tag}">${p.tagLabel}</span>
+        <span style="color:var(--muted);font-size:13px;margin-left:4px">▾</span>
+      </div>
+      <div class="kit-body">
+        <div class="prompt-box">
+          <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+          <div class="prompt-text">${p.text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+        </div>
+      </div>`;
+    list.appendChild(item);
+  });
+}
+
+function toggleKit(header) {
+  const body = header.nextElementSibling;
+  const arrow = header.querySelector('span:last-child');
+  const isOpen = body.classList.toggle('open');
+  arrow.textContent = isOpen ? '▴' : '▾';
+}
+
+document.getElementById('prompt-search').addEventListener('input', e => {
+  searchVal = e.target.value.toLowerCase();
+  renderKit();
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTag = btn.dataset.tag;
+    renderKit();
+  });
+});
+
+renderKit();
+</script>
+</body>
+</html>

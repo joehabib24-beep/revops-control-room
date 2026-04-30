@@ -1,0 +1,228 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Qbr Prep Workbook",
+  "schemaVersion": 1,
+  "description": "04 · Sales Execution · QBR Prep Workbook — quarterly business review prep with revenue snapshot, team attainment, win/loss themes, pipeline outlook, and editable next-quarter plan."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>QBR Prep Workbook</title>
+<style>
+:root{color-scheme:light;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;line-height:1.5;}
+.top{background:#0D1E5C;color:#fff;padding:12px 16px;}
+.top-row{display:flex;align-items:center;gap:10px;margin-bottom:3px;}
+.top-title{font-size:14px;font-weight:700;}
+.dot{width:8px;height:8px;border-radius:50%;background:#009FD9;flex-shrink:0;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.45);}
+.new-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#009FD9;color:#fff;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;}
+.qtr-bar{background:#1a3070;padding:8px 16px;display:flex;align-items:center;gap:12px;}
+.qtr-label{font-size:11px;color:rgba(255,255,255,.6);font-weight:600;}
+.qtr-btn{font-size:10px;font-weight:700;padding:4px 12px;border-radius:99px;border:none;cursor:pointer;background:rgba(255,255,255,.15);color:#fff;}
+.qtr-btn.active{background:#009FD9;color:#fff;}
+.content{padding:14px 16px;max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:12px;}
+.section{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;overflow:hidden;}
+.sec-hdr{padding:10px 14px;background:#f8fafc;border-bottom:0.5px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+.sec-title{font-size:12px;font-weight:700;color:#0D1E5C;display:flex;align-items:center;gap:7px;}
+.sec-icon{font-size:14px;}
+.sec-chev{font-size:11px;color:#94a3b8;transition:transform .2s;}
+.sec-chev.open{transform:rotate(180deg);}
+.sec-body{padding:14px;display:none;}
+.sec-body.open{display:block;}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+.kpi{background:#f8fafc;border:0.5px solid #e2e8f0;border-radius:8px;padding:10px 12px;text-align:center;}
+.kpi-val{font-size:20px;font-weight:800;}
+.kpi-lbl{font-size:10px;color:#94a3b8;margin-top:2px;}
+.kpi-sub{font-size:9px;margin-top:2px;font-weight:600;}
+.attain-wrap{margin-bottom:14px;}
+.attain-label{display:flex;justify-content:space-between;font-size:11px;font-weight:600;margin-bottom:6px;}
+.attain-track{height:18px;background:#f1f5f9;border-radius:6px;overflow:hidden;position:relative;}
+.attain-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#009FD9,#0D1E5C);display:flex;align-items:center;padding:0 10px;font-size:9px;font-weight:800;color:#fff;white-space:nowrap;}
+.attain-marker{position:absolute;top:0;height:100%;width:2px;background:#dc2626;opacity:.7;}
+table{width:100%;border-collapse:collapse;}
+thead th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;padding:7px 10px;background:#f8fafc;border-bottom:0.5px solid #e2e8f0;text-align:left;}
+tbody tr{border-bottom:0.5px solid #f1f5f9;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover td{background:#fafbff;}
+td{padding:8px 10px;font-size:11px;color:#334155;vertical-align:middle;}
+.rep-name{font-size:12px;font-weight:600;color:#1e293b;}
+.attain-pill{font-size:9px;font-weight:700;padding:2px 7px;border-radius:5px;}
+.p-green{background:#dcfce7;color:#15803d;}
+.p-yellow{background:#fef9c3;color:#92400e;}
+.p-red{background:#fee2e2;color:#dc2626;}
+.mini-bar{height:5px;border-radius:2px;background:#f1f5f9;margin-top:3px;overflow:hidden;}
+.mini-fill-bar{height:100%;border-radius:2px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.wl-col{}
+.wl-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;}
+.wl-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:5px 10px;border-radius:6px;margin:3px;cursor:pointer;}
+.wl-win{background:#dcfce7;color:#15803d;}
+.wl-loss{background:#fee2e2;color:#dc2626;}
+.notes-area{width:100%;border:0.5px solid #e2e8f0;border-radius:7px;padding:10px;font-size:11px;font-family:inherit;resize:vertical;color:#334155;background:#fff;min-height:80px;outline:none;}
+.notes-area:focus{border-color:#009FD9;}
+.notes-label{font-size:10px;font-weight:600;color:#64748b;margin-bottom:5px;display:block;}
+.pipe-stage-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.pipe-stage-lbl{font-size:11px;font-weight:600;color:#334155;min-width:120px;}
+.pipe-stage-bar{flex:1;height:16px;background:#f1f5f9;border-radius:4px;overflow:hidden;}
+.pipe-stage-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:9px;font-weight:700;color:#fff;}
+.pipe-stage-val{min-width:48px;text-align:right;font-size:11px;font-weight:700;color:#1e293b;}
+.init-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;}
+.init-num{min-width:22px;height:22px;border-radius:50%;background:#0D1E5C;color:#fff;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex-shrink:0;margin-top:1px;}
+.init-text{flex:1;}
+.edit-badge{font-size:9px;font-weight:600;color:#009FD9;margin-left:6px;}
+</style></head><body>
+<div class="top">
+  <div class="top-row">
+    <div class="dot"></div>
+    <div class="top-title">QBR Prep Workbook <span class="new-tag">Gap 6</span></div>
+  </div>
+  <div class="top-sub">Quarterly business review preparation — revenue, team performance, win/loss, pipeline, and next-quarter plan in one place.</div>
+</div>
+<div class="qtr-bar">
+  <span class="qtr-label">Quarter:</span>
+  <button class="qtr-btn" onclick="setQtr('Q3 2025',this)">Q3 2025</button>
+  <button class="qtr-btn" onclick="setQtr('Q4 2025',this)">Q4 2025</button>
+  <button class="qtr-btn active" onclick="setQtr('Q1 2026',this)">Q1 2026</button>
+  <button class="qtr-btn" onclick="setQtr('Q2 2026',this)">Q2 2026 ↗</button>
+</div>
+<div class="content">
+
+  <!-- SECTION 1: Revenue Snapshot -->
+  <div class="section">
+    <div class="sec-hdr" onclick="toggle(this)">
+      <div class="sec-title"><span class="sec-icon">📊</span> Revenue Snapshot</div>
+      <div class="sec-chev open">▾</div>
+    </div>
+    <div class="sec-body open">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-val" style="color:#0D1E5C;">$2.1M</div><div class="kpi-lbl">Closed Won</div><div class="kpi-sub" style="color:#15803d;">+18% vs Q4</div></div>
+        <div class="kpi"><div class="kpi-val" style="color:#009FD9;">84%</div><div class="kpi-lbl">Quota Attainment</div><div class="kpi-sub" style="color:#d97706;">↓ 6pts vs target</div></div>
+        <div class="kpi"><div class="kpi-val" style="color:#5b21b6;">7</div><div class="kpi-lbl">Deals Closed</div><div class="kpi-sub" style="color:#64748b;">Avg $300K ACV</div></div>
+        <div class="kpi"><div class="kpi-val" style="color:#d97706;">62%</div><div class="kpi-lbl">Win Rate</div><div class="kpi-sub" style="color:#15803d;">↑ 4pts vs Q4</div></div>
+      </div>
+      <div class="attain-wrap">
+        <div class="attain-label"><span>Quota Attainment — Q1 2026</span><span style="color:#64748b;">$2.1M / $2.5M</span></div>
+        <div class="attain-track">
+          <div class="attain-fill" style="width:84%;">84% · $2.1M Closed</div>
+          <div class="attain-marker" style="left:100%;" title="Quota: $2.5M"></div>
+        </div>
+        <div style="font-size:10px;color:#94a3b8;margin-top:4px;">Quota: $2.5M · Gap to close: $400K</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: Team Performance -->
+  <div class="section">
+    <div class="sec-hdr" onclick="toggle(this)">
+      <div class="sec-title"><span class="sec-icon">👥</span> Team Performance</div>
+      <div class="sec-chev open">▾</div>
+    </div>
+    <div class="sec-body open">
+      <table>
+        <thead><tr><th>Rep</th><th>Quota</th><th>Closed Won</th><th>Attainment</th><th>Deals</th><th>Avg ACV</th><th>Pipeline</th></tr></thead>
+        <tbody>
+          <tr><td><div class="rep-name">M. Rivera</div></td><td>$700K</td><td>$720K</td><td><span class="attain-pill p-green">103%</span><div class="mini-bar"><div class="mini-fill-bar" style="width:100%;background:#15803d;"></div></div></td><td>3</td><td>$240K</td><td>$1.2M</td></tr>
+          <tr><td><div class="rep-name">D. Park</div></td><td>$600K</td><td>$540K</td><td><span class="attain-pill p-yellow">90%</span><div class="mini-bar"><div class="mini-fill-bar" style="width:90%;background:#d97706;"></div></div></td><td>2</td><td>$270K</td><td>$880K</td></tr>
+          <tr><td><div class="rep-name">S. Chen</div></td><td>$650K</td><td>$520K</td><td><span class="attain-pill p-yellow">80%</span><div class="mini-bar"><div class="mini-fill-bar" style="width:80%;background:#d97706;"></div></div></td><td>2</td><td>$260K</td><td>$740K</td></tr>
+          <tr><td><div class="rep-name">T. Walsh</div></td><td>$550K</td><td>$320K</td><td><span class="attain-pill p-red">58%</span><div class="mini-bar"><div class="mini-fill-bar" style="width:58%;background:#dc2626;"></div></div></td><td>1</td><td>$320K</td><td>$420K</td></tr>
+          <tr style="background:#f8fafc;"><td><strong>Team Total</strong></td><td><strong>$2.5M</strong></td><td><strong>$2.1M</strong></td><td><span class="attain-pill p-yellow">84%</span></td><td><strong>8</strong></td><td><strong>$263K</strong></td><td><strong>$3.24M</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 3: Win / Loss Analysis -->
+  <div class="section">
+    <div class="sec-hdr" onclick="toggle(this)">
+      <div class="sec-title"><span class="sec-icon">🏆</span> Win / Loss Analysis <span class="edit-badge">editable</span></div>
+      <div class="sec-chev open">▾</div>
+    </div>
+    <div class="sec-body open">
+      <div class="two-col">
+        <div class="wl-col">
+          <div class="wl-title" style="color:#15803d;">🟢 Win Themes</div>
+          <div>
+            <span class="wl-tag wl-win">✓ DOT compliance ROI</span>
+            <span class="wl-tag wl-win">✓ Fleet safety outcomes</span>
+            <span class="wl-tag wl-win">✓ Competitive pricing vs Samsara</span>
+            <span class="wl-tag wl-win">✓ Strong champion at VP level</span>
+            <span class="wl-tag wl-win">✓ Fast implementation story</span>
+          </div>
+          <div style="margin-top:10px;">
+            <label class="notes-label">Additional win notes</label>
+            <textarea class="notes-area" placeholder="Add themes, quotes, deal names…">Werner: VP Safety was champion from day 1. DOT audit risk was key pain point — our compliance module closed the deal.&#10;&#10;Old Dominion: Samsara pricing was 22% higher at renewal. Price-competitive with better coaching module.</textarea>
+          </div>
+        </div>
+        <div class="wl-col">
+          <div class="wl-title" style="color:#dc2626;">🔴 Loss Themes</div>
+          <div>
+            <span class="wl-tag wl-loss">✗ No executive sponsor</span>
+            <span class="wl-tag wl-loss">✗ Integration complexity</span>
+            <span class="wl-tag wl-loss">✗ Lost to incumbent (Samsara)</span>
+            <span class="wl-tag wl-loss">✗ Budget freeze mid-cycle</span>
+          </div>
+          <div style="margin-top:10px;">
+            <label class="notes-label">Additional loss notes</label>
+            <textarea class="notes-area" placeholder="Add themes, competitor intel, deal names…">Heartland Express: Deal stalled — no exec sponsor above fleet manager. Need to multi-thread earlier.&#10;&#10;Cargo Transporters: Budget freeze Q1 — re-engage Q3 when new fiscal starts.</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: Pipeline Outlook -->
+  <div class="section">
+    <div class="sec-hdr" onclick="toggle(this)">
+      <div class="sec-title"><span class="sec-icon">🔭</span> Q2 2026 Pipeline Outlook</div>
+      <div class="sec-chev open">▾</div>
+    </div>
+    <div class="sec-body open">
+      <div style="margin-bottom:12px;">
+        <div class="pipe-stage-row"><div class="pipe-stage-lbl">Prospect</div><div class="pipe-stage-bar"><div class="pipe-stage-fill" style="width:100%;background:#94a3b8;">$4.8M</div></div><div class="pipe-stage-val">$4.8M</div></div>
+        <div class="pipe-stage-row"><div class="pipe-stage-lbl">Discovery</div><div class="pipe-stage-bar"><div class="pipe-stage-fill" style="width:75%;background:#009FD9;">$3.6M</div></div><div class="pipe-stage-val">$3.6M</div></div>
+        <div class="pipe-stage-row"><div class="pipe-stage-lbl">Solution / Demo</div><div class="pipe-stage-bar"><div class="pipe-stage-fill" style="width:50%;background:#5b21b6;">$2.4M</div></div><div class="pipe-stage-val">$2.4M</div></div>
+        <div class="pipe-stage-row"><div class="pipe-stage-lbl">Proposal / Eval</div><div class="pipe-stage-bar"><div class="pipe-stage-fill" style="width:30%;background:#d97706;">$1.45M</div></div><div class="pipe-stage-val">$1.45M</div></div>
+        <div class="pipe-stage-row"><div class="pipe-stage-lbl">Commit / Close</div><div class="pipe-stage-bar"><div class="pipe-stage-fill" style="width:18%;background:#15803d;">$880K</div></div><div class="pipe-stage-val">$880K</div></div>
+      </div>
+      <div style="font-size:11px;color:#64748b;padding-top:8px;border-top:0.5px solid #f1f5f9;">Q2 Quota: <strong style="color:#1e293b;">$2.6M</strong> · Commit coverage: <strong style="color:#15803d;">34%</strong> · Needs <strong style="color:#dc2626;">$1.72M</strong> more in commit to hit number.</div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: Next Quarter Plan -->
+  <div class="section">
+    <div class="sec-hdr" onclick="toggle(this)">
+      <div class="sec-title"><span class="sec-icon">🎯</span> Next Quarter Priorities <span class="edit-badge">editable</span></div>
+      <div class="sec-chev open">▾</div>
+    </div>
+    <div class="sec-body open">
+      <div style="margin-bottom:12px;" id="initiatives">
+        <div class="init-row"><div class="init-num">1</div><div class="init-text"><input style="width:100%;border:0.5px solid #e2e8f0;border-radius:6px;padding:6px 10px;font-size:11px;font-family:inherit;color:#1e293b;outline:none;" value="Re-engage Heartland Express and Cargo Transporters — multi-thread to VP Safety before budget season."></div></div>
+        <div class="init-row"><div class="init-num">2</div><div class="init-text"><input style="width:100%;border:0.5px solid #e2e8f0;border-radius:6px;padding:6px 10px;font-size:11px;font-family:inherit;color:#1e293b;outline:none;" value="T. Walsh coaching plan — 2 deals below commit, needs exec escalation support by Week 3."></div></div>
+        <div class="init-row"><div class="init-num">3</div><div class="init-text"><input style="width:100%;border:0.5px solid #e2e8f0;border-radius:6px;padding:6px 10px;font-size:11px;font-family:inherit;color:#1e293b;outline:none;" value="Refrigerated segment push — KLLM and Marten both in late stages, close before Q2 end."></div></div>
+        <div class="init-row"><div class="init-num">4</div><div class="init-text"><input style="width:100%;border:0.5px solid #e2e8f0;border-radius:6px;padding:6px 10px;font-size:11px;font-family:inherit;color:#1e293b;outline:none;" value="Clean up SF campaign attribution — blocking reliable SDR pipeline reporting."></div></div>
+      </div>
+      <button onclick="addInit()" style="font-size:10px;font-weight:600;padding:5px 12px;border-radius:99px;border:0.5px dashed #009FD9;color:#009FD9;background:transparent;cursor:pointer;">+ Add Priority</button>
+    </div>
+  </div>
+
+</div>
+<script>
+let qtr='Q1 2026';
+function setQtr(q,el){qtr=q;document.querySelectorAll('.qtr-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
+function toggle(hdr){
+  const body=hdr.nextElementSibling;
+  const chev=hdr.querySelector('.sec-chev');
+  body.classList.toggle('open');
+  chev.classList.toggle('open');
+}
+let initCount=4;
+function addInit(){
+  initCount++;
+  const wrap=document.getElementById('initiatives');
+  const row=document.createElement('div');
+  row.className='init-row';
+  row.innerHTML=`<div class="init-num">${initCount}</div><div class="init-text"><input style="width:100%;border:0.5px solid #e2e8f0;border-radius:6px;padding:6px 10px;font-size:11px;font-family:inherit;color:#1e293b;outline:none;" placeholder="Add a Q2 priority…"></div>`;
+  wrap.appendChild(row);
+  row.querySelector('input').focus();
+}
+</script>
+</body></html>

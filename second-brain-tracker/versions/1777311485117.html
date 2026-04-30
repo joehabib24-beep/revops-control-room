@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Second Brain Tracker",
+  "schemaVersion": 1,
+  "description": "Full second-brain system with three tabs: Tracker (items + capacity bar + likely-complete detection), Projects (priority project definitions with item mapping), and Done Log (receipt trail of completed work). Pushback generator on every request drafts a load-aware response. Live sweep wiring ready for Microsoft 365.",
+  "mcpTools": [
+    "mcp__Microsoft_365__outlook_email_search",
+    "mcp__Microsoft_365__chat_message_search"
+  ],
+  "mcpServerNames": [
+    "Microsoft_365",
+    "Microsoft_365"
+  ]
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Second Brain</title>
+<style>
+:root{color-scheme:light;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;color:#1a1a18;font-size:14px;}
+.page{max-width:800px;margin:0 auto;padding:1.25rem 1.25rem 3rem;}
+.page-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1rem;}
+.page-title{font-size:20px;font-weight:500;}
+.page-date{font-size:12px;color:#888780;}
+
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:0.5px solid #e0dfd8;margin-bottom:1.25rem;}
+.tab{font-size:13px;padding:8px 16px;cursor:pointer;color:#888780;border-bottom:2px solid transparent;margin-bottom:-0.5px;background:none;border-top:none;border-left:none;border-right:none;transition:all 0.12s;}
+.tab:hover{color:#5f5e5a;}
+.tab.active{color:#1a1a18;border-bottom-color:#1a1a18;font-weight:500;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* Metrics */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem;}
+.metric{background:#fff;border-radius:10px;border:0.5px solid #e0dfd8;padding:.875rem 1rem;}
+.metric-label{font-size:11px;color:#888780;margin-bottom:4px;}
+.metric-value{font-size:22px;font-weight:500;}
+.metric-sub{font-size:11px;color:#b4b2a9;margin-top:2px;}
+
+/* Capacity bar */
+.capacity-wrap{background:#fff;border-radius:10px;border:0.5px solid #e0dfd8;padding:.875rem 1rem;margin-bottom:1.25rem;}
+.capacity-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+.capacity-title{font-size:12px;font-weight:500;color:#5f5e5a;}
+.capacity-legend{display:flex;gap:12px;flex-wrap:wrap;}
+.cap-legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#888780;}
+.cap-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.cap-bar{height:10px;border-radius:999px;overflow:hidden;display:flex;gap:2px;}
+.cap-segment{height:100%;border-radius:999px;transition:width 0.3s;min-width:3px;}
+
+/* Controls */
+.controls{background:#fff;border-radius:10px;border:0.5px solid #e0dfd8;padding:.75rem 1rem;margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+.group-label{font-size:11px;color:#b4b2a9;margin-right:2px;}
+.filter-btn{font-size:12px;padding:4px 12px;border-radius:999px;border:0.5px solid #d3d1c7;background:transparent;color:#888780;cursor:pointer;transition:all .12s;}
+.filter-btn:hover{border-color:#b4b2a9;color:#5f5e5a;}
+.filter-btn.active{background:#1a1a18;color:#fff;border-color:#1a1a18;}
+.ctrl-divider{width:.5px;height:20px;background:#e0dfd8;}
+.section-label{font-size:11px;font-weight:500;color:#b4b2a9;letter-spacing:.06em;text-transform:uppercase;margin:1rem 0 8px;}
+
+/* Item cards */
+.item-card{background:#fff;border:.5px solid #e0dfd8;border-radius:12px;padding:.875rem 1rem;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start;transition:opacity .2s;}
+.item-card.done{opacity:.4;}
+.item-card.deferred{opacity:.6;}
+.avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;}
+.item-body{flex:1;min-width:0;}
+.item-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;}
+.priority-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.item-text{font-size:14px;color:#1a1a18;line-height:1.45;flex:1;}
+.item-text.struck{text-decoration:line-through;color:#b4b2a9;}
+.item-meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
+.badge{font-size:11px;padding:2px 8px;border-radius:999px;}
+.badge-teams{background:#e6f1fb;color:#0c447c;}
+.badge-outlook{background:#eaf3de;color:#27500a;}
+.badge-call{background:#faeeda;color:#633806;}
+.badge-commitment{background:#eeedfe;color:#3c3489;}
+.badge-request{background:#faece7;color:#712b13;}
+.badge-overhead{background:#f1efe8;color:#5f5e5a;}
+.meta-dim{font-size:11px;color:#b4b2a9;}
+.meta-person{font-size:11px;color:#5f5e5a;font-weight:500;}
+.item-actions{display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;}
+.action-btn{font-size:11px;padding:3px 9px;border-radius:8px;border:.5px solid #d3d1c7;background:transparent;color:#b4b2a9;cursor:pointer;white-space:nowrap;transition:all .12s;}
+.action-btn:hover{border-color:#b4b2a9;color:#5f5e5a;}
+.done-btn:hover{background:#eaf3de;color:#27500a;border-color:#c0dd97;}
+.defer-btn:hover{background:#faeeda;color:#633806;border-color:#fac775;}
+.pushback-btn:hover{background:#eeedfe;color:#3c3489;border-color:#afa9ec;}
+.undo-btn:hover{background:#f1efe8;color:#5f5e5a;}
+
+/* Likely complete */
+.sweep-header{display:flex;align-items:center;justify-content:space-between;margin:1rem 0 8px;}
+.sweep-label{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#854f0b;display:flex;align-items:center;gap:6px;}
+.sweep-dot{width:7px;height:7px;border-radius:50%;background:#ef9f27;display:inline-block;}
+.likely-card{background:#fff;border:.5px solid #fac775;border-radius:12px;margin-bottom:10px;overflow:hidden;}
+.likely-item{padding:.875rem 1rem;display:flex;gap:12px;align-items:flex-start;}
+.likely-evidence{background:#faeeda;border-top:.5px solid #fac775;padding:.6rem 1rem;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.evidence-body{flex:1;min-width:0;}
+.evidence-label{font-size:10px;font-weight:500;color:#854f0b;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px;}
+.evidence-text{font-size:12px;color:#633806;line-height:1.4;}
+.evidence-link{font-size:12px;color:#854f0b;text-decoration:underline;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.evidence-actions{display:flex;gap:6px;flex-shrink:0;margin-top:4px;}
+.confirm-btn{font-size:11px;padding:3px 10px;border-radius:8px;border:.5px solid #c0dd97;background:#eaf3de;color:#27500a;cursor:pointer;transition:all .12s;}
+.confirm-btn:hover{background:#c0dd97;}
+.keepopen-btn{font-size:11px;padding:3px 10px;border-radius:8px;border:.5px solid #d3d1c7;background:transparent;color:#888780;cursor:pointer;transition:all .12s;}
+.keepopen-btn:hover{border-color:#b4b2a9;color:#5f5e5a;}
+
+/* Requester chart */
+.requester-section{background:#fff;border-radius:12px;border:.5px solid #e0dfd8;padding:1rem 1.25rem;margin-top:1.25rem;}
+.requester-title{font-size:11px;font-weight:500;color:#b4b2a9;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px;}
+.requester-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.req-avatar{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0;}
+.req-name{font-size:13px;color:#5f5e5a;width:105px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.req-bar-wrap{flex:1;height:5px;background:#f1efe8;border-radius:999px;overflow:hidden;}
+.req-bar{height:100%;border-radius:999px;background:#afa9ec;}
+.req-count{font-size:12px;color:#b4b2a9;width:16px;text-align:right;}
+
+/* Projects tab */
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:1.25rem;}
+.project-card{background:#fff;border:.5px solid #e0dfd8;border-radius:12px;padding:1rem;cursor:pointer;transition:border-color .12s;}
+.project-card:hover{border-color:#b4b2a9;}
+.project-card.selected{border-color:#1a1a18;}
+.project-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:8px;}
+.project-color-bar{width:4px;height:36px;border-radius:999px;flex-shrink:0;}
+.project-name{font-size:14px;font-weight:500;color:#1a1a18;line-height:1.3;flex:1;}
+.project-name-input{font-size:14px;font-weight:500;color:#1a1a18;line-height:1.3;border:none;outline:none;background:transparent;width:100%;font-family:inherit;}
+.project-stats{display:flex;gap:12px;}
+.proj-stat{text-align:center;}
+.proj-stat-val{font-size:18px;font-weight:500;color:#1a1a18;}
+.proj-stat-label{font-size:10px;color:#b4b2a9;}
+.overhead-card{background:#f5f4f0;border:.5px dashed #d3d1c7;}
+.add-project-btn{background:transparent;border:.5px dashed #d3d1c7;border-radius:12px;padding:1rem;cursor:pointer;color:#b4b2a9;font-size:13px;width:100%;text-align:center;transition:all .12s;}
+.add-project-btn:hover{border-color:#b4b2a9;color:#5f5e5a;}
+.project-items-section{background:#fff;border:.5px solid #e0dfd8;border-radius:12px;padding:1rem 1.25rem;}
+.proj-item-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:.5px solid #f1efe8;}
+.proj-item-row:last-child{border-bottom:none;}
+.proj-item-text{font-size:13px;color:#1a1a18;flex:1;line-height:1.4;}
+.proj-item-person{font-size:11px;color:#888780;}
+.sweep-banner{background:#eeedfe;border-radius:8px;padding:10px 14px;font-size:12px;color:#3c3489;margin-top:1.25rem;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.sweep-btn{font-size:12px;padding:4px 12px;border-radius:999px;border:.5px solid #afa9ec;background:#fff;color:#3c3489;cursor:pointer;white-space:nowrap;}
+
+/* Done log */
+.done-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem;}
+.done-week-label{font-size:12px;font-weight:500;color:#5f5e5a;margin:1rem 0 6px;display:flex;align-items:center;gap:8px;}
+.done-week-line{flex:1;height:.5px;background:#e0dfd8;}
+.done-item-row{background:#fff;border:.5px solid #e0dfd8;border-radius:10px;padding:.75rem 1rem;margin-bottom:6px;display:flex;gap:10px;align-items:flex-start;}
+.done-item-body{flex:1;min-width:0;}
+.done-item-text{font-size:13px;color:#1a1a18;line-height:1.4;margin-bottom:4px;}
+.done-item-meta{display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+.done-time{font-size:11px;color:#b4b2a9;}
+.empty{text-align:center;padding:2.5rem;color:#b4b2a9;font-size:13px;}
+.sample-banner{background:#faeeda;border-radius:8px;padding:8px 14px;font-size:12px;color:#633806;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.sample-banner a{color:#854f0b;font-weight:500;text-decoration:none;cursor:pointer;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.pulse{animation:pulse 1.4s infinite;}
+.loading-bar{background:#f1efe8;border-radius:8px;padding:10px 14px;font-size:12px;color:#888780;margin-bottom:1rem;display:flex;align-items:center;gap:8px;}
+@media(max-width:500px){.metrics{grid-template-columns:repeat(2,1fr)}.projects-grid{grid-template-columns:1fr}.done-summary{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="page-header">
+  <span class="page-title">Second brain</span>
+  <span class="page-date" id="page-date"></span>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('tracker',this)">Tracker</button>
+  <button class="tab" onclick="switchTab('projects',this)">Projects</button>
+  <button class="tab" onclick="switchTab('donelog',this)">Done log</button>
+</div>
+
+<!-- ── TAB: TRACKER ── -->
+<div class="tab-panel active" id="tab-tracker">
+  <div id="t-banner"></div>
+  <div id="t-sweep-status"></div>
+  <div class="metrics" id="t-metrics"></div>
+  <div class="capacity-wrap" id="t-capacity"></div>
+  <div class="controls">
+    <span class="group-label">Show</span>
+    <div style="display:flex;gap:6px;" id="type-filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="commitment">Commitments</button>
+      <button class="filter-btn" data-filter="request">Requests</button>
+    </div>
+    <div class="ctrl-divider"></div>
+    <span class="group-label">Source</span>
+    <div style="display:flex;gap:6px;" id="source-filters">
+      <button class="filter-btn active" data-source="all">All</button>
+      <button class="filter-btn" data-source="teams">Teams</button>
+      <button class="filter-btn" data-source="outlook">Outlook</button>
+      <button class="filter-btn" data-source="call">Calls</button>
+    </div>
+  </div>
+  <div id="t-items"></div>
+  <div class="requester-section">
+    <div class="requester-title">Who's asking the most</div>
+    <div id="t-requesters"></div>
+  </div>
+</div>
+
+<!-- ── TAB: PROJECTS ── -->
+<div class="tab-panel" id="tab-projects">
+  <div class="projects-grid" id="p-grid"></div>
+  <div id="p-detail"></div>
+  <div class="sweep-banner">
+    <span>Set up a scheduled Monday sweep to auto-populate this tracker from Teams, Outlook, and calls — no manual logging required.</span>
+    <button class="sweep-btn" onclick="sendPrompt('Set up a scheduled Monday morning sweep that scans my Teams messages, Outlook emails, and call transcripts from the past week and updates my second brain tracker with new commitments and requests.')">Set up sweep ↗</button>
+  </div>
+</div>
+
+<!-- ── TAB: DONE LOG ── -->
+<div class="tab-panel" id="tab-donelog">
+  <div class="done-summary" id="dl-summary"></div>
+  <div id="dl-log"></div>
+</div>
+</div>
+
+<script>
+const ACOLS=[
+  {bg:'#eeedfe',fg:'#3c3489'},{bg:'#e6f1fb',fg:'#0c447c'},
+  {bg:'#e1f5ee',fg:'#085041'},{bg:'#faeeda',fg:'#633806'},
+  {bg:'#faece7',fg:'#712b13'},{bg:'#fbeaf0',fg:'#72243e'},
+];
+function ac(name){let h=0;for(let c of name)h=(h*31+c.charCodeAt(0))%ACOLS.length;return ACOLS[h];}
+function ini(name){return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();}
+function pcol(p){return p==='high'?'#e24b4a':p==='medium'?'#ef9f27':'#d3d1c7';}
+
+document.getElementById('page-date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+
+let projects=[
+  {id:'p1',name:'Product Roadmap Q2',    color:'#7f77dd',bg:'#eeedfe',fg:'#3c3489'},
+  {id:'p2',name:'Team Onboarding Program',color:'#1d9e75',bg:'#e1f5ee',fg:'#085041'},
+  {id:'p3',name:'Vendor Evaluation',      color:'#378add',bg:'#e6f1fb',fg:'#0c447c'},
+  {id:'p4',name:'Data Infrastructure',    color:'#ef9f27',bg:'#faeeda',fg:'#633806'},
+];
+
+let items=[
+  {id:1, type:'commitment',person:'Sarah Chen',  text:"Send over the Q2 roadmap slides before Thursday's all-hands",   source:'call',   date:'Apr 22',priority:'high',  status:'active',  context:'Quarterly planning sync',   projectId:'p1'},
+  {id:2, type:'request',   person:'Marcus Webb', text:"Can you just take a quick look at the onboarding doc and give feedback?", source:'teams',  date:'Apr 24',priority:'medium',status:'active',  context:'#onboarding channel',       projectId:'p2'},
+  {id:3, type:'commitment',person:'Priya Nair',  text:"Loop her in on the vendor shortlist once it's finalized",        source:'outlook',date:'Apr 21',priority:'medium',status:'active',  context:'Re: Vendor review process', projectId:'p3'},
+  {id:4, type:'request',   person:'Tom Okafor',  text:"Would love your thoughts on the new hiring rubric — shouldn't take long", source:'outlook',date:'Apr 23',priority:'low',   status:'active',  context:'Re: Hiring process update', projectId:null},
+  {id:5, type:'request',   person:'Marcus Webb', text:"Can you add me to the distribution list for the weekly report?", source:'teams',  date:'Apr 18',priority:'low',   status:'done',    context:'Direct message',            projectId:null, doneAt:'Apr 18'},
+  {id:6, type:'commitment',person:'Dana Flores', text:"Share the customer churn analysis by end of sprint",             source:'call',   date:'Apr 20',priority:'high',  status:'active',  context:'Weekly standup',            projectId:'p1'},
+  {id:7, type:'request',   person:'Sarah Chen',  text:"One quick thing — can you pull the YoY numbers for the deck?",  source:'teams',  date:'Apr 25',priority:'high',  status:'active',  context:'#exec-prep channel',        projectId:'p1'},
+  {id:8, type:'request',   person:'Jake Lin',    text:"Mind reviewing this SQL query before I push it?",                source:'teams',  date:'Apr 24',priority:'medium',status:'deferred', context:'#data-eng channel',         projectId:'p4'},
+  {id:9, type:'commitment',person:'Priya Nair',  text:"Set up a 1:1 series with the new PM before May 1",              source:'outlook',date:'Apr 19',priority:'high',  status:'done',    context:'Re: Team intros',           projectId:'p2', doneAt:'Apr 22'},
+  {id:10,type:'request',   person:'Tom Okafor',  text:"Could you cover the Monday sync?",                               source:'outlook',date:'Apr 25',priority:'medium',status:'active',  context:'Re: Coverage request',      projectId:null},
+  {id:11,type:'commitment',person:'Dana Flores', text:"Write up the decision doc on the build vs. buy question",        source:'call',   date:'Apr 23',priority:'high',  status:'active',  context:'Strategy offsite',          projectId:'p4'},
+  {id:12,type:'request',   person:'Marcus Webb', text:"Could you sanity check the budget numbers before I send them up?",source:'outlook',date:'Apr 26',priority:'high',  status:'active',  context:'Re: Budget submission',     projectId:null},
+];
+
+const EVIDENCE={
+  1:{summary:"You emailed Sarah Chen on Apr 26 with attachment 'Q2_Roadmap_Final.pptx'",linkLabel:'View email',url:'#'},
+  6:{summary:"You shared 'Churn_Analysis_Q2.xlsx' in a Teams message to Dana Flores on Apr 25",linkLabel:'View message',url:'#'},
+  7:{summary:"You replied in #exec-prep on Apr 25: 'Here are the YoY numbers' (spreadsheet attached)",linkLabel:'View thread',url:'#'},
+};
+
+let likelyComplete=new Set([1,6,7]);
+let dismissed=new Set();
+let filterType='all', filterSource='all';
+let selectedProject=null;
+
+function switchTab(name,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===el));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+name));
+  if(name==='tracker') renderTracker();
+  if(name==='projects') renderProjects();
+  if(name==='donelog') renderDoneLog();
+}
+
+/* ── TRACKER ── */
+function mark(id,status){
+  const it=items.find(i=>i.id===id);
+  if(it){
+    it.status=it.status===status?'active':status;
+    if(status==='done'&&it.status==='done') it.doneAt=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  }
+  likelyComplete.delete(id); dismissed.add(id);
+  renderTracker();
+}
+function keepOpen(id){likelyComplete.delete(id);dismissed.add(id);renderTracker();}
+function openLink(url){window.open(url,'_blank');}
+
+function pushback(id){
+  const it=items.find(i=>i.id===id); if(!it) return;
+  const proj=projects.find(p=>p.id===it.projectId);
+  const open=items.filter(i=>i.status==='active');
+  const high=open.filter(i=>i.priority==='high').length;
+  const projNames=projects.map(p=>p.name).join(', ');
+  const projNote=proj?`This request is tied to my "${proj.name}" project.`:`This request is not tied to any of my priority projects — it's pure overhead.`;
+  sendPrompt(`Draft 3 short, professional responses I can send to push back on or negotiate this request:\n\nRequest: "${it.text}" from ${it.person} (via ${it.source}, ${it.date})\n\n${projNote}\n\nMy current situation: ${open.length} open items, ${high} high priority. My priority projects are: ${projNames}.\n\nDraft: (1) a direct ask to reprioritize against existing work, (2) a scope-reduced version I could do faster, (3) a redirect or later date. Keep each response to 2-3 sentences.`);
+}
+
+function renderCapacity(){
+  const active=items.filter(i=>i.status==='active');
+  if(!active.length){document.getElementById('t-capacity').innerHTML='';return;}
+  const counts={};
+  active.forEach(i=>{const k=i.projectId||'overhead';counts[k]=(counts[k]||0)+1;});
+  const total=active.length;
+  const segments=[...projects.map(p=>({id:p.id,name:p.name,color:p.color,count:counts[p.id]||0})),
+    {id:'overhead',name:'Overhead (no project)',color:'#b4b2a9',count:counts['overhead']||0}
+  ].filter(s=>s.count>0);
+  const bars=segments.map(s=>`<div class="cap-segment" style="width:${Math.round(s.count/total*100)}%;background:${s.color}"></div>`).join('');
+  const legend=segments.map(s=>`<span class="cap-legend-item"><span class="cap-dot" style="background:${s.color}"></span>${s.name} (${Math.round(s.count/total*100)}%)</span>`).join('');
+  document.getElementById('t-capacity').innerHTML=`
+    <div class="capacity-header"><span class="capacity-title">Capacity split — open items</span></div>
+    <div class="cap-bar" style="margin-bottom:10px">${bars}</div>
+    <div class="capacity-legend">${legend}</div>`;
+}
+
+function renderTracker(){
+  const active=items.filter(i=>i.status==='active');
+  const high=active.filter(i=>i.priority==='high').length;
+  const req=active.filter(i=>i.type==='request').length;
+  const done=items.filter(i=>i.status==='done').length;
+  const overhead=active.filter(i=>!i.projectId).length;
+  document.getElementById('t-metrics').innerHTML=`
+    <div class="metric"><div class="metric-label">Open items</div><div class="metric-value">${active.length}</div><div class="metric-sub">commitments + requests</div></div>
+    <div class="metric"><div class="metric-label">High priority</div><div class="metric-value" style="color:#e24b4a">${high}</div><div class="metric-sub">need attention soon</div></div>
+    <div class="metric"><div class="metric-label">Ad-hoc overhead</div><div class="metric-value" style="color:#d85a30">${overhead}</div><div class="metric-sub">not tied to projects</div></div>
+    <div class="metric"><div class="metric-label">Completed</div><div class="metric-value" style="color:#1d9e75">${done}</div><div class="metric-sub">this period</div></div>`;
+  renderCapacity();
+
+  let filtered=items;
+  if(filterType!=='all') filtered=filtered.filter(i=>i.type===filterType);
+  if(filterSource!=='all') filtered=filtered.filter(i=>i.source===filterSource);
+  const flagged=filtered.filter(i=>likelyComplete.has(i.id)&&i.status==='active');
+  const activeF=filtered.filter(i=>i.status==='active'&&!likelyComplete.has(i.id));
+  const deferredF=filtered.filter(i=>i.status==='deferred');
+  const doneF=filtered.filter(i=>i.status==='done');
+
+  let html='';
+  if(flagged.length){
+    html+=`<div class="sweep-header"><span class="sweep-label"><span class="sweep-dot"></span>Likely completed — review needed</span><span style="font-size:11px;color:#b4b2a9">${flagged.length} suggestion${flagged.length>1?'s':''}</span></div>`;
+    html+=flagged.map(renderLikely).join('');
+  }
+  if(activeF.length){html+=`<div class="section-label"${flagged.length?' style="margin-top:1.25rem"':''}>Active</div>`+activeF.map(renderItem).join('');}
+  if(deferredF.length){html+=`<div class="section-label" style="margin-top:1.25rem">Deferred</div>`+deferredF.map(renderItem).join('');}
+  if(doneF.length){html+=`<div class="section-label" style="margin-top:1.25rem">Done</div>`+doneF.map(renderItem).join('');}
+  if(!html) html='<div class="empty">No items match this filter</div>';
+  document.getElementById('t-items').innerHTML=html;
+
+  const counts={};
+  items.filter(i=>i.type==='request'&&i.status!=='done').forEach(i=>{counts[i.person]=(counts[i.person]||0)+1;});
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const max=sorted[0]?.[1]||1;
+  document.getElementById('t-requesters').innerHTML=sorted.map(([name,cnt])=>{
+    const c=ac(name);
+    return `<div class="requester-row"><div class="req-avatar" style="background:${c.bg};color:${c.fg}">${ini(name)}</div><span class="req-name">${name}</span><div class="req-bar-wrap"><div class="req-bar" style="width:${Math.round(cnt/max*100)}%"></div></div><span class="req-count">${cnt}</span></div>`;
+  }).join('');
+}
+
+function renderLikely(item){
+  const c=ac(item.person);
+  const ev=EVIDENCE[item.id]||{};
+  const proj=projects.find(p=>p.id===item.projectId);
+  const srcLabel={teams:'Teams',outlook:'Outlook',call:'Call'}[item.source];
+  const typeLabel=item.type==='commitment'?'I committed':'Request';
+  const typeBadge=item.type==='commitment'?'badge-commitment':'badge-request';
+  return `<div class="likely-card">
+    <div class="likely-item">
+      <div class="avatar" style="background:${c.bg};color:${c.fg}">${ini(item.person)}</div>
+      <div class="item-body">
+        <div class="item-top"><div class="priority-dot" style="background:${pcol(item.priority)}"></div><span class="item-text">${item.text}</span></div>
+        <div class="item-meta">
+          <span class="badge ${typeBadge}">${typeLabel}</span>
+          <span class="badge badge-${item.source}">${srcLabel}</span>
+          ${proj?`<span class="badge" style="background:${proj.bg};color:${proj.fg}">${proj.name}</span>`:'<span class="badge badge-overhead">Overhead</span>'}
+          <span class="meta-person">${item.person}</span><span class="meta-dim">${item.date}</span>
+        </div>
+      </div>
+    </div>
+    <div class="likely-evidence">
+      <div class="evidence-body"><div class="evidence-label">Likely completed</div><div class="evidence-text">${ev.summary||'Recent activity suggests this may be done.'}</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
+        <span class="evidence-link" onclick="openLink('${ev.url||'#'}')">${ev.linkLabel||'View source'} ↗</span>
+        <div class="evidence-actions"><button class="confirm-btn" onclick="mark(${item.id},'done')">Confirm done</button><button class="keepopen-btn" onclick="keepOpen(${item.id})">Keep open</button></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderItem(item){
+  const c=ac(item.person);
+  const isDone=item.status==='done', isDef=item.status==='deferred';
+  const proj=projects.find(p=>p.id===item.projectId);
+  const srcLabel={teams:'Teams',outlook:'Outlook',call:'Call'}[item.source];
+  const typeLabel=item.type==='commitment'?'I committed':'Request';
+  const typeBadge=item.type==='commitment'?'badge-commitment':'badge-request';
+  let actions='';
+  if(isDone){
+    actions=`<button class="action-btn undo-btn" onclick="mark(${item.id},'active')">Undo</button>`;
+  } else if(isDef){
+    actions=`<button class="action-btn undo-btn" onclick="mark(${item.id},'active')">Restore</button>`;
+  } else {
+    actions=`<button class="action-btn done-btn" onclick="mark(${item.id},'done')">Done</button>
+             <button class="action-btn defer-btn" onclick="mark(${item.id},'deferred')">Defer</button>
+             ${item.type==='request'?`<button class="action-btn pushback-btn" onclick="pushback(${item.id})">Pushback ↗</button>`:''}`;
+  }
+  return `<div class="item-card ${isDone?'done':''} ${isDef?'deferred':''}">
+    <div class="avatar" style="background:${c.bg};color:${c.fg}">${ini(item.person)}</div>
+    <div class="item-body">
+      <div class="item-top"><div class="priority-dot" style="background:${pcol(item.priority)}"></div><span class="item-text ${isDone?'struck':''}">${item.text}</span></div>
+      <div class="item-meta">
+        <span class="badge ${typeBadge}">${typeLabel}</span>
+        <span class="badge badge-${item.source}">${srcLabel}</span>
+        ${proj?`<span class="badge" style="background:${proj.bg};color:${proj.fg}">${proj.name}</span>`:'<span class="badge badge-overhead">Overhead</span>'}
+        <span class="meta-person">${item.person}</span>
+        <span class="meta-dim">${item.date} · ${item.context}</span>
+      </div>
+    </div>
+    <div class="item-actions">${actions}</div>
+  </div>`;
+}
+
+document.getElementById('type-filters').addEventListener('click',e=>{
+  const b=e.target.closest('[data-filter]');if(!b)return;
+  filterType=b.dataset.filter;
+  document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));
+  renderTracker();
+});
+document.getElementById('source-filters').addEventListener('click',e=>{
+  const b=e.target.closest('[data-source]');if(!b)return;
+  filterSource=b.dataset.source;
+  document.querySelectorAll('[data-source]').forEach(x=>x.classList.toggle('active',x===b));
+  renderTracker();
+});
+
+/* ── PROJECTS ── */
+function renderProjects(){
+  const active=items.filter(i=>i.status==='active');
+  const overhead=active.filter(i=>!i.projectId);
+
+  let grid=projects.map(p=>{
+    const pItems=active.filter(i=>i.projectId===p.id);
+    const hi=pItems.filter(i=>i.priority==='high').length;
+    const sel=selectedProject===p.id;
+    return `<div class="project-card ${sel?'selected':''}" onclick="selectProject('${p.id}')">
+      <div class="project-header">
+        <div class="project-color-bar" style="background:${p.color}"></div>
+        <span class="project-name">${p.name}</span>
+      </div>
+      <div class="project-stats">
+        <div class="proj-stat"><div class="proj-stat-val">${pItems.length}</div><div class="proj-stat-label">open</div></div>
+        <div class="proj-stat"><div class="proj-stat-val" style="color:#e24b4a">${hi}</div><div class="proj-stat-label">high pri</div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  grid+=`<div class="project-card overhead-card ${selectedProject==='overhead'?'selected':''}" onclick="selectProject('overhead')">
+    <div class="project-header">
+      <div class="project-color-bar" style="background:#b4b2a9"></div>
+      <span class="project-name" style="color:#5f5e5a">Overhead / unassigned</span>
+    </div>
+    <div class="project-stats">
+      <div class="proj-stat"><div class="proj-stat-val">${overhead.length}</div><div class="proj-stat-label">open</div></div>
+      <div class="proj-stat"><div class="proj-stat-val" style="color:#e24b4a">${overhead.filter(i=>i.priority==='high').length}</div><div class="proj-stat-label">high pri</div></div>
+    </div>
+  </div>`;
+
+  document.getElementById('p-grid').innerHTML=grid;
+
+  if(selectedProject){
+    const proj=projects.find(p=>p.id===selectedProject);
+    const projItems=selectedProject==='overhead'
+      ? active.filter(i=>!i.projectId)
+      : active.filter(i=>i.projectId===selectedProject);
+    const title=proj?proj.name:'Overhead / unassigned';
+    const color=proj?proj.color:'#b4b2a9';
+    let rows=projItems.length
+      ? projItems.map(i=>{
+          const c=ac(i.person);
+          return `<div class="proj-item-row">
+            <div class="avatar" style="background:${c.bg};color:${c.fg};width:28px;height:28px;font-size:10px;flex-shrink:0">${ini(i.person)}</div>
+            <div style="flex:1;min-width:0">
+              <div class="proj-item-text">${i.text}</div>
+              <div class="proj-item-person">${i.person} · ${i.date} · <span style="color:${pcol(i.priority)}">${i.priority}</span></div>
+            </div>
+            ${i.type==='request'?`<button class="action-btn pushback-btn" style="flex-shrink:0" onclick="pushback(${i.id})">Pushback ↗</button>`:''}
+          </div>`;
+        }).join('')
+      : '<div style="padding:1rem;color:#b4b2a9;font-size:13px">No active items</div>';
+    document.getElementById('p-detail').innerHTML=`
+      <div class="project-items-section">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <div style="width:4px;height:20px;border-radius:999px;background:${color}"></div>
+          <span style="font-size:14px;font-weight:500;color:#1a1a18">${title}</span>
+          <span style="font-size:12px;color:#b4b2a9">${projItems.length} open item${projItems.length!==1?'s':''}</span>
+        </div>
+        ${rows}
+      </div>`;
+  } else {
+    document.getElementById('p-detail').innerHTML='<div style="text-align:center;padding:1.5rem;color:#b4b2a9;font-size:13px">Click a project to see its items</div>';
+  }
+}
+
+function selectProject(id){
+  selectedProject=selectedProject===id?null:id;
+  renderProjects();
+}
+
+/* ── DONE LOG ── */
+function renderDoneLog(){
+  const done=items.filter(i=>i.status==='done');
+  const commitments=done.filter(i=>i.type==='commitment').length;
+  const requests=done.filter(i=>i.type==='request').length;
+  const projCovered=new Set(done.map(i=>i.projectId).filter(Boolean)).size;
+
+  document.getElementById('dl-summary').innerHTML=`
+    <div class="metric"><div class="metric-label">Total completed</div><div class="metric-value" style="color:#1d9e75">${done.length}</div><div class="metric-sub">this period</div></div>
+    <div class="metric"><div class="metric-label">Commitments kept</div><div class="metric-value">${commitments}</div><div class="metric-sub">things you said you'd do</div></div>
+    <div class="metric"><div class="metric-label">Requests handled</div><div class="metric-value">${requests}</div><div class="metric-sub">ad-hoc asks resolved</div></div>`;
+
+  if(!done.length){
+    document.getElementById('dl-log').innerHTML='<div class="empty">Nothing marked done yet — completed items will appear here as your receipt trail.</div>';
+    return;
+  }
+
+  const byWeek={};
+  done.forEach(i=>{
+    const w=i.doneAt||i.date||'This week';
+    if(!byWeek[w]) byWeek[w]=[];
+    byWeek[w].push(i);
+  });
+
+  let html='';
+  for(const [week,wItems] of Object.entries(byWeek)){
+    html+=`<div class="done-week-label">${week}<span class="done-week-line"></span></div>`;
+    html+=wItems.map(i=>{
+      const c=ac(i.person);
+      const proj=projects.find(p=>p.id===i.projectId);
+      return `<div class="done-item-row">
+        <div class="avatar" style="background:${c.bg};color:${c.fg};width:30px;height:30px;font-size:10px;flex-shrink:0">${ini(i.person)}</div>
+        <div class="done-item-body">
+          <div class="done-item-text">${i.text}</div>
+          <div class="done-item-meta">
+            <span class="badge ${i.type==='commitment'?'badge-commitment':'badge-request'}">${i.type==='commitment'?'I committed':'Request'}</span>
+            ${proj?`<span class="badge" style="background:${proj.bg};color:${proj.fg}">${proj.name}</span>`:'<span class="badge badge-overhead">Overhead</span>'}
+            <span class="meta-person">${i.person}</span>
+            <span class="meta-dim">${i.date}</span>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('dl-log').innerHTML=html;
+}
+
+document.getElementById('t-banner').innerHTML=`<div class="sample-banner">Sample data — connect Microsoft 365 + a call recorder to enable live sweeps. <a onclick="window.open('https://claude.ai','_blank')">Connect tools ↗</a></div>`;
+
+renderTracker();
+</script>
+</body>
+</html>

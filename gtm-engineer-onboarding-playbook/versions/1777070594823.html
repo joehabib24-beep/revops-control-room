@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Gtm Engineer Onboarding Playbook",
+  "schemaVersion": 1,
+  "description": "A re-openable onboarding playbook for a GTM Engineer's first 90 days, synthesized from ~72 RevOps dashboards, Salesforce flows, validation rules, and end-to-end process diagrams in the Charts folder. Covers 15 pain-point templates with detection queries and fix templates, a lifecycle map, tech stack reference, and a 30/60/90 plan."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Lytx GTM Engineer Onboarding Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --navy:      #0D1B3E;
+  --navy-mid:  #1E3063;
+  --navy-lt:   #2B4A8A;
+  --blue:      #29ABE2;
+  --blue-dk:   #1B75BC;
+  --blue-lt:   #7DD4F0;
+  --blue-xlt:  #D6EEF8;
+  --blue-bg:   #EBF3F9;
+  --bg:        #F4F7FB;
+  --card:      #FFFFFF;
+  --alt:       #EBF3F9;
+  --text:      #0D1B3E;
+  --text-2:    #3D5A7A;
+  --text-3:    #7A96B0;
+  --border:    #C8DCE9;
+  --border-s:  #A8C4D8;
+  --amber:     #F7941D;
+  --amber-bg:  #FEF3E2;
+  --amber-bd:  #FDD18A;
+  --green:     #34A853;
+  --green-bg:  #E6F4EA;
+  --red:       #D42B2B;
+  --red-bg:    #FDEAEA;
+  --red-bd:    #FFCDD2;
+  --r:    3px;
+  --r-sm: 2px;
+  --shadow:    0 1px 4px rgba(13,27,62,.09), 0 0 0 1px rgba(13,27,62,.05);
+  --shadow-md: 0 4px 16px rgba(13,27,62,.12);
+  --shadow-lg: 0 8px 32px rgba(13,27,62,.18);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;}
+
+/* ── Shell ────────────────────────────── */
+#deck{width:100vw;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── Chrome ─── Lytx header bar ──────── */
+#chrome{
+  height:54px;flex-shrink:0;
+  background:var(--navy);
+  display:flex;align-items:center;
+  padding:0 24px;gap:16px;
+  border-bottom:3px solid var(--blue);
+}
+.lytx-logo{
+  display:flex;align-items:center;gap:8px;flex-shrink:0;
+}
+.lytx-mark{
+  width:22px;height:28px;
+  background:var(--blue);
+  clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);
+  flex-shrink:0;
+}
+.lytx-wordmark{
+  font-family:'Space Grotesk',system-ui;
+  font-size:18px;font-weight:700;
+  color:#fff;letter-spacing:-.01em;
+}
+.lytx-tagline{
+  font-size:9px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:rgba(255,255,255,.4);
+  border-left:1px solid rgba(255,255,255,.2);
+  padding-left:10px;white-space:nowrap;
+}
+.chrome-title{
+  font-size:11px;color:rgba(255,255,255,.4);
+  flex:1;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.chrome-nav{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.nav-btn{
+  width:30px;height:30px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:var(--r-sm);color:rgba(255,255,255,.7);
+  font-size:15px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .12s;
+}
+.nav-btn:hover{background:rgba(41,171,226,.25);color:#fff;border-color:var(--blue);}
+.nav-btn:disabled{opacity:.25;cursor:default;}
+.slide-ctr{font-size:11px;color:rgba(255,255,255,.4);font-variant-numeric:tabular-nums;min-width:48px;text-align:center;}
+
+/* ── Dot nav ─────────────────────────── */
+#dots{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:20;}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(13,27,62,.2);cursor:pointer;transition:all .15s;}
+.dot.on{background:var(--blue);width:20px;border-radius:2px;}
+
+/* ── Viewport ────────────────────────── */
+#viewport{flex:1;overflow:hidden;position:relative;}
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .25s;overflow:hidden;display:flex;flex-direction:column;}
+.slide.on{opacity:1;pointer-events:auto;}
+.si{flex:1;overflow-y:auto;padding:26px 44px 68px;}
+.si::-webkit-scrollbar{width:4px;}
+.si::-webkit-scrollbar-thumb{background:var(--border-s);border-radius:1px;}
+
+/* ── Slide section header bar ─────────── */
+.slide-bar{
+  background:var(--navy);
+  padding:12px 44px;
+  display:flex;align-items:center;
+  gap:14px;flex-shrink:0;
+  position:relative;overflow:hidden;
+}
+.slide-bar::after{
+  content:'';
+  position:absolute;right:-20px;top:-40px;
+  width:90px;height:110px;
+  background:var(--blue);
+  clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);
+  opacity:.35;
+}
+.slide-bar::before{
+  content:'';
+  position:absolute;right:40px;top:-20px;
+  width:50px;height:70px;
+  background:var(--blue-lt);
+  clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);
+  opacity:.2;
+}
+.bar-section{
+  font-size:9px;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--blue);
+  position:relative;z-index:1;
+}
+.bar-title{
+  font-family:'Space Grotesk',system-ui;
+  font-size:17px;font-weight:700;
+  color:#fff;letter-spacing:-.01em;
+  position:relative;z-index:1;
+}
+.bar-sep{color:rgba(255,255,255,.2);position:relative;z-index:1;}
+.bar-sub{font-size:12px;color:rgba(255,255,255,.5);position:relative;z-index:1;}
+
+/* ── Cover slide ──────────────────────── */
+#slide-0{background:var(--navy);}
+.cov{
+  flex:1;display:flex;flex-direction:column;
+  padding:52px 60px;
+  position:relative;overflow:hidden;
+}
+/* Large parallelogram shapes — Lytx cover motif */
+.para1{position:absolute;top:-40px;right:60px;width:220px;height:280px;background:var(--blue);clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);opacity:.3;}
+.para2{position:absolute;top:0;right:220px;width:120px;height:180px;background:var(--blue-lt);clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);opacity:.15;}
+.para3{position:absolute;bottom:-30px;right:0;width:300px;height:200px;background:var(--blue);clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);opacity:.5;}
+.para4{position:absolute;top:60px;right:300px;width:70px;height:100px;background:var(--blue-lt);clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);opacity:.1;}
+.cov-lytx{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:48px;
+  position:relative;z-index:1;
+}
+.cov-mark{
+  width:28px;height:36px;
+  background:var(--blue);
+  clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);
+}
+.cov-brand{
+  display:flex;flex-direction:column;gap:1px;
+}
+.cov-lytxname{
+  font-family:'Space Grotesk',system-ui;
+  font-size:22px;font-weight:700;color:#fff;letter-spacing:-.01em;
+}
+.cov-tagline-brand{
+  font-size:9px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--blue);
+}
+.cov-body{
+  flex:1;display:flex;flex-direction:column;
+  justify-content:center;position:relative;z-index:1;
+  max-width:640px;
+}
+.cov-eyebrow{
+  font-size:10px;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--blue);
+  margin-bottom:14px;
+}
+.cov-h1{
+  font-family:'Space Grotesk',system-ui;
+  font-size:46px;font-weight:700;color:#fff;
+  letter-spacing:-.02em;line-height:1.08;
+  margin-bottom:14px;
+}
+.cov-sub{
+  font-size:16px;color:rgba(255,255,255,.6);
+  line-height:1.7;max-width:480px;margin-bottom:36px;
+}
+.cov-stats{
+  display:flex;gap:2px;
+  border-radius:var(--r);overflow:hidden;
+  border:1px solid rgba(41,171,226,.25);
+  max-width:520px;
+}
+.cs{
+  background:rgba(255,255,255,.06);
+  border-right:1px solid rgba(41,171,226,.15);
+  padding:14px 24px;text-align:center;flex:1;
+  transition:background .15s;cursor:default;
+}
+.cs:last-child{border-right:none;}
+.cs:hover{background:rgba(41,171,226,.12);}
+.cs .n{
+  font-family:'Space Grotesk',system-ui;
+  font-size:28px;font-weight:700;color:var(--blue);
+  letter-spacing:-.02em;line-height:1;margin-bottom:4px;
+}
+.cs .l{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.45);}
+.cov-hint{
+  margin-top:24px;font-size:11px;color:rgba(255,255,255,.3);
+  position:relative;z-index:1;
+}
+
+/* ── Priority matrix (Lytx table style) ── */
+.lytx-matrix{width:100%;border-collapse:collapse;box-shadow:var(--shadow);}
+.lytx-matrix thead th{
+  background:var(--navy);color:#fff;
+  padding:11px 14px;text-align:center;
+  font-size:11px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.lytx-matrix thead th:first-child{text-align:left;}
+.lytx-matrix .pri-row{background:var(--card);}
+.lytx-matrix .pri-row:nth-child(even) .mat-cell{background:var(--alt);}
+.mat-pri-cell{
+  padding:10px 12px;border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  width:80px;text-align:center;
+  background:var(--navy)!important;
+}
+.mat-cell{
+  padding:8px 10px;border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  vertical-align:top;
+}
+.mat-cell:last-child{border-right:none;}
+.mat-chip{
+  display:block;padding:5px 9px;margin-bottom:4px;
+  background:var(--navy);color:#fff;
+  border-radius:var(--r-sm);font-size:11px;font-weight:500;
+  cursor:pointer;transition:all .12s;line-height:1.35;
+  border:1px solid transparent;
+}
+.mat-chip:last-child{margin-bottom:0;}
+.mat-chip:hover{background:var(--blue);border-color:var(--blue-dk);transform:translateX(2px);}
+.mat-chip span{font-size:9px;font-weight:700;opacity:.6;display:block;margin-bottom:1px;}
+.mat-wrap{border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
+
+/* Pri badges for matrix header */
+.pri-nav{background:var(--navy)!important;}
+.badge-p0{display:inline-flex;align-items:center;padding:4px 10px;border-radius:var(--r-sm);font-size:11px;font-weight:700;background:#fff;color:var(--red);}
+.badge-p1{display:inline-flex;align-items:center;padding:4px 10px;border-radius:var(--r-sm);font-size:11px;font-weight:700;background:rgba(255,255,255,.15);color:#fff;}
+.badge-p2{display:inline-flex;align-items:center;padding:4px 10px;border-radius:var(--r-sm);font-size:11px;font-weight:700;background:rgba(41,171,226,.2);color:var(--blue-lt);}
+
+/* ── Problem cards ────────────────────── */
+.prob-grid{display:grid;gap:10px;}
+.sg-2{grid-template-columns:1fr 1fr;}
+.sg-3{grid-template-columns:1fr 1fr 1fr;}
+.pc{
+  background:var(--card);border:1px solid var(--border);
+  border-top:3px solid var(--navy);
+  border-radius:var(--r);box-shadow:var(--shadow);
+  cursor:pointer;overflow:hidden;transition:all .15s;
+}
+.pc:hover{border-top-color:var(--blue);box-shadow:var(--shadow-md);transform:translateY(-1px);}
+.pc-head{padding:13px 15px 11px;border-bottom:1px solid var(--border);}
+.pc-num{
+  float:right;margin-left:8px;
+  font-family:'Space Grotesk',system-ui;
+  font-size:22px;font-weight:700;color:var(--blue-xlt);
+  line-height:1;
+}
+.pc-name{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:2px;line-height:1.3;}
+.pc-sub{font-size:11.5px;color:var(--text-2);}
+.pc-meta{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap;}
+.pc-body{padding:11px 15px;}
+.pc-lbl{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:3px;}
+.pc-val{font-size:12px;color:var(--text-2);line-height:1.6;}
+/* Detection bar */
+.det{margin-top:9px;}
+.det-row{display:flex;justify-content:space-between;font-size:9px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--text-3);margin-bottom:3px;}
+.det-track{height:4px;background:var(--alt);border-radius:1px;overflow:hidden;}
+.det-fill{height:100%;border-radius:1px;transition:width .3s;}
+/* Lytx priority badges */
+.pb{display:inline-flex;align-items:center;padding:2px 8px;border-radius:var(--r-sm);font-size:10px;font-weight:700;letter-spacing:.04em;}
+.pb-p0{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd);}
+.pb-p1{background:var(--navy);color:#fff;}
+.pb-p2{background:var(--blue-bg);color:var(--blue-dk);border:1px solid var(--border);}
+.cb{display:inline-flex;align-items:center;padding:2px 8px;border-radius:var(--r-sm);font-size:10px;font-weight:500;background:var(--alt);color:var(--text-2);border:1px solid var(--border);}
+
+/* ── 30/60/90 — Lytx week-grid ─────────── */
+.tl-wrap{border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
+/* Month header */
+.tl-month-row{
+  display:flex;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+}
+.tl-spacer{width:160px;flex-shrink:0;border-right:1px solid var(--border);padding:6px 12px;font-size:10px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--text-3);}
+.tl-months{display:flex;flex:1;}
+.tl-m{flex:1;padding:5px 4px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--navy);border-right:1px solid var(--border);}
+.tl-m:last-child{border-right:none;}
+/* Week numbers row */
+.tl-week-row{display:flex;background:var(--alt);border-bottom:2px solid var(--border);}
+.tl-wspacer{width:160px;flex-shrink:0;border-right:1px solid var(--border);}
+.tl-weeks{display:flex;flex:1;gap:4px;padding:5px 8px;}
+.tl-wn{
+  width:30px;flex-shrink:0;
+  background:var(--navy);color:#fff;
+  text-align:center;font-size:10px;font-weight:700;
+  padding:3px 0;border-radius:var(--r-sm);
+}
+/* Section header */
+.tl-sec-hdr{
+  background:var(--navy);color:#fff;
+  padding:7px 12px;font-size:10px;font-weight:700;
+  letter-spacing:.10em;text-transform:uppercase;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+/* Row */
+.tl-row{display:flex;align-items:center;border-bottom:1px solid var(--border);}
+.tl-row:last-child{border-bottom:none;}
+.tl-label{
+  width:160px;flex-shrink:0;
+  background:var(--navy-mid);color:#fff;
+  padding:9px 12px;font-size:11.5px;font-weight:600;
+  border-right:1px solid rgba(255,255,255,.08);
+}
+.tl-cells{display:flex;gap:4px;padding:7px 8px;flex:1;flex-wrap:wrap;}
+.tl-cell{
+  width:30px;height:26px;border-radius:var(--r-sm);
+  background:var(--blue);border:1px solid var(--blue-dk);
+  cursor:pointer;transition:all .12s;flex-shrink:0;
+  position:relative;
+}
+.tl-cell:hover{background:var(--navy);border-color:var(--navy-mid);transform:scale(1.15);z-index:2;box-shadow:0 2px 8px rgba(13,27,62,.25);}
+.tl-cell.dense{width:12px;border-radius:1px;}
+.tl-empty{width:30px;flex-shrink:0;}
+
+/* ── Cadence table (Lytx table pattern) ── */
+.cad-table{width:100%;border-collapse:collapse;}
+.cad-table thead th{
+  background:var(--navy);color:#fff;
+  padding:10px 14px;text-align:left;
+  font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+}
+.cad-table thead th:first-child{border-radius:var(--r) 0 0 0;}
+.cad-table thead th:last-child{border-radius:0 var(--r) 0 0;}
+.cad-table tbody td{
+  padding:11px 14px;border-bottom:1px solid var(--border);
+  font-size:12.5px;color:var(--text-2);vertical-align:top;line-height:1.55;
+}
+.cad-table tbody td:first-child{font-weight:700;color:var(--navy);}
+.cad-table tbody tr:nth-child(even) td{background:var(--alt);}
+.cad-table tbody tr:hover td{background:var(--blue-xlt);}
+.cad-wrap{border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
+
+/* ── Modal ──────────────────────────────── */
+.modal-overlay{position:fixed;inset:0;z-index:100;background:rgba(13,27,62,.5);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay.on{opacity:1;pointer-events:auto;}
+.modal{background:var(--card);border-radius:var(--r);border:1px solid var(--border-s);box-shadow:var(--shadow-lg);max-width:740px;width:100%;max-height:84vh;overflow:hidden;display:flex;flex-direction:column;transform:translateY(8px);transition:transform .2s;}
+.modal-overlay.on .modal{transform:translateY(0);}
+.m-hdr{
+  background:var(--navy);padding:16px 22px;
+  display:flex;align-items:flex-start;gap:12px;
+  border-bottom:3px solid var(--blue);
+}
+.m-num{font-family:'Space Grotesk',system-ui;font-size:28px;font-weight:700;color:var(--blue);flex-shrink:0;line-height:1;margin-top:2px;}
+.m-name{font-size:17px;font-weight:700;color:#fff;margin-bottom:2px;}
+.m-sub{font-size:12.5px;color:rgba(255,255,255,.55);}
+.m-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+.mclose{
+  width:28px;height:28px;border-radius:var(--r-sm);
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+  color:rgba(255,255,255,.7);font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.mclose:hover{background:rgba(41,171,226,.25);color:#fff;}
+.m-body{padding:18px 22px;overflow-y:auto;flex:1;}
+.m-body::-webkit-scrollbar{width:4px;}
+.m-body::-webkit-scrollbar-thumb{background:var(--border-s);border-radius:1px;}
+.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;}
+.ms h5{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:7px;}
+.ms ul{padding-left:14px;}
+.ms li{font-size:12.5px;color:var(--text-2);line-height:1.65;padding:1px 0;}
+.m-evidence{
+  grid-column:1/-1;
+  background:var(--alt);border:1px solid var(--border);
+  border-left:3px solid var(--navy);
+  border-radius:var(--r-sm);padding:11px 14px;
+  font-size:12px;color:var(--text-2);line-height:1.65;
+}
+.m-evidence strong{color:var(--navy);}
+.m-callout{
+  margin-top:12px;padding:10px 14px;
+  background:var(--amber-bg);border-left:3px solid var(--amber);
+  border-radius:var(--r-sm);font-size:12px;color:var(--text-2);line-height:1.6;
+}
+
+/* ── Callout bar ────────────────────────── */
+.callout{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:11px 14px;border-radius:var(--r);
+  border-left:4px solid;margin-top:12px;
+  font-size:12.5px;line-height:1.65;
+}
+.ca-amber{background:var(--amber-bg);border-color:var(--amber);color:var(--text-2);}
+.ca-navy{background:var(--alt);border-color:var(--navy);color:var(--text-2);}
+.ca-blue{background:var(--blue-xlt);border-color:var(--blue);color:var(--text-2);}
+.callout strong{color:var(--text);}
+
+/* ── Phase cards for 30/60/90 col headers ─ */
+.phase-hdr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;margin-bottom:0;}
+.ph{padding:12px 14px;text-align:center;border-right:1px solid var(--border-s);}
+.ph:last-child{border-right:none;}
+.ph-0{background:var(--navy);}
+.ph-1{background:var(--navy-mid);}
+.ph-2{background:var(--navy-lt);}
+.ph-lbl{font-family:'Space Grotesk',system-ui;font-size:13px;font-weight:700;color:#fff;margin-bottom:2px;}
+.ph-theme{font-size:10px;color:rgba(255,255,255,.5);}
+.ph-badge{display:inline-block;background:var(--blue);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:var(--r-sm);margin-top:4px;}
+</style>
+</head>
+<body>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="m-hdr">
+      <div class="m-num" id="m-num"></div>
+      <div style="flex:1;">
+        <div class="m-name" id="m-name"></div>
+        <div class="m-sub" id="m-sub"></div>
+        <div class="m-tags" id="m-tags"></div>
+      </div>
+      <button class="mclose" onclick="closeModal()">✕</button>
+    </div>
+    <div class="m-body" id="m-body"></div>
+  </div>
+</div>
+
+<div id="deck">
+  <!-- Chrome -->
+  <div id="chrome">
+    <div class="lytx-logo">
+      <div class="lytx-mark"></div>
+      <div class="lytx-wordmark">lytx</div>
+      <div class="lytx-tagline">Protecting a World in Motion</div>
+    </div>
+    <div class="chrome-title" id="chrome-title">GTM Engineer Onboarding Playbook</div>
+    <div class="chrome-nav">
+      <button class="nav-btn" id="btn-prev" onclick="go(-1)">‹</button>
+      <span class="slide-ctr" id="ctr">1 / 8</span>
+      <button class="nav-btn" id="btn-next" onclick="go(1)">›</button>
+    </div>
+  </div>
+
+  <div id="viewport">
+
+    <!-- SLIDE 1: COVER -->
+    <div class="slide on" id="s0" data-title="GTM Engineer Onboarding Playbook">
+      <div class="cov">
+        <div class="para1"></div><div class="para2"></div>
+        <div class="para3"></div><div class="para4"></div>
+        <div class="cov-lytx">
+          <div class="cov-mark"></div>
+          <div class="cov-brand">
+            <div class="cov-lytxname">lytx</div>
+            <div class="cov-tagline-brand">Protecting a World in Motion</div>
+          </div>
+        </div>
+        <div class="cov-body">
+          <div class="cov-eyebrow">GTM Engineering · The DOING Doc · Internal Use Only</div>
+          <div class="cov-h1">Walk in with answers,<br/>not questions.</div>
+          <div class="cov-sub">Fifteen revenue process problems every GTM team carries — mapped to Lytx's fleet safety pipeline, with week-1 detection queries and ship-ready fixes for your first ninety days.</div>
+          <div class="cov-stats">
+            <div class="cs"><div class="n">15</div><div class="l">Pain Templates</div></div>
+            <div class="cs"><div class="n">30·60·90</div><div class="l">Days to Ship</div></div>
+            <div class="cs"><div class="n">5</div><div class="l">Cadences Mapped</div></div>
+            <div class="cs"><div class="n">4</div><div class="l">P0 Must-Ships</div></div>
+          </div>
+          <div class="cov-hint">Use ← → arrow keys · click any problem to expand · Esc to close</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: PRIORITY MATRIX -->
+    <div class="slide" id="s1" data-title="The 15 Problems — Priority Matrix">
+      <div class="slide-bar">
+        <span class="bar-section">Overview</span>
+        <span class="bar-sep">·</span>
+        <span class="bar-title">15 Problems. 3 Priorities. Every GTM team carries these.</span>
+      </div>
+      <div class="si" style="padding-top:18px;">
+        <div style="font-size:13px;color:var(--text-2);margin-bottom:14px;">Mapped by priority and category. Click any cell to open the full detection + fix detail for that problem.</div>
+        <div class="mat-wrap">
+          <table class="lytx-matrix">
+            <thead>
+              <tr>
+                <th style="width:90px;">Priority</th>
+                <th>Attribution</th>
+                <th>Forecast</th>
+                <th>Hygiene</th>
+                <th>Process</th>
+                <th>Governance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mat-pri-cell"><span class="badge-p0">P0</span></td>
+                <td class="mat-cell"><div class="mat-chip" onclick="openModal('a1')"><span>01</span>Know who moved the deal</div></td>
+                <td class="mat-cell"><div class="mat-chip" onclick="openModal('a2')"><span>02</span>Close dates can't quietly slip</div></td>
+                <td class="mat-cell"><div class="mat-chip" onclick="openModal('a3')"><span>03</span>The Zero Board</div></td>
+                <td class="mat-cell"></td>
+                <td class="mat-cell"><div class="mat-chip" onclick="openModal('a4')"><span>04</span>Every handoff on the record</div></td>
+              </tr>
+              <tr>
+                <td class="mat-pri-cell"><span class="badge-p1">P1</span></td>
+                <td class="mat-cell"></td>
+                <td class="mat-cell"></td>
+                <td class="mat-cell">
+                  <div class="mat-chip" style="background:var(--navy-mid);" onclick="openModal('a5')"><span>05</span>Territory stays true</div>
+                  <div class="mat-chip" style="background:var(--navy-mid);" onclick="openModal('a6')"><span>06</span>Sales vs SDR effort apart</div>
+                  <div class="mat-chip" style="background:var(--navy-mid);" onclick="openModal('a7')"><span>07</span>Contact DB you can trust</div>
+                </td>
+                <td class="mat-cell">
+                  <div class="mat-chip" style="background:var(--navy-mid);" onclick="openModal('a8')"><span>08</span>Every inbound path, tested</div>
+                  <div class="mat-chip" style="background:var(--navy-mid);" onclick="openModal('a9')"><span>09</span>Stage 1 not a waiting room</div>
+                  <div class="mat-chip" style="background:var(--navy-mid);" onclick="openModal('a11')"><span>11</span>Renewals on own rails</div>
+                </td>
+                <td class="mat-cell">
+                  <div class="mat-chip" style="background:var(--navy-mid);" onclick="openModal('a10')"><span>10</span>Chase logos you'll keep</div>
+                </td>
+              </tr>
+              <tr>
+                <td class="mat-pri-cell"><span class="badge-p2">P2</span></td>
+                <td class="mat-cell"></td>
+                <td class="mat-cell"><div class="mat-chip" style="background:rgba(41,171,226,.25);color:#fff;" onclick="openModal('a13')"><span>13</span>Won = Commit</div></td>
+                <td class="mat-cell"></td>
+                <td class="mat-cell"><div class="mat-chip" style="background:rgba(41,171,226,.25);color:#fff;" onclick="openModal('a12')"><span>12</span>Next step never a mystery</div></td>
+                <td class="mat-cell">
+                  <div class="mat-chip" style="background:rgba(41,171,226,.25);color:#fff;" onclick="openModal('a14')"><span>14</span>New tools earn their way in</div>
+                  <div class="mat-chip" style="background:rgba(41,171,226,.25);color:#fff;" onclick="openModal('a15')"><span>15</span>Fewer flows, more work</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout ca-navy" style="margin-top:12px;">
+          <strong>How to read this:</strong> Priority row × category column. P0 problems must ship before anything else — they're the structural foundation of the Lytx revenue process.
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: P0 -->
+    <div class="slide" id="s2" data-title="P0 — Revenue Integrity">
+      <div class="slide-bar">
+        <span class="bar-section">P0 · Must-Ship First</span>
+        <span class="bar-sep">·</span>
+        <span class="bar-title">Revenue Integrity</span>
+        <span class="bar-sep">·</span>
+        <span class="bar-sub">Fix these before anything else. The entire Lytx pipeline depends on them.</span>
+      </div>
+      <div class="si" style="padding-top:18px;">
+        <div class="prob-grid sg-2" id="grid-p0"></div>
+        <div class="callout ca-amber">
+          <strong>Why P0?</strong> Attribution accuracy, forecast cleanliness, pipeline visibility, and handoff accountability all feed every Lytx operating cadence — from the Tuesday Booked ARR Forecast to the War Room. Without these four, every other number is suspect.
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: P1 part 1 -->
+    <div class="slide" id="s3" data-title="P1 — Operational Excellence (1 of 2)">
+      <div class="slide-bar">
+        <span class="bar-section">P1 · Days 31–60</span>
+        <span class="bar-sep">·</span>
+        <span class="bar-title">Operational Excellence · Part 1</span>
+        <span class="bar-sep">·</span>
+        <span class="bar-sub">Territory, activity intelligence, contact hygiene, routing</span>
+      </div>
+      <div class="si" style="padding-top:18px;">
+        <div class="prob-grid sg-2" id="grid-p1a"></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: P1 part 2 -->
+    <div class="slide" id="s4" data-title="P1 — Operational Excellence (2 of 2)">
+      <div class="slide-bar">
+        <span class="bar-section">P1 · Days 31–60</span>
+        <span class="bar-sep">·</span>
+        <span class="bar-title">Operational Excellence · Part 2</span>
+        <span class="bar-sep">·</span>
+        <span class="bar-sub">Stage discipline, ICP gating, renewal infrastructure</span>
+      </div>
+      <div class="si" style="padding-top:18px;">
+        <div class="prob-grid sg-3" id="grid-p1b"></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: P2 -->
+    <div class="slide" id="s5" data-title="P2 — Governance Layer">
+      <div class="slide-bar">
+        <span class="bar-section">P2 · Days 61–90</span>
+        <span class="bar-sep">·</span>
+        <span class="bar-title">Governance Layer</span>
+        <span class="bar-sep">·</span>
+        <span class="bar-sub">The layer that keeps everything clean long-term</span>
+      </div>
+      <div class="si" style="padding-top:18px;">
+        <div class="prob-grid sg-2" id="grid-p2"></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: 30/60/90 LYTX TIMELINE -->
+    <div class="slide" id="s6" data-title="30 · 60 · 90 Day Shipping Plan">
+      <div class="slide-bar">
+        <span class="bar-section">Shipping Plan</span>
+        <span class="bar-sep">·</span>
+        <span class="bar-title">Your 30 · 60 · 90</span>
+        <span class="bar-sep">·</span>
+        <span class="bar-sub">Seven milestones per phase — every week has a ship</span>
+      </div>
+      <div class="si" style="padding-top:18px;">
+
+        <!-- Phase summary cards -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-radius:var(--r) var(--r) 0 0;overflow:hidden;border:1px solid var(--border);border-bottom:none;margin-bottom:0;">
+          <div class="ph ph-0">
+            <div class="ph-lbl">Days 0 · 30</div>
+            <div class="ph-theme">Landscape &amp; Zero Board</div>
+            <div class="ph-badge">Foundation</div>
+          </div>
+          <div class="ph ph-1">
+            <div class="ph-lbl">Days 31 · 60</div>
+            <div class="ph-theme">Top-of-funnel &amp; Forecast Truth</div>
+            <div class="ph-badge">Velocity</div>
+          </div>
+          <div class="ph ph-2">
+            <div class="ph-lbl">Days 61 · 90</div>
+            <div class="ph-theme">Attribution, Renewals &amp; Governance</div>
+            <div class="ph-badge">Governance</div>
+          </div>
+        </div>
+
+        <!-- Lytx week-grid timeline -->
+        <div class="tl-wrap" style="border-radius:0 0 var(--r) var(--r);">
+          <!-- Month row -->
+          <div class="tl-month-row">
+            <div class="tl-spacer">Phase</div>
+            <div class="tl-months">
+              <div class="tl-m">Days 1–30</div>
+              <div class="tl-m">Days 31–60</div>
+              <div class="tl-m" style="border-right:none;">Days 61–90</div>
+            </div>
+          </div>
+          <!-- Week numbers -->
+          <div class="tl-week-row">
+            <div class="tl-wspacer"></div>
+            <div class="tl-weeks">
+              <div class="tl-wn">1</div><div class="tl-wn">2</div><div class="tl-wn">3</div><div class="tl-wn">4</div>
+              <div class="tl-wn">5</div><div class="tl-wn">6</div><div class="tl-wn">7</div><div class="tl-wn">8</div><div class="tl-wn">9</div>
+              <div class="tl-wn">10</div><div class="tl-wn">11</div><div class="tl-wn">12</div><div class="tl-wn">13</div>
+            </div>
+          </div>
+          <!-- Days 0-30 section -->
+          <div class="tl-sec-hdr">DAYS 0 · 30 — LANDSCAPE &amp; ZERO BOARD</div>
+          <div class="tl-row">
+            <div class="tl-label">Shadow tours</div>
+            <div class="tl-cells">
+              <div class="tl-cell" title="Shadow one SDR, AE, AM, CSM (half-day each)"></div>
+              <div class="tl-cell" title="Whiteboard Lead-to-Cash handoffs with each VP"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-label">Flow &amp; VR inventory</div>
+            <div class="tl-cells">
+              <div class="tl-cell" title="Inventory existing Flows + VRs — flag anything > V5"></div>
+              <div class="tl-cell" title="Document findings"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-label" style="color:var(--blue);">★ Ship Zero Board</div>
+            <div class="tl-cells">
+              <div class="tl-empty"></div>
+              <div class="tl-empty"></div>
+              <div class="tl-cell" style="background:var(--amber);border-color:#E07D0A;" title="Ship Zero Board — 12 near-zero tiles (→ 03)"></div>
+              <div class="tl-empty"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-label">Inbound routing test</div>
+            <div class="tl-cells">
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-cell" title="Run 10-lead inbound routing test (→ 08)"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+            </div>
+          </div>
+          <!-- Days 31-60 section -->
+          <div class="tl-sec-hdr">DAYS 31 · 60 — TOP-OF-FUNNEL &amp; FORECAST TRUTH</div>
+          <div class="tl-row">
+            <div class="tl-label">Slipped Deal pattern</div>
+            <div class="tl-cells">
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-cell" title="Ship three-piece Slipped Deal pattern (→ 02)"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-label">Activity timestamps</div>
+            <div class="tl-cells">
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-empty"></div>
+              <div class="tl-cell" title="Sales-vs-SDR activity timestamps (→ 06)"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-label">ICP gate + Stage 1 VRs</div>
+            <div class="tl-cells">
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-cell" title="ICP approval gate Stage 0→1 (→ 10)"></div>
+              <div class="tl-cell" title="VRs for Stage 1 exit: Pain, Why Now, Why Change, Next Step (→ 09)"></div>
+              <div class="tl-empty"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-label">Force-commit + Contact deletion</div>
+            <div class="tl-cells">
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-cell" title="Force-commit-on-won (→ 13) + First contact deletion phase (→ 07)"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+            </div>
+          </div>
+          <!-- Days 61-90 section -->
+          <div class="tl-sec-hdr">DAYS 61 · 90 — ATTRIBUTION, RENEWALS &amp; GOVERNANCE</div>
+          <div class="tl-row">
+            <div class="tl-label">Attribution source</div>
+            <div class="tl-cells">
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-cell" style="background:var(--amber);border-color:#E07D0A;" title="Ship deterministic Opp Attribution Source (→ 01)"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-label">Renewal record type</div>
+            <div class="tl-cells">
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-empty"></div>
+              <div class="tl-cell" title="Renewal record type + auto-create flow (→ 11)"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-label">★ Publish Playbook</div>
+            <div class="tl-cells">
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div>
+              <div class="tl-cell" style="background:var(--green);border-color:#1A6B32;" title="Publish team playbook: handoffs, flows, dashboards, cadences, stage gates, data dictionary"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:12px;align-items:center;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-2);"><div style="width:14px;height:10px;background:var(--blue);border-radius:1px;"></div>Standard milestone</div>
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-2);"><div style="width:14px;height:10px;background:var(--amber);border-radius:1px;"></div>Priority ship</div>
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-2);"><div style="width:14px;height:10px;background:var(--green);border-radius:1px;"></div>Milestone</div>
+          <span style="font-size:11px;color:var(--text-3);margin-left:8px;">Hover any cell for detail</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: OPERATING CADENCE (LYTX TABLE) -->
+    <div class="slide" id="s7" data-title="Lytx Operating Cadence">
+      <div class="slide-bar">
+        <span class="bar-section">Operating Cadence</span>
+        <span class="bar-sep">·</span>
+        <span class="bar-title">Every Meeting Has a Dashboard. Every Dashboard Has a Meeting.</span>
+      </div>
+      <div class="si" style="padding-top:18px;">
+        <div class="cad-wrap">
+          <table class="cad-table">
+            <thead>
+              <tr>
+                <th style="width:160px;">Cadence</th>
+                <th>Purpose</th>
+                <th style="width:180px;">When</th>
+                <th style="width:230px;">Who</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Booked ARR Forecast</td>
+                <td>Bookings forecast by sales team — the call, most likely path, risk to the number, and deal progress. Review $125K+ deals CQ, $250K+ deals CQ+1.</td>
+                <td>Weekly · Tuesday</td>
+                <td>RevOps, AE Leaders, KAM Leaders, CRO, CFO</td>
+              </tr>
+              <tr>
+                <td>Renewal Forecast</td>
+                <td>Renewal and churn forecasts through the lens of Renewal Rate, GRR, Churn $s, and Churn Logos.</td>
+                <td>Weekly · Tuesday</td>
+                <td>RevOps, CSM Leaders, CRO, CFO</td>
+              </tr>
+              <tr>
+                <td>Pipeline Pulse</td>
+                <td>Review of QTD pipeline generation across Marketing, BDR, Sales, and Partner channels. Identify areas of success and opportunities for improvement.</td>
+                <td>Weekly · Rotating by Team</td>
+                <td>RevOps, AE Teams, KAM Teams</td>
+              </tr>
+              <tr>
+                <td>Top Opps</td>
+                <td>Review top opps by ARR for rolling 90 days.</td>
+                <td>Monthly · Split by AE/KAM</td>
+                <td>RevOps, AE Leaders, KAM Leaders, CRO, CFO</td>
+              </tr>
+              <tr>
+                <td>War Room</td>
+                <td>Quick standup to get updates on specific deals. Covers slipped deals at start of quarter, key open deals at end of quarter.</td>
+                <td>Wks 1, 2, 10, 11 — Thursday<br/>Wks 12 &amp; 13 — Daily</td>
+                <td>RevOps, AE Leaders, KAM Leaders, CRO, CFO</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout ca-amber" style="margin-top:14px;">
+          <strong>GTM Engineer ownership:</strong> You own the dashboards behind every one of these meetings. If a cadence is missing its dashboard, build it. If a dashboard has no cadence, retire it or find its meeting.
+        </div>
+
+        <!-- Lytx week-grid for cadence frequency -->
+        <div style="margin-top:18px;font-size:11px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--navy);margin-bottom:10px;">Cadence Frequency by Quarter Week</div>
+        <div class="tl-wrap">
+          <div class="tl-month-row">
+            <div class="tl-spacer">Cadence</div>
+            <div class="tl-months">
+              <div class="tl-m">M1</div>
+              <div class="tl-m">M2</div>
+              <div class="tl-m" style="border-right:none;">M3</div>
+            </div>
+          </div>
+          <div class="tl-week-row">
+            <div class="tl-wspacer"></div>
+            <div class="tl-weeks">
+              <div class="tl-wn">1</div><div class="tl-wn">2</div><div class="tl-wn">3</div><div class="tl-wn">4</div>
+              <div class="tl-wn">5</div><div class="tl-wn">6</div><div class="tl-wn">7</div><div class="tl-wn">8</div><div class="tl-wn">9</div>
+              <div class="tl-wn">10</div><div class="tl-wn">11</div><div class="tl-wn">12</div><div class="tl-wn">13</div>
+            </div>
+          </div>
+          <div class="tl-row"><div class="tl-label">Booked ARR Forecast</div><div class="tl-cells"><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div></div></div>
+          <div class="tl-row"><div class="tl-label">Renewal Forecast</div><div class="tl-cells"><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div></div></div>
+          <div class="tl-row"><div class="tl-label">Pipeline Pulse</div><div class="tl-cells"><div class="tl-cell"></div><div class="tl-empty"></div><div class="tl-cell"></div><div class="tl-empty"></div><div class="tl-cell"></div><div class="tl-empty"></div><div class="tl-cell"></div><div class="tl-empty"></div><div class="tl-cell"></div><div class="tl-empty"></div><div class="tl-cell"></div><div class="tl-empty"></div><div class="tl-cell"></div></div></div>
+          <div class="tl-row"><div class="tl-label">Top Opps</div><div class="tl-cells"><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-cell"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-cell"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-cell"></div><div class="tl-empty"></div><div class="tl-empty"></div></div></div>
+          <div class="tl-row"><div class="tl-label">War Room</div><div class="tl-cells"><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-empty"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell dense"></div><div class="tl-cell dense"></div><div class="tl-cell dense"></div><div class="tl-cell dense"></div><div class="tl-cell dense"></div></div></div>
+        </div>
+        <div style="font-size:10.5px;color:var(--text-3);margin-top:8px;">NOTE: Week 1 represents the first Monday of the quarter. War Room runs daily in Weeks 12 &amp; 13.</div>
+      </div>
+    </div>
+
+  </div><!-- /viewport -->
+  <div id="dots"></div>
+</div>
+
+<script>
+const PROBLEMS=[
+  {id:'a1',num:'01',pri:'p0',cat:'Attribution',stages:'0 · 1',name:'Know who moved the deal.',sub:'Deterministic source-of-revenue, read-only to reps.',signal:'Opp Attribution Source null/"Other" >20%. Marketing and the AE disagree on >30% of closed-won fleet accounts.',fix:'Record-triggered flow on Opp create → priority stack (Referral → SDR → Marketing → Sales → Other). Field read-only. Daily repair sweep.',detect:['Group-by report on Opp.Attribution_Source — null/"Other" %. Over 20% = rep-controlled garbage.','Pull 20 random closed-won deals. Ask Marketing and the AE separately who sourced them. Count disagreements.','Check if Contact Role order on Opp is set deterministically. It almost never is.'],fixsteps:['Record-triggered flow on Opp create writes Attribution_Source via priority stack.','Make the field read-only for reps. Re-run daily to repair stragglers.','Mirror logic to Contact via formula so MQL scoring has it upstream.'],evidence:'Opp Attribution Source V4 (5-branch decision flow). Attribution Source formula on Contact using Last_Campaign_Association_Date__c. Campaign Member – Fill Contact Last Campaign Info V16.',det:75},
+  {id:'a2',num:'02',pri:'p0',cat:'Forecast',stages:'2 · 3 · 4',name:'Close dates can\'t quietly slip.',sub:'Required reason + field lock + history record.',signal:'CloseDate pushed across a quarter >1 time in 180d with Slipped_Reason__c IS NULL. Usually no audit table exists.',fix:'VR require Slipped Reason on quarter-jump + VR block edits without ISCHANGED(CloseDate) + Flow creates child Slipped_Deal__c snapshot.',detect:['Late-stage pipeline with CloseDate quarter-jump >1 in last 180d AND Slipped_Reason__c IS NULL. Over 10% = problem.','Check if a slip audit table exists. Usually it doesn\'t.'],fixsteps:['VR 1: Require Slipped Reason when CEILING(MONTH(CloseDate)/3) changes.','VR 2: Block Slipped_Reason__c edits unless ISCHANGED(CloseDate).','Flow: On Slipped Reason change, write child Slipped_Deal__c with ARR, stage, old/new close date.'],evidence:'VR Require_Slipped_Reason. VR Slipped_Reason_With_Closed_Date. Flow Create Slipped Deal Record V2.',det:90},
+  {id:'a3',num:'03',pri:'p0',cat:'Hygiene',stages:'All',name:'The one dashboard that stays empty.',sub:'Zero Board — the green-build signal for revenue.',signal:'No dashboard of "things that shouldn\'t exist." When built, expect 5–6 figure counts on inactive P1 fleet accounts, unactioned MQLs >72h.',fix:'12–16 near-zero tiles, one owner, weekly RevOps review. Every new Flow adds a tile for the thing it\'s preventing.',detect:['Likely hits: inactive P1 fleets >60d, stage-0 aging, handoff tasks >7d, duplicate domains, unactioned MQLs >72h.'],fixsteps:['One dashboard, one owner, weekly review. Every tile links to its offending record list.','Stage-wise tiles: Stage 1 null Identify_Pain__c, Stage 2 null Champion, Stage 3 null Decision_Criteria__c.','Every new Flow you build adds a tile for the thing it\'s preventing.'],evidence:'Zero Board (inactive P1/P2 accounts, unactioned MQLs, open handoffs >7d, out-of-territory accounts, Stage 0 aging). Rev Ops Blind Spots.',det:60},
+  {id:'a4',num:'04',pri:'p0',cat:'Governance',stages:'0 · 5',name:'Every handoff, on the record.',sub:'Replace email-based handoffs with Salesforce objects.',signal:'Whiteboard the 16-step Lead-to-Cash map. Any arrow that resolves to "Slack" or "email" is a P1 ticket.',fix:'Handoff objects: Handoff Task, Slipped Deal, CX Handoff, Renewal Created. Required fields + notifications.',detect:['Draw the handoff map with each VP. For each arrow: "What\'s the record? What validates it? Who gets notified?"','Any arrow that answers "Slack" or "email" becomes a P1 ticket.'],fixsteps:['Replace each email-handoff with a Salesforce object.','Stage 0 needs Meeting Booked, Sales Notes, Close Date; Stage 5 needs Deal Perfection review, CSM intro, first QBR.','Log the hand-off time so you can report cycle time per transition.'],evidence:'16-step Lead-to-Cash swimlane. Sales-to-CX handoff doc with 20+ fields tagged "can automate / might automate / can NOT automate".',det:85},
+  {id:'a5',num:'05',pri:'p1',cat:'Hygiene',stages:'All',name:'Territory stays true as the org shifts.',sub:'Daily sync keeps Opp territory in step with Account.',signal:'Opps where Opp.Sales_Territory__c ≠ Account.Sales_Territory__c. A few dozen = active drift.',fix:'Record-triggered flow pulls territory from Account on Opp create/update. Daily scheduled flow sweeps open Opps.',detect:['Check Opps where Opp.Sales_Territory__c <> Account.Sales_Territory__c. More than a few dozen = drift.'],fixsteps:['Record-triggered flow on Opp create/update pulls all territory fields from Account.','Daily scheduled flow sweeps open Opps for drift.','Add "Opp/Account territory mismatch" as a Zero Board tile.'],evidence:'Fill Opp Territory with Account Territory V3 backfills GTM_Segment, Sales_Territory, Renewal_Territory on Opp.',det:95},
+  {id:'a6',num:'06',pri:'p1',cat:'Hygiene',stages:'0 · 1',name:'Tell Sales effort and SDR effort apart.',sub:'Separate Last-Sales-Touch vs Last-SDR-Touch timestamps.',signal:'Only LastActivityDate exists. No way to filter dashboards on "SDR activity only."',fix:'Record-triggered flow on Task completion branches on OwnerId.Role, writes 4–6 timestamps per channel to Account + Contact.',detect:['Check for separate Last Sales Touch vs Last SDR Touch. If only LastActivityDate exists, build the split.','Any dashboard filtering on "SDR activity only" is impossible without it.'],fixsteps:['Record-triggered flow on Task completion checks OwnerId.Role, updates 4–6 timestamps.','Use them to drive Contact Status cadence (Nurture after 30d no activity, etc).'],evidence:'Sales & SDR Activity Timestamps V14 — branches on OwnerId role, writes Last_Sales_Touch__c / Last_SDR_Touch__c per channel.',det:98},
+  {id:'a7',num:'07',pri:'p1',cat:'Hygiene',stages:'All',name:'A contact database you can trust.',sub:'Staged six-phase deletion, safest first.',signal:'COUNT(Contact) where email null/bounced, no Campaign Member in 2y, no activity in 2y. Always 5–6 figures.',fix:'6 phases: PHM+no-activity → PHM+2y → TBD accounts → no-opp/no-ZI/no-reply → NAM-no-customer → no-campaign-ever.',detect:['Count contacts with email null OR bounced, no Campaign Member in 2y, no activity in 2y.'],fixsteps:['Phase 1: PHM + no activity. Phase 2: PHM + no 2-year activity.','Phase 3: TBD accounts. Phase 4: No opp, no ZI match, never replied.','Phase 5: NAM territory + no customer. Phase 6: No campaign/sales activity ever.','Guardrail: never delete from an Account with an active fleet contract or renewal opp.'],evidence:'Contact Hygiene Analysis (57k Sales/SDR-touched vs 77k Marketo vs 107k combined). Contact Deletion Order of Operations — 92k in queue.',det:100},
+  {id:'a8',num:'08',pri:'p1',cat:'Process',stages:'Pre-0',name:'Every inbound path, tested.',sub:'Routing is a multi-dim grid — most cells aren\'t tested.',signal:'Submit 10 test leads covering 10 cells. Expect 3–4 broken paths. Any per-cell weekly volume at zero = dead/broken.',fix:'Document the matrix in Lucidchart. Implement in LeanData/RingLead with per-cell tagging. "Routed to default bucket" tile on Zero Board.',detect:['Build 10 test leads for 10 cells. Submit them. Expect 3–4 broken paths.','Inbound Lead count per route per week. Any cell at zero is dead or broken.'],fixsteps:['Document the matrix in Lucidchart — single source of truth.','Implement in LeanData/RingLead with per-cell tagging.','Add "routed to default bucket" tile to Zero Board.'],evidence:'Funnel Audit PDF documents the explicit grid: New Inbound → (Low/High Intent) → (Has/No SDR) → (Nurture / Leave Status / MQL / Demo).',det:80},
+  {id:'a9',num:'09',pri:'p1',cat:'Process',stages:'0 · 1',name:'Stage 1 stops being a waiting room.',sub:'Exit-criteria VRs turn Stage 1 into a working queue.',signal:'Stage 1 deals >90d old, grouped by owner. Cross with last-activity date for parking-lot signal.',fix:'VR: require Identify Pain, Why Now, Why Change, Next Step, Next Step Date to advance. Scheduled flow flags stale Stage 1.',detect:['Stage 1 deals with CreatedDate > 90 days. Group by owner.','Cross-reference last activity date. Parking-lot = old Stage 1 + no activity >21d.'],fixsteps:['Scheduled flow: flag Stage 1 with no progression in X days → notify manager.','VR: require Identify_Pain__c, Why_Now__c, Why_Change__c, Next_Step__c, Next_Step_Date__c.','Add "Stale Stage 1" + "Stage 0 >30 days no meeting" tiles on Zero Board.'],evidence:'Stage 1 Hygiene dashboard (Avg Age 68 days). Pipeline Leakage (127 CY / 57 CQ lost opps broken out by reason).',det:92},
+  {id:'a10',num:'10',pri:'p1',cat:'Governance',stages:'0 · 1',name:'Chase the logos you\'ll keep.',sub:'ICP gate between Stage 0 and Stage 1, enforced by VR.',signal:'Opps on Accounts with ICP_Status != Approved past Stage 1 should be zero. Check fleet size validation.',fix:'VR: Opp can\'t progress past Stage 1 if Account ICP_Status ≠ Approved. Approval process auto-created on non-ICP Account creation.',detect:['Opps on Accounts with ICP_Status != Approved. Should be zero beyond Stage 1.','What % of last year\'s churn was from never-approved ICP accounts?'],fixsteps:['VR: Opp can\'t progress past Stage 1 if Account ICP_Status is Pending or Rejected.','Approval process auto-created on non-ICP Account creation.','Delete stale rejected Accounts after X weeks.'],evidence:'End-to-End Rev Cycle ICP Approval process — SDR/AE adds Account → SF checks ICP → if fail, auto-create Approval record.',det:95},
+  {id:'a11',num:'11',pri:'p1',cat:'Process',stages:'4 · 5',name:'Renewals run on their own rails.',sub:'Separate Record Type; different fields, stages, owners.',signal:'Opp Record Type = single. Can\'t separate GRR/NRR/New fleet business. No auto-create of Renewal Opps at lead time.',fix:'Three Record Types (New, Upsell, Renewal). Scheduled flow auto-creates flat-renewal quote via CPQ at T-90.',detect:['Check Opp Record Types. One = can\'t separate GRR/NRR/New.','Check if Renewal Opps auto-create at a lead time before contract end.'],fixsteps:['Three Record Types: New, Upsell, Renewal. Different page layouts + stages.','Scheduled flow creates flat-renewal quote via CPQ at T-90.','Separate Renewal Territory + Renewal Manager lookups on Account and Opp.'],evidence:'CY ATR — GRR/NRR by CSM/BVC. In Quarter + Rolling 3 Quarters Renewals.',det:99},
+  {id:'a12',num:'12',pri:'p2',cat:'Process',stages:'1 – 4',name:'Next step is never a mystery.',sub:'Child record per update; a timeline you can audit.',signal:'% of active pipeline with blank Next Step or Next Step updated >14d ago. Expect 40–60%.',fix:'Child Next_Step__c record on every Opp update. VR: require Next Step + Due Date on Stage 2+.',detect:['% of active pipeline with blank Next Step or updated >14 days ago. Expect 40–60%.'],fixsteps:['Child Next_Step__c record on every update → historical trail.','VR: require Next Step + Next Step Due Date on Stage 2+.','Dashboard tile: stale Next Step by owner.'],evidence:'Create Next Step Record V3 flow on Opp update — creates a child Next_Step__c record per change.',det:98},
+  {id:'a13',num:'13',pri:'p2',cat:'Forecast',stages:'4 · 5',name:'When it says Won, forecast says Commit.',sub:'Before-save flow forces Forecast on Won.',signal:'% of Closed Won last quarter with Forecast = Most Likely / Best Case. Should be 0; usually 5–15%.',fix:'Before-save flow force-commits on Closed Won. VR prevents moving Closed Won back out of Commit.',detect:['% of Closed Won last quarter with Forecast = Most Likely / Best Case. Should be 0; usually 5–15%.'],fixsteps:['Before-save flow to force-commit on Closed Won.','VR: prevent moving a Closed Won Opp back out of Commit.','Two forecast fields (Manager + Rep) so you can report variance.'],evidence:'Mark Won Deals as Commit V2 fast-field-update flow — on Closed Won, forces all Forecast fields to "Commit".',det:100},
+  {id:'a14',num:'14',pri:'p2',cat:'Governance',stages:'All',name:'New tools earn their way in.',sub:'Pressure-test intake before the Lytx stack grows.',signal:'Pull procurement list. Count SaaS touching revenue workflow. Over 25 = sprawl. Ask BDRs how many tools they log into daily — over 8 = problem.',fix:'Intake form → Pressure Test → Budget check → Tech Committee review. RevOps named on every request touching SFDC/Gong/Clari/Planhat.',detect:['Pull the Tropic/procurement list. Count SaaS tools touching revenue. Over 25 = sprawl.','Ask a BDR how many tools they log into daily. Over 8 = problem.'],fixsteps:['Intake form → Pressure Test → Budget check → Tech Committee review.','RevOps named on every request touching Salesforce / Gong / Clari / Planhat.','Track in PM tool alongside RevOps projects.'],evidence:'End-to-End Rev Cycle "Tech Stack Committee" process. 27+ tools cataloged.',det:50},
+  {id:'a15',num:'15',pri:'p2',cat:'Governance',stages:'All',name:'Fewer flows, doing more work.',sub:'Quarterly debt review; one before-save + one after-save per object.',signal:'Any active flow > V5, >15 nodes, or >3 record-triggered flows on same object/trigger.',fix:'Consolidate to one "Opp Before Save" + one "Opp After Save" with subflows. Quarterly flow-debt review.',detect:['Flow inventory audit: any active flow > V5, >15 nodes, or >3 record-triggered flows on same trigger.','Flow execution logs — loops, redundant DML.'],fixsteps:['One "Opp Before Save" and one "Opp After Save" per object, with sub-flows per concern.','Quarterly flow-debt review. Archive retired versions.','Flow inventory as a Notion page: trigger, object, purpose, owner, last touched.'],evidence:'Active flow versions: Sales & SDR Activity Timestamps V14, Campaign Member Fill Last Campaign Info V16.',det:40},
+];
+
+const TITLES=['GTM Engineer Onboarding Playbook','The 15 Problems — Priority Matrix','P0 — Revenue Integrity','P1 — Operational Excellence (1 of 2)','P1 — Operational Excellence (2 of 2)','P2 — Governance Layer','30 · 60 · 90 Day Shipping Plan','Lytx Operating Cadence'];
+const TOTAL=8;let current=0;
+
+function pBadge(p){const cls={p0:'pb-p0',p1:'pb-p1',p2:'pb-p2'}[p]||'pb-p2';return `<span class="pb ${cls}">${p.toUpperCase()}</span>`;}
+function catB(c){return `<span class="cb">${c}</span>`;}
+
+function detColor(s){return s>=80?'#34A853':s>=50?'#F7941D':'#D42B2B';}
+function detLabel(s){return s>=80?'Easy to detect':s>=50?'Moderate':'Hard to spot';}
+
+function buildCard(p){
+  return `<div class="pc" onclick="openModal('${p.id}')">
+    <div class="pc-head">
+      <div class="pc-num">${p.num}</div>
+      <div class="pc-name">${p.name}</div>
+      <div class="pc-sub">${p.sub}</div>
+      <div class="pc-meta">${pBadge(p.pri)}${catB(p.cat)}<span class="cb">Stages: ${p.stages}</span></div>
+    </div>
+    <div class="pc-body">
+      <div class="pc-lbl">Week-1 Signal</div>
+      <div class="pc-val">${p.signal}</div>
+      <div class="det">
+        <div class="det-row"><span>Detection difficulty</span><span style="color:${detColor(p.det)};font-weight:700;">${detLabel(p.det)}</span></div>
+        <div class="det-track"><div class="det-fill" style="width:${p.det}%;background:${detColor(p.det)};"></div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildGrid(id,ids){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.innerHTML=PROBLEMS.filter(p=>ids.includes(p.id)).map(p=>buildCard(p)).join('');
+}
+
+function openModal(id){
+  const p=PROBLEMS.find(x=>x.id===id);if(!p)return;
+  document.getElementById('m-num').textContent=p.num;
+  document.getElementById('m-name').textContent=p.name;
+  document.getElementById('m-sub').textContent=p.sub;
+  document.getElementById('m-tags').innerHTML=pBadge(p.pri)+catB(p.cat)+`<span class="cb">Stages: ${p.stages}</span>`;
+  document.getElementById('m-body').innerHTML=`
+    <div class="m-grid">
+      <div class="m-evidence" style="grid-column:1/-1;"><strong>Source evidence:</strong> ${p.evidence}</div>
+      <div class="ms"><h5>Week-1 Detection</h5><ul>${p.detect.map(d=>`<li>${d}</li>`).join('')}</ul></div>
+      <div class="ms"><h5>Fix Template</h5><ul>${p.fixsteps.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+    </div>
+    <div class="m-callout"><strong>Fix complexity:</strong> ${p.det>=80?'Straightforward — query or simple flow.':p.det>=50?'Moderate — validation rule + flow combination.':'Complex — requires stakeholder alignment before shipping.'}</div>`;
+  document.getElementById('modal').classList.add('on');
+}
+function closeModal(e){if(e&&e.target!==document.getElementById('modal'))return;document.getElementById('modal').classList.remove('on');}
+
+function go(d){const n=current+d;if(n>=0&&n<TOTAL){current=n;update();}}
+function goTo(i){current=i;update();}
+function update(){
+  document.querySelectorAll('.slide').forEach((s,i)=>s.classList.toggle('on',i===current));
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===current));
+  document.getElementById('ctr').textContent=(current+1)+' / '+TOTAL;
+  document.getElementById('chrome-title').textContent=TITLES[current];
+  document.getElementById('btn-prev').disabled=current===0;
+  document.getElementById('btn-next').disabled=current===TOTAL-1;
+}
+function init(){
+  const d=document.getElementById('dots');
+  d.innerHTML=Array.from({length:TOTAL},(_,i)=>`<div class="dot${i===0?' on':''}" onclick="goTo(${i})"></div>`).join('');
+  buildGrid('grid-p0',['a1','a2','a3','a4']);
+  buildGrid('grid-p1a',['a5','a6','a7','a8']);
+  buildGrid('grid-p1b',['a9','a10','a11']);
+  buildGrid('grid-p2',['a12','a13','a14','a15']);
+  update();
+}
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('modal').classList.contains('on')){if(e.key==='Escape')closeModal();return;}
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')go(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(-1);
+});
+init();
+</script>
+</body>
+</html>

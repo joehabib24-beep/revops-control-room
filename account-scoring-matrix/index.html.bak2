@@ -1,0 +1,491 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "02 · ICP & Targeting · Account Scoring Matrix",
+  "schemaVersion": 1,
+  "description": "Interactive Lytx account scoring matrix — Lytx-specific fleet signals, brand colors, ICP tier definitions from FY26 GTM Playbook. Includes score comparison panel to rank multiple accounts side-by-side."
+}
+</script>
+<html lang="en" class="lytx-fleet"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lytx Account Scoring Matrix</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+<style>
+:root{color-scheme:dark;--navy:#0D1E5C;--navy2:#1A3080;--lx-blue:#009FD9;--lx-blue-dk:#0080B0;--lx-blue-lt:#EDF5FA;--card:#f1efe8;--card2:#f8f7f4;--border:rgba(0,0,0,0.1);--muted:#5f5e5a;--text:#1a1a18}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:rgba(12,22,40,.92);color:var(--text);font-size:13px;line-height:1.5}
+#hdr{position:sticky;top:0;z-index:100;background:var(--navy);color:rgba(12,22,40,.92);padding:10px 14px;box-shadow:0 1px 8px rgba(0,0,0,.2)}
+#hdr-brand{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.lytx-logo{font-size:20px;font-weight:700;color:rgba(12,22,40,.92);letter-spacing:-0.5px}
+.lytx-logo span{color:var(--lx-blue)}
+.lytx-tag{font-size:9px;font-weight:500;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px}
+#hdr-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hdr-sel{background:rgba(255,255,255,.1);border:0.5px solid rgba(255,255,255,.25);color:rgba(12,22,40,.92);padding:5px 10px;border-radius:6px;font-size:13px;font-family:inherit;cursor:pointer}
+.hdr-sel:focus{outline:none;border-color:var(--lx-blue)}
+.hdr-sel option{color:var(--text);background:rgba(12,22,40,.92)}
+#acctName{flex:1;min-width:200px}
+.hbtn{padding:4px 11px;border:0.5px solid rgba(255,255,255,.25);border-radius:6px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;background:rgba(255,255,255,.1);color:rgba(12,22,40,.92)}
+.hbtn:hover{background:rgba(255,255,255,.2)}
+.hbtn-blue{background:var(--lx-blue);color:rgba(12,22,40,.92);border-color:var(--lx-blue)}
+.hbtn-blue:hover{background:var(--lx-blue-dk)}
+.hbtn-green{background:#1D9E75;color:rgba(12,22,40,.92);border-color:#1D9E75}
+.hbtn-green:hover{background:#0F6E56}
+#hdr-score{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin-top:8px}
+#score-left{text-align:center}
+#bigScore{font-size:48px;font-weight:500;line-height:1;color:rgba(12,22,40,.92)}
+#scoreSub{font-size:9.5px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+#tierBadge{display:inline-block;padding:3px 11px;border-radius:20px;font-weight:500;font-size:11px;margin-top:5px;color:rgba(12,22,40,.92);background:var(--muted)}
+#catBars{display:flex;flex-direction:column;gap:4px}
+.cbrow{display:grid;grid-template-columns:110px 1fr 34px;align-items:center;gap:5px}
+.cblabel{font-size:9.5px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbtrack{height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
+.cbfill{height:100%;border-radius:3px;transition:width .2s}
+.cbpct{font-size:9.5px;color:rgba(255,255,255,.55);text-align:right}
+#progressBar{height:2px;background:rgba(0,0,0,.08)}
+#progressFill{height:100%;width:0%;transition:width .3s;background:linear-gradient(to right,#1D9E75,var(--lx-blue) 50%,#BA7517 75%,#D85A30 90%)}
+#toolbar{padding:7px 14px;background:var(--card2);border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#wtInfo{font-size:11px;color:var(--muted)}
+#wtNum{font-weight:500;font-size:13px;color:var(--navy)}
+#wtNote{margin-left:4px;font-size:11px}
+#main{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.sec{background:rgba(12,22,40,.92);border-radius:8px;overflow:hidden;border:0.5px solid var(--border)}
+.sec-hdr{padding:9px 13px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.sec-left{display:flex;align-items:center;gap:8px}
+.sec-num{background:rgba(255,255,255,.2);padding:2px 7px;border-radius:6px;font-size:10px;font-weight:500;color:rgba(12,22,40,.92)}
+.sec-title{font-weight:500;font-size:13px;color:rgba(12,22,40,.92)}
+.sec-right{display:flex;align-items:center;gap:8px}
+.sec-pts{background:rgba(255,255,255,.15);padding:2px 9px;border-radius:10px;font-size:11px;font-weight:500;color:rgba(12,22,40,.92)}
+.sec-arrow{font-size:10px;color:rgba(255,255,255,.6);transition:transform .2s}
+.sec.collapsed .sec-arrow{transform:rotate(-90deg)}
+.tbl-hdr{display:grid;grid-template-columns:1fr 80px 170px 52px;gap:6px;padding:5px 13px;background:var(--card);border-bottom:1px solid var(--border);font-size:9.5px;font-weight:500;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+.srow{display:grid;grid-template-columns:1fr 80px 170px 52px;gap:6px;padding:8px 13px;border-bottom:1px solid rgba(30,53,88,0.5);align-items:center}
+.srow:last-child{border-bottom:none}
+.srow:hover{background:var(--card)}
+.srow.flag-row{background:rgba(248,113,113,0.06)}
+.sname{font-weight:500;font-size:11.5px;color:var(--lx-blue);line-height:1.3;margin-bottom:2px}
+.smeta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:2px}
+.decay-tag{font-size:9px;padding:1px 5px;border-radius:4px;background:var(--card);color:var(--dim);border:0.5px solid var(--border);white-space:nowrap}
+.risk-tag{font-size:9px;padding:1px 6px;border-radius:4px;background:rgba(248,113,113,0.12);color:#f87171;border:1px solid rgba(248,113,113,0.25);font-weight:500}
+.comp-tag{font-size:9px;padding:1px 6px;border-radius:4px;background:rgba(245,158,11,0.12);color:#f59e0b;border:1px solid rgba(245,158,11,0.25);font-weight:500}
+.gtm-tag{font-size:9px;padding:1px 6px;border-radius:4px;background:rgba(124,159,212,0.12);color:#7C9FD4;border:1px solid rgba(124,159,212,0.25);font-weight:500}
+.sdesc{font-size:10px;color:var(--muted);line-height:1.4}
+.wcell{display:flex;align-items:center;gap:2px;justify-content:center}
+.wbtn{width:18px;height:18px;border:0.5px solid var(--border);background:var(--card);border-radius:4px;cursor:pointer;font-size:13px;line-height:1;color:var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0;font-family:inherit}
+.wbtn:hover{border-color:var(--lx-blue)}
+.winput{width:30px;text-align:center;border:0.5px solid var(--border);border-radius:4px;padding:2px 0;font-size:12px;font-family:inherit;font-weight:500;color:var(--lx-blue);background:var(--card)}
+.winput:focus{outline:none;border-color:var(--lx-blue)}
+.sarea{display:flex;flex-direction:column;gap:3px}
+.srow-inner{display:flex;align-items:center;gap:5px}
+input[type=range]{flex:1;height:4px;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:2px;outline:none;accent-color:var(--lx-blue)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;cursor:pointer;border:2px solid rgba(12,22,40,.92);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sval{width:24px;text-align:right;font-size:11px;font-weight:500;color:var(--text)}
+.sbar-track{height:4px;background:var(--card2);border-radius:2px;overflow:hidden}
+.sbar-fill{height:100%;border-radius:2px;transition:width .15s}
+.earned{text-align:center;font-weight:500;font-size:15px}
+.earn-max{font-size:9.5px;color:var(--muted);font-weight:400}
+.flag-label{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:11px;color:#f87171;font-weight:500}
+.flag-cb{width:14px;height:14px;cursor:pointer;accent-color:#f87171}
+#riskAlert,#revopsAlert,#closedLostAlert{display:none;border-radius:8px;padding:10px 13px;font-size:12px}
+#riskAlert.show,#revopsAlert.show,#closedLostAlert.show{display:block}
+#riskAlert{background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.3);color:#fca5a5}
+#revopsAlert{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);color:#fde68a}
+#closedLostAlert{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.25);color:#fca5a5}
+#routingPanel{background:var(--card);border-radius:8px;border:1px solid var(--border);overflow:hidden}
+#routingPanel .rp-hdr{background:rgba(0,156,222,0.1);padding:9px 13px;color:var(--lx-blue);font-weight:500;font-size:12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(0,156,222,0.2)}
+.rp-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));background:var(--card)}
+.rp-cell{padding:10px 12px;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.rp-cell:last-child{border-right:none}
+.rp-lbl{font-size:9.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.rp-val{font-size:13px;font-weight:600;color:var(--text)}
+.rp-sub{font-size:10px;color:var(--muted);margin-top:2px}
+#tierGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tcard{padding:11px 9px;border-radius:8px}
+.tletter{font-size:24px;font-weight:500;color:rgba(12,22,40,.92)}
+.trange{font-size:9px;color:rgba(255,255,255,.7);margin-top:1px}
+.tpriority{font-size:10px;font-weight:500;color:rgba(255,255,255,.9);margin-top:3px;padding:2px 7px;background:rgba(255,255,255,.18);border-radius:8px;display:inline-block}
+.tarr{font-size:9.5px;color:rgba(255,255,255,.8);margin-top:4px;line-height:1.45}
+.taction{font-size:10px;font-weight:500;color:rgba(12,22,40,.92);margin-top:5px;border-top:1px solid rgba(255,255,255,.15);padding-top:5px}
+.ref-hdr{background:rgba(0,156,222,0.1);padding:9px 13px;color:var(--lx-blue);font-weight:500;font-size:12px;border-bottom:1px solid var(--border)}
+.ex-strip{display:flex;gap:8px;padding:10px 13px;overflow-x:auto;scrollbar-width:none}
+.ex-strip::-webkit-scrollbar{display:none}
+.ex-card{flex-shrink:0;width:168px;border:1px solid var(--border);border-radius:8px;padding:10px;cursor:pointer;transition:border-color .15s,background .15s;background:var(--card)}
+.ex-card:hover{border-color:var(--lx-blue);background:var(--card2)}
+.ex-card.selected{border-color:var(--lx-blue);border-width:1.5px;background:var(--card2)}
+.ex-name{font-size:12px;font-weight:500;color:var(--text);margin-bottom:2px;line-height:1.3}
+.ex-ind{font-size:10px;color:var(--muted);margin-bottom:6px}
+.ex-desc{font-size:10px;color:var(--muted);line-height:1.4;margin-bottom:8px;min-height:42px}
+.ex-footer{display:flex;align-items:center;justify-content:space-between}
+.ex-tier{font-size:9px;padding:2px 7px;border-radius:10px;color:rgba(12,22,40,.92);font-weight:500}
+.ex-note{font-size:9px;color:var(--lx-blue);font-weight:500}
+/* Score Compare Panel */
+.compare-panel{background:var(--card);border-radius:8px;border:1px solid var(--border);overflow:hidden}
+.compare-hdr{background:rgba(13,30,92,0.08);padding:9px 13px;color:var(--navy);font-weight:500;font-size:12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.compare-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0}
+.compare-slot{border-right:1px solid var(--border);padding:10px 12px;min-height:90px;position:relative}
+.compare-slot:last-child{border-right:none}
+.compare-slot.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:11px;gap:4px}
+.compare-slot.empty:hover{background:var(--lx-blue-lt)}
+.cs-name{font-size:11px;font-weight:600;color:var(--text);margin-bottom:2px;line-height:1.3}
+.cs-score{font-size:22px;font-weight:500;line-height:1;margin:3px 0}
+.cs-tier{font-size:9px;padding:2px 7px;border-radius:10px;color:rgba(12,22,40,.92);font-weight:500;display:inline-block;margin-bottom:4px}
+.cs-remove{position:absolute;top:6px;right:7px;font-size:10px;color:var(--muted);cursor:pointer;border:none;background:none;padding:0;line-height:1}
+.cs-remove:hover{color:#A32D2D}
+.cs-bar-track{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:4px}
+.cs-bar-fill{height:100%;border-radius:2px;transition:width .3s}
+input[type=checkbox]{width:14px;height:14px;cursor:pointer;accent-color:var(--lx-blue)}
+</style>
+<style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head>
+<body>
+<div id="hdr">
+  <div id="hdr-brand" style="display:none">
+    <div style="width:1px;height:28px;background:rgba(255,255,255,.15);margin:0 2px"></div>
+    <div style="font-size:11px;color:rgba(255,255,255,.5);line-height:1.4">FY26 Account<br>Scoring Matrix</div>
+  </div>
+  <div id="hdr-top">
+    <select id="acctName" class="hdr-sel" onchange="acctChange(this)"><option value="">Select account…</option></select>
+    <select id="solFit" class="hdr-sel" onchange="refresh()">
+      <option value="">Best Solution Fit…</option>
+      <option value="DriveCam">DriveCam (video safety)</option>
+      <option value="LytxOne">LytxOne (fleet + video)</option>
+      <option value="LytxOne AI">LytxOne with AI</option>
+      <option value="DSP">DSP</option>
+      <option value="TBD">TBD / Discovery</option>
+    </select>
+    <button class="hbtn" onclick="resetScores()">↺ Reset</button>
+    <button class="hbtn" onclick="resetWeights()">Reset weights</button>
+    <button class="hbtn" onclick="normalizeWeights()">Normalize → 100</button>
+    <button class="hbtn hbtn-green" onclick="saveToCompare()">+ Save to Compare</button>
+  </div>
+  <div id="hdr-score">
+    <div id="score-left">
+      <div id="bigScore">--</div>
+      <div id="scoreSub">Composite Score</div>
+      <div id="tierBadge">Select an account or set signals</div>
+    </div>
+    <div id="catBars"></div>
+  </div>
+</div>
+<div id="progressBar"><div id="progressFill"></div></div>
+<div id="toolbar">
+  <span id="wtInfo">Total weight: <span id="wtNum">0</span> pts</span>
+  <span id="wtNote"></span>
+</div>
+
+<div id="main">
+  <!-- EXAMPLE CARDS -->
+  <div style="background:var(--card);border-radius:8px;border:1px solid var(--border);overflow:hidden">
+    <div style="background:var(--card2);padding:8px 13px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:11px;font-weight:500;color:var(--lx-blue)">Example accounts — select above or click a card</span>
+      <span style="font-size:10px;color:var(--muted)">Illustrative profiles based on FY26 ICP playbook</span>
+    </div>
+    <div class="ex-strip" id="exStrip"></div>
+  </div>
+
+  <div id="riskAlert"></div>
+  <div id="revopsAlert"></div>
+  <div id="closedLostAlert"></div>
+
+  <!-- ROUTING PANEL -->
+  <div id="routingPanel">
+    <div class="rp-hdr">
+      <span>Territory &amp; Routing Recommendation</span>
+      <span style="font-size:10px;font-weight:400;color:rgba(255,255,255,.5)">Updates live · FY26 GTM Playbook</span>
+    </div>
+    <div class="rp-body">
+      <div class="rp-cell"><div class="rp-lbl">ICP Tier</div><div class="rp-val" id="rp-tier">—</div><div class="rp-sub" id="rp-tier-sub">Set signals below</div></div>
+      <div class="rp-cell"><div class="rp-lbl">Territory Priority</div><div class="rp-val" id="rp-terr">—</div><div class="rp-sub" id="rp-terr-sub">P1 · P2 · P3</div></div>
+      <div class="rp-cell"><div class="rp-lbl">Time Allocation</div><div class="rp-val" id="rp-time">—</div><div class="rp-sub" id="rp-time-sub">AE weekly focus</div></div>
+      <div class="rp-cell"><div class="rp-lbl">Touchpoint SLA</div><div class="rp-val" id="rp-sla">—</div><div class="rp-sub" id="rp-sla-sub">Max days between contact</div></div>
+      <div class="rp-cell"><div class="rp-lbl">Account Plan</div><div class="rp-val" id="rp-plan">—</div><div class="rp-sub" id="rp-plan-sub">SFDC requirement</div></div>
+      <div class="rp-cell"><div class="rp-lbl">Cadence Meeting</div><div class="rp-val" id="rp-cad">—</div><div class="rp-sub" id="rp-cad-sub">Which calls to prep for</div></div>
+      <div class="rp-cell"><div class="rp-lbl">Outreach Ownership</div><div class="rp-val" id="rp-own">—</div><div class="rp-sub" id="rp-own-sub">Per rules of engagement</div></div>
+      <div class="rp-cell"><div class="rp-lbl">Solution Fit</div><div class="rp-val" id="rp-sol">—</div><div class="rp-sub" id="rp-sol-sub">Required SFDC field</div></div>
+    </div>
+  </div>
+
+  <!-- SCORE COMPARE PANEL -->
+  <div class="compare-panel">
+    <div class="compare-hdr">
+      <span>Score Comparison — up to 4 accounts side-by-side</span>
+      <button class="hbtn" style="color:var(--navy);border-color:rgba(13,30,92,.2);background:rgba(13,30,92,.06)" onclick="clearCompare()">Clear all</button>
+    </div>
+    <div class="compare-grid" id="compareGrid"></div>
+  </div>
+
+  <div id="sigContainer"></div>
+
+  <!-- ICP TIER REFERENCE -->
+  <div style="background:var(--card);border-radius:8px;border:1px solid var(--border);overflow:hidden">
+    <div class="ref-hdr">ICP Tier Reference — FY26 Playbook Data</div>
+    <div style="padding:10px 13px;background:var(--card)">
+      <div id="tierGrid">
+        <div class="tcard" style="background:#0D1E5C"><div class="tletter">A</div><div class="trange">75–100 pts</div><div class="tpriority">P1 · AE-Led</div><div class="tarr">~325 vehicles · ~$188M rev<br>~$321K ARR · 18% win rate · 1.9mo<br><strong>8% of records → 69% of EV</strong></div><div class="taction">Strategic · Mfg · Wholesale · Large Local</div></div>
+        <div class="tcard" style="background:#1A3080"><div class="tletter">B</div><div class="trange">50–74 pts</div><div class="tpriority">P1/P2 · AE+BDR</div><div class="tarr">~167 vehicles · ~$60M rev<br>~$81K ARR · 15% win rate · 2.6mo<br><strong>14% of records → 24% of EV</strong></div><div class="taction">Core Growth · Freight · Field Services</div></div>
+        <div class="tcard" style="background:#009FD9"><div class="tletter">C</div><div class="trange">25–49 pts</div><div class="tpriority">P2/P3 · BDR/KAM</div><div class="tarr">~52 vehicles · ~$17M rev<br>~$18K ARR · 13% win rate · 0.5mo<br><strong>31% of records → 6% of EV</strong></div><div class="taction">Regional · Trucking &amp; Construction</div></div>
+        <div class="tcard" style="background:#5f5e5a"><div class="tletter">D</div><div class="trange">0–24 pts</div><div class="tpriority">P3 · Automated</div><div class="tarr">~20 vehicles · ~$8M rev<br>~$9K ARR · 4% win rate · 0.2mo<br><strong>47% of records → 1% of EV</strong></div><div class="taction">Long-Tail · General Freight</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATS=[
+  {id:"fleet",num:"01",label:"Fleet ICP Fit",color:"#0D1E5C"},
+  {id:"lookalike",num:"02",label:"Lookalike / Propensity",color:"#1A3080"},
+  {id:"marketing",num:"03",label:"Marketing & 6sense",color:"#185FA5"},
+  {id:"intent",num:"04",label:"Intent & Competitive Intel",color:"#0F6E56"},
+  {id:"triggers",num:"05",label:"Fleet Trigger Signals",color:"#993C1D"},
+  {id:"exec",num:"06",label:"Persona & Buyer Moves",color:"#534AB7"},
+  {id:"opp",num:"07",label:"Opportunity Health",color:"#854F0B"},
+];
+
+const SIGS=[
+  {id:1,cat:"fleet",name:"Fleet Size Match",def:15,decay:"None",desc:"Enterprise 750+ vehicles=15; Mid-Market 200–749=10; Small 50–199=5; Below 50 vehicles=0 — flag for RevOps Review per GTM policy",isRevOps:true},
+  {id:2,cat:"fleet",name:"Industry Vertical Match",def:12,decay:"None",desc:"Core verticals (Transport & Logistics, Manufacturing, Trucking, Construction, Utilities, Govt/Transit)=12; Adjacent=7; Outside target=0"},
+  {id:3,cat:"fleet",name:"Current Telematics Vendor",def:8,decay:"None",desc:"Greenfield (no solution)=8; On Samsara/Motive/Netradyne=6 (displacement opp); On legacy/unknown=3; Confirmed no fleet=0",isComp:true},
+  {id:4,cat:"fleet",name:"Revenue / Company Size Fit",def:6,decay:"None",desc:"A-Tier profile (~$188M+ rev, 800+ employees)=6; B-Tier (~$60–188M)=4; C-Tier (~$17–60M)=2; D-Tier=1"},
+  {id:5,cat:"fleet",name:"Territory / Geography Coverage",def:4,decay:"None",desc:"Primary AE/KAM territory with active coverage=4; Secondary territory=2; Out-of-territory=0"},
+  {id:6,cat:"lookalike",name:"Propensity Score vs. Closed-Won A/B",def:10,decay:"180 days",desc:"Top decile similarity to won A/B-tier fleet accounts=10; 2nd–3rd decile=7; Mid=4; Bottom half=1"},
+  {id:7,cat:"lookalike",name:"Fleet Profile Cluster Match",def:5,decay:"None",desc:"Matches A-tier median (325+ vehicles, Mfg/Wholesale/Local fleet)=5; Matches B-tier (167 veh, Freight/Field Svcs)=3; Other=1"},
+  {id:8,cat:"marketing",name:"6sense Engagement Tier",def:8,decay:"21 days",desc:"Hot=8; Warm=5; Active=3; Aware=1; Unknown=0"},
+  {id:9,cat:"marketing",name:"Lytx Website Engagement",def:5,decay:"30 days",desc:"5+ visits or high-value pages (ROI calc, DriveCam, LytxOne)=5; 2–4 visits=3; 1 visit=1"},
+  {id:10,cat:"marketing",name:"Safety ROI Content Download",def:4,decay:"60 days",desc:"Safety ROI calculator or case study=4; Webinar / mid-funnel=3; Blog / top-funnel=1"},
+  {id:11,cat:"marketing",name:"Industry Event Attendance",def:5,decay:"90 days",desc:"Attended Lytx-hosted or co-sponsored event (ATA, NPTC, safety conf)=5; Competitor event=3; Lytx webinar=2"},
+  {id:12,cat:"marketing",name:"Email Click Engagement",def:3,decay:"30 days",desc:"3+ clicks in 30 days=3; 1–2 clicks=2; None / unsubscribed=0"},
+  {id:13,cat:"intent",name:"6sense Intent Surge (Fleet Safety)",def:10,decay:"14 days",desc:"Surge on fleet safety, video telematics, DriveCam topics=10; Telematics broadly=6; Adjacent safety topics=2"},
+  {id:14,cat:"intent",name:"G2 / Review Site Engagement",def:8,decay:"10 days",desc:"Viewed Lytx profile or compared vendors on G2/Capterra=8; Category browsing=5; One-time visit=2"},
+  {id:15,cat:"intent",name:"Competitor Research Signal",def:7,decay:"21 days",desc:"Actively researching Samsara, Motive, or Netradyne=7 (displacement opp); Telematics broadly=4; Adjacent=2",isComp:true},
+  {id:16,cat:"intent",name:"Regulatory / Compliance Research",def:5,decay:"30 days",desc:"Researching DOT, CSA scores, FMCSA, HOS compliance=5; Safety regs generally=3; Adjacent=1"},
+  {id:17,cat:"triggers",name:"Fleet Expansion / Contract Win",def:10,decay:"45 days",desc:"Announced fleet growth, new routes, or major contract award=10; Moderate expansion signal=6; Minor indication=2"},
+  {id:18,cat:"triggers",name:"Safety Incident / Litigation News",def:9,decay:"30 days",desc:"Public safety incident, fatality, or litigation filing=9 (urgent DriveCam play); DOT audit/inspection=6; Near-miss=3"},
+  {id:19,cat:"triggers",name:"Safety / Fleet Role Hiring Surge",def:7,decay:"45 days",desc:"Hiring Fleet Safety Manager, Driver Coach, Compliance Officer=7; Fleet Ops Manager=4; General fleet roles=2"},
+  {id:20,cat:"triggers",name:"Funding Round / PE Investment",def:8,decay:"45 days",desc:"Significant funding or PE acquisition=8; Growth financing round=5; Bootstrapped/stable=1"},
+  {id:21,cat:"triggers",name:"M&A / Fleet Consolidation Event",def:5,decay:"90 days",desc:"Acquisition requiring fleet integration or telematics consolidation=5; Merger creating scale=3; Divestiture=flag"},
+  {id:22,cat:"exec",name:"New Fleet Safety Director / VP Hire",def:10,decay:"60 days",desc:"New VP/Director of Fleet Safety, Risk, or Compliance=10; New Fleet Ops Manager=7; New Safety Officer=4"},
+  {id:23,cat:"exec",name:"New CXO with Safety/Ops Mandate",def:8,decay:"60 days",desc:"New COO/CFO with cost-reduction or fleet safety mandate=8; New VP Operations=5; Other CXO=2"},
+  {id:24,cat:"exec",name:"Champion Moves to New Fleet Account",def:8,decay:"90 days",desc:"Prior Lytx champion joins a new fleet account=8; Lytx power user moves companies=5; Adjacent contact=2"},
+  {id:25,cat:"exec",name:"Champion Departure (Risk Flag)",def:0,decay:"N/A",desc:"Flag only — AE must action within 5 business days per GTM policy. Re-establish stakeholder coverage and update MEDDPICC Champion field.",isFlag:true},
+  {id:26,cat:"exec",name:"Internal Promotion of Safety Advocate",def:5,decay:"60 days",desc:"Fleet safety power user promoted to VP/Director=5; Promoted to influencer=3; Same-level=1"},
+  {id:27,cat:"opp",name:"Days Since Last Meaningful Activity",def:10,decay:"N/A",desc:"Activity in last 14 days progressing the opp=10; 15–30 days=7; 31–60 days=3; 60+ days=0 — Closed Lost risk per GTM policy",isGTM:true},
+  {id:28,cat:"opp",name:"Next Step Scheduled with Prospect",def:8,decay:"N/A",desc:"Confirmed next step within 30 days=8; 31–60 days=5; No next step scheduled=0 — Closed Lost risk per GTM policy",isGTM:true},
+  {id:29,cat:"opp",name:"Multi-threaded Stakeholder Coverage",def:8,decay:"N/A",desc:"3+ buying group personas engaged (EB, Champion, Evaluator)=8; 2 personas=5; Single-threaded only=1 — Required for P1/P2 per GTM policy",isGTM:true},
+  {id:30,cat:"opp",name:"MEDDPICC Completeness ($100K+ ARR)",def:9,decay:"N/A",desc:"All 8 MEDDPICC fields complete=9; 5–7 fields=6; 2–4 fields=2; <2 fields=0 — Required for $100K+ deals per Opportunity Management policy",isGTM:true},
+  {id:31,cat:"opp",name:"Stage-to-Timeline Alignment",def:7,decay:"N/A",desc:"Stage reflects realistic close timeline (P1: AE ≤12mo / KAM ≤6mo; P2: AE ≤24mo / KAM ≤12mo)=7; Minor discrepancy=4; Stage or close date stale=0",isGTM:true},
+  {id:32,cat:"opp",name:"SFDC Hygiene (Required Fields Current)",def:5,decay:"N/A",desc:"Close Date, ARR, Forecast Category, Stage, Next Steps, Best Solution Fit all current=5; 1–2 stale=3; 3+ incomplete=0 — All fields required per Opportunity Management policy",isGTM:true},
+];
+
+const EXAMPLES=[
+  {name:"Pinnacle Freight Solutions",industry:"Freight & Logistics",desc:"750+ fleet · Greenfield · New VP Safety hired · DOT audit on record · Full MEDDPICC",tier:"A",tcolor:"#0D1E5C",solution:"LytxOne AI",note:"P1 · War Room eligible",flags:[],scores:{1:15,2:12,3:8,4:6,5:4,6:10,7:5,8:8,9:5,10:4,11:5,12:3,13:10,14:8,15:4,16:5,17:10,18:9,19:7,20:0,21:0,22:10,23:0,24:0,26:5,27:10,28:8,29:8,30:6,31:7,32:5}},
+  {name:"Valley Metro Transit",industry:"Government / Public Transit",desc:"Large govt fleet · Greenfield · Heavy FMCSA/DOT compliance research · New COO with safety mandate",tier:"A",tcolor:"#0D1E5C",solution:"LytxOne",note:"P1 · Compliance-driven",flags:[],scores:{1:15,2:12,3:8,4:6,5:4,6:10,7:5,8:5,9:3,10:4,11:5,12:2,13:10,14:5,15:2,16:5,17:6,18:6,19:7,20:0,21:0,22:10,23:5,24:0,26:0,27:10,28:8,29:8,30:9,31:7,32:5}},
+  {name:"Cascade Logistics Group",industry:"Regional Carrier",desc:"Mid-market fleet · On Samsara (displacement opp) · Moderate intent surge · Active deal in progress",tier:"B",tcolor:"#1A3080",solution:"DriveCam",note:"P1/P2 · Displacement opp",flags:[],scores:{1:10,2:12,3:6,4:4,5:4,6:7,7:3,8:5,9:3,10:3,11:0,12:2,13:6,14:5,15:7,16:3,17:6,18:0,19:4,20:0,21:0,22:0,23:0,24:0,26:0,27:10,28:8,29:5,30:2,31:4,32:3}},
+  {name:"Meridian Food Distribution",industry:"Food & Beverage Distribution",desc:"Existing customer · Major fleet expansion + funding round · KAM expansion play · Full MEDDPICC",tier:"B",tcolor:"#1A3080",solution:"LytxOne AI",note:"KAM Expand · Top Opps",flags:[],scores:{1:10,2:12,3:8,4:4,5:4,6:7,7:3,8:8,9:5,10:3,11:5,12:3,13:10,14:5,15:2,16:3,17:10,18:0,19:4,20:8,21:0,22:7,23:0,24:0,26:5,27:10,28:8,29:8,30:9,31:7,32:5}},
+  {name:"Hartland Waste Services",industry:"Waste Management & Utilities",desc:"B-tier account · Champion just departed · Deal was progressing — must re-establish coverage within 5 days",tier:"B",tcolor:"#1A3080",solution:"LytxOne",note:"Champion Risk · Act now",flags:[25],scores:{1:10,2:12,3:6,4:4,5:4,6:7,7:3,8:5,9:3,10:3,11:5,12:2,13:6,14:5,15:4,16:3,17:6,18:6,19:4,20:5,21:0,22:0,23:0,24:0,26:0,27:10,28:8,29:5,30:2,31:4,32:3}},
+  {name:"Blue Ridge Construction",industry:"Construction & Heavy Fleet",desc:"50–199 vehicle fleet · Near-miss safety incident · Fleet expansion signal · No next step scheduled",tier:"C",tcolor:"#009FD9",solution:"DriveCam",note:"P2/P3 · Closed Lost Risk",flags:[],scores:{1:5,2:12,3:3,4:2,5:4,6:4,7:1,8:3,9:1,10:1,11:0,12:0,13:2,14:2,15:4,16:3,17:6,18:3,19:4,20:5,21:0,22:0,23:0,24:0,26:0,27:3,28:0,29:1,30:0,31:0,32:3}},
+  {name:"Summit Delivery Co",industry:"Local Last-Mile Delivery",desc:"Below 50 vehicles · No activity 60+ days · No next step · RevOps Review + Closed Lost candidate",tier:"D",tcolor:"#5f5e5a",solution:"TBD",note:"RevOps Review · Closed Lost",flags:[],scores:{1:0,2:7,3:3,4:1,5:2,6:1,7:1,8:1,9:1,10:0,11:0,12:0,13:2,14:2,15:2,16:0,17:2,18:0,19:2,20:0,21:0,22:0,23:0,24:0,26:0,27:0,28:0,29:1,30:0,31:0,32:0}},
+];
+
+let selectedEx=-1;
+const S={};
+SIGS.forEach(s=>{S[s.id]={max:s.def,score:0,flagged:false};});
+
+var compareSlots=[null,null,null,null];
+
+function getTierInfo(comp){
+  if(comp>=75)return{tier:'A — Strategic',tcolor:'#0D1E5C',terrPri:'P1',timeAlloc:'70% of time',sla:'30 days',plan:'Detailed plan',cadence:'War Room · Top Opps',ownership:'AE-Led + BDR (selective)'};
+  if(comp>=50)return{tier:'B — Core Growth',tcolor:'#1A3080',terrPri:'P1 / P2',timeAlloc:'70–25%',sla:'30–90 days',plan:'Brief account plan',cadence:'Pipeline Pulse · Top Opps',ownership:'AE + BDR joint'};
+  if(comp>=25)return{tier:'C — Regional',tcolor:'#009FD9',terrPri:'P2 / P3',timeAlloc:'25–5%',sla:'90 days+',plan:'N/A',cadence:'Pipeline Pulse',ownership:'BDR-Led / KAM'};
+  return{tier:'D — Long-Tail',tcolor:'#5f5e5a',terrPri:'P3',timeAlloc:'5%',sla:'Automated',plan:'N/A',cadence:'Marketing Nurture only',ownership:'Automated / KAM'};
+}
+
+function saveToCompare(){
+  var active=SIGS.filter(s=>!s.isFlag);
+  var totalMax=active.reduce((a,s)=>a+S[s.id].max,0);
+  var totalScore=active.reduce((a,s)=>a+S[s.id].score,0);
+  var comp=totalMax>0?Math.round((totalScore/totalMax)*100):0;
+  if(comp===0){alert('Set some signals first before saving to compare.');return;}
+  var name=document.getElementById('acctName');
+  var acctLabel=name.options[name.selectedIndex]?.text||'Custom Account';
+  if(acctLabel==='Select account…') acctLabel='Custom Account';
+  acctLabel=acctLabel.split('—')[0].trim();
+  var ti=getTierInfo(comp);
+  var slot={name:acctLabel,score:comp,tier:ti.tier.split('—')[0].trim(),tcolor:ti.tcolor};
+  var empty=compareSlots.findIndex(x=>x===null);
+  if(empty===-1){alert('Compare panel full — remove an account first.');return;}
+  compareSlots[empty]=slot;
+  renderCompare();
+}
+
+function clearCompare(){compareSlots=[null,null,null,null];renderCompare();}
+function removeCompare(i){compareSlots[i]=null;renderCompare();}
+
+function renderCompare(){
+  var grid=document.getElementById('compareGrid');
+  grid.innerHTML=compareSlots.map(function(slot,i){
+    if(!slot)return '<div class="compare-slot empty" onclick="saveToCompare()" title="Save current score here">+ save current</div>';
+    var pct=slot.score;
+    var barColor=pct>=75?'#0D1E5C':pct>=50?'#1A3080':pct>=25?'#009FD9':'#5f5e5a';
+    return '<div class="compare-slot">'
+      +'<button class="cs-remove" onclick="removeCompare('+i+')" title="Remove">✕</button>'
+      +'<div class="cs-name">'+e(slot.name)+'</div>'
+      +'<div class="cs-score" style="color:'+barColor+'">'+slot.score+'</div>'
+      +'<span class="cs-tier" style="background:'+slot.tcolor+'">'+slot.tier+'</span>'
+      +'<div class="cs-bar-track"><div class="cs-bar-fill" style="width:'+slot.score+'%;background:'+barColor+'"></div></div>'
+      +'</div>';
+  }).join('');
+}
+
+function buildExamples(){
+  var sel=document.getElementById('acctName');
+  sel.innerHTML='<option value="">Select account…</option>'+EXAMPLES.map((ex,i)=>`<option value="${i}">${ex.name} — ${ex.tier} Tier · ${ex.industry}</option>`).join('');
+  document.getElementById('exStrip').innerHTML=EXAMPLES.map((ex,i)=>`<div class="ex-card" id="exc-${i}" onclick="loadExample(${i})"><div class="ex-name">${ex.name}</div><div class="ex-ind">${ex.industry}</div><div class="ex-desc">${ex.desc}</div><div class="ex-footer"><span class="ex-tier" style="background:${ex.tcolor}">${ex.tier} Tier</span><span class="ex-note">${ex.note}</span></div></div>`).join('');
+}
+
+function acctChange(sel){const idx=parseInt(sel.value);if(!isNaN(idx))loadExample(idx);}
+
+function loadExample(idx){
+  selectedEx=idx;const ex=EXAMPLES[idx];
+  document.getElementById('acctName').value=String(idx);
+  document.getElementById('solFit').value=ex.solution;
+  SIGS.forEach(s=>{S[s.id].score=0;S[s.id].flagged=false;const sl=document.getElementById(`sl-${s.id}`);if(sl){sl.value=0;sl.style.background=sliderBg(0,S[s.id].max,catColor(s.cat));}const fl=document.getElementById(`flag-${s.id}`);if(fl)fl.checked=false;});
+  Object.entries(ex.scores).forEach(([id,score])=>{const iid=parseInt(id);S[iid].score=score;const sl=document.getElementById(`sl-${iid}`);if(sl){sl.value=score;sl.style.background=sliderBg(score,S[iid].max,catColor(SIGS.find(s=>s.id===iid).cat));}});
+  ex.flags.forEach(id=>{S[id].flagged=true;const fl=document.getElementById(`flag-${id}`);if(fl)fl.checked=true;});
+  document.querySelectorAll('.ex-card').forEach((c,i)=>c.classList.toggle('selected',i===idx));
+  refresh();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function catColor(id){return CATS.find(c=>c.id===id)?.color||'#4f728a';}
+function sliderBg(val,max,color){const p=max>0?(val/max)*100:0;return `linear-gradient(to right,${color} 0%,${color} ${p}%,rgba(30,53,88,0.8) ${p}%,rgba(30,53,88,0.8) 100%)`;}
+
+function build(){
+  document.getElementById('catBars').innerHTML=CATS.map(c=>`<div class="cbrow"><div class="cblabel">${c.label}</div><div class="cbtrack"><div class="cbfill" id="cbfill-${c.id}" style="background:${c.color};width:0%"></div></div><div class="cbpct" id="cbpct-${c.id}">0%</div></div>`).join('');
+  const container=document.getElementById('sigContainer');container.innerHTML='';
+  CATS.forEach(cat=>{
+    const sigs=SIGS.filter(s=>s.cat===cat.id);
+    const sec=document.createElement('div');sec.className='sec';sec.id=`sec-${cat.id}`;
+    sec.innerHTML=`<div class="sec-hdr" style="background:${cat.color}" onclick="toggleSec('${cat.id}')"><div class="sec-left"><span class="sec-num">${cat.num}</span><span class="sec-title">${cat.label}</span></div><div class="sec-right"><span class="sec-pts" id="secpts-${cat.id}">0 / 0 pts</span><span class="sec-arrow">▼</span></div></div><div class="sec-body" id="secbody-${cat.id}"><div class="tbl-hdr"><div>Signal</div><div style="text-align:center">Max pts</div><div>Account score</div><div style="text-align:center">Earned</div></div>${sigs.map(sig=>buildRow(sig,cat.color)).join('')}</div>`;
+    container.appendChild(sec);
+  });
+  SIGS.filter(s=>!s.isFlag).forEach(s=>{
+    const sl=document.getElementById(`sl-${s.id}`);
+    if(sl){sl.style.background=sliderBg(0,s.def,catColor(s.cat));sl.addEventListener('input',function(){updateScore(s.id,+this.value);});}
+    const wi=document.getElementById(`wi-${s.id}`);
+    if(wi)wi.addEventListener('change',function(){setWeight(s.id,this.value);});
+  });
+  renderCompare();
+  refresh();
+}
+
+function buildRow(sig,color){
+  const compBadge=sig.isComp?'<span class="comp-tag">⚡ Displacement opp</span>':'';
+  const gtmBadge=sig.isGTM?'<span class="gtm-tag">GTM policy</span>':'';
+  if(sig.isFlag)return `<div class="srow flag-row"><div><div class="sname">${sig.name}</div><div class="smeta"><span class="decay-tag">Decay: ${sig.decay}</span><span class="risk-tag">Risk flag</span></div><div class="sdesc">${sig.desc}</div></div><div style="text-align:center;color:rgba(255,255,255,.2);font-size:11px">N/A</div><div style="display:flex;align-items:center;padding:0 4px"><label class="flag-label"><input type="checkbox" class="flag-cb" id="flag-${sig.id}" onchange="setFlag(${sig.id},this.checked)">Flag as departed</label></div><div style="text-align:center;color:rgba(255,255,255,.2);font-size:12px">—</div></div>`;
+  const revopsNote=sig.isRevOps?' <span style="font-size:9px;color:#f59e0b;font-weight:500">(0 pts = RevOps Review)</span>':'';
+  return `<div class="srow" id="row-${sig.id}"><div><div class="sname">${sig.name}</div><div class="smeta"><span class="decay-tag">Decay: ${sig.decay}</span>${compBadge}${gtmBadge}</div><div class="sdesc">${sig.desc}${revopsNote}</div></div><div class="wcell"><button class="wbtn" onclick="adjW(${sig.id},-1)">−</button><input class="winput" id="wi-${sig.id}" type="number" min="0" max="50" value="${sig.def}"><button class="wbtn" onclick="adjW(${sig.id},1)">+</button></div><div class="sarea"><div class="srow-inner"><input type="range" id="sl-${sig.id}" min="0" max="${sig.def}" value="0" step="1"><span class="sval" id="sv-${sig.id}">0</span></div><div class="sbar-track"><div class="sbar-fill" id="sbf-${sig.id}" style="background:${color};width:0%"></div></div></div><div class="earned" id="ep-${sig.id}" style="color:${color}">0<div class="earn-max">/ ${sig.def}</div></div></div>`;
+}
+
+function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function toggleSec(id){document.getElementById(`secbody-${id}`).classList.toggle('hidden');document.getElementById(`sec-${id}`).classList.toggle('collapsed');}
+function updateScore(id,val){S[id].score=+val;selectedEx=-1;document.querySelectorAll('.ex-card').forEach(c=>c.classList.remove('selected'));document.getElementById('acctName').value='';refresh();}
+function setFlag(id,v){S[id].flagged=v;refresh();}
+function adjW(id,d){applyWeight(id,Math.max(0,Math.min(50,S[id].max+d)));}
+function setWeight(id,v){applyWeight(id,Math.max(0,Math.min(50,parseInt(v)||0)));}
+function applyWeight(id,nv){
+  S[id].max=nv;const wi=document.getElementById(`wi-${id}`);if(wi)wi.value=nv;
+  const sl=document.getElementById(`sl-${id}`);
+  if(sl){sl.max=nv;if(S[id].score>nv){S[id].score=nv;sl.value=nv;}sl.style.background=sliderBg(S[id].score,nv,catColor(SIGS.find(s=>s.id===id).cat));}
+  refresh();
+}
+function resetScores(){
+  selectedEx=-1;document.querySelectorAll('.ex-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('acctName').value='';document.getElementById('solFit').value='';
+  SIGS.forEach(s=>{S[s.id].score=0;S[s.id].flagged=false;const sl=document.getElementById(`sl-${s.id}`);if(sl){sl.value=0;sl.style.background=sliderBg(0,S[s.id].max,catColor(s.cat));}const fl=document.getElementById(`flag-${s.id}`);if(fl)fl.checked=false;});
+  refresh();
+}
+function resetWeights(){SIGS.forEach(s=>{S[s.id].max=s.def;const wi=document.getElementById(`wi-${s.id}`);if(wi)wi.value=s.def;const sl=document.getElementById(`sl-${s.id}`);if(sl){sl.max=s.def;if(S[s.id].score>s.def){S[s.id].score=s.def;sl.value=s.def;}sl.style.background=sliderBg(S[s.id].score,s.def,catColor(s.cat));}});refresh();}
+function normalizeWeights(){
+  const active=SIGS.filter(s=>!s.isFlag);const tot=active.reduce((a,s)=>a+S[s.id].max,0);if(!tot)return;
+  const factor=100/tot;let used=0;
+  active.forEach((s,i)=>{const nv=i===active.length-1?Math.max(0,100-used):Math.max(0,Math.round(S[s.id].max*factor));if(i<active.length-1)used+=nv;applyWeight(s.id,nv);});
+}
+
+function refresh(){
+  const active=SIGS.filter(s=>!s.isFlag);
+  const totalMax=active.reduce((a,s)=>a+S[s.id].max,0);
+  const totalScore=active.reduce((a,s)=>a+S[s.id].score,0);
+  const comp=totalMax>0?Math.round((totalScore/totalMax)*100):0;
+  const revopsFlag=S[1].max>0&&S[1].score===0;
+  const noActivity=S[27].max>0&&S[27].score===0;
+  const noNextStep=S[28].max>0&&S[28].score===0;
+  const closedLostRisk=noActivity||noNextStep;
+
+  active.forEach(s=>{
+    const mx=S[s.id].max,sc=S[s.id].score,pct=mx>0?(sc/mx)*100:0,col=catColor(s.cat);
+    const sv=document.getElementById(`sv-${s.id}`);if(sv)sv.textContent=sc;
+    const sbf=document.getElementById(`sbf-${s.id}`);if(sbf)sbf.style.width=pct+'%';
+    const ep=document.getElementById(`ep-${s.id}`);if(ep)ep.innerHTML=`${sc}<div class="earn-max">/ ${mx}</div>`;
+    const sl=document.getElementById(`sl-${s.id}`);if(sl)sl.style.background=sliderBg(sc,mx,col);
+  });
+  CATS.forEach(cat=>{
+    const cs=SIGS.filter(s=>s.cat===cat.id&&!s.isFlag);
+    const cmax=cs.reduce((a,s)=>a+S[s.id].max,0),csco=cs.reduce((a,s)=>a+S[s.id].score,0);
+    const cpct=cmax>0?Math.round((csco/cmax)*100):0;
+    const pts=document.getElementById(`secpts-${cat.id}`);if(pts)pts.textContent=`${csco} / ${cmax} pts`;
+    const fill=document.getElementById(`cbfill-${cat.id}`);if(fill)fill.style.width=cpct+'%';
+    const pct=document.getElementById(`cbpct-${cat.id}`);if(pct)pct.textContent=cpct+'%';
+  });
+  document.getElementById('wtNum').textContent=totalMax;
+  const wn=document.getElementById('wtNote');
+  if(totalMax===100){wn.textContent='✓ Normalized';wn.style.color='#1D9E75';}
+  else{wn.textContent='(click Normalize → 100 to standardize)';wn.style.color='#854F0B';}
+  document.getElementById('bigScore').textContent=comp;
+  document.getElementById('progressFill').style.width=comp+'%';
+
+  const flagged=SIGS.filter(s=>s.isFlag).some(s=>S[s.id].flagged);
+  const ti=getTierInfo(comp);
+  const sol=document.getElementById('solFit').value||'—';
+  const tb=document.getElementById('tierBadge');
+  tb.textContent=comp>0?ti.tier+(flagged?' · Champion Risk':'')+(revopsFlag?' · RevOps Review':'')+(closedLostRisk?' · Closed Lost Risk':''):'Select an account or set signals';
+  tb.style.background=comp>0?ti.tcolor:'#5f5e5a';
+
+  if(comp>0){
+    document.getElementById('rp-tier').textContent=ti.tier.split('—')[0].trim();
+    document.getElementById('rp-tier-sub').textContent=ti.tier.split('—')[1]?.trim()||'';
+    document.getElementById('rp-terr').textContent=ti.terrPri;
+    document.getElementById('rp-terr-sub').textContent=comp>=75?'P1: 8–10 named accounts':comp>=50?'P1/P2: 8–10 / 11–50 accounts':comp>=25?'P2/P3: 11–50 / all other':'P3: All remaining accounts';
+    document.getElementById('rp-time').textContent=ti.timeAlloc;
+    document.getElementById('rp-sla').textContent=ti.sla;
+    document.getElementById('rp-plan').textContent=ti.plan;
+    document.getElementById('rp-cad').textContent=comp>=75?'War Room':'Pipeline Pulse';
+    document.getElementById('rp-cad-sub').textContent=ti.cadence;
+    document.getElementById('rp-own').textContent=ti.ownership;
+    document.getElementById('rp-sol').textContent=sol;
+    document.getElementById('rp-sol-sub').textContent=sol!=='—'?'Required SFDC field — keep current':'Select product fit above';
+  }
+
+  const ra=document.getElementById('riskAlert');
+  ra.innerHTML=flagged?'<strong>Champion Departure Risk</strong> — AE must reach out within 5 business days per GTM policy.':'';
+  ra.classList.toggle('show',flagged);
+  const rva=document.getElementById('revopsAlert');
+  rva.innerHTML=revopsFlag?'<strong>RevOps Review Flag</strong> — Confirmed fleet size below 50 vehicles. Set Sales Priority = "RevOps Review" in Salesforce.':'';
+  rva.classList.toggle('show',revopsFlag);
+  const cla=document.getElementById('closedLostAlert');
+  let claMsg='';
+  if(noActivity&&noNextStep)claMsg='<strong>Closed Lost Risk — Two Criteria Met</strong> — No activity 60+ days AND no next step. Per GTM policy, move to Closed Lost.';
+  else if(noActivity)claMsg='<strong>Closed Lost Risk</strong> — No activity in 60+ days. Per GTM policy, move to Closed Lost if no activity can be scheduled.';
+  else if(noNextStep)claMsg='<strong>Closed Lost Risk</strong> — No next step within 60 days. Per GTM policy, move to Closed Lost.';
+  cla.innerHTML=claMsg;
+  cla.classList.toggle('show',closedLostRisk);
+}
+
+buildExamples();
+build();
+</script>
+</body></html>

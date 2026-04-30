@@ -1,0 +1,178 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Stakeholder Role Views",
+  "schemaVersion": 1,
+  "description": "Gap 13 fix. Role-filtered entry points into the 47-artifact GTM library. Sales Leadership, CS Leadership, CFO/Finance, Marketing, and Board/CxO each get a curated view showing their most relevant artifacts, how to use them, and a recommended cadence."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>Stakeholder Role Views</title>
+<style>
+:root{color-scheme:light;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;}
+.hdr{background:linear-gradient(135deg,#020817 0%,#0f2a5e 55%,#0c3d6b 100%);padding:18px 22px;}
+.hdr-eye{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:5px;}
+.hdr-title{font-size:20px;font-weight:900;color:#fff;letter-spacing:-.4px;}
+.hdr-sub{font-size:11px;color:rgba(255,255,255,.4);margin-top:4px;}
+.role-tabs{display:flex;background:#fff;border-bottom:2px solid #e2e8f0;overflow-x:auto;}
+.rt{flex:1;min-width:90px;padding:11px 8px 9px;text-align:center;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;font-size:11px;font-weight:600;color:#64748b;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .15s;user-select:none;white-space:nowrap;}
+.rt:hover{color:#1e293b;background:#fafafa;}
+.rt.on{color:var(--rc,#2563eb);border-bottom-color:var(--rc,#2563eb);background:#fff;}
+.rt .ri{font-size:20px;}
+.view{display:none;}
+.view.on{display:block;}
+.view-inner{padding:14px 22px 24px;max-width:780px;margin:0 auto;}
+.view-hdr{border-radius:12px;padding:16px 18px;margin-bottom:14px;border:1px solid var(--rbd);}
+.view-title{font-size:16px;font-weight:800;margin-bottom:3px;}
+.view-tagline{font-size:11px;color:#475569;line-height:1.5;}
+.qs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:16px;}
+.q{background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:10px 12px;font-size:11px;font-weight:600;color:#334155;line-height:1.4;display:flex;gap:7px;align-items:flex-start;}
+.q-i{font-size:15px;flex-shrink:0;margin-top:-1px;}
+.sec{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.sec::after{content:'';flex:1;height:.5px;background:#e2e8f0;}
+.art-list{background:#fff;border:1px solid #e2e8f0;border-radius:11px;overflow:hidden;margin-bottom:14px;}
+.art-row{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-bottom:.5px solid #f1f5f9;}
+.art-row:last-child{border-bottom:none;}
+.art-cad{font-size:9px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap;flex-shrink:0;margin-top:2px;min-width:60px;text-align:center;}
+.art-info{flex:1;}
+.art-name{font-size:12px;font-weight:700;color:#1e293b;margin-bottom:2px;}
+.art-use{font-size:11px;color:#64748b;line-height:1.5;}
+.cad-box{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:13px 15px;}
+.cad-title{font-size:11px;font-weight:700;color:#1e293b;margin-bottom:10px;}
+.cad-row{display:flex;gap:10px;padding:6px 0;border-bottom:.5px solid #f1f5f9;font-size:11px;}
+.cad-row:last-child{border-bottom:none;}
+.cad-when{color:#94a3b8;font-weight:600;flex-shrink:0;width:72px;}
+.cad-what{color:#334155;line-height:1.4;}
+</style></head><body>
+<div class="hdr">
+  <div class="hdr-eye">GTM Ops · Gap 13 Fix</div>
+  <div class="hdr-title">Artifact Library — Stakeholder Role Views</div>
+  <div class="hdr-sub">47 artifacts · curated by function · select your role below</div>
+</div>
+<div class="role-tabs" id="roleTabs"></div>
+<div id="views"></div>
+
+<script>
+const ROLES=[
+  {id:'sales',icon:'🎯',label:'Sales',full:'Sales Leadership',color:'#2563eb',bg:'#eff6ff',bd:'#bfdbfe',
+   tagline:'Pipeline health, rep performance, and call readiness — everything you need to run the quarter with confidence.',
+   qs:['Are we going to make the number this quarter?','Which deals are at risk and who owns the save plan?','Which reps need structured intervention vs. coaching?'],
+   arts:[
+     {name:'Revenue Command Center',cad:'Daily',cBg:'#dbeafe',cC:'#1e40af',use:'Pipeline review — commit, rolling coverage, deal health heatmap. Primary pre-CRO-call view.'},
+     {name:'Forecast Commit Tracker',cad:'Tue & Thu',cBg:'#dbeafe',cC:'#1e40af',use:'Gap-to-quota waterfall by rep before the CRO call. Shows who\'s at risk, who\'s sandbagging, who\'s accurate.'},
+     {name:'Deal Intervention Tracker',cad:'2× weekly',cBg:'#fee2e2',cC:'#991b1b',use:'Every at-risk deal with an assigned owner, committed action, and due date. No red deal without a plan.'},
+     {name:'Sales Rep Scorecard',cad:'Weekly',cBg:'#dbeafe',cC:'#1e40af',use:'Rep-level leading indicators — activity trends, pipeline creation rate, quota attainment. Pre-1:1 view.'},
+     {name:'Coaching Action Loop',cad:'Weekly',cBg:'#fef3c7',cC:'#92400e',use:'Manager accountability — what was committed in last 1:1 and whether it happened. Pattern over time.'},
+     {name:'Win/Loss Intelligence',cad:'Monthly',cBg:'#f1f5f9',cC:'#475569',use:'Why you\'re winning and losing. Competitive patterns, objection themes, and which plays are working.'},
+   ],
+   cadence:[
+     {when:'Daily',what:'Revenue Command Center — pipeline health and deal heat check before standups'},
+     {when:'Tuesday',what:'Forecast Commit Tracker — pre-call waterfall before CRO/CFO forecast meeting'},
+     {when:'Thursday',what:'Deal Intervention Tracker — war room deal review, save plans updated'},
+     {when:'Weekly',what:'Sales Rep Scorecard → Coaching Action Loop review with each manager'},
+     {when:'Monthly',what:'Win/Loss Intelligence + Scoring Calibration Workbook — ICP and playbook alignment'},
+   ]
+  },
+  {id:'cs',icon:'🤝',label:'CS',full:'CS Leadership',color:'#14b8a6',bg:'#f0fdfa',bd:'#99f6e4',
+   tagline:'Renewal health, expansion opportunities, and post-sale intelligence — the full customer lifecycle in one view.',
+   qs:['Which accounts are at renewal risk right now?','Are Sales handoffs giving CS what they need?','Where are the best expansion opportunities this quarter?'],
+   arts:[
+     {name:'Renewal & Expansion Tracker',cad:'Daily',cBg:'#ccfbf1',cC:'#0f766e',use:'Renewal dates, health scores, expansion opps, NRR waterfall, and churn risk flags across the full book.'},
+     {name:'CS Handoff Protocol',cad:'Per deal',cBg:'#ccfbf1',cC:'#0f766e',use:'Review what Sales handed over — deal summary, ICP fit, success criteria, stakeholder map, risk flags.'},
+     {name:'QBR Builder',cad:'Quarterly',cBg:'#ccfbf1',cC:'#0f766e',use:'Account-level QBR — ROI proof, 7-dimension health scorecard, renewal framing, and exec summary.'},
+     {name:'QBR Prep Workbook',cad:'Quarterly',cBg:'#fef3c7',cC:'#92400e',use:'Portfolio-level quarterly story — revenue snapshot, team attainment, pipeline outlook, and next-Q plan.'},
+     {name:'Revenue Insights',cad:'Monthly',cBg:'#f1f5f9',cC:'#475569',use:'Trends and patterns across the installed base — what\'s working, what\'s at risk, where to invest.'},
+     {name:'Revenue Diagnostic Engine',cad:'As needed',cBg:'#f1f5f9',cC:'#475569',use:'Diagnose specific accounts showing revenue risk — surface root cause before the renewal conversation.'},
+   ],
+   cadence:[
+     {when:'Daily',what:'Renewal & Expansion Tracker — health score review and churn risk flag check'},
+     {when:'Weekly',what:'New CS Handoff Protocol entries — validate quality of Sales intel received'},
+     {when:'Monthly',what:'Revenue Insights + Renewal Tracker trend review with CS team'},
+     {when:'Quarterly',what:'QBR Builder for top accounts · QBR Prep Workbook for leadership review'},
+   ]
+  },
+  {id:'finance',icon:'💰',label:'Finance',full:'CFO / Finance',color:'#f59e0b',bg:'#fffbeb',bd:'#fde68a',
+   tagline:'Revenue confidence, forecast accuracy, and the numbers you need before every board conversation.',
+   qs:['Can I trust the commit number this quarter?','What\'s driving variance between forecast and close?','Where is pipeline coverage thin — and by how much?'],
+   arts:[
+     {name:'Forecast Commit Tracker',cad:'Weekly',cBg:'#fef3c7',cC:'#92400e',use:'Commit vs. quota waterfall by rep and segment. Submission compliance rates and variance to prior week. The authoritative pre-earnings view.'},
+     {name:'Revenue Command Center',cad:'Weekly',cBg:'#fef3c7',cC:'#92400e',use:'Rolling 4Q pipeline coverage, in-quarter conversion, win rate, and MOJO delta. The 5 numbers that define GTM health.'},
+     {name:'Revenue Cycle Map',cad:'Monthly',cBg:'#fef3c7',cC:'#92400e',use:'End-to-end revenue cycle — where ARR is being created, delayed, and lost across all stages.'},
+     {name:'Revenue Diagnostic Engine',cad:'As needed',cBg:'#fef3c7',cC:'#92400e',use:'When actuals miss plan — structured root-cause analysis across pipeline, conversion, rep, and process layers.'},
+     {name:'QBR Prep Workbook',cad:'Quarterly',cBg:'#fef3c7',cC:'#92400e',use:'Quarterly revenue narrative — attainment, win/loss themes, pipeline outlook, and next-quarter plan.'},
+     {name:'Commission Calculator',cad:'Monthly',cBg:'#f1f5f9',cC:'#475569',use:'Validates Xactly entries and catches comp disputes before quarter close. Comp transparency for Finance sign-off.'},
+   ],
+   cadence:[
+     {when:'Weekly',what:'Forecast Commit Tracker → Revenue Command Center before CRO/Finance sync'},
+     {when:'Monthly',what:'Revenue Cycle Map + Renewal Tracker NRR waterfall review'},
+     {when:'Quarterly',what:'QBR Prep Workbook + Revenue Diagnostic Engine for miss analysis and board prep'},
+   ]
+  },
+  {id:'marketing',icon:'📣',label:'Marketing',full:'Marketing',color:'#8b5cf6',bg:'#faf5ff',bd:'#ddd6fe',
+   tagline:'ICP alignment, campaign signal, and pipeline contribution — know which accounts to target before you spend.',
+   qs:['Which ICP signals are driving the best pipeline outcomes?','Are our campaigns targeting the right accounts?','Where is Marketing-sourced pipeline dropping out of the funnel?'],
+   arts:[
+     {name:'Demand Signal Tracker',cad:'Weekly',cBg:'#ede9fe',cC:'#5b21b6',use:'Which target accounts show in-market intent — G2, web, hiring spikes, funding. Prioritize campaign activation around these signals.'},
+     {name:'Account Scoring Matrix',cad:'Monthly',cBg:'#ede9fe',cC:'#5b21b6',use:'How Sales scores accounts P1/P2/P3 — validate that campaign targeting criteria aligns with actual ICP.'},
+     {name:'Scoring Calibration Workbook',cad:'Quarterly',cBg:'#ede9fe',cC:'#5b21b6',use:'Which ICP signals actually drove wins vs. losses last quarter — use to realign campaign targeting criteria each cycle.'},
+     {name:'Win/Loss Intelligence',cad:'Monthly',cBg:'#ede9fe',cC:'#5b21b6',use:'Why deals are won and lost — competitive objections and ICP mismatches that should inform messaging and battlecards.'},
+     {name:'Funnel Intelligence',cad:'Monthly',cBg:'#f1f5f9',cC:'#475569',use:'Stage conversion rates — where Marketing-sourced pipeline is dropping off and at which stage.'},
+     {name:'Competitor Displacement Tracker',cad:'Monthly',cBg:'#f1f5f9',cC:'#475569',use:'Active competitive landscape — informs campaign messaging, content strategy, and battlecard updates.'},
+   ],
+   cadence:[
+     {when:'Weekly',what:'Demand Signal Tracker — which accounts to prioritize in active campaigns'},
+     {when:'Monthly',what:'Win/Loss Intelligence + Funnel Intelligence — campaign effectiveness and message-market fit review'},
+     {when:'Quarterly',what:'Scoring Calibration Workbook — realign ICP criteria and targeting for next campaign cycle'},
+   ]
+  },
+  {id:'board',icon:'📈',label:'Board',full:'Board / CxO',color:'#ef4444',bg:'#fff1f2',bd:'#fecaca',
+   tagline:'Six artifacts that give board-level confidence in the revenue system — no noise, just the signal that matters.',
+   qs:['Is the GTM motion scalable and repeatable?','Are we winning the right deals against the right competitors?','What is the risk profile for next quarter\'s number?'],
+   arts:[
+     {name:'Revenue Command Center',cad:'Monthly',cBg:'#fee2e2',cC:'#991b1b',use:'Pipeline attainment, 4Q coverage, win rate, and MOJO. The four numbers that define GTM engine health each month.'},
+     {name:'QBR Prep Workbook',cad:'Quarterly',cBg:'#fee2e2',cC:'#991b1b',use:'The quarterly narrative — revenue attainment, team performance, win/loss themes, and next-quarter outlook. Board-packet ready.'},
+     {name:'Renewal & Expansion Tracker',cad:'Monthly',cBg:'#fee2e2',cC:'#991b1b',use:'Net Revenue Retention picture — health of the installed base and expansion pipeline. The retention story.'},
+     {name:'Win/Loss Intelligence',cad:'Monthly',cBg:'#fee2e2',cC:'#991b1b',use:'Competitive positioning — win rates by competitor and where the playbook is gaining or losing ground.'},
+     {name:'GTM Engineer Dashboard',cad:'Monthly',cBg:'#fee2e2',cC:'#991b1b',use:'What the GTM systems investment is producing — pillar maturity scores, active projects, system health. The ops ROI view.'},
+     {name:'Revenue Diagnostic Engine',cad:'As needed',cBg:'#f1f5f9',cC:'#475569',use:'When actuals miss — structured root cause across pipeline, conversion, rep performance, and process. No more "we don\'t know why."'},
+   ],
+   cadence:[
+     {when:'Monthly',what:'Revenue Command Center + GTM Engineer Dashboard — GTM system health brief for board prep'},
+     {when:'Monthly',what:'Win/Loss Intelligence + Renewal & Expansion Tracker — competitive and retention positioning'},
+     {when:'Quarterly',what:'QBR Prep Workbook — full revenue narrative for board packet and CxO review'},
+   ]
+  },
+];
+
+let active='sales';
+function render(){
+  document.getElementById('roleTabs').innerHTML=ROLES.map(r=>`
+    <div class="rt${r.id===active?' on':''}" style="--rc:${r.color}" onclick="setRole('${r.id}')">
+      <span class="ri">${r.icon}</span>${r.label}
+    </div>`).join('');
+  document.getElementById('views').innerHTML=ROLES.map(r=>`
+    <div class="view${r.id===active?' on':''}">
+      <div class="view-inner">
+        <div class="view-hdr" style="background:${r.bg};border-color:${r.bd};">
+          <div class="view-title" style="color:${r.color}">${r.icon} ${r.full}</div>
+          <div class="view-tagline">${r.tagline}</div>
+        </div>
+        <div class="sec">Questions this answers for you</div>
+        <div class="qs">${r.qs.map(q=>`<div class="q"><span class="q-i">?</span>${q}</div>`).join('')}</div>
+        <div class="sec">Your artifact stack — prioritized for your role</div>
+        <div class="art-list">${r.arts.map(a=>`
+          <div class="art-row">
+            <span class="art-cad" style="background:${a.cBg};color:${a.cC}">${a.cad}</span>
+            <div class="art-info"><div class="art-name">${a.name}</div><div class="art-use">${a.use}</div></div>
+          </div>`).join('')}
+        </div>
+        <div class="sec">Recommended cadence</div>
+        <div class="cad-box">
+          <div class="cad-title">${r.icon} ${r.full} — artifact rhythm</div>
+          ${r.cadence.map(c=>`<div class="cad-row"><div class="cad-when">${c.when}</div><div class="cad-what">${c.what}</div></div>`).join('')}
+        </div>
+      </div>
+    </div>`).join('');
+}
+function setRole(id){active=id;render();}
+render();
+</script></body></html>

@@ -1,0 +1,746 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Revops Ai Field Guide",
+  "schemaVersion": 1,
+  "description": "Interactive RevOps AI Field Guide covering Claude Pro and Gemini Pro workflows, prompt library, plugin directory, and stack builder"
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RevOps AI Field Guide</title>
+<style>
+  :root {
+    color-scheme: light;
+    --blue: #1B4F8A; --teal: #0E7C7B; --gold: #C9A84C; --purple: #6B3FA0; --green: #1A7A4A;
+    --blue-light: #D6E4F0; --teal-light: #D0EEEE; --gold-light: #FDF3DC; --purple-light: #EDE0F7; --green-light: #D4EDDA;
+    --gray-light: #F5F7FA; --gray-mid: #E2E8F0; --gray-dark: #64748B; --text: #1A202C; --white: #FFFFFF;
+    --sidebar-w: 230px; --radius: 10px; --shadow: 0 2px 12px rgba(0,0,0,0.09);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--gray-light); color: var(--text); display: flex; height: 100vh; overflow: hidden; font-size: 14px; }
+  #sidebar { width: var(--sidebar-w); background: var(--blue); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; }
+  #sidebar-header { padding: 20px 16px 12px; border-bottom: 1px solid rgba(255,255,255,0.15); }
+  #sidebar-header .logo { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-bottom: 4px; }
+  #sidebar-header h2 { font-size: 15px; font-weight: 700; line-height: 1.3; }
+  #sidebar-header p { font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 4px; }
+  .nav-section { padding: 10px 0 4px; }
+  .nav-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.4); padding: 0 16px 4px; }
+  .nav-item { padding: 8px 16px; cursor: pointer; border-left: 3px solid transparent; transition: background 0.2s; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+  .nav-item:hover { background: rgba(255,255,255,0.1); }
+  .nav-item.active { background: rgba(255,255,255,0.15); border-left-color: var(--gold); }
+  #sidebar-footer { margin-top: auto; padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.15); font-size: 12px; color: rgba(255,255,255,0.6); }
+  #main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  #toolbar { padding: 16px 24px; background: white; border-bottom: 1px solid var(--gray-mid); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+  #toolbar h1 { font-size: 18px; font-weight: 700; margin: 0; }
+  .search-bar { flex: 1; max-width: 300px; padding: 8px 12px; border: 1px solid var(--gray-mid); border-radius: var(--radius); font-size: 13px; }
+  #content-area { flex: 1; overflow-y: auto; padding: 24px; }
+  .panel { background: white; border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow); }
+  .panel h2 { color: var(--blue); font-size: 16px; margin-bottom: 12px; }
+  .panel p { line-height: 1.6; color: var(--gray-dark); margin-bottom: 8px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 2px solid var(--gray-mid); }
+  .tab { padding: 12px 16px; cursor: pointer; border: none; background: transparent; border-bottom: 3px solid transparent; color: var(--gray-dark); font-weight: 500; transition: all 0.2s; }
+  .tab:hover { color: var(--blue); }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .card { background: white; border: 1px solid var(--gray-mid); border-radius: var(--radius); padding: 16px; cursor: pointer; transition: all 0.2s; }
+  .card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+  .card.selected { border: 2px solid var(--blue); background: var(--blue-light); }
+  .card h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; color: var(--blue); }
+  .card p { font-size: 12px; color: var(--gray-dark); margin: 0; line-height: 1.4; }
+  .card-icon { font-size: 24px; margin-bottom: 8px; }
+  .table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  .table th { background: var(--gray-light); padding: 12px; text-align: left; font-weight: 600; color: var(--text); border: 1px solid var(--gray-mid); }
+  .table td { padding: 12px; border: 1px solid var(--gray-mid); }
+  .table tr:hover { background: var(--gray-light); }
+  .expandable { cursor: pointer; user-select: none; }
+  .expandable::before { content: '▶ '; color: var(--gray-dark); }
+  .expandable.expanded::before { content: '▼ '; }
+  .expanded-content { display: none; padding: 12px 0 12px 20px; }
+  .expandable.expanded ~ .expanded-content { display: block; }
+  .tag { display: inline-block; background: var(--gray-light); padding: 4px 8px; border-radius: 4px; font-size: 11px; margin: 2px 2px 2px 0; color: var(--gray-dark); }
+  .tag.prompt { background: var(--blue-light); color: var(--blue); }
+  .tag.workflow { background: var(--purple-light); color: var(--purple); }
+  .tag.feature { background: var(--teal-light); color: var(--teal); }
+  .tag.use-case { background: var(--gold-light); color: var(--gold); }
+  .btn { padding: 8px 16px; border: none; border-radius: var(--radius); cursor: pointer; font-weight: 500; transition: all 0.2s; }
+  .btn-primary { background: var(--blue); color: white; }
+  .btn-primary:hover { background: #0D3B5C; }
+  .btn-secondary { background: var(--gray-light); color: var(--text); border: 1px solid var(--gray-mid); }
+  .btn-secondary:hover { background: var(--gray-mid); }
+  .btn-copy { background: var(--teal-light); color: var(--teal); font-size: 12px; padding: 6px 12px; }
+  .btn-copy:hover { background: var(--teal); color: white; }
+  .btn-copy.copied { background: var(--green); color: white; }
+  .code-block { background: #f5f5f5; padding: 12px; border-radius: var(--radius); font-family: 'Courier New', monospace; font-size: 12px; overflow-x: auto; border: 1px solid var(--gray-mid); margin: 8px 0; }
+  .color-indicator { display: inline-block; width: 16px; height: 16px; border-radius: 3px; vertical-align: middle; margin-right: 8px; }
+  .section-title { font-size: 24px; font-weight: 700; color: var(--blue); margin: 24px 0 16px; }
+  .subsection-title { font-size: 16px; font-weight: 600; color: var(--teal); margin: 16px 0 12px; }
+  .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+  .feature-box { background: var(--gray-light); padding: 12px; border-radius: var(--radius); }
+  .feature-box strong { color: var(--blue); }
+  .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
+  .modal.active { display: flex; align-items: center; justify-content: center; }
+  .modal-content { background: white; padding: 24px; border-radius: var(--radius); width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto; }
+  .modal-close { float: right; font-size: 24px; cursor: pointer; color: var(--gray-dark); }
+  .modal-close:hover { color: var(--text); }
+  .divider { height: 1px; background: var(--gray-mid); margin: 16px 0; }
+  #quick-ref { display: none; }
+  #quick-ref.active { display: block; }
+  .quick-ref-item { margin-bottom: 12px; }
+  .quick-ref-item strong { color: var(--blue); }
+  .quick-ref-item code { background: var(--gray-light); padding: 2px 6px; border-radius: 3px; font-family: monospace; font-size: 12px; }
+  .war-room { background: var(--gold-light); border: 2px solid var(--gold); border-radius: var(--radius); padding: 16px; margin: 16px 0; }
+  .war-room h3 { color: var(--gold); margin: 0 0 8px; }
+  .war-room-toggle { cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--gold); user-select: none; }
+  .war-room-content { display: none; margin-top: 12px; }
+  .war-room-content.expanded { display: block; }
+  .war-room-icon { font-size: 20px; }
+  .which-ai-selector { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+  .ai-choice { padding: 8px 12px; border: 2px solid var(--gray-mid); border-radius: var(--radius); cursor: pointer; transition: all 0.2s; }
+  .ai-choice:hover { border-color: var(--blue); }
+  .ai-choice.selected { border-color: var(--blue); background: var(--blue-light); }
+  .ai-choice.selected.claude { border-color: #1B4F8A; background: var(--blue-light); }
+  .ai-choice.selected.gemini { border-color: #EA4335; background: #FCE4E6; }
+  .feature-list { list-style: none; padding-left: 0; }
+  .feature-list li { padding: 6px 0; padding-left: 24px; position: relative; }
+  .feature-list li::before { content: '✓'; position: absolute; left: 0; color: var(--green); font-weight: bold; }
+  .no-bullets { list-style: none; padding-left: 0; }
+  .no-bullets li { padding: 4px 0; }
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div id="sidebar-header">
+    <div class="logo">RevOps</div>
+    <h2>AI Field Guide</h2>
+    <p>Your guide to AI in revenue ops</p>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Navigation</div>
+    <div class="nav-item active" onclick="switchTab(event, 'which-ai')">Which AI?</div>
+    <div class="nav-item" onclick="switchTab(event, 'prompt-library')">Prompt Library</div>
+    <div class="nav-item" onclick="switchTab(event, 'plugins')">Plugin Directory</div>
+    <div class="nav-item" onclick="switchTab(event, 'stack-builder')">Stack Builder</div>
+  </div>
+  <div id="sidebar-footer">
+    Built for RevOps teams using Claude
+  </div>
+</div>
+
+<div id="main-content">
+  <div id="toolbar">
+    <h1 id="page-title">Which AI?</h1>
+    <input type="text" id="search-bar" class="search-bar" placeholder="Search...">
+  </div>
+
+  <div id="content-area">
+    <!-- Which AI? Tab -->
+    <div id="which-ai" class="panel active">
+      <h2>Which AI should you use?</h2>
+      <p>Choose your workflow or task to find the right AI tool for your RevOps needs.</p>
+
+      <!-- WAR ROOM SECTION -->
+      <div class="war-room">
+        <div class="war-room-toggle" data-target="war-room-content">
+          <span class="war-room-icon">🎯</span>
+          <span>WAR ROOM: Real-time Pipeline Management Crisis</span>
+        </div>
+        <div id="war-room-content" class="war-room-content">
+          <p><strong>Situation:</strong> Your pipeline visibility just broke (Salesforce sync issue, missing data, or API errors). You need to rebuild real-time dashboards and identify blocked deals NOW.</p>
+          <div class="feature-grid">
+            <div class="feature-box">
+              <strong>Claude</strong><br>Multimodal analysis, handles screenshot extraction and reconstruction of data models
+            </div>
+            <div class="feature-box">
+              <strong>Gemini Pro</strong><br>Concurrent API integrations, parallel processing of Salesforce + Slack + Looker queries
+            </div>
+          </div>
+          <p><strong>Workflow:</strong> Screenshot your current state → Claude identifies issues → Gemini rebuilds integrations → Both work in parallel to stabilize pipeline</p>
+        </div>
+      </div>
+
+      <!-- AI Arsenal Tabs Section -->
+      <div class="tabs">
+        <button class="tab active" onclick="switchContent(this, 'claude-arsenal')">Claude Arsenal</button>
+        <button class="tab" onclick="switchContent(this, 'gemini-arsenal')">Gemini Arsenal</button>
+      </div>
+
+      <!-- Claude Arsenal -->
+      <div id="claude-arsenal" class="tab-content active">
+        <p><strong>Best for:</strong> Reasoning through complex RevOps processes, analyzing multiple documents, writing polished content, building playbooks and prompts.</p>
+        <h3>Claude's Strengths in RevOps</h3>
+        <div class="cards-grid">
+          <div class="card">
+            <div class="card-icon">🧠</div>
+            <h3>Deep Reasoning</h3>
+            <p>Excels at complex multi-step RevOps logic and process flows</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">📄</div>
+            <h3>Document Analysis</h3>
+            <p>Process RFPs, contracts, and multi-page reports quickly</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">✍️</div>
+            <h3>Content Creation</h3>
+            <p>Write playbooks, proposals, and documentation with consistency</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🔍</div>
+            <h3>Multimodal Analysis</h3>
+            <p>Analyze screenshots, dashboards, and visual data representations</p>
+          </div>
+        </div>
+        <h3>Use Cases</h3>
+        <ul class="feature-list">
+          <li><strong>Playbook Generation:</strong> Create complete go-to-market strategies, sales methodologies, and onboarding processes</li>
+          <li><strong>RFP Response:</strong> Analyze customer requirements and draft detailed, compliant proposals</li>
+          <li><strong>Commission Calculations:</strong> Design complex payout models with multiple tiers, accelerators, and exceptions</li>
+          <li><strong>Sales Forecasting:</strong> Build scenario models and analyze historical win/loss patterns</li>
+          <li><strong>Territory Planning:</strong> Design efficient territory models considering accounts, geographies, and resources</li>
+          <li><strong>Contract Review:</strong> Analyze legal documents for risk, compliance, and optimization opportunities</li>
+          <li><strong>Dashboard Reconstruction:</strong> Take screenshots of current state and rebuild data models</li>
+          <li><strong>Workflow Documentation:</strong> Capture complex processes and turn them into scalable documentation</li>
+        </ul>
+      </div>
+
+      <!-- Gemini Arsenal -->
+      <div id="gemini-arsenal" class="tab-content">
+        <p><strong>Best for:</strong> Real-time API integration, parallel processing, integrating with Google Workspace, rapid experimentation.</p>
+        <h3>Gemini's Strengths in RevOps</h3>
+        <div class="cards-grid">
+          <div class="card">
+            <div class="card-icon">⚡</div>
+            <h3>Fast Iteration</h3>
+            <p>Rapid experimentation and quick feedback loops</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🔗</div>
+            <h3>API Integration</h3>
+            <p>Native access to Google Workspace and other APIs</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">📊</div>
+            <h3>Real-time Data</h3>
+            <p>Query live databases and APIs for current information</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🚀</div>
+            <h3>Scalable Automation</h3>
+            <p>Automate workflows at scale with concurrent processing</p>
+          </div>
+        </div>
+        <h3>Use Cases</h3>
+        <ul class="feature-list">
+          <li><strong>Real-time Pipeline Sync:</strong> Keep Salesforce, Slack, and Google Sheets in perfect sync</li>
+          <li><strong>Deal Intelligence:</strong> Pull account data, engagement history, and competitor info in parallel</li>
+          <li><strong>Email Campaign Automation:</strong> Create and execute campaigns directly in Gmail and Google Workspace</li>
+          <li><strong>Quota Management:</strong> Real-time quota tracking and adjustment across territories and teams</li>
+          <li><strong>Google Workspace Integration:</strong> Automate Sheets, Docs, and Forms creation</li>
+          <li><strong>Lead Routing Automation:</strong> Intelligent assignment based on current capacity and skill</li>
+          <li><strong>Engagement Scoring:</strong> Real-time assessment of account and contact engagement levels</li>
+          <li><strong>Capacity Planning:</strong> Continuous monitoring and adjustment of team workload</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Prompt Library Tab -->
+    <div id="prompt-library" class="panel">
+      <h2>Prompt Library</h2>
+      <p>Ready-to-use prompts optimized for RevOps workflows. Click any category to expand.</p>
+
+      <!-- Playbooks & Methodologies -->
+      <div class="expandable" onclick="toggleExpand(this)">Playbooks & Methodologies</div>
+      <div class="expanded-content">
+        <p><strong>Discovery Call Framework:</strong></p>
+        <div class="code-block">
+          <p>You are a RevOps expert. Design a discovery call framework that covers: pipeline visibility, forecasting accuracy, and team efficiency. Include qualifying questions, timeline, and success metrics. Format as a step-by-step playbook.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>Commission Structure Design:</strong></p>
+        <div class="code-block">
+          <p>I'm designing a commission structure for a [TEAM_SIZE]-person team selling [PRODUCT_TYPE]. The goal is to [SPECIFIC_GOAL]. Create a fair, competitive, and motivating structure that: accounts for [CONSIDERATIONS]. Provide the payout table, sample calculations for 3 personas, and risk analysis.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>Territory Design:</strong></p>
+        <div class="code-block">
+          <p>I have [NUMBER] sales reps and need to design territories covering [REGION/SEGMENT]. Key constraints: [CONSTRAINTS]. Each rep should have [EXPECTED_REVENUE]. Design territories considering: account concentration, growth potential, and workload balance. Show the design in a table with rep name, accounts, territory revenue, and efficiency metrics.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>Sales Methodology Audit:</strong></p>
+        <div class="code-block">
+          <p>Review our sales methodology ([METHODOLOGY_NAME]). Identify: 1) How it aligns with our market, 2) Gaps in the process, 3) How we could improve adoption, 4) Leading RevOps metrics to track it. Provide specific recommendations for each area.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+      </div>
+
+      <!-- Data & Analytics -->
+      <div class="expandable" onclick="toggleExpand(this)">Data & Analytics</div>
+      <div class="expanded-content">
+        <p><strong>Win/Loss Analysis:</strong></p>
+        <div class="code-block">
+          <p>Analyze this win/loss data: [PASTE_DATA]. Identify: top win themes, primary loss reasons, trends by deal size/segment, and competitor positioning. Create a summary table showing win rates by reason, and recommend 2-3 RevOps improvements to increase wins.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>Pipeline Health Snapshot:</strong></p>
+        <div class="code-block">
+          <p>I'm analyzing pipeline health. Here's my current data: [PASTE_METRICS]. Create a snapshot that identifies: red flags, growth opportunities, and forecast confidence. Include visualizations I can build and recommended actions for the sales leadership team.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>Sales Metrics Dashboard Spec:</strong></p>
+        <div class="code-block">
+          <p>Design a sales metrics dashboard for [SALES_MODEL]. It should track: [KEY_METRICS]. Structure the dashboard by: [AUDIENCE]. Include: metric definitions, calculation logic, data sources, and refresh frequency. Design it for [TOOL_NAME] and show how reps and managers would use it daily.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>Quota Setting Methodology:</strong></p>
+        <div class="code-block">
+          <p>I'm setting quotas for [SALES_TEAM]. Historical performance: [DATA]. Market conditions: [CONDITIONS]. Design a methodology that: accounts for [VARIABLES]. Provide quota recommendations by role/segment, explain the rationale, and suggest how to communicate and track progress.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+      </div>
+
+      <!-- Forecasting -->
+      <div class="expandable" onclick="toggleExpand(this)">Forecasting</div>
+      <div class="expanded-content">
+        <p><strong>Forecast Model Design:</strong></p>
+        <div class="code-block">
+          <p>Create a sales forecast model for [COMPANY]. Sales cycle: [CYCLE_LENGTH]. Key variables affecting close probability: [VARIABLES]. Design a model that: predicts revenue by [TIME_PERIOD], adjusts for [FACTORS], and identifies [CONCERNS]. Include formulas and example data.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>Scenario Analysis:</strong></p>
+        <div class="code-block">
+          <p>Help me run scenario planning. Best case: [ASSUMPTIONS]. Base case: [ASSUMPTIONS]. Worst case: [ASSUMPTIONS]. For each scenario, calculate: revenue impact, resource needs, and risk mitigation. Present as a decision table with recommendations for each scenario.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>Leading Indicators Framework:</strong></p>
+        <div class="code-block">
+          <p>I need to identify leading indicators for [OUTCOME]. Historical data shows: [DATA]. Design a leading indicator framework that: predicts [OUTCOME] 2-3 months early, uses [DATA_SOURCES], and can be tracked in [TOOLS]. Include specific thresholds and early warning signals.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>Forecast Bias Detection:</strong></p>
+        <div class="code-block">
+          <p>Analyze our forecast accuracy. Historical data: [PASTE_DATA]. Identify: bias patterns (systematic over/under), root causes, and outliers. Create a corrected forecast methodology and recommend controls to improve accuracy. Show before/after comparison.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+      </div>
+
+      <!-- Compensation & Incentives -->
+      <div class="expandable" onclick="toggleExpand(this)">Compensation & Incentives</div>
+      <div class="expanded-content">
+        <p><strong>Commission Structure Design:</strong></p>
+        <div class="code-block">
+          <p>Design a commission structure for [SALES_TEAM]. Current situation: [CONTEXT]. Goals: [GOALS]. Create a structure with: payout tables, accelerators, and exceptions. Include sample calculations for [PERSONAS], and ROI analysis showing impact on costs and motivation.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>SPIFs (Special Incentives):</strong></p>
+        <div class="code-block">
+          <p>Design a SPIF for [OBJECTIVE]. Current baseline: [BASELINE]. Target: [TARGET]. Create a short-term incentive that: drives [BEHAVIOR], is affordable at [BUDGET], and complements the base commission. Include: mechanics, payout examples, and risk assessment.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>Equity Analysis:</strong></p>
+        <div class="code-block">
+          <p>Analyze pay equity across [GROUP]. Data: [PASTE_DATA]. Identify: gaps, patterns, and root causes. Provide: remediation recommendations, timeline, and communication strategy. Ensure analysis covers [DIMENSIONS] and complies with [REGULATIONS].</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>Total Rewards Statement:</strong></p>
+        <div class="code-block">
+          <p>Create a total rewards statement for [EMPLOYEE/ROLE]. Include: base salary, bonus, equity, benefits, and long-term value. Format it in a way that [AUDIENCE] understands, highlighting: [KEY_POINTS]. Make it compelling and motivating.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+      </div>
+
+      <!-- Operations & Systems -->
+      <div class="expandable" onclick="toggleExpand(this)">Operations & Systems</div>
+      <div class="expanded-content">
+        <p><strong>CRM Data Quality Audit:</strong></p>
+        <div class="code-block">
+          <p>Audit our Salesforce data quality. Current issues: [ISSUES]. Scope: [SCOPE]. Identify: root causes, impact assessment, cleanup roadmap, and ongoing governance. Provide specific CRM configurations and automation to prevent future issues.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>Sales Stack Architecture:</strong></p>
+        <div class="code-block">
+          <p>Design a sales tech stack for [COMPANY_PROFILE]. Current tools: [TOOLS]. Goals: [GOALS]. Recommend: new tools, integrations, and architecture. Include: integration mapping, data flows, implementation timeline, training plan, and ROI.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>Process Automation Roadmap:</strong></p>
+        <div class="code-block">
+          <p>Create an automation roadmap for [TEAM]. Current manual processes: [PROCESSES]. Constraints: [CONSTRAINTS]. Design a phased approach to automate [PRIORITIES]. Include: use cases, tools, effort estimates, and impact analysis showing time saved and accuracy improvements.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>Sales Process Design:</strong></p>
+        <div class="code-block">
+          <p>Design a sales process for [SALES_MODEL]. Market context: [CONTEXT]. Sales team: [SIZE/PROFILE]. Create a process with: stages, entry/exit criteria, key activities, and metrics. Include decision trees, and show how it integrates with RevOps operations, forecasting, and coaching.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+      </div>
+
+      <!-- Strategy & Planning -->
+      <div class="expandable" onclick="toggleExpand(this)">Strategy & Planning</div>
+      <div class="expanded-content">
+        <p><strong>Market Segmentation Strategy:</strong></p>
+        <div class="code-block">
+          <p>Design a market segmentation strategy for [COMPANY]. Market data: [DATA]. Competitive context: [CONTEXT]. Identify: target segments, sizing, penetration strategy, and resource allocation. Provide segment profiles and go-to-market approach for each.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>Sales Organization Design:</strong></p>
+        <div class="code-block">
+          <p>Design the sales organization for [COMPANY]. Current state: [STRUCTURE]. Goals: [GOALS]. Budget: [BUDGET]. Create a structure that: balances [TRADE_OFFS], supports [GOALS], and can scale to [FUTURE_STATE]. Include org chart, role descriptions, and success metrics.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>GO-TO-MARKET Plan:</strong></p>
+        <div class="code-block">
+          <p>Create a go-to-market plan for [PRODUCT/SEGMENT]. Market opportunity: [OPPORTUNITY]. Competition: [COMPETITIVE_LANDSCAPE]. Develop: market entry strategy, positioning, sales approach, pricing, and 12-month launch plan. Include: team needs, timeline, and success metrics.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+
+        <p style="margin-top: 12px;"><strong>Revenue Forecasting Strategy:</strong></p>
+        <div class="code-block">
+          <p>Design a revenue forecasting strategy for [COMPANY]. Business model: [MODEL]. Complexity: [FACTORS]. Create an end-to-end strategy including: data architecture, forecast methodology, process, governance, and a 12-month roadmap. Include tools, roles, and success criteria.</p>
+        </div>
+        <button class="btn btn-copy" onclick="copyToClipboard(this)">Copy Prompt</button>
+      </div>
+    </div>
+
+    <!-- Plugins Tab -->
+    <div id="plugins" class="panel">
+      <h2>Plugin Directory</h2>
+      <p>Recommended plugins and integrations to supercharge your RevOps workflow.</p>
+
+      <div class="tabs">
+        <button class="tab active" onclick="switchContent(this, 'plugins-claude')">For Claude</button>
+        <button class="tab" onclick="switchContent(this, 'plugins-gemini')">For Gemini</button>
+      </div>
+
+      <!-- Claude Plugins -->
+      <div id="plugins-claude" class="tab-content active">
+        <h3>Essential Claude Plugins</h3>
+        <div class="cards-grid">
+          <div class="card">
+            <div class="card-icon">📊</div>
+            <h3>Data Analyzer</h3>
+            <p>Process large datasets and create insights. Great for: pipeline analysis, win/loss reviews, commission calculations.</p>
+            <span class="tag prompt">Prompt</span>
+            <span class="tag feature">Feature</span>
+          </div>
+          <div class="card">
+            <div class="card-icon">📄</div>
+            <h3>Document Intelligence</h3>
+            <p>Extract data from contracts, RFPs, and reports. Perfect for: competitive analysis, compliance checking, opportunity scoring.</p>
+            <span class="tag prompt">Prompt</span>
+          </div>
+          <div class="card">
+            <div class="card-icon">🎯</div>
+            <h3>Proposal Generator</h3>
+            <p>Create compelling proposals from templates. Use for: RFP responses, quotes, statement of work creation.</p>
+            <span class="tag workflow">Workflow</span>
+          </div>
+          <div class="card">
+            <div class="card-icon">🔍</div>
+            <h3>Sales Metrics Dashboard</h3>
+            <p>Build custom dashboards and reports. Ideal for: KPI tracking, forecast reviews, territory analysis.</p>
+            <span class="tag feature">Feature</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gemini Plugins -->
+      <div id="plugins-gemini" class="tab-content">
+        <h3>Essential Gemini Plugins</h3>
+        <div class="cards-grid">
+          <div class="card">
+            <div class="card-icon">🔗</div>
+            <h3>Salesforce Connector</h3>
+            <p>Real-time Salesforce integration with live queries. Great for: pipeline sync, opportunity routing, forecast updates.</p>
+            <span class="tag feature">Feature</span>
+          </div>
+          <div class="card">
+            <div class="card-icon">📧</div>
+            <h3>Gmail & Google Workspace</h3>
+            <p>Automate Gmail and Sheets workflows. Perfect for: email campaigns, data syncing, automated reporting.</p>
+            <span class="tag workflow">Workflow</span>
+          </div>
+          <div class="card">
+            <div class="card-icon">💬</div>
+            <h3>Slack Integration</h3>
+            <p>Send alerts, create threads, and post updates directly from workflows. Use for: pipeline alerts, daily standups, deal notifications.</p>
+            <span class="tag workflow">Workflow</span>
+          </div>
+          <div class="card">
+            <div class="card-icon">⚙️</div>
+            <h3>Automation Hub</h3>
+            <p>Build multi-step workflows with conditional logic. Ideal for: lead routing, deal assignment, commission calculations.</p>
+            <span class="tag feature">Feature</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stack Builder Tab -->
+    <div id="stack-builder" class="panel">
+      <h2>Sales Tech Stack Builder</h2>
+      <p>Design and optimize your sales technology stack. Use this tool to plan integrations and identify gaps.</p>
+
+      <h3>Core Stack Categories</h3>
+
+      <!-- CRM -->
+      <div class="expandable" onclick="toggleExpand(this)">CRM & Pipeline Management</div>
+      <div class="expanded-content">
+        <p><strong>Primary CRM:</strong></p>
+        <table class="table">
+          <tr>
+            <th>Tool</th>
+            <th>Best For</th>
+            <th>Integration Ease</th>
+            <th>RevOps Notes</th>
+          </tr>
+          <tr>
+            <td><strong>Salesforce</strong></td>
+            <td>Enterprise sales ops with complex customization needs</td>
+            <td>Extensive (APIs, webhooks, middleware)</td>
+            <td>Industry standard for RevOps; requires skilled admin</td>
+          </tr>
+          <tr>
+            <td><strong>HubSpot</strong></td>
+            <td>Mid-market with need for ease of use</td>
+            <td>Built-in integrations; good defaults</td>
+            <td>Growing RevOps capabilities; faster to implement</td>
+          </tr>
+          <tr>
+            <td><strong>Pipedrive</strong></td>
+            <td>Sales-first approach with visual pipeline</td>
+            <td>Moderate; good API</td>
+            <td>Good for SMB; less enterprise flexibility</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Data & Analytics -->
+      <div class="expandable" onclick="toggleExpand(this)">Data & Analytics</div>
+      <div class="expanded-content">
+        <p><strong>Business Intelligence / Reporting:</strong></p>
+        <table class="table">
+          <tr>
+            <th>Tool</th>
+            <th>Best For</th>
+            <th>Integration Ease</th>
+            <th>RevOps Notes</th>
+          </tr>
+          <tr>
+            <td><strong>Looker</strong></td>
+            <td>Enterprise analytics with custom logic</td>
+            <td>Connects to any data warehouse</td>
+            <td>Requires SQL knowledge; powerful but complex</td>
+          </tr>
+          <tr>
+            <td><strong>Tableau</strong></td>
+            <td>Advanced visualizations and analysis</td>
+            <td>Broad connector library</td>
+            <td>High adoption; good for exploratory analysis</td>
+          </tr>
+          <tr>
+            <td><strong>Google Sheets</strong></td>
+            <td>Simple, collaborative dashboards</td>
+            <td>Native Google Workspace integration</td>
+            <td>Great for simple metrics; scales poorly</td>
+          </tr>
+          <tr>
+            <td><strong>Metabase</strong></td>
+            <td>Self-service BI for teams</td>
+            <td>Easy setup; good documentation</td>
+            <td>Open source; good for SMB RevOps</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Engagement & Communication -->
+      <div class="expandable" onclick="toggleExpand(this)">Engagement & Communication</div>
+      <div class="expanded-content">
+        <p><strong>Sales Engagement Platforms:</strong></p>
+        <table class="table">
+          <tr>
+            <th>Tool</th>
+            <th>Best For</th>
+            <th>Integration Ease</th>
+            <th>RevOps Notes</th>
+          </tr>
+          <tr>
+            <td><strong>Outreach</strong></td>
+            <td>Enterprise sales engagement with advanced automation</td>
+            <td>Excellent; broad integration ecosystem</td>
+            <td>Industry leader; requires significant training</td>
+          </tr>
+          <tr>
+            <td><strong>Salesloft</strong></td>
+            <td>Mid-market engagement and analytics</td>
+            <td>Good API; strong Salesforce integration</td>
+            <td>Growing; good for quota-carrying reps</td>
+          </tr>
+          <tr>
+            <td><strong>Slack</strong></td>
+            <td>Team communication and alerts</td>
+            <td>Excellent API; widely adopted</td>
+            <td>Essential for RevOps workflows; integration hub</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Vertical Solutions -->
+      <div class="expandable" onclick="toggleExpand(this)">Vertical Solutions</div>
+      <div class="expanded-content">
+        <p><strong>Role-Specific Tools:</strong></p>
+        <table class="table">
+          <tr>
+            <th>Tool</th>
+            <th>Category</th>
+            <th>Best For</th>
+            <th>Integration</th>
+          </tr>
+          <tr>
+            <td><strong>Gong</strong></td>
+            <td>Call Intelligence</td>
+            <td>Revenue Intelligence & coaching from calls</td>
+            <td>Records, transcribes, extracts insights from recorded calls</td>
+          </tr>
+          <tr>
+            <td><strong>6sense</strong></td>
+            <td>Intent Data</td>
+            <td>Buying signals and account prioritization</td>
+            <td>Integrates with Salesforce; feeds account scoring</td>
+          </tr>
+          <tr>
+            <td><strong>Zoominfo</strong></td>
+            <td>Data Enrichment</td>
+            <td>Contact and account enrichment at scale</td>
+            <td>Connects to CRM; adds company and person data</td>
+          </tr>
+          <tr>
+            <td><strong>Calendly</strong></td>
+            <td>Scheduling</td>
+            <td>Frictionless meeting booking</td>
+            <td>Simple native integrations; email sync</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Quick Reference Modal -->
+<div id="quick-ref-modal" class="modal">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeModal('quick-ref-modal')">&times;</span>
+    <h2>Quick Reference</h2>
+    <div id="quick-ref"></div>
+  </div>
+</div>
+
+<script>
+function switchTab(event, tabName) {
+  const panels = document.querySelectorAll('#content-area > .panel');
+  panels.forEach(p => p.classList.remove('active'));
+
+  const targetPanel = document.getElementById(tabName);
+  if (targetPanel) {
+    targetPanel.classList.add('active');
+    document.getElementById('page-title').textContent = 
+      tabName === 'which-ai' ? 'Which AI?' :
+      tabName === 'prompt-library' ? 'Prompt Library' :
+      tabName === 'plugins' ? 'Plugin Directory' :
+      'Stack Builder';
+  }
+
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.remove('active');
+  });
+  if (event && event.currentTarget) {
+    event.currentTarget.classList.add('active');
+  }
+}
+
+function switchContent(btn, contentId) {
+  const content = document.getElementById(contentId);
+  if (!content) return;
+
+  const parentPanel = content.closest('.panel');
+  if (!parentPanel) return;
+
+  const tabs = parentPanel.querySelectorAll('.tab');
+  const contents = parentPanel.querySelectorAll('.tab-content');
+
+  tabs.forEach(t => t.classList.remove('active'));
+  contents.forEach(c => c.classList.remove('active'));
+
+  btn.classList.add('active');
+  content.classList.add('active');
+}
+
+function toggleExpand(element) {
+  element.classList.toggle('expanded');
+}
+
+function copyToClipboard(btn) {
+  const codeBlock = btn.previousElementSibling;
+  const text = codeBlock ? codeBlock.innerText : '';
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  const orig = btn.innerHTML;
+  btn.innerHTML = '✅ Copied!';
+  btn.classList.add('copied');
+  setTimeout(() => {
+    btn.innerHTML = orig;
+    btn.classList.remove('copied');
+  }, 2000);
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+// War Room Toggle - Fixed to use element-based toggle
+function initWarRoomToggle() {
+  const toggle = document.querySelector('.war-room-toggle');
+  const content = document.getElementById('war-room-content');
+  
+  if (toggle && content) {
+    toggle.addEventListener('click', function() {
+      content.classList.toggle('expanded');
+    });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initWarRoomToggle);
+
+function renderQuickRef() {}
+</script>
+</body>
+</html>

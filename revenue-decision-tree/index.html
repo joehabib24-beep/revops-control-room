@@ -1,0 +1,599 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Revenue Decision Tree",
+  "schemaVersion": 1,
+  "description": "Interactive visual decision tree starting from \"Did we hit revenue?\" and branching through pipeline, win rate, ASP, and capacity checks down to root causes. Each node shows the metric, target, and actual input. YES paths are green, NO paths are red. Root causes are tagged by theme: process adherence, data hygiene, leadership, strategy, or enablement gap."
+}
+</script>
+<html lang="en" class="lytx-fleet">
+<head>
+<meta charset="UTF-8">
+<title>Revenue Decision Tree</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:rgba(30,53,88,.35);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.hdr{background:linear-gradient(135deg,rgba(0,156,222,.22),rgba(8,15,30,.88));padding:14px 22px;flex-shrink:0}
+.hdr h1{font-size:19px;font-weight:850;color:#f0f6ff;margin-bottom:3px;letter-spacing:-.01em}
+.hdr p{font-size:12.5px;color:#8aaccc;max-width:110ch;line-height:1.35}
+.ctrl-bar{display:flex;align-items:center;gap:8px;padding:9px 16px;background:rgba(12,22,40,.92);border-bottom:1px solid rgba(30,53,88,.85);flex-shrink:0;flex-wrap:wrap}
+.ctrl-btn{padding:6px 12px;font-size:12.5px;font-weight:750;border:1px solid rgba(30,53,88,.85);border-radius:7px;background:#050a14;color:#8aaccc;cursor:pointer;transition:all .15s}
+.ctrl-btn:hover{background:rgba(30,53,88,.85);color:#f0f6ff}
+.zoom-label{font-size:12px;color:#8aaccc;min-width:52px;text-align:center}
+.ctrl-sep{width:1px;height:18px;background:rgba(30,53,88,.85);flex-shrink:0}
+.ctrl-group{display:flex;align-items:center;gap:6px;}
+.tbtn{padding:6px 10px;font-size:12px;font-weight:950;border:1px solid rgba(30,53,88,.85);border-radius:999px;background:rgba(8,15,30,.40);color:#8aaccc;cursor:pointer;transition:all .15s;line-height:1}
+.tbtn:hover{border-color:rgba(0,156,222,.35);color:#f0f6ff}
+.tbtn.on{background:linear-gradient(180deg,rgba(0,156,222,.18),rgba(12,22,40,.55));border-color:rgba(0,156,222,.42);color:#f0f6ff;box-shadow:0 0 0 1px rgba(0,156,222,.08);}
+
+.bigtext .nd-q{font-size:15.5px;}
+.bigtext .nd-metric{font-size:13px;}
+.bigtext .nd-inputs{font-size:13px;}
+.bigtext .nd-target{font-size:12.5px;padding:3px 8px;}
+.bigtext .nd-actual{font-size:13px;width:92px;}
+.bigtext .nd-btn{font-size:13px;padding:8px 7px;}
+.bigtext .nd-tip{font-size:12px;}
+.bigtext .oc-theme{font-size:11.5px;}
+.bigtext .oc-title{font-size:15px;}
+.bigtext .oc-owner{font-size:12.5px;}
+.bigtext .dp-title{font-size:16px;}
+.bigtext .dp-lbl{font-size:11px;}
+.bigtext .dp-txt{font-size:13.5px;}
+.bigtext .dp-esc,.bigtext .dp-bench{font-size:13.5px;}
+.legend{display:flex;gap:9px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#8aaccc}
+.leg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.viewport{flex:1;overflow:auto;background:#050a14;position:relative}
+.canvas-wrap{position:relative;transform-origin:top left}
+.canvas-wrap svg{position:absolute;top:0;left:0;overflow:visible;pointer-events:none}
+
+/* DECISION NODE */
+.nd{position:absolute;background:linear-gradient(180deg,rgba(12,22,40,.94),rgba(8,15,30,.88));border-radius:12px;border:2px solid rgba(30,53,88,.85);cursor:pointer;transition:border-color .15s,opacity .15s,box-shadow .15s}
+.nd:hover:not(.dim){box-shadow:0 3px 14px rgba(0,0,0,.14)}
+.nd.s-yes{border-color:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.18)}
+.nd.s-no{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.18)}
+.nd.s-unset{border-color:#8aaccc}
+.nd.dim{opacity:.17;pointer-events:none}
+.nd.nd-sel{outline:3px solid #3b82f6;outline-offset:2px;box-shadow:0 0 0 2px rgba(59,130,246,.2)!important}
+.nd-head{display:flex;align-items:flex-start;gap:8px;padding:12px 12px 6px;border-left:5px solid #8aaccc}
+.nd.s-yes .nd-head{border-left-color:#22c55e}
+.nd.s-no .nd-head{border-left-color:#ef4444}
+.nd-icon{width:11px;height:11px;border:3px solid currentColor;transform:rotate(45deg);flex-shrink:0;margin-top:3px;border-radius:2px}
+.nd-q{font-size:14px;font-weight:850;color:#f0f6ff;line-height:1.25;letter-spacing:-.01em}
+.nd-metric{font-size:12px;color:#8aaccc;padding:2px 12px 4px;line-height:1.35}
+.nd-inputs{display:flex;align-items:center;gap:7px;padding:3px 12px 6px;font-size:12px;flex-wrap:wrap}
+.nd-target{font-weight:800;color:rgba(240,246,255,.9);background:rgba(30,53,88,.35);padding:2px 7px;border-radius:6px;font-size:11.5px;white-space:nowrap}
+.nd-actual{width:84px;padding:4px 7px;font-size:12px;border:1px solid rgba(30,53,88,.85);border-radius:8px;background:#050a14;color:#f0f6ff}
+.nd-actual:focus{outline:none;border-color:#3b82f6;background:rgba(12,22,40,.92)}
+.nd-btns{display:flex;gap:6px;padding:0 12px 10px}
+.nd-btn{flex:1;padding:7px 6px;font-size:12px;font-weight:900;border-radius:10px;border:1.5px solid;cursor:pointer;transition:all .12s;text-align:center}
+.nd-btn-y{border-color:#bbf7d0;background:#f0fdf4;color:#15803d}
+.nd-btn-y:hover,.nd-btn-y.sel{background:#22c55e;color:#f0f6ff;border-color:#22c55e}
+.nd-btn-n{border-color:#fecaca;background:#fef2f2;color:#dc2626}
+.nd-btn-n:hover,.nd-btn-n.sel{background:#ef4444;color:#f0f6ff;border-color:#ef4444}
+.nd-btn-c{border-color:#e5e7eb;background:#f9fafb;color:#9ca3af}
+.nd-btn-c:hover{background:#f3f4f6;color:#6b7280}
+.nd-tip{font-size:11px;color:rgba(138,172,204,.95);padding:0 12px 10px;font-style:italic;line-height:1.35}
+
+/* OUTCOME NODE */
+.oc{position:absolute;border-radius:8px;border:2px solid;cursor:pointer;transition:opacity .15s,transform .15s,box-shadow .15s;overflow:hidden}
+.oc:hover:not(.dim){transform:scale(1.02);box-shadow:0 3px 14px rgba(0,0,0,.14)}
+.oc.dim{opacity:.17;pointer-events:none}
+.oc.oc-sel{outline:3px solid #3b82f6;outline-offset:2px}
+.oc-theme{font-size:10.5px;font-weight:950;text-transform:uppercase;letter-spacing:.08em;padding:6px 10px 4px;color:#f0f6ff }
+.oc-title{font-size:13.5px;font-weight:850;padding:6px 10px 4px;line-height:1.25}
+.oc-owner{font-size:11.5px;padding:2px 10px 10px;color:#8aaccc;font-style:italic}
+.th-process .oc-theme{background:#dc2626}.th-process{background:#fff5f5;border-color:#fca5a5}.th-process .oc-title{color:#991b1b}
+.th-hygiene .oc-theme{background:#d97706}.th-hygiene{background:#fffbeb;border-color:#fcd34d}.th-hygiene .oc-title{color:#92400e}
+.th-leadership .oc-theme{background:#7c3aed}.th-leadership{background:#faf5ff;border-color:#d8b4fe}.th-leadership .oc-title{color:#5b21b6}
+.th-strategy .oc-theme{background:#2563eb}.th-strategy{background:#eff6ff;border-color:#93c5fd}.th-strategy .oc-title{color:#1e40af}
+.th-enablement .oc-theme{background:#16a34a}.th-enablement{background:#f0fdf4;border-color:#86efac}.th-enablement .oc-title{color:#14532d}
+.th-success .oc-theme{background:#0d9488}.th-success{background:#f0fdfa;border-color:#5eead4}.th-success .oc-title{color:#134e4a}
+
+/* FIXED DETAIL PANEL */
+.dp{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(12,22,40,.92);
+  border-top:3px solid #3b82f6;
+  z-index:900;
+  box-shadow:0 -6px 30px rgba(0,0,0,.12);
+  transform:translateY(100%);
+  transition:transform .26s cubic-bezier(.4,0,.2,1);
+}
+.dp.open{transform:translateY(0)}
+.dp-hdr{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 16px 6px;
+  border-bottom:1px solid rgba(30,53,88,.35);
+}
+.dp-badge{font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;padding:2px 9px;border-radius:10px;color:#f0f6ff;flex-shrink:0}
+.dp-title{font-size:15px;font-weight:850;color:#f0f6ff;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dp-close{font-size:15px;cursor:pointer;color:#9ca3af;width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:5px;flex-shrink:0}
+.dp-close:hover{color:#f0f6ff;background:#f3f4f6}
+.dp-body{display:flex;flex-wrap:wrap}
+.dp-col{flex:1 1 320px;padding:9px 15px;border-right:1px solid rgba(30,53,88,.35);overflow:visible;min-width:0}
+.dp-col:last-child{border-right:none}
+.dp-lbl{font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.10em;color:#9ca3af;margin-bottom:6px}
+.dp-txt{font-size:12.5px;color:rgba(240,246,255,.88);line-height:1.6}
+.dp-owner{display:inline-flex;align-items:center;gap:6px;background:rgba(0,156,222,.14);border:1px solid rgba(0,156,222,.22);color:#4BBEE3;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:850;margin-bottom:8px}
+.dp-esc{background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.28);border-radius:10px;padding:9px 12px;font-size:12px;color:rgba(251,191,36,.95);line-height:1.55}
+.dp-bench{background:#050a14;border:1px solid rgba(30,53,88,.85);border-radius:10px;padding:9px 12px;font-size:12px;color:rgba(240,246,255,.88);line-height:1.6}
+.dp-bench .g{color:#15803d;font-weight:700}
+.dp-bench .w{color:#d97706;font-weight:700}
+.dp-bench .r{color:#dc2626;font-weight:700}
+.dp-links{padding:10px 16px 14px;border-top:1px solid rgba(30,53,88,.35);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dp-links .lbl{font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.10em;color:#9ca3af;margin-right:6px}
+.dp-linkbtn{padding:7px 10px;border-radius:999px;border:1px solid rgba(30,53,88,.85);background:rgba(8,15,30,.40);color:#8aaccc;font-size:12px;font-weight:850;cursor:pointer;transition:all .12s}
+.dp-linkbtn:hover{border-color:rgba(0,156,222,.35);color:#f0f6ff;transform:translateY(-1px)}
+.dp-linkbtn:active{transform:translateY(0)}
+</style>
+<style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head>
+<body>
+<div class="hdr">
+  <h1>💎 Revenue Decision Tree</h1>
+  <p>Enter actuals to auto-route · Click any node for benchmarks &amp; diagnostic playbook · Trace path to root cause</p>
+</div>
+<div class="ctrl-bar">
+  <button class="ctrl-btn" onclick="zs(-1)">－</button>
+  <span class="zoom-label" id="zl">57%</span>
+  <button class="ctrl-btn" onclick="zs(1)">＋</button>
+  <button class="ctrl-btn" onclick="fitReadable()">◎ Fit readable</button>
+  <button class="ctrl-btn" onclick="fitAll()">⊡ Fit all</button>
+  <button class="ctrl-btn" onclick="centerRoot()">⤒ Center</button>
+  <button class="ctrl-btn" onclick="resetTree()">↺ Reset</button>
+  <div class="ctrl-sep"></div>
+  <div class="ctrl-group" aria-label="Text size">
+    <button type="button" class="tbtn on" id="txtNorm" aria-pressed="true">A</button>
+    <button type="button" class="tbtn" id="txtBig" aria-pressed="false">A+</button>
+  </div>
+  <div class="ctrl-sep"></div>
+  <div class="legend">
+    <div class="leg-item"><div class="leg-dot" style="background:#dc2626"></div>Process</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#d97706"></div>Data/Hygiene</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#7c3aed"></div>Leadership</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#2563eb"></div>Strategy</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#16a34a"></div>Enablement</div>
+    <div class="leg-item" style="margin-left:6px;color:#9ca3af;font-size:9.5px">Ctrl+scroll to zoom</div>
+  </div>
+</div>
+<div class="viewport" id="vp">
+  <div class="canvas-wrap" id="cw"></div>
+</div>
+
+<!-- FIXED INSIGHT PANEL -->
+<div class="dp" id="dp">
+  <div class="dp-hdr">
+    <span class="dp-badge" id="dp-badge"></span>
+    <span class="dp-title" id="dp-title"></span>
+    <span class="dp-close" onclick="closeDp()">✕</span>
+  </div>
+  <div class="dp-body">
+    <div class="dp-col" id="dp-c1"></div>
+    <div class="dp-col" id="dp-c2"></div>
+    <div class="dp-col" id="dp-c3"></div>
+  </div>
+  <div class="dp-links" id="dp-links" aria-label="Supporting reports"></div>
+</div>
+
+<script>
+// ── TREE DATA ──
+const T={
+  id:'rev',label:'Did we hit the\nRevenue Target?',metric:'Total ARR / Revenue Closed vs. Plan',target:'Plan',unit:'$',compare:'manual',
+  hint:'The root question. If YES — document what worked and reinforce the playbook for next quarter. If NO — follow each branch to isolate whether the shortfall came from pipeline, conversion, deal size, or capacity.',
+  bench:'<span class="g">✅ Healthy:</span> ≥100% of plan<br><span class="w">⚠️ Watch:</span> 90–99% of plan<br><span class="r">🚨 Alert:</span> &lt;90% of plan',
+  diag:'If you missed plan: start with pipeline coverage. Pipeline is the single best leading indicator — if coverage was adequate and you still missed, the problem is conversion or deal size, not volume.',
+  yes:{id:'rev_ok',type:'outcome',theme:'success',themeLabel:'TARGET ACHIEVED',label:'Revenue Target Hit ✅',sub:'Document what worked and reinforce the playbook for next quarter.',owner:'CRO',action:'Celebrate, document, replicate. Identify the 3 things that drove the win and institutionalize them in the playbook.',escalate:'No escalation needed — this is the success state. Hold a wins retrospective within 1 week to capture learnings.'},
+  no:{id:'pipe_cov',label:'Pipeline Coverage\n≥ 3.0x target?',metric:'Open Pipeline ÷ Remaining Quarter Target',target:'3.0',unit:'x',compare:'gte',
+    hint:'Pipeline coverage is the single best leading indicator of revenue. Below 3x means there aren\'t enough at-bats to hit plan at normal win rates. Below 2x at mid-quarter is a crisis with no recovery path.',
+    bench:'<span class="g">✅ Healthy:</span> ≥3.0x<br><span class="w">⚠️ Watch:</span> 2.5–3.0x<br><span class="r">🚨 Alert:</span> &lt;2.5x (mid-quarter recovery unlikely)',
+    diag:'Trace the pipeline shortage by source: is it outbound volume down, inbound MQL short, or are meetings not converting to qualified opps? Each has a different fix — don\'t lump them together.',
+    yes:{id:'wr_check',label:'Win Rate ≥ 20%?',metric:'Closed Won Opps ÷ Total Closed Opps',target:'20',unit:'%',compare:'gte',
+      hint:'Win rate is the efficiency multiplier. Below 20% usually means reps are working deals they can\'t win — check qualification rigour and competitive positioning before coaching on close technique.',
+      bench:'<span class="g">✅ Healthy:</span> ≥20%<br><span class="w">⚠️ Watch:</span> 15–20%<br><span class="r">🚨 Alert:</span> &lt;15%',
+      diag:'Break losses by stage: early-stage losses → qualification or ICP fit. Late-stage losses → competitive or close execution. Pull the last 20 losses and categorize by loss reason before drawing conclusions.',
+      yes:{id:'asp_check',label:'ASP ≥ 95%\nof Plan ACV?',metric:'Avg Closed Deal Size ÷ Target ACV',target:'95',unit:'%',compare:'gte',
+        hint:'ASP below target usually means reps are gravitating to easier, smaller deals (wrong segment) or losing value in negotiation through over-discounting. Both have different fixes.',
+        bench:'<span class="g">✅ Healthy:</span> ≥95% of plan ACV<br><span class="w">⚠️ Watch:</span> 85–94%<br><span class="r">🚨 Alert:</span> &lt;85%',
+        diag:'Check two things: (1) T1/ICP account activation rate — are reps targeting the right segment or defaulting to SMB? (2) Average discount rate — over 15% avg is a value selling problem.',
+        yes:{id:'cap_check',label:'Capacity ≥ 85%\nproductive?',metric:'% FTEs at full quota capacity (ramped)',target:'85',unit:'%',compare:'gte',
+          hint:'If pipeline, win rate, and deal size are all healthy but you still missed — either capacity is the bottleneck or there\'s a forecast model / CRM data problem.',
+          bench:'<span class="g">✅ Healthy:</span> ≥85% ramped<br><span class="w">⚠️ Watch:</span> 75–84%<br><span class="r">🚨 Alert:</span> &lt;75% — structural gap',
+          diag:'Review headcount vs. plan (hiring gaps) and rep attainment distribution. If all metrics point green, audit the forecast model and CRM booking data for errors before escalating.',
+          yes:{id:'all_ok',type:'outcome',theme:'hygiene',themeLabel:'DATA / HYGIENE',label:'All Drivers Green — Model Problem',sub:'If every input metric is healthy but the number was missed, the forecast model or CRM data is inaccurate.',owner:'RevOps',action:'Audit closed-won data for booking errors. Review forecast model — are discounts or multi-year deals distorting ARR? Check if opps closed in wrong period.',escalate:'→ CRO if data quality issues are systemic\n→ Finance if ARR recognition is the issue'},
+          no:{id:'hc_check',label:'Headcount ≥ 90%\nof hiring plan?',metric:'Filled quota-carrying seats ÷ Plan headcount',target:'90',unit:'%',compare:'gte',
+            hint:'Open territories mean plan quota is being held against coverage that doesn\'t exist. Every unfilled head for 90+ days is a structural revenue hole — calculate the ARR at risk.',
+            bench:'<span class="g">✅ Healthy:</span> ≥90% filled<br><span class="w">⚠️ Watch:</span> 80–89%<br><span class="r">🚨 Alert:</span> &lt;80% or &gt;2 heads open 90+ days',
+            diag:'ARR at risk = open heads × ramp-adjusted quota × win rate. Then identify where in the recruiting funnel the drop-off is: sourcing, screen, offer, or acceptance. Each fix is different.',
+            yes:{id:'att_check',label:'≥ 65% of reps\nhitting quota?',metric:'Reps at or above quota ÷ Total quota-carrying reps',target:'65',unit:'%',compare:'gte',
+              hint:'Rep attainment distribution is a proxy for territory equity, comp plan health, and coaching quality. Below 60% across the team is always a systemic signal — not a people problem.',
+              bench:'<span class="g">✅ Healthy:</span> ≥65% at quota<br><span class="w">⚠️ Watch:</span> 55–64%<br><span class="r">🚨 Alert:</span> &lt;55% — systemic issue',
+              diag:'Segment attainment by tenure: if new reps drag down the number but tenured reps are hitting, it\'s a ramp problem. If tenured reps are also missing, it\'s quota calibration or territory.',
+              yes:{id:'atr_check',label:'Attrition ≤ 15%\nannually?',metric:'Reps who departed ÷ Total reps (annualized)',target:'15',unit:'%',compare:'lte',
+                hint:'Attrition above 15% creates a compounding capacity problem: each departure costs ~6 months of ramp time before the seat is productive again. Revenue cost compounds quarter over quarter.',
+                bench:'<span class="g">✅ Healthy:</span> ≤15% annualized<br><span class="w">⚠️ Watch:</span> 15–20%<br><span class="r">🚨 Alert:</span> &gt;25% — brand damage',
+                diag:'Run exit interview analysis: categorize departures by reason (comp, manager, territory, culture). If multiple reasons cluster to one manager → 360 review immediately. Calculate ARR cost of compounding attrition.',
+                yes:{id:'cap_ok',type:'outcome',theme:'strategy',themeLabel:'STRATEGY / PLANNING',label:'Quota Calibration or Territory Imbalance',sub:'Capacity numbers look healthy but missed. Either quotas are too aggressive or territory potential is unequal.',owner:'CRO + RevOps',action:'Run territory equity analysis — compare pipeline potential and historical attainment by territory. If territories are demonstrably unequal, rebalance. If equal, quota may need to be recalibrated.',escalate:'→ VP Sales for territory rebalancing\n→ CRO + Board if quota recalibration required (plan impact)'},
+                no:{id:'out_attrition',type:'outcome',theme:'leadership',themeLabel:'LEADERSHIP SUPPORT',label:'High Attrition — Compensation or Culture Failure',sub:'Reps are leaving faster than they can be replaced, creating a compounding capacity gap.',owner:'CRO + HR',action:'Comp benchmarking vs. market (OTE + quota ratio + accelerators). Exit interview analysis — categorize by reason. Manager 360 review. Calculate ARR cost: (departures × ramp-adjusted quota) = revenue hole.',escalate:'→ CEO if attrition >25% — brand and recruiting damage compounds\n→ Board if company cannot maintain plan headcount due to ongoing attrition'}},
+              no:{id:'ramp_check',label:'Miss concentrated\nin new reps (<6mo)?',metric:'Attainment split: new reps vs. tenured reps',target:'Ramp schedule',unit:'',compare:'manual',
+                hint:'Comparing attainment by tenure is the key diagnostic split: new-rep misses only = ramp/onboarding problem. Tenured-rep misses = structural quota or territory problem.',
+                bench:'<span class="g">✅ Healthy:</span> new reps on ramp schedule<br><span class="w">⚠️ Watch:</span> &gt;120 days to first deal<br><span class="r">🚨 Alert:</span> cohort-wide ramp failures',
+                diag:'Pull time-to-first-deal by hire cohort. If ramp consistently exceeds 120 days, audit the onboarding curriculum for live deal exposure in weeks 3–6 and manager deal-review cadence.',
+                yes:{id:'out_ramp',type:'outcome',theme:'enablement',themeLabel:'ENABLEMENT GAP',label:'New Rep Ramp Program Failing',sub:'Reps are taking too long to become productive — every month of delayed ramp is lost ARR.',owner:'Sales Enablement + Sales Manager',action:'Audit onboarding curriculum — are reps getting live deal exposure in weeks 3–6? Assign top-performer buddy for each new hire. Weekly deal reviews for months 1–4. Track first meeting, first opp, first deal milestones — not just quota.',escalate:'→ VP Sales if ramp cohort average >120 days to first deal\n→ CRO if multiple cohorts show the same pattern (systemic enablement problem)'},
+                no:{id:'out_quota',type:'outcome',theme:'strategy',themeLabel:'STRATEGY / PLANNING',label:'Quota Miscalibration — Targets Structurally Too High',sub:'If tenured reps with good territories are also missing, the quota model is broken — not the people.',owner:'CRO + RevOps',action:'Territory equity analysis. If territory potential is roughly equal and tenured reps are still missing, quota is too aggressive. Build the recalibration case: what quota level produces 70%+ attainment at current win rates and ASP?',escalate:'→ CRO + Board if quota recalibration impacts the annual plan\n→ CEO if company plan is structurally unachievable'}}},
+            no:{id:'out_headcount',type:'outcome',theme:'leadership',themeLabel:'LEADERSHIP SUPPORT',label:'Headcount Gap — Unfilled Territory Coverage',sub:'Open territories mean quota is being held against a coverage gap that never had a chance to close.',owner:'CRO + Recruiting',action:'Recruiting funnel audit — where is the drop-off (sourcing, screen, offer, accept)? Calculate ARR at risk: open heads × ramp-adjusted quota × win rate. If offer acceptance is the problem: comp competitiveness review.',escalate:'→ CEO if open headcount >20% for 2+ quarters — plan is structurally unachievable\n→ Board if budget for additional headcount is not approved'}}},
+        no:{id:'disc_check',label:'Avg Discount ≤ 15%?',metric:'Average discount rate across all closed deals',target:'15',unit:'%',compare:'lte',
+          hint:'High discount rates signal reps don\'t believe the product justifies its price. Above 20% average means reps are buying the business with margin — and the comp plan may be inadvertently rewarding it.',
+          bench:'<span class="g">✅ Healthy:</span> ≤15% avg discount<br><span class="w">⚠️ Watch:</span> 15–20%<br><span class="r">🚨 Alert:</span> &gt;20% avg — margin risk',
+          diag:'Pull discount rate by rep AND by deal size. If concentrated in specific reps → coaching. If across the board → value prop or competitive positioning problem. Also check SPIFF structure for unintended discounting incentives.',
+          yes:{id:'out_mix',type:'outcome',theme:'strategy',themeLabel:'STRATEGY / TERRITORY',label:'Wrong Deal Mix — Smaller Deals Than Plan',sub:'Reps are closing deals, but at lower ACV than planned. Usually means targeting easier SMB accounts instead of the ICP segment.',owner:'VP Sales + RevOps',action:'T1 account activation audit: what % of T1 accounts were contacted in the last 30 days? If <50%, reps are avoiding hard targets. Enforce T1 minimums in weekly cadence. Run territory activation with RevOps.',escalate:'→ VP Sales if T1 contact rate <40% for 2+ months\n→ RevOps to rebuild territory activation scoring'},
+          no:{id:'out_discount',type:'outcome',theme:'process',themeLabel:'PROCESS ADHERENCE',label:'Over-Discounting — Value Selling Failure',sub:'Reps are closing but buying the business with margin. Discounts above 20% signal a lack of confidence in ROI conversations.',owner:'Sales Manager + Finance',action:'Pull discount report by rep and deal size. Enforce Deal Desk approval for anything >15%. Run ROI/business case coaching — reps must quantify cost of inaction before any commercial conversation.',escalate:'→ CRO + CFO if average discount >22% for a full quarter\n→ Board if gross margin is materially impacted'}}},
+      no:{id:'s12_check',label:'Stage 1→2 Conv\n≥ 60%?',metric:'Discovery → Demo advancement rate',target:'60',unit:'%',compare:'gte',
+        hint:'Discovery to Demo conversion tests whether reps are qualifying the deal and earning the right to present. Below 50% means either wrong accounts are being targeted or reps can\'t run effective discovery.',
+        bench:'<span class="g">✅ Healthy:</span> ≥60%<br><span class="w">⚠️ Watch:</span> 50–59%<br><span class="r">🚨 Alert:</span> &lt;50% — qualification failure',
+        diag:'Score your last 20 Stage 1 deals against MEDDIC — which fields are consistently blank? Blanks at Discovery = qualification problem. Pull call recordings. If accounts don\'t match ICP → SDR targeting audit.',
+        yes:{id:'s23_check',label:'Stage 2→3 Conv\n≥ 45%?',metric:'Demo → Proposal advancement rate',target:'45',unit:'%',compare:'gte',
+          hint:'Demo to Proposal conversion tests whether the economic buyer has been identified and engaged. Stalls here almost always mean reps are selling to end users, not decision makers with budget authority.',
+          bench:'<span class="g">✅ Healthy:</span> ≥45%<br><span class="w">⚠️ Watch:</span> 35–44%<br><span class="r">🚨 Alert:</span> &lt;35% — buyer access problem',
+          diag:'Check "Champion" and "Economic Buyer" MEDDIC fields for all Stage 2 deals. What % have both populated? If <50%, reps are advancing deals without a real buyer engaged. Gate Stage 3 advancement on economic buyer confirmation.',
+          yes:{id:'comp_check',label:'Competitive losses\n< 35% of closed-lost?',metric:'% of all losses attributed to a named competitor',target:'35',unit:'%',compare:'lte',
+            hint:'Competitive loss rates above 35% signal a product gap, positioning failure, or missing battlecard. Always diagnose by which specific competitor and at what stage the loss is happening.',
+            bench:'<span class="g">✅ Healthy:</span> &lt;25% competitive<br><span class="w">⚠️ Watch:</span> 25–35%<br><span class="r">🚨 Alert:</span> &gt;35% — systemic',
+            diag:'Pull win/loss by specific competitor. Early stage losses = positioning gap. Late stage = product/technical gap. Same competitor 2+ consecutive quarters → must escalate to product roadmap review.',
+            yes:{id:'out_close',type:'outcome',theme:'process',themeLabel:'PROCESS ADHERENCE',label:'Late-Stage Close Execution Failure',sub:'Pipeline and stage conversion are healthy but deals are dying at negotiation/close. Usually a mutual close plan or procurement navigation problem.',owner:'Sales Manager + CRO',action:'Require mutual close plan for every Stage 4+ deal >$25K. Executive sponsor calls on any deal stalled >21 days. Procurement navigation playbook — standard redline positions, pre-approved commercial terms.',escalate:'→ CRO for executive air cover on stuck Stage 4 deals\n→ CFO if commercial terms are the consistent blocker'},
+            no:{id:'out_competitive',type:'outcome',theme:'strategy',themeLabel:'STRATEGY / PRODUCT',label:'Competitive Displacement — Product or Positioning Gap',sub:'Making it to late stage but losing to a specific competitor. Either the product has a gap or the positioning isn\'t landing.',owner:'Product Marketing + CPO',action:'Pull win/loss by specific competitor — which stage does the loss happen? Early loss = positioning. Late loss = product/technical gap. Refresh battlecards within 5 days. Brief all reps.',escalate:'→ CPO + CRO if same competitor 2+ consecutive quarters\n→ CEO + Board if competitive threat is existential to pipeline'}},
+          no:{id:'out_champion',type:'outcome',theme:'process',themeLabel:'PROCESS ADHERENCE',label:'Champion Not Developed — Proposals to Wrong Person',sub:'Demos are happening but deals aren\'t progressing to proposals. Almost always means the rep is talking to end users, not buyers.',owner:'Sales Manager',action:'Require "economic buyer identified" as a Stage 2→3 gate in CRM. Coaching question: "Can your champion sell this internally without you in the room?" If not, no proposal goes out.',escalate:'→ VP Sales if >50% of Stage 2 deals have only 1 contact\n→ Sales Enablement for structured champion development program'}},
+        no:{id:'out_discovery',type:'outcome',theme:'enablement',themeLabel:'ENABLEMENT GAP',label:'Discovery Failure — Poor Qualification or ICP Targeting',sub:'Deals aren\'t making it from Discovery to Demo. Either reps can\'t run good discovery calls or the accounts being targeted are wrong.',owner:'Sales Manager + SDR Manager',action:'Pull last 15 Stage 1 deals — score each on MEDDIC. What fields are blank? Run call recording review. If MEDDIC scores are consistently low → discovery coaching program. If accounts don\'t match ICP → SDR targeting audit.',escalate:'→ VP Sales if Stage 1→2 <50% for 2 consecutive months\n→ RevOps to rebuild SDR target list if ICP fit is the issue'}}},
+    no:{id:'out_check',label:'Outbound Activity\nat Minimums?',metric:'Daily calls + emails per SDR vs. team minimum',target:'40 calls/day',unit:'',compare:'manual',
+      hint:'Low coverage + low activity = the simplest root cause. The fix differs based on scope: one rep missing minimums is a coaching issue; the whole team missing is a structural or morale issue.',
+      bench:'<span class="g">✅ Healthy:</span> ≥40 calls + 50 emails/SDR/day<br><span class="w">⚠️ Watch:</span> 30–39 calls<br><span class="r">🚨 Alert:</span> &lt;30 calls team-wide',
+      diag:'Pull 7-day activity by rep. Whole team low → investigate CRM/dialer tooling, comp structure, or morale signals. Single rep low → coaching or PIP. Check if power hours (8–9am, 4–5pm) are being protected.',
+      yes:{id:'inb_check',label:'MQL Volume\n≥ Target?',metric:'MQLs created this period vs. weekly/monthly target',target:'100',unit:'%',compare:'gte',
+        hint:'Outbound is at minimums but pipeline is still short — inbound MQL volume is the constraint. Check campaign performance and lead scoring calibration before blaming the marketing budget.',
+        bench:'<span class="g">✅ Healthy:</span> ≥100% of MQL target<br><span class="w">⚠️ Watch:</span> 80–99%<br><span class="r">🚨 Alert:</span> &lt;80% of target',
+        diag:'Break down MQL shortfall by channel: paid, organic, events, product-led. Which dropped? Budget cut, SEO shift, or campaign pause? Don\'t assume MQL scoring threshold is the issue before checking volume by source.',
+        yes:{id:'med_check',label:'MEDDIC Completeness\n≥ 75% at Stage 2?',metric:'Required MEDDIC field completion rate at Stage 2',target:'75',unit:'%',compare:'gte',
+          hint:'MEDDIC completeness at Stage 2 is a direct proxy for pipeline quality. Low completion = ghost pipeline = forecasts that look healthy on coverage but inevitably miss on close.',
+          bench:'<span class="g">✅ Healthy:</span> ≥75% field completion<br><span class="w">⚠️ Watch:</span> 60–74%<br><span class="r">🚨 Alert:</span> &lt;60% — forecast risk',
+          diag:'Run a field-by-field MEDDIC breakdown. "Metrics" and "Economic Buyer" blank at Stage 2 are the highest-risk signals. Enforce stage gate in CRM: no Stage 2 advancement without these fields.',
+          yes:{id:'out_pipe_misc',type:'outcome',theme:'hygiene',themeLabel:'DATA / HYGIENE',label:'Activity + MQL + MEDDIC OK — Check Opp Creation',sub:'All inputs look fine but pipeline is still short. The gap is between activity and opportunity creation — meetings aren\'t converting to qualified opps.',owner:'SDR Manager + RevOps',action:'Pull SDR-to-SQL conversion by rep — what % of meetings become Stage 2 opps? If <40%, it\'s a qualification consistency problem. Review what "qualified" means at the SDR/AE handoff. Conduct a joint calibration session.',escalate:'→ Sales Manager if SDR-to-SQL <35% for a month\n→ RevOps to update qualification criteria and CRM stage gate'},
+          no:{id:'out_qual',type:'outcome',theme:'process',themeLabel:'PROCESS ADHERENCE',label:'Poor Pipeline Entry Quality — Ghost Pipeline',sub:'Opps are being created before proper qualification — inflating coverage numbers that don\'t reflect real pipeline.',owner:'Sales Manager',action:'Enforce Stage 2 entry criteria in CRM — no advancement without Champion and Metrics fields populated. Run pipeline scrub: remove or push back to Stage 1 all opps missing MEDDIC requirements.',escalate:'→ VP Sales — forecast will need to be recast after scrub\n→ RevOps to enforce stage gate in Salesforce workflow'}},
+        no:{id:'rout_check',label:'Lead Routing SLA\n≥ 90%?',metric:'% of MQLs followed up within 5 minutes',target:'90',unit:'%',compare:'gte',
+          hint:'MQL volume is down — but before cutting marketing budget, check routing SLA. Leads going cold in queue look like a demand problem but are actually an ops problem with a same-day fix.',
+          bench:'<span class="g">✅ Healthy:</span> ≥90% within 5 min<br><span class="w">⚠️ Watch:</span> 75–89%<br><span class="r">🚨 Alert:</span> &lt;75% — leads going cold',
+          diag:'Pull routing SLA compliance by rep and territory. Concentrated in one person = adherence issue. Across the team = automation/workflow problem. Fix routing before cutting demand gen budget.',
+          yes:{id:'out_demandgen',type:'outcome',theme:'strategy',themeLabel:'STRATEGY / BUDGET',label:'Marketing Demand Gen Underperforming',sub:'Inbound volume is below target despite routing working. A campaign, channel, or budget problem — not a sales problem.',owner:'VP Marketing',action:'Campaign audit: which channels produced MQLs this month vs. last? Cut underperforming paid channels. Review MQL scoring thresholds — are they too high and filtering real leads? Check SEO ranking shifts.',escalate:'→ CMO + CRO if MQL volume <70% of target for 3 consecutive weeks\n→ CEO + Board if quarterly MQL target looks unachievable (pipeline impact)'},
+          no:{id:'out_routing',type:'outcome',theme:'hygiene',themeLabel:'DATA / HYGIENE',label:'Lead Routing Failure — MQLs Going Cold in Queue',sub:'Leads are being generated but not reaching reps in time. CRM routing rules or assignment logic is broken.',owner:'RevOps',action:'Pull routing SLA compliance report by rep and territory. Reassign all MQLs >24h old that are unclaimed. Audit Salesforce assignment rules and Outreach/Salesloft enrollment triggers. Fix broken workflows same day.',escalate:'→ VP Sales if >20% of MQLs exceed 24h response time\n→ SDR Manager if concentrated in specific reps (adherence issue)'}}},
+      no:{id:'reply_check',label:'Reply/Connect Rate\n≥ 3%?',metric:'Email reply rate + phone connect rate (blended)',target:'3',unit:'%',compare:'gte',
+        hint:'Activity is below minimums AND pipeline is short. If reps also have low reply rates the problem compounds: insufficient volume AND the volume that exists isn\'t landing. Diagnose both separately.',
+        bench:'<span class="g">✅ Healthy:</span> ≥3% blended reply<br><span class="w">⚠️ Watch:</span> 2–2.9%<br><span class="r">🚨 Alert:</span> &lt;2% — messaging failure',
+        diag:'A/B test the opening line and subject — do not change both at once. If reply rate lifts → messaging fix. If not → list/ICP targeting fix. Always test message before rebuilding the list.',
+        yes:{id:'out_activity',type:'outcome',theme:'process',themeLabel:'PROCESS ADHERENCE',label:'Insufficient Outbound Activity Volume',sub:'Reps are connecting when they reach people, but they\'re not making enough attempts. A discipline or time management problem.',owner:'SDR Manager',action:'Pull CRM activity report by rep for last 7 days — identify if it\'s 1 rep or a whole team pattern. Daily activity standup. Time-block audit: are high-volume hours (8–9am, 4–5pm) being protected?',escalate:'→ VP Sales if whole team below minimum >5 consecutive days\n→ CRO if structural barrier identified (tool, territory, or morale)'},
+        no:{id:'out_messaging',type:'outcome',theme:'enablement',themeLabel:'ENABLEMENT GAP',label:'Messaging Not Converting — Wrong ICP or Stale Sequences',sub:'Activity is happening but reps can\'t get responses. The message isn\'t resonating or the list is wrong.',owner:'SDR Manager + RevOps',action:'Kill all sequences with <1% reply rate immediately. Run A/B test on subject line and opening line — do not change both at once. Audit account targeting list against ICP criteria. ABM signal check with marketing.',escalate:'→ Marketing if account-level intent signals are absent (demand gen problem)\n→ VP Sales if messaging refresh shows no improvement after 2 weeks'}}}}
+};
+
+// ── LAYOUT ──
+// Vertical orientation: depth flows downward (Y), leaves fan out across (X)
+const NW=248, NHD=132, NHO=128, VGAP=66, HSTEP=300, MAR=22;
+let leafIdx=0;
+function assignLeaves(n){if(!n)return;if(n.type==='outcome'||(!n.yes&&!n.no)){n._li=leafIdx++;return;}if(n.yes)assignLeaves(n.yes);if(n.no)assignLeaves(n.no);}
+function xCtr(n){if(n._li!==undefined)return n._li*HSTEP+HSTEP/2+MAR;const xs=[];if(n.yes)xs.push(xCtr(n.yes));if(n.no)xs.push(xCtr(n.no));return xs.reduce((a,b)=>a+b,0)/xs.length;}
+function setPos(n,d){
+  n._y=MAR+d*(NHD+VGAP);
+  const h=n.type==='outcome'?NHO:NHD;
+  n._x=xCtr(n)-NW/2;
+  // Center outcomes a bit within their row height
+  if(n.type==='outcome') n._y += 10;
+  if(n.yes)setPos(n.yes,d+1);
+  if(n.no)setPos(n.no,d+1);
+}
+function allNodes(n,arr=[]){arr.push(n);if(n.yes)allNodes(n.yes,arr);if(n.no)allNodes(n.no,arr);return arr;}
+function allEdges(n,arr=[]){if(n.yes)arr.push({from:n,to:n.yes,lbl:'YES',col:'#22c55e'});if(n.no)arr.push({from:n,to:n.no,lbl:'NO',col:'#ef4444'});if(n.yes)allEdges(n.yes,arr);if(n.no)allEdges(n.no,arr);return arr;}
+function canvasSize(){const ns=allNodes(T);let mx=0,my=0;ns.forEach(n=>{const h=n.type==='outcome'?NHO+24:NHD+16;if(n._x+NW>mx)mx=n._x+NW;if(n._y+h>my)my=n._y+h;});return{w:mx+MAR*2,h:my+MAR*2};}
+
+// ── STATE ──
+let NS={}, scale=0.78, selId=null, _act={};
+let NODEMAP=null;
+
+function nodeMap(){
+  if(NODEMAP) return NODEMAP;
+  NODEMAP={};
+  allNodes(T).forEach(n=>{ NODEMAP[n.id]=n; });
+  return NODEMAP;
+}
+
+function centerOnNode(id, behavior){
+  const vp=document.getElementById('vp');
+  const n=nodeMap()[id];
+  if(!vp || !n) return;
+  const h=(n.type==='outcome'?NHO:NHD);
+  const cx=(n._x+NW/2)*scale;
+  const cy=(n._y+h/2)*scale;
+  const left=Math.max(0, cx - vp.clientWidth/2);
+  const top=Math.max(0, cy - vp.clientHeight/2);
+  vp.scrollTo({left:left, top:top, behavior: behavior || "smooth"});
+}
+
+function getAP(){
+  const p=new Set();
+  function walk(n,a){if(!n||!a)return;p.add(n.id);if(n.type==='outcome')return;const s=NS[n.id];if(s==='yes')walk(n.yes,true);else if(s==='no')walk(n.no,true);else{if(n.yes)p.add(n.yes.id);if(n.no)p.add(n.no.id);}}
+  walk(T,true);return p;
+}
+
+function setNS(id,val,e){
+  if(e)e.stopPropagation();
+  NS[id]=(NS[id]===val)?null:val;
+  rerender();
+  // Auto-focus next decision node along chosen path.
+  const n=nodeMap()[id];
+  const s=NS[id];
+  if(!n || !s) return;
+  const next = (s==='yes' && n.yes) ? n.yes.id : (s==='no' && n.no) ? n.no.id : null;
+  if(next) setTimeout(()=>centerOnNode(next,"smooth"), 60);
+}
+
+function checkAuto(id,actual,target,compare){
+  if(actual===''||actual===null)return null;
+  const a=parseFloat(actual),t=parseFloat(target);
+  if(isNaN(a)||isNaN(t))return null;
+  if(compare==='gte')return a>=t?'yes':'no';
+  if(compare==='lte')return a<=t?'yes':'no';
+  return null;
+}
+
+// ── DETAIL PANEL ──
+const TC={process:'#dc2626',hygiene:'#d97706',leadership:'#7c3aed',strategy:'#2563eb',enablement:'#16a34a',success:'#0d9488'};
+
+function escapeHtml(t){
+  const d=document.createElement("div");
+  d.textContent=(t==null?"":String(t));
+  return d.innerHTML;
+}
+function escapeAttr(t){
+  if(t==null) return "";
+  return String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/'/g,"&#39;");
+}
+
+function supportLinksForNode(n){
+  // Dummy link suggestions derived from the metric/question. Wire these to SFDC/BI later.
+  var t = ((n.metric||"") + " " + (n.label||"")).toLowerCase();
+  var links = [];
+  function add(label){ links.push({label: label}); }
+  if(t.indexOf("revenue") >= 0 || t.indexOf("arr") >= 0) add("Revenue attainment report (dummy)");
+  if(t.indexOf("pipeline") >= 0) add("Pipeline coverage report (dummy)");
+  if(t.indexOf("win rate") >= 0 || t.indexOf("closed") >= 0) add("Win/Loss by stage report (dummy)");
+  if(t.indexOf("discount") >= 0) add("Discount rate by rep report (dummy)");
+  if(t.indexOf("mql") >= 0 || t.indexOf("lead") >= 0) add("MQL volume & routing SLA report (dummy)");
+  if(t.indexOf("activity") >= 0 || t.indexOf("outbound") >= 0) add("SDR activity & reply rate report (dummy)");
+  if(t.indexOf("capacity") >= 0 || t.indexOf("headcount") >= 0 || t.indexOf("attrition") >= 0) add("Capacity / headcount plan report (dummy)");
+  if(!links.length) add("Supporting report link (dummy)");
+  // Keep it compact
+  return links.slice(0, 4);
+}
+
+function openDummy(label){
+  alert("Wire this button to a real report URL:\n\n" + label);
+}
+
+function openDp(id){
+  const n=nodeMap()[id];if(!n)return;
+  selId=id;
+  const dp=document.getElementById('dp');
+  document.getElementById('dp-title').textContent=n.label.replace('\n',' ');
+  const badge=document.getElementById('dp-badge');
+  const c1=document.getElementById('dp-c1');
+  const c2=document.getElementById('dp-c2');
+  const c3=document.getElementById('dp-c3');
+  const links=document.getElementById('dp-links');
+  if(n.type==='outcome'){
+    badge.textContent=n.themeLabel;
+    badge.style.background=TC[n.theme]||'#475569';
+    c1.innerHTML=`<div class="dp-lbl">Root Cause</div><div class="dp-txt">${n.sub}</div>`;
+    c2.innerHTML=`<div class="dp-owner">👤 ${n.owner}</div><div class="dp-lbl">Recommended Action</div><div class="dp-txt">${n.action}</div>`;
+    c3.innerHTML=`<div class="dp-lbl">Escalation Path</div><div class="dp-esc">${(n.escalate||'').replace(/\n/g,'<br>')}</div>`;
+  } else {
+    badge.textContent='DECISION NODE';
+    badge.style.background='#475569';
+    c1.innerHTML=`<div class="dp-lbl">Metric Tracked</div><div class="dp-txt" style="margin-bottom:8px"><strong>${n.metric}</strong></div><div class="dp-lbl">Why This Matters</div><div class="dp-txt">${n.hint||''}</div>`;
+    c2.innerHTML=`<div class="dp-lbl">Benchmarks</div><div class="dp-bench">${n.bench||''}</div>`;
+    c3.innerHTML=`<div class="dp-lbl">Diagnostic Playbook</div><div class="dp-txt">${n.diag||'Follow the YES/NO branches based on your actual metric vs. the target threshold.'}</div>`;
+  }
+  if(links){
+    var ls = supportLinksForNode(n);
+    links.innerHTML =
+      "<span class=\"lbl\">Supporting reports</span>" +
+      ls.map(function(x){
+        return "<button type=\"button\" class=\"dp-linkbtn\" onclick=\"openDummy('" + escapeAttr(x.label) + "')\">" + escapeHtml(x.label) + "</button>";
+      }).join("");
+  }
+  dp.classList.add('open');
+  document.getElementById('vp').style.paddingBottom=(document.getElementById('dp').offsetHeight||192)+'px';
+  rerender();
+}
+
+function closeDp(){
+  document.getElementById('dp').classList.remove('open');
+  document.getElementById('vp').style.paddingBottom='0';
+  selId=null;
+  rerender();
+}
+
+// ── RENDER ──
+function rerender(){
+  const cw=document.getElementById('cw');
+  const ap=getAP();
+  const nodes=allNodes(T);
+  const edges=allEdges(T);
+  const{w,h}=canvasSize();
+  let svg='';
+  edges.forEach(e=>{
+    const fh=e.from.type==='outcome'?NHO:NHD;
+    const th=e.to.type==='outcome'?NHO:NHD;
+    const x1=e.from._x+NW/2,y1=e.from._y+fh;
+    const x2=e.to._x+NW/2,y2=e.to._y;
+    const fs=NS[e.from.id];
+    const isA=(e.lbl==='YES'&&fs==='yes')||(e.lbl==='NO'&&fs==='no');
+    const op=(!fs)?0.3:isA?1:0.1;
+    const sw=isA?3.5:1.5;
+    const col=isA?e.col:'#8aaccc';
+    const my=(y1+y2)/2;
+    svg+=`<path d="M${x1},${y1} V${my} H${x2} V${y2}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-opacity="${op}" stroke-linecap="round"/>`;
+    svg+=`<text x="${x2+10}" y="${my-4}" text-anchor="start" font-size="11" font-weight="900" fill="${col}" opacity="${op}">${e.lbl}</text>`;
+  });
+  let html='';
+  nodes.forEach(n=>{
+    const onP=ap.has(n.id);
+    const dim=!onP?'dim':'';
+    const sel=selId===n.id;
+    if(n.type==='outcome'){
+      html+=`<div class="oc th-${n.theme} ${dim}${sel?' oc-sel':''}" style="left:${n._x}px;top:${n._y}px;width:${NW}px;min-height:${NHO}px" onclick="openDp('${n.id}')">
+        <div class="oc-theme">${n.themeLabel}</div>
+        <div class="oc-title">${n.label}</div>
+        <div class="oc-owner">👤 ${n.owner} · click for detail</div>
+      </div>`;
+    } else {
+      const s=NS[n.id]||'unset';
+      const av=_act[n.id]!==undefined?_act[n.id]:'';
+      html+=`<div class="nd s-${s} ${dim}${sel?' nd-sel':''}" style="left:${n._x}px;top:${n._y}px;width:${NW}px" onclick="openDp('${n.id}')">
+        <div class="nd-head">
+          <div class="nd-icon" style="color:${s==='yes'?'#22c55e':s==='no'?'#ef4444':'#8aaccc'}"></div>
+          <div class="nd-q">${n.label.split('\n').join('<br>')}</div>
+        </div>
+        <div class="nd-metric">${n.metric}</div>
+        <div class="nd-inputs">
+          <span class="nd-target">Target: ${n.target}${n.unit}</span>
+          ${n.compare!=='manual'?`<input class="nd-actual" type="number" placeholder="${n.unit||'#'}" value="${av}" oninput="handleIn('${n.id}','${n.target}','${n.compare}',this.value)" onclick="event.stopPropagation()">`:''}
+        </div>
+        <div class="nd-btns">
+          <button class="nd-btn nd-btn-y${s==='yes'?' sel':''}" onclick="setNS('${n.id}','yes',event)">✅ YES</button>
+          <button class="nd-btn nd-btn-n${s==='no'?' sel':''}" onclick="setNS('${n.id}','no',event)">❌ NO</button>
+          <button class="nd-btn nd-btn-c" onclick="clrN('${n.id}',event)">↺</button>
+        </div>
+        <div class="nd-tip">ℹ click node for benchmarks &amp; playbook</div>
+      </div>`;
+    }
+  });
+  cw.innerHTML=`<svg width="${w}" height="${h}">${svg}</svg>${html}`;
+  cw.style.width=w+'px';cw.style.height=h+'px';
+  cw.style.transform=`scale(${scale})`;
+  cw.style.marginBottom=((h*scale)-h)+'px';
+  cw.style.marginRight=((w*scale)-w)+'px';
+  document.getElementById('zl').textContent=Math.round(scale*100)+'%';
+}
+
+function handleIn(id,target,compare,val){
+  _act[id]=val;
+  const a=checkAuto(id,val,target,compare);
+  if(a!==null)NS[id]=a;
+  rerender();
+  if(a!==null){
+    const n=nodeMap()[id];
+    const next = (a==='yes' && n && n.yes) ? n.yes.id : (a==='no' && n && n.no) ? n.no.id : null;
+    if(next) setTimeout(()=>centerOnNode(next,"smooth"), 60);
+  }
+}
+function clrN(id,e){if(e)e.stopPropagation();delete _act[id];NS[id]=null;rerender();}
+function zs(d){
+  scale=Math.max(0.2,Math.min(2,scale+d*0.1));
+  try{ localStorage.setItem("revops.decisionTree.scale.v1", String(scale)); }catch(_e){}
+  rerender();
+}
+
+function fitAll(){
+  const vp=document.getElementById('vp');
+  const{w,h}=canvasSize();
+  const sx=vp.clientWidth/w*0.95;
+  const sy=vp.clientHeight/h*0.92;
+  scale=Math.min(sx, sy, 1.1);
+  try{ localStorage.setItem("revops.decisionTree.scale.v1", String(scale)); }catch(_e){}
+  rerender();
+  setTimeout(()=>centerOnNode('rev',"auto"),50);
+}
+
+function fitReadable(){
+  // Keep things readable by default; don't shrink below a comfortable floor.
+  const vp=document.getElementById('vp');
+  const{w}=canvasSize();
+  const fit = Math.min(vp.clientWidth/w*0.95,1.35);
+  scale = Math.max(0.92, fit);
+  try{ localStorage.setItem("revops.decisionTree.scale.v1", String(scale)); }catch(_e){}
+  rerender();
+  setTimeout(()=>centerOnNode('rev',"smooth"), 40);
+}
+
+function centerRoot(){
+  centerOnNode('rev',"smooth");
+}
+
+function resetTree(){
+  NS={};_act={};selId=null;
+  document.getElementById('dp').classList.remove('open');
+  document.getElementById('vp').style.paddingBottom='0';
+  try{ localStorage.removeItem("revops.decisionTree.scale.v1"); }catch(_e){}
+  rerender();
+}
+
+// Ctrl+scroll zoom
+document.addEventListener('DOMContentLoaded',()=>{
+  // Remember zoom level (so it doesn't keep snapping tiny).
+  (function(){
+    var key="revops.decisionTree.scale.v1";
+    var saved=null;
+    try{ saved = localStorage.getItem(key); }catch(_e){}
+    var v = parseFloat(saved || "");
+    if(!isNaN(v) && v > 0.15 && v < 2.5){
+      scale = Math.max(0.2, Math.min(2, v));
+      rerender();
+      setTimeout(centerRoot, 60);
+    }else{
+      // Default: readable, not full-fit.
+      setTimeout(fitReadable, 60);
+    }
+  })();
+
+  // Remember text size selection (A / A+)
+  (function(){
+    var key="revops.decisionTree.textSize.v1";
+    var normBtn=document.getElementById("txtNorm");
+    var bigBtn=document.getElementById("txtBig");
+    if(!normBtn || !bigBtn) return;
+    function apply(v){
+      var big = (v === "big");
+      document.body.classList.toggle("bigtext", big);
+      normBtn.classList.toggle("on", !big);
+      bigBtn.classList.toggle("on", big);
+      normBtn.setAttribute("aria-pressed", (!big).toString());
+      bigBtn.setAttribute("aria-pressed", (big).toString());
+      try{ localStorage.setItem(key, big ? "big" : "norm"); }catch(_e){}
+    }
+    var saved=null;
+    try{ saved = localStorage.getItem(key); }catch(_e){}
+    apply(saved === "big" ? "big" : "norm");
+    normBtn.addEventListener("click", function(){ apply("norm"); });
+    bigBtn.addEventListener("click", function(){ apply("big"); });
+  })();
+
+  document.getElementById('vp').addEventListener('wheel',function(e){
+    if(e.ctrlKey||e.metaKey){
+      e.preventDefault();
+      scale=Math.max(0.15,Math.min(2,scale+(e.deltaY<0?0.08:-0.08)));
+      try{ localStorage.setItem("revops.decisionTree.scale.v1", String(scale)); }catch(_e){}
+      rerender();
+    }
+  },{passive:false});
+});
+
+// ── INIT ──
+leafIdx=0;assignLeaves(T);setPos(T,0);
+rerender();
+</script>
+</body>
+</html>

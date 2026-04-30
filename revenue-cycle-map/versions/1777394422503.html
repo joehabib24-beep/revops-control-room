@@ -1,0 +1,240 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Revenue Cycle Map",
+  "schemaVersion": 1,
+  "description": "Interactive visual map of the full Lytx revenue cycle — all 41 artifacts organized by stage with clickable navigation, handoff gates, search, and support infrastructure layer. The home page for the GTM/RevOps library."
+}
+</script>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Revenue Cycle Map</title>
+<style>
+:root{--bg:#080f1e;--surface:#102035;--card:#172840;--border:#1e3558;--blue:#009CDE;--teal:#4BBEE3;--orange:#f59e0b;--green:#34d399;--red:#f87171;--yellow:#fbbf24;--purple:#a78bfa;--text:#f0f6ff;--muted:#8aaccc;--dim:#4f728a;--navy:#0D1E5C;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.5;min-height:100vh;overflow-x:hidden;}
+.topbar{background:var(--navy);border-bottom:2px solid var(--blue);padding:0 1.5rem;display:flex;align-items:center;gap:1.5rem;height:52px;position:sticky;top:0;z-index:200;}
+.logo{font-weight:900;font-size:.95rem;color:#fff;flex-shrink:0;}.logo em{color:var(--blue);font-style:normal;}
+.stat-pills{display:flex;gap:.75rem;margin-left:auto;}
+.stat-pill{display:flex;align-items:center;gap:.4rem;padding:.25rem .75rem;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--border);font-size:.72rem;}
+.sp-val{font-weight:800;color:var(--blue);}.sp-lbl{color:var(--muted);}
+.search-wrap{position:relative;}
+.search{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.78rem;padding:.35rem .75rem .35rem 1.75rem;font-family:inherit;outline:none;width:180px;}
+.search:focus{border-color:var(--blue);}
+.search-icon{position:absolute;left:.5rem;top:50%;transform:translateY(-50%);color:var(--dim);font-size:.78rem;}
+.section-label{font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);padding:.5rem 1.5rem;background:rgba(8,15,30,.8);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.5rem;}
+.sl-line{flex:1;height:1px;background:var(--border);}
+.cycle-flow{display:flex;align-items:stretch;overflow-x:auto;padding:1.25rem 1.5rem;gap:0;min-height:340px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.cycle-flow::-webkit-scrollbar{height:4px;}.cycle-flow::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.stage-card{flex:0 0 200px;background:var(--card);border:1px solid;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;}
+.stage-header{padding:.625rem .875rem;display:flex;flex-direction:column;gap:.15rem;border-bottom:1px solid var(--border);}
+.stage-num{font-size:.58rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;}
+.stage-name{font-size:.82rem;font-weight:800;line-height:1.2;}
+.stage-count{font-size:.62rem;opacity:.6;margin-top:.1rem;}
+.stage-artifacts{flex:1;padding:.5rem .625rem;display:flex;flex-direction:column;gap:.35rem;overflow-y:auto;}
+.artifact-chip{display:flex;align-items:center;gap:.4rem;padding:.35rem .5rem;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);cursor:pointer;transition:all .15s;text-align:left;width:100%;}
+.artifact-chip:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16);}
+.artifact-chip.is-new{border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.05);}
+.ac-icon{font-size:.72rem;flex-shrink:0;}
+.ac-name{font-size:.72rem;font-weight:600;flex:1;color:var(--text);line-height:1.3;}
+.ac-arrow{font-size:.62rem;color:var(--dim);flex-shrink:0;opacity:0;transition:opacity .15s;}
+.artifact-chip:hover .ac-arrow{opacity:1;color:var(--blue);}
+.new-dot{width:5px;height:5px;border-radius:50%;background:var(--green);flex-shrink:0;}
+.connector{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 .5rem;gap:.3rem;}
+.gate-arrow{color:var(--dim);font-size:1.1rem;}
+.gate-label{font-size:.55rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);text-align:center;line-height:1.4;max-width:52px;}
+.win-node{flex:0 0 76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;}
+.win-circle{width:54px;height:54px;border-radius:50%;background:rgba(52,211,153,.12);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:1.25rem;}
+.win-label{font-size:.65rem;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:.06em;}
+.support-layer{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;padding:1rem 1.5rem 1.5rem;}
+.support-card{background:var(--card);border:1px solid;border-radius:10px;overflow:hidden;}
+.support-header{padding:.5rem .75rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.5rem;}
+.support-num{font-size:.58rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;}
+.support-name{font-size:.78rem;font-weight:700;}
+.support-artifacts{padding:.5rem .625rem;display:flex;flex-direction:column;gap:.3rem;}
+.detail-overlay{position:fixed;inset:0;background:rgba(8,15,30,.85);z-index:300;display:none;align-items:center;justify-content:center;}
+.detail-overlay.show{display:flex;}
+.detail-panel{background:var(--card);border:1px solid var(--border);border-radius:12px;width:440px;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.6);}
+.dp-head{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--card);}
+.dp-title{font-size:.95rem;font-weight:800;}
+.dp-close{background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--muted);cursor:pointer;padding:.25rem .6rem;font-size:.78rem;font-family:inherit;}
+.dp-body{padding:1.25rem;}
+.dp-desc{font-size:.8rem;color:var(--muted);margin-bottom:1rem;line-height:1.6;}
+.dp-stage{font-size:.68rem;font-weight:700;padding:.2rem .6rem;border-radius:5px;display:inline-block;margin-bottom:.75rem;}
+.dp-open-btn{display:block;width:100%;padding:.6rem;background:var(--blue);color:#0a1628;border:none;border-radius:8px;font-size:.82rem;font-weight:800;cursor:pointer;font-family:inherit;text-align:center;}
+.dp-open-btn:hover{opacity:.88;}
+.dp-tags{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.75rem;}
+.dp-tag{font-size:.62rem;font-weight:600;padding:.18rem .5rem;border-radius:5px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--muted);}
+.legend-bar{display:flex;gap:1.25rem;align-items:center;padding:.6rem 1.5rem;border-top:1px solid var(--border);background:rgba(8,15,30,.6);}
+.legend-item{display:flex;align-items:center;gap:.35rem;font-size:.68rem;color:var(--muted);}
+.legend-dot{width:8px;height:8px;border-radius:50%;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo"><em>lytx.</em> Revenue Cycle Map</div>
+  <div class="stat-pills">
+    <div class="stat-pill"><span class="sp-val">41</span><span class="sp-lbl">artifacts</span></div>
+    <div class="stat-pill"><span class="sp-val">9</span><span class="sp-lbl">stages</span></div>
+    <div class="stat-pill"><span class="sp-val">6</span><span class="sp-lbl">handoff gates</span></div>
+    <div class="stat-pill"><span class="sp-val" style="color:var(--green)">8</span><span class="sp-lbl">new this sprint</span></div>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search" id="search" placeholder="Search artifacts..." oninput="filter(this.value)">
+  </div>
+</div>
+
+<div class="section-label"><span>Revenue Cycle</span><span class="sl-line"></span><span>Prospect → Win → Renew</span></div>
+<div class="cycle-flow" id="cycle-flow"></div>
+
+<div class="section-label"><span>Supporting Infrastructure</span><span class="sl-line"></span><span>Always-on enablement & operations</span></div>
+<div class="support-layer" id="support-layer"></div>
+
+<div class="legend-bar">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>New this sprint</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Click any artifact to open</div>
+  <div class="legend-item" style="margin-left:auto;font-size:.65rem;color:var(--dim);">Last updated Apr 28, 2026 · 41 artifacts across 9 stages</div>
+</div>
+
+<div class="detail-overlay" id="overlay" onclick="if(event.target===this)closeDetail()">
+  <div class="detail-panel">
+    <div class="dp-head"><div class="dp-title" id="dp-title"></div><button class="dp-close" onclick="closeDetail()">✕</button></div>
+    <div class="dp-body">
+      <div class="dp-stage" id="dp-stage"></div>
+      <div class="dp-desc" id="dp-desc"></div>
+      <button class="dp-open-btn" id="dp-btn">→ Open This Artifact</button>
+      <div class="dp-tags" id="dp-tags"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const C={'01':'#a78bfa','02':'#4BBEE3','03':'#009CDE','04':'#60a5fa','05':'#f59e0b','06':'#34d399','07':'#fbbf24','08':'#8aaccc','09':'#34d399','00':'#6b7280'};
+const cycle=[
+  {id:'01',name:'Foundation',icon:'🏗️',arts:[
+    {n:'Revenue Process Map',id:'revenue-process-map',i:'🗺️',d:'End-to-end revenue process: stages, owners, exit criteria, and systems of record for each phase of the Lytx GTM motion.',t:['Process','Reference']},
+    {n:'GTM Onboarding Playbook',id:'gtm-engineer-onboarding-playbook',i:'📖',d:'Onboarding guide for GTM Engineers: tech stack, data model, key contacts, and 30/60/90 day ramp plan.',t:['Onboarding']},
+    {n:'SDR Pipeline Dashboard',id:'sdr-pipeline-dashboard',i:'📊',d:'SDR-level pipeline tracking: sequences in flight, meeting conversion, and daily activity targets.',t:['SDR','Pipeline']},
+  ]},
+  {id:'02',name:'ICP & Targeting',icon:'🎯',arts:[
+    {n:'Account Scoring Matrix',id:'account-scoring-matrix',i:'⭐',d:'Interactive scoring: ICP fit, fleet signals, firmographics, and P1/P2/P3 account tier assignment.',t:['ICP','Scoring']},
+    {n:'Scoring Calibration Workbook',id:'scoring-calibration-workbook',i:'⚖️',d:'Calibrate account scores against closed-won data to keep the model honest over time.',t:['ICP']},
+    {n:'Demand Signal Tracker',id:'demand-signal-tracker',i:'📡',NEW:true,d:'Real-time intent + fleet signals: WHY it\'s a fit, signal context, and WHAT TO DO with exact talk tracks.',t:['Intent','Prospecting']},
+    {n:'Competitor Displacement Tracker',id:'competitor-displacement-tracker',i:'🥊',d:'Track Samsara/Motive situations: displacement playbook, objection handles, win/loss by competitor.',t:['Competitive']},
+  ]},
+  {id:'03',name:'Territory',icon:'🗾',arts:[
+    {n:'Territory Planner',id:'lytx-territory-planner',i:'📍',d:'Interactive territory builder: account assignment, capacity planning, and coverage analysis by rep.',t:['Territory']},
+    {n:'Rep Activation Guide',id:'rep-territory-activation-guide',i:'⚡',d:'Step-by-step activation for new territories: prioritization, first-call targets, and outreach cadence.',t:['Activation']},
+    {n:'Outreach Sequencer',id:'outreach-sequencer',i:'📬',NEW:true,d:'Signal-driven 6-step cadence with fleet-specific hooks, do/don\'t coaching, and win patterns by segment.',t:['Outreach','Sequences']},
+  ]},
+  {id:'04',name:'Sales Execution',icon:'⚔️',arts:[
+    {n:'Sales Process Map',id:'sales-process-map',i:'🗺️',d:'Interactive sales process: stages, exit criteria, MEDDPICC requirements, and key activities per step.',t:['Process','MEDDPICC']},
+    {n:'Sales Navigator',id:'lytx-sales-navigator',i:'🧭',d:'Rep-facing deal navigator: deal status, next actions, stakeholder map, and competitive positioning.',t:['Deal Mgmt']},
+    {n:'Discovery Framework',id:'discovery-framework',i:'🔍',NEW:true,d:'MEDDPICC discovery: 4 questions per dimension, verbatim ideal answers, weak answer examples, and follow-on probes.',t:['Discovery','Qualification']},
+    {n:'Close Plan Builder',id:'close-plan-builder',i:'🤝',NEW:true,d:'True MAP: 5 stage gates with locked/unlocked criteria, buying group builder with motivation + readiness scores.',t:['MAP','Closing']},
+    {n:'CPQ Builder',id:'lytx-cpq-builder',i:'💲',d:'Configure-Price-Quote for Lytx fleet deals: vehicle count, hardware, software, services, and terms.',t:['CPQ','Pricing']},
+    {n:'Commission Calculator',id:'lytx-commission-calculator',i:'💰',d:'Rep commission calculator: quota attainment, accelerators, SPIF eligibility, and payout projection.',t:['Comp']},
+  ]},
+  {id:'05',name:'Pipeline',icon:'🚿',arts:[
+    {n:'Deal Intervention Tracker',id:'deal-intervention-tracker',i:'🚨',d:'At-risk deal identification: health heatmap, stall signals, and prescribed recovery actions.',t:['Pipeline','Risk']},
+    {n:'Funnel Intelligence',id:'lytx-funnel-intelligence',i:'📉',d:'Stage-by-stage funnel analytics: conversion rates, velocity, drop-off points, and cohort comparisons.',t:['Funnel','Analytics']},
+    {n:'Win/Loss Intelligence',id:'win-loss-intelligence-lytx',i:'🏆',d:'Win/loss analysis by segment, competitor, deal size, and rep — with root cause patterns and coaching.',t:['Win/Loss']},
+    {n:'Revenue Command Center',id:'revenue-command-center',i:'🖥️',d:'Pipeline command dashboard: forecast, rep forecast, activity tracking, deal health, and renewal radar.',t:['Forecast','Dashboard']},
+    {n:'Forecast & Commit Tracker',id:'forecast-commit-tracker',i:'🎯',NEW:true,d:'Weekly forecast ritual: rep commit entry, manager rollup with overrides, gap-to-quota waterfall, and call accuracy.',t:['Forecast','Commit']},
+  ]},
+];
+const postSale={id:'09',name:'Post-Sale',icon:'🌱',arts:[
+  {n:'CS Handoff Protocol',id:'cs-handoff-protocol',i:'🤝',NEW:true,d:'Soup-to-nuts CS handoff: deal narrative, political map, commercial terms, 30/60/90 day plan, and risk factors.',t:['CS Handoff']},
+  {n:'QBR Builder',id:'qbr-builder',i:'📊',NEW:true,d:'Structured QBR: ROI proof from Redshift signals, 7-dimension health scorecard, renewal framing, and expansion opportunities.',t:['QBR','Renewal']},
+  {n:'QBR Prep Workbook',id:'qbr-prep-workbook',i:'📋',d:'Pre-QBR preparation: account research, talking points, objection prep, and meeting agenda builder.',t:['QBR','Prep']},
+  {n:'Renewal & Expansion Tracker',id:'renewal-expansion-tracker',i:'📈',NEW:true,d:'Multi-dimensional Redshift health score across 7 behavioral signals, NRR tracking, and expansion insights.',t:['Renewal','Health Score']},
+]};
+const support=[
+  {id:'00',name:'Reference',icon:'📚',arts:[
+    {n:'Charts Role Map',id:'lytx-charts-role-map',i:'👥',d:'Org chart and role map for Lytx GTM — who owns what, reporting lines, and team structure.',t:['Reference']},
+    {n:'Boss Tour Talk Track',id:'boss-tour-talk-track',i:'🎤',d:'Executive presentation talk track for leadership tours — key messages, proof points, and Q&A prep.',t:['Reference','Exec']},
+  ]},
+  {id:'06',name:'Performance',icon:'📊',arts:[
+    {n:'Sales Rep Scorecard',id:'sales-rep-scorecard',i:'🏅',d:'Rep scorecard: quota attainment, activity metrics, pipeline health, and coaching focus areas.',t:['Coaching','Performance']},
+    {n:'Rep Ramp Tracker',id:'rep-ramp-tracker',i:'🚀',d:'New rep ramp: milestones, time-to-productivity, and leading indicator benchmarks.',t:['Ramp']},
+    {n:'Coaching Action Loop',id:'coaching-action-loop',i:'🔄',d:'Manager coaching workflow: identify gaps, prescribe actions, track improvement, close the loop.',t:['Coaching']},
+    {n:'Revenue Analytics',id:'lytx-revenue-analytics',i:'📉',d:'Activity heatmap, pipeline generation trend, meeting quality scatter, waterfall, and rep cohort comparison.',t:['Analytics']},
+  ]},
+  {id:'07',name:'Insights',icon:'💡',arts:[
+    {n:'Daily RevOps AI Brief',id:'daily-revops-ai-brief',i:'☀️',d:'AI-generated daily brief: top deals at risk, pipeline movement, activity gaps, and recommended focus.',t:['AI','Daily Ops']},
+    {n:'Revenue Insights',id:'lytx-revenue-insights',i:'🔍',d:'Persona-specific analytics: deal risk alerts, war room prep, rep personal dashboard, RevOps data quality.',t:['Analytics','Insights']},
+    {n:'GTM Planning Studio',id:'gtm-planning-studio',i:'🗓️',d:'GTM planning: OKR tracking, initiative roadmap, go-to-market calendar, and capacity planning.',t:['Planning','Strategy']},
+    {n:'GTM Engineer Dashboard',id:'gtm-engineer-dashboard',i:'🛠️',d:'RevOps command center: system health, data pipeline status, integration monitoring, and ticket queue.',t:['Ops','Engineering']},
+  ]},
+  {id:'08',name:'GTM Ops',icon:'⚙️',arts:[
+    {n:'Salesforce RevOps Schema',id:'salesforce-revops-schema',i:'🗄️',d:'Interactive SFDC schema: click any object to explore fields, rollup fields, flows, and validation rules.',t:['Salesforce','Data Model']},
+    {n:'Salesforce Target Toolkit',id:'salesforce-target-toolkit',i:'🎯',d:'Target object toolkit: scorecard formula builder, pipeline snapshot, forecast tracker, scheduler.',t:['Salesforce']},
+    {n:'Revenue Tech Stack Explorer',id:'revenue-tech-stack-explorer',i:'🔌',d:'Full revenue tech stack: tools by category, integration topology, vendor contracts, consolidation ops.',t:['Tech Stack']},
+    {n:'Pain Point Tracker',id:'revops-pain-point-tracker',i:'🩹',d:'GTM ops pain points: friction points, root causes, priority scores, and resolution tracking.',t:['Ops']},
+    {n:'Second Brain Tracker',id:'second-brain-tracker',i:'🧠',d:'GTM Engineer second brain: learnings, decision log, tribal knowledge, and playbook fragments.',t:['Knowledge']},
+    {n:'RevOps AI Field Guide',id:'revops-ai-field-guide',i:'🤖',d:'Field guide for AI-augmented RevOps: use cases, prompt templates, tool recommendations, ROI.',t:['AI','RevOps']},
+  ]},
+];
+const gates=['ICP Qualified','Sequence Live','Discovery Done','Stage 4+','Closed Won'];
+
+function chip(a,sid,sname){
+  const b=document.createElement('button');
+  b.className='artifact-chip'+(a.NEW?' is-new':'');
+  b.innerHTML=`<span class="ac-icon">${a.i}</span><span class="ac-name">${a.n}</span>${a.NEW?'<span class="new-dot"></span>':''}<span class="ac-arrow">→</span>`;
+  b.onclick=()=>openDetail(a,sid,sname);
+  return b;
+}
+function stageCard(stage,col){
+  const el=document.createElement('div');
+  el.className='stage-card';
+  el.style.borderColor=col;
+  const nc=stage.arts.filter(a=>a.NEW).length;
+  el.innerHTML=`<div class="stage-header" style="background:${col}18"><div class="stage-num" style="color:${col}">${stage.icon} Stage ${stage.id}</div><div class="stage-name">${stage.name}</div><div class="stage-count" style="color:${col}">${stage.arts.length} artifacts${nc?` · ${nc} new`:''}</div></div><div class="stage-artifacts" id="sa-${stage.id}"></div>`;
+  return el;
+}
+function build(){
+  const cf=document.getElementById('cycle-flow');
+  cycle.forEach((s,i)=>{
+    const col=C[s.id];
+    const card=stageCard(s,col);
+    cf.appendChild(card);
+    setTimeout(()=>s.arts.forEach(a=>document.getElementById('sa-'+s.id).appendChild(chip(a,s.id,s.name))),0);
+    if(i<cycle.length-1){
+      const cn=document.createElement('div');
+      cn.className='connector';
+      cn.innerHTML=`<div class="gate-label">${gates[i]||''}</div><div class="gate-arrow">→</div>`;
+      cf.appendChild(cn);
+    }
+  });
+  const c1=document.createElement('div');c1.className='connector';c1.innerHTML=`<div class="gate-label">Closed Won</div><div class="gate-arrow">→</div>`;cf.appendChild(c1);
+  const wn=document.createElement('div');wn.className='win-node';wn.innerHTML=`<div class="win-circle">🏆</div><div class="win-label">WIN</div>`;cf.appendChild(wn);
+  const c2=document.createElement('div');c2.className='connector';c2.innerHTML=`<div class="gate-label">CS Handoff</div><div class="gate-arrow">→</div>`;cf.appendChild(c2);
+  const psc=stageCard(postSale,C['09']);cf.appendChild(psc);
+  setTimeout(()=>postSale.arts.forEach(a=>document.getElementById('sa-09').appendChild(chip(a,'09','Post-Sale'))),0);
+  const sl=document.getElementById('support-layer');
+  support.forEach(s=>{
+    const col=C[s.id];
+    const card=document.createElement('div');
+    card.className='support-card';
+    card.style.borderColor=col+'60';
+    card.innerHTML=`<div class="support-header" style="background:${col}12"><span style="font-size:.75rem">${s.icon}</span><span class="support-num" style="color:${col}">Stage ${s.id}</span><span class="support-name">${s.name}</span><span style="font-size:.62rem;color:var(--dim);margin-left:auto">${s.arts.length}</span></div><div class="support-artifacts" id="ss-${s.id}"></div>`;
+    sl.appendChild(card);
+    setTimeout(()=>s.arts.forEach(a=>document.getElementById('ss-'+s.id).appendChild(chip(a,s.id,s.name))),0);
+  });
+}
+function openDetail(a,sid,sname){
+  const col=C[sid];
+  document.getElementById('dp-title').textContent=a.n;
+  const ds=document.getElementById('dp-stage');
+  ds.textContent=`Stage ${sid} · ${sname}`;
+  ds.style.cssText=`background:${col}20;color:${col};border:1px solid ${col}40;`;
+  document.getElementById('dp-desc').textContent=a.d;
+  document.getElementById('dp-tags').innerHTML=(a.NEW?`<span class="dp-tag" style="background:rgba(52,211,153,.1);color:var(--green);border-color:rgba(52,211,153,.3)">✨ New</span>`:'')+a.t.map(t=>`<span class="dp-tag">${t}</span>`).join('');
+  document.getElementById('dp-btn').onclick=()=>{window.sendPrompt('Open the '+a.n);closeDetail();};
+  document.getElementById('overlay').classList.add('show');
+}
+function closeDetail(){document.getElementById('overlay').classList.remove('show');}
+function filter(q){q=q.toLowerCase();document.querySelectorAll('.artifact-chip').forEach(b=>{b.style.display=(!q||b.querySelector('.ac-name').textContent.toLowerCase().includes(q))?'flex':'none';});}
+build();
+</script>
+</body></html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Discovery Coaching Bridge",
+  "schemaVersion": 1,
+  "description": "Gap 12 fix. Aggregates MEDDPICC discovery quality scores across each rep's active deal book and automatically fires coaching triggers when any dimension falls below a 6.0 threshold. Click any rep card to see their auto-generated coaching agenda."
+}
+</script>
+<html lang="en" class="lytx-fleet"><head><meta charset="UTF-8"><title>Discovery → Coaching Bridge</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+<style>
+:root{color-scheme:dark;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#050a14;color:#f0f6ff;font-size:13px;}
+.hdr{background:linear-gradient(135deg,#020817 0%,#0f2a5e 55%,#0c3d6b 100%);padding:18px 22px;}
+.hdr-eye{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:5px;}
+.hdr-title{font-size:20px;font-weight:900;color:rgba(12,22,40,.92);letter-spacing:-.4px;}
+.hdr-sub{font-size:11px;color:rgba(255,255,255,.4);margin-top:4px;}
+.stats-bar{display:flex;background:rgba(12,22,40,.92);border-bottom:1px solid rgba(30,53,88,.85);}
+.sb{flex:1;text-align:center;padding:10px 6px;border-right:1px solid rgba(30,53,88,.85);}
+.sb:last-child{border-right:none;}
+.sv{font-size:18px;font-weight:800;line-height:1;}
+.sl{font-size:9px;color:#8aaccc;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+.threshold-bar{background:#fffbeb;border-bottom:1px solid #fef08a;padding:8px 22px;font-size:11px;color:#92400e;display:flex;align-items:center;gap:8px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 22px 22px;}
+.rc{background:rgba(12,22,40,.92);border:1px solid rgba(30,53,88,.85);border-radius:12px;overflow:hidden;cursor:pointer;transition:all .15s;}
+.rc:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.08);}
+.rc-top{padding:12px 14px 8px;}
+.rc-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.rc-name{font-size:13px;font-weight:800;color:#f0f6ff;}
+.rc-team{font-size:10px;color:#8aaccc;margin-top:1px;}
+.rc-status{font-size:9px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap;}
+.s-healthy{background:#dcfce7;color:#15803d;}
+.s-watch{background:#fef3c7;color:#92400e;}
+.s-triggered{background:#fee2e2;color:#991b1b;}
+.s-critical{background:#fee2e2;color:#7f1d1d;}
+.medd-row{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-bottom:3px;}
+.mc{text-align:center;}
+.mc-bg{height:20px;display:flex;align-items:flex-end;border-radius:2px;overflow:hidden;background:rgba(30,53,88,.35);}
+.mc-fill{width:100%;border-radius:2px;transition:height .4s ease;}
+.mc-lbl{font-size:7px;color:#8aaccc;font-weight:700;margin-top:2px;}
+.rc-bottom{padding:6px 14px 11px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(30,53,88,.35);margin-top:6px;}
+.rc-avg{font-size:12px;font-weight:800;}
+.rc-hint{font-size:10px;color:#8aaccc;}
+#mo{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;}
+#mo.on{opacity:1;pointer-events:all;}
+#mc{background:rgba(12,22,40,.92);border-radius:14px;width:560px;max-width:95vw;max-height:88vh;overflow-y:auto;box-shadow:0 25px 60px rgba(0,0,0,.25);}
+.mhd{padding:14px 18px 12px;border-bottom:1px solid rgba(30,53,88,.85);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:rgba(12,22,40,.92);z-index:1;}
+.mhd-t{font-size:14px;font-weight:800;}
+.mbody{padding:14px 18px;}
+.msec{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#8aaccc;margin:14px 0 8px;display:flex;align-items:center;gap:8px;}
+.msec::after{content:'';flex:1;height:.5px;background:rgba(30,53,88,.85);}
+.dim-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:.5px solid rgba(30,53,88,.35);}
+.dim-row:last-child{border-bottom:none;}
+.dim-lbl{font-size:10.5px;font-weight:700;width:160px;flex-shrink:0;color:#f0f6ff;}
+.dim-track{flex:1;background:rgba(30,53,88,.85);border-radius:3px;height:6px;overflow:hidden;}
+.dim-fill{height:100%;border-radius:3px;transition:width .6s ease;}
+.dim-val{font-size:11px;font-weight:800;width:22px;text-align:right;}
+.agenda-item{background:#050a14;border:1px solid rgba(30,53,88,.85);border-radius:8px;padding:10px 12px;margin-bottom:6px;border-left:3px solid #ef4444;}
+.ai-flag{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#dc2626;margin-bottom:4px;}
+.ai-body{font-size:11px;color:rgba(240,246,255,.85);line-height:1.6;}
+.healthy-msg{text-align:center;padding:20px;color:#16a34a;font-size:12px;font-weight:600;}
+</style><style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head><body>
+<div class="hdr">
+  <div class="hdr-eye">Performance · Gap 12 Fix</div>
+  <div class="hdr-title">Discovery → Coaching Bridge</div>
+  <div class="hdr-sub">MEDDPICC quality aggregated across deal book · threshold breach auto-triggers coaching entry</div>
+</div>
+<div class="stats-bar" id="statsBar"></div>
+<div class="threshold-bar">⚠️ <strong>Coaching threshold: 6.0</strong> — Any MEDDPICC dimension averaging below 6.0 across active deals triggers a coaching flag. Below 5.0 on 3+ dimensions = Critical.</div>
+<div class="grid" id="repGrid"></div>
+
+<div id="mo" onclick="if(event.target===this)closeModal()">
+  <div id="mc">
+    <div class="mhd">
+      <div class="mhd-t" id="mt"></div>
+      <button onclick="closeModal()" style="width:28px;height:28px;border-radius:50%;background:rgba(30,53,88,.35);border:none;cursor:pointer;font-size:16px;color:#8aaccc;">✕</button>
+    </div>
+    <div class="mbody" id="mb"></div>
+  </div>
+</div>
+
+<script>
+const DIMS=[
+  {k:'M',full:'Metrics / Business Case'},
+  {k:'E',full:'Economic Buyer'},
+  {k:'D1',full:'Decision Criteria'},
+  {k:'D2',full:'Decision Process'},
+  {k:'P',full:'Paper Process'},
+  {k:'I',full:'Identified Pain'},
+  {k:'C1',full:'Champion'},
+  {k:'C2',full:'Competition Mapped'},
+];
+const REPS=[
+  {name:'Sarah Chen',team:'Enterprise',deals:8,scores:{M:8,E:4,D1:7,D2:6,P:5,I:9,C1:3,C2:7},status:'triggered',
+   agenda:['Economic Buyer not consistently identified across 4 active deals — coaching focus: EB discovery in stage 2. Drill into: who holds budget authority vs. who holds influence?','Champion score averaging 3.0 across deals — reps are single-threaded in most accounts. Build champion development playbook together. What makes a champion? How do we develop one?','Paper Process at 5.0 — legal/procurement timelines not being mapped. Deals will stall at S4. Review: when do you first surface paper process in the conversation?']},
+  {name:'Marcus Rivera',team:'Enterprise',deals:11,scores:{M:9,E:8,D1:8,D2:7,P:8,I:9,C1:8,C2:9},status:'healthy',agenda:[]},
+  {name:'Jamie Park',team:'Mid-Market',deals:14,scores:{M:5,E:6,D1:4,D2:4,P:3,I:7,C1:6,C2:5},status:'critical',
+   agenda:['Metrics / Business Case at 5.0 — ROI case not being built early in the cycle. Coaching focus: quantify impact in S1, not S3. Without business case, deals stall at economic buyer.','Decision Criteria AND Decision Process both at 4.0 — deals being qualified by feel, not structured methodology. Assign: complete a written decision map for every deal over $50K before next 1:1.','Paper Process at 3.0 — lowest score on the team. Procurement timeline is not being surfaced until too late. Deals will consistently push at quarter-end.','Competition at 5.0 — competitive landscape not being mapped or countered. Assign: complete competitive section of Discovery Workbook for all active deals.']},
+  {name:'Ava Thompson',team:'Mid-Market',deals:9,scores:{M:7,E:7,D1:7,D2:6,P:7,I:8,C1:7,C2:6},status:'watch',
+   agenda:['Decision Process at 6.0 — borderline. Review multi-stakeholder decision mapping. Are all key approvers identified and engaged?','Competition at 6.0 — ensure competitive presence is documented for all active deals. Probe: are we proactively positioning vs. known alternatives?']},
+  {name:'Derrick Williams',team:'KAM',deals:6,scores:{M:6,E:5,D1:6,D2:5,P:4,I:7,C1:5,C2:7},status:'triggered',
+   agenda:['Economic Buyer at 5.0 — KAM expansion motion requires exec sponsor engagement, not just champion. Coaching focus: how do we elevate the conversation post-implementation?','Paper Process at 4.0 — renewal and expansion timelines not being mapped. Procurement complexity in existing accounts is being underestimated.','Champion score at 5.0 — single-threaded in most accounts. High churn risk if primary contact leaves. Coaching: how do we build a second champion in each account?']},
+  {name:'Priya Nair',team:'Enterprise',deals:7,scores:{M:8,E:9,D1:9,D2:8,P:9,I:9,C1:9,C2:8},status:'healthy',agenda:[]},
+];
+function sc(s){return s<5?'#ef4444':s<6?'#f97316':s<7?'#f59e0b':s<9?'#10b981':'#059669';}
+function avg(r){const v=Object.values(r.scores);return(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1);}
+function sLabel(s){return{healthy:'✓ Healthy',watch:'⚠ Watch',triggered:'🔔 Coaching Triggered',critical:'🚨 Critical — Act Now'}[s];}
+function sClass(s){return{healthy:'s-healthy',watch:'s-watch',triggered:'s-triggered',critical:'s-critical'}[s];}
+function renderStats(){
+  const triggered=REPS.filter(r=>r.status==='triggered'||r.status==='critical').length;
+  document.getElementById('statsBar').innerHTML=[
+    [REPS.length,'Reps monitored'],
+    [triggered,'Coaching triggered'],
+    [REPS.filter(r=>r.status==='critical').length,'Critical'],
+    [REPS.filter(r=>r.status==='healthy').length,'Healthy'],
+    [REPS.reduce((a,r)=>a+r.deals,0),'Deals analyzed'],
+  ].map(([v,l],i)=>`<div class="sb"><div class="sv" style="${i===2?'color:#ef4444':i===3?'color:#10b981':''}">${v}</div><div class="sl">${l}</div></div>`).join('');
+}
+function renderGrid(){
+  document.getElementById('repGrid').innerHTML=REPS.map((r,i)=>{
+    const bars=DIMS.map(d=>{
+      const s=r.scores[d.k];
+      const pct=s*10;
+      return`<div class="mc"><div class="mc-bg"><div class="mc-fill" style="height:${pct}%;background:${sc(s)};width:100%;"></div></div><div class="mc-lbl">${d.k}</div></div>`;
+    }).join('');
+    const a=avg(r);
+    return`<div class="rc" onclick="openModal(${i})">
+      <div class="rc-top">
+        <div class="rc-meta">
+          <div><div class="rc-name">${r.name}</div><div class="rc-team">${r.team} · ${r.deals} active deals</div></div>
+          <span class="rc-status ${sClass(r.status)}">${sLabel(r.status)}</span>
+        </div>
+        <div class="medd-row">${bars}</div>
+      </div>
+      <div class="rc-bottom">
+        <span class="rc-avg" style="color:${sc(parseFloat(a))}">Avg ${a} / 10</span>
+        <span class="rc-hint">${r.status==='healthy'?'No coaching triggers →':'View coaching agenda →'}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+function openModal(i){
+  const r=REPS[i];
+  document.getElementById('mt').textContent=`Coaching Agenda — ${r.name} (${r.team})`;
+  const allDims=DIMS.map(d=>`<div class="dim-row">
+    <div class="dim-lbl">${d.k} · ${d.full}</div>
+    <div class="dim-track"><div class="dim-fill" style="width:${r.scores[d.k]*10}%;background:${sc(r.scores[d.k])};"></div></div>
+    <div class="dim-val" style="color:${sc(r.scores[d.k])}">${r.scores[d.k]}</div>
+  </div>`).join('');
+  const agendaHTML=r.agenda.length
+    ?r.agenda.map(a=>`<div class="agenda-item"><div class="ai-flag">⚡ Coaching Focus</div><div class="ai-body">${a}</div></div>`).join('')
+    :`<div class="healthy-msg">✓ All MEDDPICC dimensions above threshold — no coaching agenda generated.<br><span style="color:#8aaccc;font-weight:400">Continue reinforcing discovery discipline to maintain this standard.</span></div>`;
+  document.getElementById('mb').innerHTML=`
+    <div style="display:flex;gap:8px;margin-bottom:2px;">
+      <span class="rc-status ${sClass(r.status)}" style="font-size:10px;">${sLabel(r.status)}</span>
+      <span style="font-size:11px;color:#8aaccc">${r.deals} active deals analyzed · Avg ${avg(r)}/10</span>
+    </div>
+    <div class="msec">MEDDPICC Breakdown</div>${allDims}
+    <div class="msec">Auto-Generated Coaching Agenda</div>${agendaHTML}
+    <div style="margin-top:12px;padding:10px 12px;background:#050a14;border-radius:8px;font-size:11px;color:#8aaccc;border:1px solid rgba(30,53,88,.85);">
+      <strong style="color:#f0f6ff;">Next step:</strong> Add these items to ${r.name}'s Coaching Action Loop · Set a ${r.status==='critical'?'bi-weekly':'monthly'} discovery score check-in · Track improvement next cycle.
+    </div>`;
+  document.getElementById('mo').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){document.getElementById('mo').classList.remove('on');document.body.style.overflow='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+renderStats();renderGrid();
+</script></body></html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Scoring Calibration Workbook",
+  "schemaVersion": 1,
+  "description": "Quarterly ICP scoring calibration tool. Reviews which signals predict wins vs. losses and recommends Account Scoring Matrix weight adjustments. Fills Gap 4 from Boss Tour Tool Map."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>Scoring Calibration Workbook</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{color-scheme:light;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;line-height:1.5;}
+.top{background:#0f172a;color:#fff;padding:12px 16px;}
+.top-title{font-size:14px;font-weight:700;margin-bottom:2px;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.4);}
+.gap-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#dc2626;color:#fff;padding:2px 8px;border-radius:99px;margin-left:8px;vertical-align:middle;}
+.content{padding:14px 16px;max-width:780px;margin:0 auto;}
+.cal-bar{display:flex;align-items:center;gap:10px;background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;padding:10px 14px;margin-bottom:12px;flex-wrap:wrap;}
+.cal-label{font-size:11px;font-weight:600;color:#64748b;white-space:nowrap;}
+.cal-pill{font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap;}
+.cal-never{background:#f1f5f9;color:#64748b;}
+.cal-ok{background:#dcfce7;color:#166534;}
+.cal-warn{background:#fee2e2;color:#991b1b;}
+.cal-overdue-banner{background:#fff7ed;border:0.5px solid #fed7aa;border-radius:9px;padding:9px 14px;margin-bottom:12px;font-size:11px;color:#9a3412;display:none;}
+.cal-overdue-banner strong{color:#7c2d12;}
+.info{background:#fffbeb;border:0.5px solid #fde68a;border-radius:9px;padding:10px 14px;margin-bottom:12px;font-size:11px;color:#92400e;line-height:1.65;}
+.info strong{color:#78350f;}
+.ctrl-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;padding:10px 14px;flex-wrap:wrap;}
+.ctrl-row label{font-size:11px;font-weight:600;color:#64748b;white-space:nowrap;}
+.ctrl-row select,.ctrl-row input[type=number]{font-size:12px;font-family:inherit;border:0.5px solid #e2e8f0;border-radius:6px;padding:4px 8px;color:#1e293b;}
+.ctrl-row input[type=number]{width:68px;text-align:center;}
+.calc-btn{margin-left:auto;background:#6366f1;color:#fff;border:none;border-radius:8px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
+.calc-btn:hover{background:#4f46e5;}
+.chart-box{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin-bottom:14px;}
+.chart-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#64748b;margin-bottom:12px;}
+.chart-wrap{position:relative;height:200px;}
+.sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.sec::after{content:'';flex:1;height:0.5px;background:#e2e8f0;}
+.tbl-wrap{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;overflow:hidden;margin-bottom:14px;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;min-width:560px;}
+thead th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;padding:8px 11px;background:#f8fafc;border-bottom:0.5px solid #e2e8f0;text-align:center;}
+thead th:first-child{text-align:left;}
+tbody tr{border-bottom:0.5px solid #f1f5f9;}
+tbody tr:last-child{border-bottom:none;}
+td{padding:9px 11px;font-size:11px;color:#334155;text-align:center;vertical-align:middle;}
+td:first-child{text-align:left;}
+.cat-name{font-size:12px;font-weight:600;color:#1e293b;}
+.cat-desc{font-size:10px;color:#94a3b8;margin-top:1px;}
+.w-in{width:55px;font-size:12px;font-family:inherit;border:0.5px solid #e2e8f0;border-radius:5px;padding:3px 6px;text-align:center;color:#1e293b;font-weight:700;}
+.w-in:focus{outline:none;border-color:#6366f1;}
+.p-in{width:60px;font-size:12px;font-family:inherit;border:0.5px solid #e2e8f0;border-radius:5px;padding:3px 6px;text-align:center;color:#1e293b;}
+.p-in:focus{outline:none;border-color:#6366f1;}
+.ab{font-size:9px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap;}
+.up{background:#dcfce7;color:#166534;}.dn{background:#fee2e2;color:#991b1b;}.ok{background:#f1f5f9;color:#64748b;}
+.reco-box{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin-bottom:12px;}
+.ri{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:0.5px solid #f1f5f9;}
+.ri:last-child{border-bottom:none;}
+.ri-badge{flex-shrink:0;font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;}
+.ri-txt{font-size:11px;color:#334155;line-height:1.55;flex:1;}
+.apply-btn{font-size:10px;font-weight:600;color:#6366f1;cursor:pointer;white-space:nowrap;flex-shrink:0;padding:2px 8px;border:0.5px solid #c7d2fe;border-radius:5px;background:#eef2ff;}
+.apply-btn:hover{background:#e0e7ff;}
+.commit-row{display:flex;gap:10px;align-items:center;margin-bottom:14px;}
+.commit-btn{background:#16a34a;color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
+.commit-btn:hover{background:#15803d;}
+.total-tag{font-size:11px;font-weight:600;margin-left:auto;}
+.tot-ok{color:#16a34a;}.tot-warn{color:#dc2626;}
+.log-box{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin-bottom:14px;}
+.log-empty{font-size:11px;color:#94a3b8;font-style:italic;}
+.log-entry{padding:7px 0;border-bottom:0.5px solid #f1f5f9;font-size:11px;color:#334155;line-height:1.55;}
+.log-entry:last-child{border-bottom:none;}
+.log-date{font-size:10px;color:#94a3b8;margin-right:6px;}
+</style></head><body>
+<div class="top">
+  <div class="top-title">Scoring Calibration Workbook <span class="gap-tag">Gap 4 Fix</span></div>
+  <div class="top-sub">Quarterly loop: feeds win/loss patterns back into Account Scoring Matrix weights. Chart updates live after each calculation.</div>
+</div>
+<div class="content">
+  <div class="cal-bar">
+    <span class="cal-label">Last Calibrated:</span>
+    <span class="cal-pill cal-never" id="calPill">Never calibrated</span>
+    <span style="font-size:11px;color:#94a3b8;" id="calDays"></span>
+    <span style="font-size:11px;color:#64748b;margin-left:auto;">Run quarterly or after 10+ closed deals</span>
+  </div>
+  <div class="cal-overdue-banner" id="overdueBanner">
+    ⚠ <strong>Calibration overdue.</strong> It's been more than 90 days since your last ICP weight review. Scoring drift can cause your reps to chase accounts that no longer fit the winning profile.
+  </div>
+  <div class="info"><strong>How to use:</strong> Enter what % of recent wins had each signal present, and % of losses where it was absent. The workbook calculates each signal's predictive power and flags where weights are misaligned with actual outcomes.</div>
+  <div class="ctrl-row">
+    <label>Quarter:</label>
+    <select id="qSel"><option>Q2 2026</option><option>Q1 2026</option><option>Q4 2025</option><option>Q3 2025</option></select>
+    <span style="color:#e2e8f0;">|</span>
+    <label>Deals Won:</label><input type="number" id="winsN" value="14" min="0">
+    <label>Deals Lost:</label><input type="number" id="lossN" value="23" min="0">
+    <button class="calc-btn" onclick="calc()">Calculate Adjustments →</button>
+  </div>
+  <div class="chart-box">
+    <div class="chart-title">Weight Distribution — Current vs. Recommended</div>
+    <div class="chart-wrap"><canvas id="weightChart"></canvas></div>
+  </div>
+  <div class="sec">ICP Signal Categories — Enter Win/Loss Frequency</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th style="text-align:left;">Signal Category</th>
+        <th>Current Weight (pts)</th>
+        <th>% of Wins Had This</th>
+        <th>% of Losses Lacked This</th>
+        <th>Predictive Score</th>
+        <th>Adjustment</th>
+      </tr></thead>
+      <tbody id="sigTbl"></tbody>
+    </table>
+  </div>
+  <div id="recoSec" style="display:none;">
+    <div class="sec">Recommendations</div>
+    <div class="reco-box" id="recoBox"></div>
+    <div class="commit-row">
+      <button class="commit-btn" onclick="commit()">✓ Commit Calibration to Log</button>
+      <span class="total-tag" id="totalTag"></span>
+    </div>
+  </div>
+  <div class="sec">Calibration Log</div>
+  <div class="log-box" id="logBox"><div class="log-empty">No calibrations committed yet. Run your first calibration above and click Commit.</div></div>
+  <div style="height:20px;"></div>
+</div>
+<script>
+const sigs=[
+  {id:0,name:"Fleet Size",desc:"Account operates 50+ units",w:25,rw:25,wp:78,lp:52},
+  {id:1,name:"Industry Fit",desc:"Trucking, distribution, construction, intermodal",w:20,rw:20,wp:91,lp:34},
+  {id:2,name:"Compliance Risk",desc:"Active FMCSA violations, CSA score risk, DOT exposure",w:20,rw:20,wp:65,lp:71},
+  {id:3,name:"Competitive Situation",desc:"Motive/Samsara customer or renewal window open",w:15,rw:15,wp:57,lp:48},
+  {id:4,name:"Tech Readiness",desc:"ELD compliant, dedicated safety manager in seat",w:10,rw:10,wp:44,lp:29},
+  {id:5,name:"Engagement Signals",desc:"Inbound inquiry, DM identified, budget confirmed",w:10,rw:10,wp:83,lp:67},
+];
+
+let chartInst=null;
+let lastCalDate=null;
+const log=[];
+
+function ps(s){return Math.round((s.wp+s.lp)/2);}
+
+function buildChart(showRec){
+  const ctx=document.getElementById('weightChart').getContext('2d');
+  if(chartInst)chartInst.destroy();
+  const datasets=[{
+    label:'Current Weight',
+    data:sigs.map(s=>s.w),
+    backgroundColor:'rgba(99,102,241,0.75)',
+    borderRadius:4,
+  }];
+  if(showRec){datasets.push({
+    label:'Recommended',
+    data:sigs.map(s=>s.rw),
+    backgroundColor:'rgba(16,185,129,0.7)',
+    borderRadius:4,
+  });}
+  chartInst=new Chart(ctx,{
+    type:'bar',
+    data:{labels:sigs.map(s=>s.name),datasets},
+    options:{
+      indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:12}}},
+      scales:{
+        x:{max:35,ticks:{font:{size:9}},grid:{color:'rgba(0,0,0,.05)'}},
+        y:{ticks:{font:{size:10}},grid:{display:false}}
+      }
+    }
+  });
+}
+
+function renderTable(){
+  document.getElementById('sigTbl').innerHTML=sigs.map(s=>{
+    const p=ps(s);
+    const totalPs=sigs.reduce((sum,x)=>sum+ps(x),0);
+    const expW=Math.round(p/totalPs*100);
+    const diff=expW-s.w;
+    const adj=Math.abs(diff)>=4?(diff>0?{cls:'up',lbl:'↑ Increase'}:{cls:'dn',lbl:'↓ Decrease'}):{cls:'ok',lbl:'→ Hold'};
+    return`<tr>
+      <td><div class="cat-name">${s.name}</div><div class="cat-desc">${s.desc}</div></td>
+      <td><input class="w-in" type="number" value="${s.w}" min="0" max="100" onchange="sigs[${s.id}].w=parseInt(this.value)||0;renderTable();buildChart(false)"> pts</td>
+      <td><input class="p-in" type="number" value="${s.wp}" min="0" max="100" onchange="sigs[${s.id}].wp=parseInt(this.value)||0"> %</td>
+      <td><input class="p-in" type="number" value="${s.lp}" min="0" max="100" onchange="sigs[${s.id}].lp=parseInt(this.value)||0"> %</td>
+      <td><strong style="color:${p>=70?'#16a34a':p>=50?'#d97706':'#dc2626'}">${p}</strong><span style="color:#94a3b8;"> / 100</span></td>
+      <td><span class="ab ${adj.cls}">${adj.lbl}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function calc(){
+  const totalPs=sigs.reduce((sum,s)=>sum+ps(s),0);
+  const totalW=sigs.reduce((sum,s)=>sum+s.w,0);
+  const recos=[];
+  sigs.forEach(s=>{
+    s.rw=Math.round(ps(s)/totalPs*totalW);
+    const diff=s.rw-s.w;
+    if(Math.abs(diff)>=4)recos.push({id:s.id,name:s.name,cur:s.w,rec:s.rw,diff,wp:s.wp,lp:s.lp,ps:ps(s)});
+  });
+  const rBox=document.getElementById('recoBox');
+  if(!recos.length){
+    rBox.innerHTML='<div style="font-size:12px;color:#16a34a;font-weight:600;padding:6px 0;">✓ Current weights are well-calibrated. No material adjustments recommended this quarter.</div>';
+  } else {
+    rBox.innerHTML=recos.map(r=>`<div class="ri">
+      <span class="ri-badge ${r.diff>0?'up':'dn'}">${r.diff>0?'↑ Increase':'↓ Decrease'}</span>
+      <div class="ri-txt">
+        <strong>${r.name}</strong>: ${r.diff>0?'Increase':'Decrease'} from <strong>${r.cur} → ${r.rec} pts</strong><br>
+        Present in ${r.wp}% of wins · Absent in ${r.lp}% of losses · Predictive score ${r.ps}/100 — ${r.diff>0?'stronger predictor than weight reflects':'weaker predictor than weight reflects'}
+      </div>
+      <span class="apply-btn" onclick="applyRec(${r.id})">Apply →</span>
+    </div>`).join('');
+  }
+  const newTotal=sigs.reduce((sum,s)=>sum+s.w,0);
+  const tt=document.getElementById('totalTag');
+  tt.textContent='Weight total: '+newTotal+' pts'+(newTotal!==100?' ⚠ adjust to equal 100':'');
+  tt.className='total-tag '+(newTotal===100?'tot-ok':'tot-warn');
+  document.getElementById('recoSec').style.display='block';
+  buildChart(true);
+  renderTable();
+}
+
+function applyRec(id){sigs[id].w=sigs[id].rw;calc();}
+
+function commit(){
+  const q=document.getElementById('qSel').value;
+  const w=document.getElementById('winsN').value;
+  const l=document.getElementById('lossN').value;
+  const snap=sigs.map(s=>s.name.split(' ')[0]+': '+s.w+'pts').join(' · ');
+  const now=new Date();
+  lastCalDate=now;
+  const dateStr=now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  log.unshift({date:dateStr,q,w,l,snap});
+  document.getElementById('logBox').innerHTML=log.map(e=>`
+    <div class="log-entry">
+      <span class="log-date">${e.date}</span><strong>${e.q}</strong> — ${e.w} wins / ${e.l} losses
+      <br><span style="color:#94a3b8;font-size:10px;">${e.snap}</span>
+    </div>`).join('');
+  document.getElementById('recoSec').style.display='none';
+  updateCalBar();
+}
+
+function updateCalBar(){
+  const pill=document.getElementById('calPill');
+  const days=document.getElementById('calDays');
+  const banner=document.getElementById('overdueBanner');
+  if(!lastCalDate){
+    pill.className='cal-pill cal-never';pill.textContent='Never calibrated';
+    days.textContent='';banner.style.display='none';return;
+  }
+  const d=Math.floor((new Date()-lastCalDate)/(1000*60*60*24));
+  const dateStr=lastCalDate.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  if(d>90){
+    pill.className='cal-pill cal-warn';pill.textContent=dateStr;
+    days.textContent=d+' days ago — overdue';banner.style.display='block';
+  } else {
+    pill.className='cal-pill cal-ok';pill.textContent=dateStr;
+    days.textContent=d+' days ago';banner.style.display='none';
+  }
+}
+
+renderTable();
+buildChart(false);
+</script></body></html>

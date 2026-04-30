@@ -1,0 +1,409 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "04 · Sales Execution · Close Plan Builder",
+  "schemaVersion": 1,
+  "description": "04 · Sales Execution · Close Plan Builder — mutual action plan with milestones, stakeholder engagement tracker, champion health score, and deal close probability derived from milestone completion."
+}
+</script>
+<html lang="en" class="lytx-fleet"><head><meta charset="UTF-8"><title>Close Plan Builder</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+<style>
+:root{color-scheme:dark;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#050a14;color:#f0f6ff;font-size:13px;line-height:1.5;}
+.top{background:#0D1E5C;color:rgba(12,22,40,.92);padding:12px 16px;}
+.top-row{display:flex;align-items:center;gap:10px;margin-bottom:3px;}
+.top-title{font-size:14px;font-weight:700;}
+.lytx-dot{width:8px;height:8px;border-radius:50%;background:#009FD9;flex-shrink:0;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.45);}
+.new-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#009FD9;color:rgba(12,22,40,.92);padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;}
+.content{padding:14px 16px;max-width:1100px;margin:0 auto;}
+.deal-tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;}
+.dt{font-size:11px;font-weight:600;padding:5px 13px;border-radius:7px;border:0.5px solid rgba(30,53,88,.85);background:rgba(12,22,40,.92);color:#8aaccc;cursor:pointer;display:flex;align-items:center;gap:6px;}
+.dt.active{background:#0D1E5C;color:rgba(12,22,40,.92);border-color:#0D1E5C;}
+.prob-dot{width:8px;height:8px;border-radius:50%;}
+.view-tabs{display:flex;gap:0;margin-bottom:14px;border:0.5px solid rgba(30,53,88,.85);border-radius:8px;overflow:hidden;background:rgba(12,22,40,.92);width:fit-content;}
+.vt{font-size:11px;font-weight:600;padding:6px 16px;cursor:pointer;color:#8aaccc;border-right:0.5px solid rgba(30,53,88,.85);}
+.vt:last-child{border-right:none;}
+.vt.active{background:#0D1E5C;color:rgba(12,22,40,.92);}
+
+/* MAP VIEW */
+.map-layout{display:grid;grid-template-columns:1fr 280px;gap:12px;align-items:start;}
+.left{display:flex;flex-direction:column;gap:10px;}
+
+/* STAGE GATES */
+.stages-timeline{display:flex;flex-direction:column;gap:0;}
+.stage-gate{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:10px;overflow:hidden;margin-bottom:8px;}
+.sg-hdr{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:10px 14px;cursor:pointer;}
+.sg-hdr:hover{background:rgba(0,156,222,.07);}
+.gate-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;}
+.gate-locked{background:rgba(30,53,88,.35);color:#8aaccc;}
+.gate-unlocked{background:#dbeafe;color:#1e40af;}
+.gate-complete{background:#dcfce7;color:#15803d;}
+.gate-current{background:#0D1E5C;color:rgba(12,22,40,.92);}
+.sg-name{font-size:12px;font-weight:700;color:#f0f6ff;}
+.sg-criteria{font-size:10px;color:#8aaccc;margin-top:2px;}
+.gate-badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:5px;white-space:nowrap;}
+.gb-locked{background:rgba(30,53,88,.35);color:#8aaccc;}
+.gb-current{background:#dbeafe;color:#1e40af;}
+.gb-complete{background:#dcfce7;color:#15803d;}
+.gate-pct{font-size:11px;font-weight:700;}
+.sg-body{border-top:0.5px solid rgba(30,53,88,.35);padding:10px 14px;display:none;}
+.sg-body.open{display:block;}
+
+/* MILESTONES */
+.ms-list{display:flex;flex-direction:column;gap:5px;}
+.ms{display:grid;grid-template-columns:18px 1fr auto auto auto;gap:8px;align-items:center;padding:6px 9px;border-radius:6px;border:0.5px solid rgba(30,53,88,.85);background:rgba(12,22,40,.92);}
+.ms.done-ms{background:#f0fdf4;border-color:#bbf7d0;}
+.ms.overdue-ms{background:#fff5f5;border-color:#fecaca;}
+.ms-check{width:16px;height:16px;border-radius:3px;border:1.5px solid #d1d5db;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;}
+.ms-check.checked{background:#15803d;border-color:#15803d;color:rgba(12,22,40,.92);}
+.ms-name{font-size:11px;font-weight:600;color:#f0f6ff;}
+.ms-name.done-text{text-decoration:line-through;color:#8aaccc;}
+.ms-type{font-size:9px;padding:1px 6px;border-radius:4px;white-space:nowrap;}
+.t-call{background:#dbeafe;color:#1e40af;}.t-doc{background:#fef9c3;color:#92400e;}.t-demo{background:#dcfce7;color:#15803d;}.t-legal{background:#fce7f3;color:#9d174d;}.t-sign{background:#ede9fe;color:#5b21b6;}
+.ms-owner{font-size:9px;padding:1px 6px;border-radius:4px;white-space:nowrap;font-weight:600;}
+.own-lytx{background:#dbeafe;color:#1e40af;}.own-cust{background:#fef9c3;color:#92400e;}.own-joint{background:#ede9fe;color:#5b21b6;}
+.ms-date{font-size:10px;color:#8aaccc;white-space:nowrap;}
+.ms-date.overdue{color:#dc2626;font-weight:700;}
+.ms-date.soon{color:#d97706;font-weight:600;}
+.gate-criteria-box{background:#f0f7ff;border:0.5px solid #bfdbfe;border-radius:7px;padding:8px 11px;margin-bottom:8px;font-size:11px;color:#1e40af;line-height:1.5;}
+.gcb-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#1e40af;margin-bottom:4px;}
+
+/* RIGHT COL */
+.right-col{display:flex;flex-direction:column;gap:10px;}
+.prob-card{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:9px;overflow:hidden;}
+.pc-hdr{padding:9px 13px;background:#0D1E5C;color:rgba(12,22,40,.92);font-size:11px;font-weight:700;}
+.pc-body{padding:14px 13px;}
+.big-prob{font-size:44px;font-weight:800;text-align:center;line-height:1;}
+.prob-lbl{font-size:10px;color:#8aaccc;text-align:center;margin-top:2px;}
+.prob-gauge{margin:10px 0;height:7px;background:rgba(30,53,88,.35);border-radius:4px;overflow:hidden;}
+.prob-fill{height:100%;border-radius:4px;transition:width .4s;}
+.stage-indicator{display:flex;flex-direction:column;gap:4px;margin-top:8px;}
+.si-row{display:flex;align-items:center;gap:6px;font-size:10px;}
+.si-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.si-label{color:#8aaccc;flex:1;}
+.si-val{font-weight:700;}
+.mini-card{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:9px;padding:11px 13px;}
+.mc-hdr{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#8aaccc;margin-bottom:8px;}
+.champ-dims{display:flex;flex-direction:column;gap:5px;}
+.ch-row{display:flex;align-items:center;gap:6px;}
+.ch-lbl{font-size:10px;color:#8aaccc;width:72px;flex-shrink:0;}
+.ch-bar{flex:1;height:4px;background:rgba(30,53,88,.35);border-radius:2px;overflow:hidden;}
+.ch-fill{height:100%;border-radius:2px;}
+.ch-val{font-size:9px;font-weight:700;width:28px;text-align:right;}
+.dm-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:0.5px solid #050a14;}
+.dm-row:last-child{border-bottom:none;}
+.dm-lbl{font-size:10px;color:#8aaccc;}
+.dm-val{font-size:11px;font-weight:600;color:#f0f6ff;}
+
+/* BUYING GROUP VIEW */
+.buying-group-view{display:none;}
+.bg-intro{background:#f0f7ff;border:0.5px solid #bfdbfe;border-radius:8px;padding:10px 13px;font-size:11px;color:#1e40af;line-height:1.5;margin-bottom:12px;}
+.member-list{display:flex;flex-direction:column;gap:10px;}
+.member-card{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:10px;overflow:hidden;}
+.mc-top{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 14px;cursor:pointer;}
+.mc-top:hover{background:rgba(0,156,222,.07);}
+.member-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;}
+.member-name{font-size:13px;font-weight:700;color:#f0f6ff;}
+.member-title{font-size:10px;color:#8aaccc;margin-top:1px;}
+.member-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;}
+.mt{font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;}
+.mt-champ{background:#dcfce7;color:#15803d;}.mt-eco{background:#ede9fe;color:#5b21b6;}.mt-user{background:#dbeafe;color:#1e40af;}.mt-legal{background:#fce7f3;color:#9d174d;}.mt-blocker{background:#fee2e2;color:#991b1b;}.mt-it{background:#fef9c3;color:#92400e;}
+.readiness-ring{text-align:right;}
+.rr-val{font-size:20px;font-weight:800;}
+.rr-lbl{font-size:9px;color:#8aaccc;}
+.member-detail{display:none;border-top:0.5px solid rgba(30,53,88,.35);padding:14px;}
+.member-detail.open{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.md-section{display:flex;flex-direction:column;gap:6px;}
+.md-lbl{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#8aaccc;margin-bottom:2px;}
+.md-text{font-size:11px;color:rgba(240,246,255,.85);line-height:1.5;}
+.motivation-box{background:#050a14;border-radius:7px;padding:8px 10px;font-size:11px;color:#f0f6ff;line-height:1.45;border-left:3px solid #009FD9;}
+.internal-sell{background:#f0fdf4;border:0.5px solid #bbf7d0;border-radius:7px;padding:8px 10px;}
+.is-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#15803d;margin-bottom:5px;}
+.is-item{font-size:11px;color:rgba(240,246,255,.85);padding:3px 0;border-bottom:0.5px solid #dcfce7;}
+.is-item:last-child{border-bottom:none;}
+.is-item::before{content:'→ ';color:#15803d;font-weight:700;}
+.asset-list{display:flex;flex-direction:column;gap:4px;}
+.asset-item{display:flex;align-items:center;gap:6px;font-size:11px;color:rgba(240,246,255,.85);padding:4px 7px;border-radius:5px;background:#050a14;border:0.5px solid rgba(30,53,88,.85);}
+.asset-icon{font-size:12px;}
+.asset-link{font-size:9px;color:#009FD9;margin-left:auto;cursor:pointer;font-weight:600;}
+.risk-flag{background:rgba(251,191,36,.10);border:0.5px solid rgba(251,191,36,.28);border-radius:6px;padding:7px 10px;font-size:10px;color:#92400e;line-height:1.4;}
+.engagement-bar{display:flex;align-items:center;gap:6px;margin-top:4px;}
+.eng-track{flex:1;height:4px;background:rgba(30,53,88,.35);border-radius:2px;overflow:hidden;}
+.eng-fill{height:100%;border-radius:2px;}
+</style><style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head><body>
+<div class="top">
+  <div class="top-row"><div class="lytx-dot"></div><div class="top-title">Close Plan Builder <span class="new-tag">New</span></div></div>
+  <div class="top-sub">True Mutual Action Plan — stage gates, milestone tracking, and a buying group builder that maps each stakeholder's motivation and equips them to sell internally.</div>
+</div>
+<div class="content">
+  <div class="deal-tabs" id="dealTabs"></div>
+  <div class="view-tabs">
+    <div class="vt active" onclick="setView('map',this)">📋 Mutual Action Plan</div>
+    <div class="vt" onclick="setView('group',this)">👥 Buying Group Builder</div>
+  </div>
+
+  <div id="mapView">
+    <div class="map-layout">
+      <div class="left" id="stageGates"></div>
+      <div class="right-col">
+        <div class="prob-card">
+          <div class="pc-hdr">Close Probability</div>
+          <div class="pc-body">
+            <div class="big-prob" id="bigProb">—</div>
+            <div class="prob-lbl">stage gate + champion readiness</div>
+            <div class="prob-gauge"><div class="prob-fill" id="probFill"></div></div>
+            <div class="stage-indicator" id="stageIndicator"></div>
+          </div>
+        </div>
+        <div class="mini-card" id="champCard"></div>
+        <div class="mini-card" id="dealMeta"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="groupView" class="buying-group-view">
+    <div class="bg-intro" id="bgIntro"></div>
+    <div class="member-list" id="memberList"></div>
+  </div>
+</div>
+<script>
+const DEALS=[
+  {
+    name:'Anderson Trucking',arr:'$148K',stage:'Stage 4',close:'Jun 15',
+    champion:{name:'Jim Anderson',title:'CEO',access:90,urgency:85,influence:95,equipped:80},
+    gates:[
+      {name:'Stage 1 · Qualification Gate',color:'#15803d',status:'complete',criteria:'Pain quantified, economic buyer identified, champion confirmed, decision process mapped.',
+       milestones:[
+        {name:'Quantify accident cost ($2.1M/yr confirmed)',type:'doc',owner:'Lytx',date:'Mar 30',done:true},
+        {name:'Confirm CEO as economic buyer + champion',type:'call',owner:'Lytx',date:'Apr 1',done:true},
+        {name:'Map 3-step decision process',type:'call',owner:'Joint',date:'Apr 5',done:true},
+       ]},
+      {name:'Stage 2 · Technical & Value Gate',color:'#15803d',status:'complete',criteria:'Custom demo delivered, ROI model agreed, technical requirements confirmed.',
+       milestones:[
+        {name:'Fleet-specific demo — coaching module',type:'demo',owner:'Lytx',date:'Apr 8',done:true},
+        {name:'ROI model signed off by champion',type:'doc',owner:'Joint',date:'Apr 12',done:true},
+        {name:'IT requirements scoped with Rachel Cho',type:'call',owner:'Lytx',date:'Apr 15',done:true},
+       ]},
+      {name:'Stage 3 · Pilot Gate',color:'#1e40af',status:'current',criteria:'Pilot KPIs agreed, go/no-go criteria documented, success = advance to contract.',
+       milestones:[
+        {name:'Pilot kickoff + success criteria agreed',type:'demo',owner:'Joint',date:'Apr 21',done:true},
+        {name:'Pilot results review — CEO present',type:'call',owner:'Joint',date:'May 9',done:true},
+        {name:'Go/No-Go decision by customer',type:'call',owner:'Cust',date:'May 15',done:false,soon:true},
+        {name:'ROI summary delivered post-pilot',type:'doc',owner:'Lytx',date:'May 14',done:true},
+       ]},
+      {name:'Stage 4 · Legal & Commercial Gate',color:'#8aaccc',status:'locked',criteria:'MSA redline complete, pricing approved, all legal questions resolved.',
+       milestones:[
+        {name:'MSA redline sent to legal',type:'legal',owner:'Lytx',date:'May 19',done:false},
+        {name:'Legal review complete',type:'legal',owner:'Cust',date:'May 30',done:false},
+        {name:'Pricing approved by CFO',type:'doc',owner:'Cust',date:'Jun 5',done:false},
+       ]},
+      {name:'Stage 5 · Close Gate',color:'#8aaccc',status:'locked',criteria:'PO issued, contract signed, implementation scheduled, CSM assigned.',
+       milestones:[
+        {name:'PO issued',type:'sign',owner:'Cust',date:'Jun 12',done:false},
+        {name:'Contract counter-signed by Lytx',type:'sign',owner:'Lytx',date:'Jun 14',done:false},
+        {name:'CS handoff initiated',type:'doc',owner:'Joint',date:'Jun 15',done:false},
+       ]},
+    ],
+    buyingGroup:[
+      {name:'Jim Anderson',title:'CEO',avatar:'JA',color:'#0D1E5C',tags:['mt-champ','mt-eco'],engagement:90,openDetail:false,
+       motivation:'Protecting his company\'s reputation and financials. Three Q1 accidents put him in front of his board — he wants a solution he can show them. Also personally values driver welfare.',
+       internalSell:['He IS the internal champion — there is no one above him to sell','He needs to tell his board a credible story: "We identified the problem and here\'s the fix"','His insurance broker is watching — a premium reduction validates his decision'],
+       assets:['Board-ready ROI summary (1 page)','Insurance broker reference letter','Heartland CEO reference call'],
+       risk:'If pilot numbers disappoint even slightly, he may delay to avoid committing to a failed program.',
+       readiness:91},
+      {name:'Karen Mills',title:'VP Operations',avatar:'KM',color:'#1e40af',tags:['mt-user'],engagement:80,openDetail:false,
+       motivation:'She wants a platform that her team can actually use without creating more work. Her concern is driver pushback and rollout complexity.',
+       internalSell:['She will brief her ops managers — they need to understand why this is happening','She needs to communicate to drivers without creating fear or resistance','She needs to feel confident the rollout won\'t blow up her Q3'],
+       assets:['Driver onboarding communication template','3-terminal rollout timeline','Driver FAQ: "Why we\'re doing this and what it means for you"'],
+       risk:'If implementation feels complex or under-supported, she may pump the brakes.',
+       readiness:75},
+      {name:'Rachel Cho',title:'IT Director',avatar:'RC',color:'#0891b2',tags:['mt-it'],engagement:55,openDetail:false,
+       motivation:'Minimize her workload and avoid surprises. She has a small team and doesn\'t want a vendor that creates IT tickets.',
+       internalSell:['She needs to sign off to Karen that the tech is sound — this is a checkbox, not a passion','She needs a clear provisioning checklist with realistic timelines'],
+       assets:['Technical setup guide (self-serve)','IT contact at Lytx for questions','Provisioning checklist with her name on it'],
+       risk:'She mentioned being "slammed." If she feels IT is being asked to do heavy lifting, she may delay provisioning.',
+       readiness:55},
+      {name:'Mike Torres',title:'Safety Manager',avatar:'MT',color:'#15803d',tags:['mt-user'],engagement:85,openDetail:false,
+       motivation:'He wants to look good to Jim. A better safety program = career win. He\'s the most excited person in the room.',
+       internalSell:['He will become the platform\'s internal advocate if onboarded well','He needs to coach drivers without it feeling punitive — he needs the right framing'],
+       assets:['Safety manager training session','Coaching workflow guide','Driver behavior benchmarking report (for his QBR with Jim)'],
+       risk:'Over-enthusiasm. If Mike over-promises to Jim what the platform will do, he creates expectations we can\'t meet.',
+       readiness:88},
+    ]
+  },
+  {
+    name:'Werner Enterprises',arr:'$287K',stage:'Stage 3',close:'Jun 30',
+    champion:{name:'Sam Wheeler',title:'VP Operations',access:70,urgency:65,influence:60,equipped:55},
+    gates:[
+      {name:'Stage 1 · Qualification Gate',color:'#15803d',status:'complete',criteria:'Pain quantified, economic buyer identified, champion confirmed.',
+       milestones:[{name:'Discovery call — VP Ops pain confirmed',type:'call',owner:'Lytx',date:'Apr 10',done:true},{name:'Fleet accident cost quantified',type:'doc',owner:'Lytx',date:'Apr 15',done:true}]},
+      {name:'Stage 2 · Technical & Value Gate',color:'#15803d',status:'complete',criteria:'Custom demo, ROI model, technical scoped.',
+       milestones:[{name:'Fleet coaching demo delivered',type:'demo',owner:'Lytx',date:'Apr 28',done:true},{name:'ROI model shared with champion',type:'doc',owner:'Lytx',date:'May 2',done:true}]},
+      {name:'Stage 3 · Exec Alignment Gate',color:'#1e40af',status:'current',criteria:'CFO engaged, business case approved, exec sponsor meeting complete.',
+       milestones:[
+        {name:'Exec sponsor meeting — CFO present',type:'call',owner:'Joint',date:'May 12',done:false,overdue:true},
+        {name:'Business case delivered to CFO',type:'doc',owner:'Lytx',date:'May 20',done:false},
+        {name:'Security review initiated',type:'legal',owner:'Joint',date:'May 25',done:false},
+       ]},
+      {name:'Stage 4 · Legal & Commercial Gate',color:'#8aaccc',status:'locked',criteria:'Contract terms agreed, legal cleared.',
+       milestones:[{name:'Legal review complete',type:'legal',owner:'Cust',date:'Jun 15',done:false},{name:'Pricing approval',type:'doc',owner:'Cust',date:'Jun 20',done:false}]},
+      {name:'Stage 5 · Close Gate',color:'#8aaccc',status:'locked',criteria:'PO, signature, CS handoff.',
+       milestones:[{name:'Contract signed',type:'sign',owner:'Cust',date:'Jun 30',done:false}]},
+    ],
+    buyingGroup:[
+      {name:'Sam Wheeler',title:'VP Operations',avatar:'SW',color:'#1e40af',tags:['mt-champ'],engagement:70,openDetail:false,
+       motivation:'Wants to reduce his team\'s operational headache from accidents — insurance calls, incident reports, driver counseling. Safety cameras = fewer fires to put out.',
+       internalSell:['Sam needs to sell the CFO on ROI — this is his biggest gap','He needs a compelling 1-pager he can email to the CFO before the meeting','He needs a "what does good look like" framing for his exec presentation'],
+       assets:['CFO-ready ROI deck (3 slides)','Peer CEO reference from similar-sized fleet','Insurance reduction case study'],
+       risk:'Sam doesn\'t have enough influence with the CFO. He needs Lytx on the call — don\'t let him present alone.',
+       readiness:60},
+      {name:'Beth Larson',title:'CFO',avatar:'BL',color:'#5b21b6',tags:['mt-eco'],engagement:20,openDetail:false,
+       motivation:'She controls the budget and approves all vendors over $100K. Her metric is payback period. She hasn\'t been in the conversation yet — that\'s the biggest risk in this deal.',
+       internalSell:['Beth needs to see a clear payback period — in months, not years','She needs to understand the downside of inaction (insurance trend, liability)','She will compare to alternatives — we need to be the only option she considers'],
+       assets:['CFO ROI model with payback period highlighted','Insurance trend data for comparable fleets','Competitor analysis brief (why Lytx vs. Samsara)'],
+       risk:'HIGH: Beth has never been in a call. If Sam presents alone, this will die in her inbox. Get Lytx on the CFO call.',
+       readiness:20},
+      {name:'Mike Torres',title:'Dir. Safety',avatar:'MT',color:'#15803d',tags:['mt-user'],engagement:85,openDetail:false,
+       motivation:'Same as Anderson Trucking — wants to be the safety hero. Will advocate strongly.',
+       internalSell:['Mike can brief his team on what to expect from coaching — reduces resistance','He needs driver-facing communication templates'],
+       assets:['Driver coaching overview deck','Safety manager onboarding guide'],
+       risk:'Low risk — strong advocate.',
+       readiness:85},
+      {name:'Procurement',title:'Vendor Management',avatar:'PR',color:'#dc2626',tags:['mt-blocker'],engagement:30,openDetail:false,
+       motivation:'Process compliance. They don\'t care about safety — they care about contract terms, payment schedule, and not getting surprised.',
+       internalSell:['Procurement doesn\'t buy — they de-risk','Give them the standard vendor package before they ask for it','A smooth procurement process IS the win here'],
+       assets:['Standard vendor security questionnaire (pre-filled)','MSA template','References for vendor compliance questions'],
+       risk:'If we don\'t proactively send the procurement package, they will slow this by 4–6 weeks.',
+       readiness:30},
+    ]
+  },
+];
+
+let activeDeal=0, openGate=null, openMember=null, currentView='map';
+
+function probColor(p){return p>=75?'#15803d':p>=50?'#d97706':'#dc2626';}
+function engColor(e){return e>=70?'#15803d':e>=40?'#d97706':'#dc2626';}
+
+function calcProb(deal){
+  const allMs=deal.gates.flatMap(g=>g.milestones);
+  const done=allMs.filter(m=>m.done).length;
+  const base=Math.round(done/allMs.length*70);
+  const ch=deal.champion;
+  const champScore=Math.round(((ch.access+ch.urgency+ch.influence+ch.equipped)/400)*30);
+  return Math.min(97,base+champScore);
+}
+
+function renderTabs(){
+  document.getElementById('dealTabs').innerHTML=DEALS.map((d,i)=>{const p=calcProb(d);return`<div class="dt ${i===activeDeal?'active':''}" onclick="setDeal(${i})"><div class="prob-dot" style="background:${probColor(p)};"></div>${d.name} <span style="font-size:10px;opacity:.7;">${p}%</span></div>`;}).join('');
+}
+
+function renderGates(){
+  const deal=DEALS[activeDeal];
+  const typeMap={call:{cls:'t-call',lbl:'Call'},doc:{cls:'t-doc',lbl:'Doc'},demo:{cls:'t-demo',lbl:'Demo'},legal:{cls:'t-legal',lbl:'Legal'},sign:{cls:'t-sign',lbl:'Sign'}};
+  const ownerMap={Joint:{cls:'own-joint',lbl:'Joint'},Lytx:{cls:'own-lytx',lbl:'Lytx'},Cust:{cls:'own-cust',lbl:'Customer'}};
+  document.getElementById('stageGates').innerHTML=deal.gates.map((g,gi)=>{
+    const isOpen=openGate===gi;
+    const done=g.milestones.filter(m=>m.done).length;
+    const total=g.milestones.length;
+    const pct=Math.round(done/total*100);
+    const statusMap={complete:{gateClass:'gate-complete',badgeClass:'gb-complete',badge:'✓ Complete'},current:{gateClass:'gate-current',badgeClass:'gb-current',badge:'▶ Current Stage'},locked:{gateClass:'gate-locked',badgeClass:'gb-locked',badge:'🔒 Locked'},};
+    const sm=statusMap[g.status];
+    return`<div class="stage-gate">
+      <div class="sg-hdr" onclick="toggleGate(${gi})">
+        <div class="gate-num ${sm.gateClass}">${gi+1}</div>
+        <div><div class="sg-name">${g.name}</div><div class="sg-criteria">${done}/${total} milestones · ${g.criteria}</div></div>
+        <span class="gate-badge ${sm.badgeClass}">${sm.badge}</span>
+        <span class="gate-pct" style="color:${probColor(pct)};">${pct}%</span>
+      </div>
+      ${isOpen?`<div class="sg-body open">
+        <div class="gate-criteria-box"><div class="gcb-label">Gate Criteria — Must be true before advancing</div>${g.criteria}</div>
+        <div class="ms-list">${g.milestones.map((m,mi)=>{
+          const tm=typeMap[m.type];const om=ownerMap[m.owner];
+          const dc=m.done?'done-ms':m.overdue?'overdue-ms':'';
+          const dtc=m.overdue?'overdue':m.soon?'soon':'';
+          const dtx=m.overdue?`⚠ ${m.date} OVERDUE`:m.soon?`⚡ ${m.date}`:m.date;
+          return`<div class="ms ${dc}">
+            <div class="ms-check ${m.done?'checked':''}" onclick="toggleMs(${gi},${mi})">${m.done?'✓':''}</div>
+            <div class="ms-name ${m.done?'done-text':''}">${m.name}</div>
+            <span class="ms-type ${tm.cls}">${tm.lbl}</span>
+            <span class="ms-owner ${om.cls}">${om.lbl}</span>
+            <span class="ms-date ${dtc}">${dtx}</span>
+          </div>`;}).join('')}
+        </div>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderRight(){
+  const deal=DEALS[activeDeal];const p=calcProb(deal);const c=probColor(p);
+  document.getElementById('bigProb').textContent=p+'%';
+  document.getElementById('bigProb').style.color=c;
+  document.getElementById('probFill').style.cssText=`width:${p}%;background:${c};`;
+  const gateStatuses=deal.gates.map(g=>{const done=g.milestones.filter(m=>m.done).length;const total=g.milestones.length;return{name:g.name.split('·')[1].trim(),status:g.status,pct:Math.round(done/total*100)};});
+  document.getElementById('stageIndicator').innerHTML=gateStatuses.map(g=>`<div class="si-row"><div class="si-dot" style="background:${g.status==='complete'?'#15803d':g.status==='current'?'#1e40af':'#d1d5db'};"></div><span class="si-label">${g.name}</span><span class="si-val" style="color:${g.status==='complete'?'#15803d':g.status==='current'?'#1e40af':'#8aaccc'};">${g.status==='locked'?'Locked':g.pct+'%'}</span></div>`).join('');
+  const ch=deal.champion;
+  const dims=[{l:'Access',v:ch.access},{l:'Urgency',v:ch.urgency},{l:'Influence',v:ch.influence},{l:'Equipped',v:ch.equipped}];
+  document.getElementById('champCard').innerHTML=`<div class="mc-hdr">Champion Readiness · ${ch.name}</div><div class="champ-dims">${dims.map(d=>`<div class="ch-row"><div class="ch-lbl">${d.l}</div><div class="ch-bar"><div class="ch-fill" style="width:${d.v}%;background:${engColor(d.v)};"></div></div><div class="ch-val" style="color:${engColor(d.v)};">${d.v}</div></div>`).join('')}</div>`;
+  document.getElementById('dealMeta').innerHTML=`<div class="mc-hdr">Deal Details</div><div class="dm-row"><span class="dm-lbl">Account</span><span class="dm-val">${deal.name}</span></div><div class="dm-row"><span class="dm-lbl">ARR</span><span class="dm-val">${deal.arr}</span></div><div class="dm-row"><span class="dm-lbl">Stage</span><span class="dm-val">${deal.stage}</span></div><div class="dm-row"><span class="dm-lbl">Target Close</span><span class="dm-val">${deal.close}</span></div><div class="dm-row"><span class="dm-lbl">Close Probability</span><span class="dm-val" style="color:${c};">${p}%</span></div>`;
+}
+
+function renderBuyingGroup(){
+  const deal=DEALS[activeDeal];
+  const overallReadiness=Math.round(deal.buyingGroup.reduce((a,m)=>a+m.readiness,0)/deal.buyingGroup.length);
+  document.getElementById('bgIntro').innerHTML=`<strong>Buying Group Readiness: ${overallReadiness}%</strong> — The goal is not just closing the deal, it's building a group of internal champions who will sell it for you when you're not in the room. Each member below needs different things to feel confident recommending Lytx to their peers and leadership.`;
+  const tagMap={champ:'Champion','mt-champ':'Champion','mt-eco':'Econ. Buyer','mt-user':'End User','mt-it':'IT','mt-legal':'Legal','mt-blocker':'⚠ Blocker'};
+  document.getElementById('memberList').innerHTML=deal.buyingGroup.map((m,i)=>{
+    const isOpen=openMember===i;
+    const rc=engColor(m.readiness);
+    return`<div class="member-card">
+      <div class="mc-top" onclick="toggleMember(${i})">
+        <div class="member-avatar" style="background:${m.color}22;color:${m.color};">${m.avatar}</div>
+        <div><div class="member-name">${m.name}</div><div class="member-title">${m.title}</div>
+          <div class="member-tags">${m.tags.map(t=>`<span class="mt ${t}">${tagMap[t]||t}</span>`).join('')}</div>
+        </div>
+        <div class="readiness-ring">
+          <div class="rr-val" style="color:${rc};">${m.readiness}%</div>
+          <div class="rr-lbl">Readiness</div>
+          <div style="margin-top:4px;height:3px;width:60px;background:rgba(30,53,88,.35);border-radius:2px;overflow:hidden;"><div style="height:100%;width:${m.readiness}%;background:${rc};border-radius:2px;"></div></div>
+        </div>
+      </div>
+      ${isOpen?`<div class="member-detail open">
+        <div class="md-section">
+          <div class="md-lbl">Their Motivation</div>
+          <div class="motivation-box">${m.motivation}</div>
+          <div class="md-lbl" style="margin-top:10px;">How They Sell Internally</div>
+          <div class="internal-sell"><div class="is-label">What they need to say to peers & leadership</div>${m.internalSell.map(s=>`<div class="is-item">${s}</div>`).join('')}</div>
+          ${m.risk?`<div class="md-lbl" style="margin-top:10px;">Risk</div><div class="risk-flag">⚠ ${m.risk}</div>`:''}
+        </div>
+        <div class="md-section">
+          <div class="md-lbl">Assets to Equip Them</div>
+          <div class="asset-list">${m.assets.map(a=>`<div class="asset-item"><span class="asset-icon">📎</span>${a}<span class="asset-link">Send →</span></div>`).join('')}</div>
+          <div class="md-lbl" style="margin-top:10px;">Engagement</div>
+          <div class="engagement-bar"><div class="eng-track"><div class="eng-fill" style="width:${m.engagement}%;background:${engColor(m.engagement)};"></div></div><span style="font-size:11px;font-weight:700;color:${engColor(m.engagement)};">${m.engagement}%</span></div>
+          <div class="md-lbl" style="margin-top:8px;">Champion Readiness</div>
+          <div class="engagement-bar"><div class="eng-track"><div class="eng-fill" style="width:${m.readiness}%;background:${engColor(m.readiness)};"></div></div><span style="font-size:11px;font-weight:700;color:${engColor(m.readiness)};">${m.readiness}%</span></div>
+        </div>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function setView(v,el){currentView=v;document.querySelectorAll('.vt').forEach(b=>b.classList.remove('active'));el.classList.add('active');document.getElementById('mapView').style.display=v==='map'?'block':'none';document.getElementById('groupView').style.display=v==='group'?'block':'none';if(v==='group')renderBuyingGroup();}
+function setDeal(i){activeDeal=i;openGate=null;openMember=null;renderAll();}
+function toggleGate(i){openGate=openGate===i?null:i;renderGates();}
+function toggleMember(i){openMember=openMember===i?null:i;renderBuyingGroup();}
+function toggleMs(gi,mi){DEALS[activeDeal].gates[gi].milestones[mi].done=!DEALS[activeDeal].gates[gi].milestones[mi].done;renderAll();}
+function renderAll(){renderTabs();renderGates();renderRight();if(currentView==='group')renderBuyingGroup();}
+renderAll();
+</script>
+</body></html>

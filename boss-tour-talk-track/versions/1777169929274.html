@@ -1,0 +1,296 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Boss Tour Talk Track",
+  "schemaVersion": 1,
+  "description": "60-minute talk track for walking a new boss through GTM Engineer artifacts. Ordered by narrative arc: role framing → business understanding → tools built → operating model. Includes timing, talking points, and back-pocket artifacts."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>Boss Tour — Talk Track</title>
+<style>
+:root{color-scheme:light;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;line-height:1.5;}
+.top-bar{background:#1e293b;color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
+.top-title{font-size:14px;font-weight:600;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.4);margin-top:1px;}
+.pills{display:flex;gap:5px;flex-wrap:wrap;}
+.pill{font-size:10px;font-weight:500;padding:3px 8px;border-radius:99px;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.55);}
+.pill.total{background:rgba(255,255,255,.12);color:#fff;font-weight:600;}
+.content{padding:14px 16px;max-width:700px;margin:0 auto;}
+.act{margin-bottom:18px;}
+.act-hdr{display:flex;align-items:flex-start;gap:9px;margin-bottom:9px;}
+.act-bar{width:3px;border-radius:2px;flex-shrink:0;margin-top:2px;align-self:stretch;}
+.act-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:1px;}
+.act-name{font-size:14px;font-weight:600;color:#1e293b;}
+.act-hint{font-size:11px;color:#94a3b8;margin-top:1px;}
+.stop{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;margin-bottom:7px;overflow:hidden;}
+.stop-hd{display:flex;align-items:center;gap:9px;padding:9px 12px;cursor:pointer;user-select:none;}
+.stop-hd:hover{background:#fafafa;}
+.num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;}
+.stop-title{font-size:13px;font-weight:500;flex:1;}
+.min-badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:99px;white-space:nowrap;}
+.chev{font-size:10px;color:#cbd5e1;transition:transform .18s;flex-shrink:0;}
+.chev.open{transform:rotate(180deg);}
+.stop-bd{display:none;padding:0 12px 11px 43px;}
+.stop-bd.open{display:block;}
+.pts{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.pts li{display:flex;gap:7px;font-size:12px;color:#334155;line-height:1.55;}
+.dot{width:5px;height:5px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.cue{margin-top:9px;padding:7px 10px;border-radius:6px;font-size:11px;font-style:italic;border-left:2px solid;line-height:1.55;}
+.div-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:#94a3b8;text-align:center;margin:4px 0 9px;display:flex;align-items:center;gap:8px;}
+.div-lbl::before,.div-lbl::after{content:'';flex:1;height:0.5px;background:#e2e8f0;}
+.bp{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;padding:11px 13px;}
+.bp-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;margin-bottom:7px;}
+.bp-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.bp-chip{font-size:11px;padding:3px 9px;border-radius:99px;border:0.5px solid #e2e8f0;color:#64748b;background:#f8fafc;}
+.closing{margin-top:10px;padding:10px 13px;background:#f0fdf4;border:0.5px solid #bbf7d0;border-radius:9px;}
+.closing-ttl{font-size:11px;font-weight:600;color:#15803d;margin-bottom:4px;}
+.closing-body{font-size:12px;color:#166534;line-height:1.55;}
+</style>
+</head><body>
+
+<div class="top-bar">
+  <div>
+    <div class="top-title">Boss Tour — Talk Track</div>
+    <div class="top-sub">Monday · 60 min · 9 stops</div>
+  </div>
+  <div class="pills">
+    <div class="pill">Act 1 · 5 min</div>
+    <div class="pill">Act 2 · 15 min</div>
+    <div class="pill">Act 3 · 28 min</div>
+    <div class="pill">Act 4 · 10 min</div>
+    <div class="pill total">60 min total</div>
+  </div>
+</div>
+
+<div class="content">
+
+<div class="act">
+  <div class="act-hdr">
+    <div class="act-bar" style="background:#6366f1;"></div>
+    <div>
+      <div class="act-label" style="color:#6366f1;">Act 1 · 5 min</div>
+      <div class="act-name">Frame the role</div>
+      <div class="act-hint">Open strong — show you've already done the thinking</div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#eef2ff;color:#4338ca;">1</div>
+      <div class="stop-title">GTM Engineer Onboarding Playbook</div>
+      <div class="min-badge" style="background:#eef2ff;color:#4338ca;">5 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#6366f1;"></div><span>Built this from the JD and every doc he shared — it's my operating manual for the first 90 days, not a slide deck.</span></li>
+        <li><div class="dot" style="background:#6366f1;"></div><span>I've already catalogued 15 recurring pain-point patterns in the data, each with a detection query and a fix template ready to go.</span></li>
+        <li><div class="dot" style="background:#6366f1;"></div><span>Walk through the 30/60/90 section — invite him to push back on your priorities.</span></li>
+      </ul>
+      <div class="cue" style="background:#eef2ff;color:#3730a3;border-color:#a5b4fc;">"Before I show you what I've built, I want to make sure we're aligned on how I've framed the role. Happy to adjust any of this based on what you're seeing."</div>
+    </div>
+  </div>
+</div>
+
+<div class="act">
+  <div class="act-hdr">
+    <div class="act-bar" style="background:#0891b2;"></div>
+    <div>
+      <div class="act-label" style="color:#0891b2;">Act 2 · 15 min</div>
+      <div class="act-name">Prove business understanding</div>
+      <div class="act-hint">Show you've mapped the business before changing anything</div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#ecfeff;color:#0e7490;">2</div>
+      <div class="stop-title">Revenue Process Map</div>
+      <div class="min-badge" style="background:#ecfeff;color:#0e7490;">8 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#0891b2;"></div><span>This is the "knowing" doc — every revenue stage, who owns it, which tools touch it, the SF fields that matter, and exit criteria. One source of truth.</span></li>
+        <li><div class="dot" style="background:#0891b2;"></div><span>I've surfaced 12 open unknowns — gaps where I don't have a clear answer yet. Use these to invite his input and show intellectual honesty.</span></li>
+        <li><div class="dot" style="background:#0891b2;"></div><span>The RACI matrix shows where accountability is fuzzy — flag one or two as quick alignment opportunities.</span></li>
+      </ul>
+      <div class="cue" style="background:#ecfeff;color:#164e63;border-color:#67e8f9;">"I didn't want to start moving things until I understood how revenue actually works here. I have 12 open questions — your answers will shape what I prioritize first."</div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#ecfeff;color:#0e7490;">3</div>
+      <div class="stop-title">Revenue Tech Stack Explorer</div>
+      <div class="min-badge" style="background:#ecfeff;color:#0e7490;">7 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#0891b2;"></div><span>Full workflow map of every tool across the funnel — shows redundancy, gaps, and where data hand-offs break down.</span></li>
+        <li><div class="dot" style="background:#0891b2;"></div><span>The consolidation matrix highlights tools that could be replaced — opens a conversation about budget and vendor relationships he might have context on.</span></li>
+        <li><div class="dot" style="background:#0891b2;"></div><span>Good moment to ask: "Are there contracts or tools on your radar I should know about before I go deeper here?"</span></li>
+      </ul>
+      <div class="cue" style="background:#ecfeff;color:#164e63;border-color:#67e8f9;">"I mapped the stack as a workflow, not just a list — it's easier to see the gaps that way."</div>
+    </div>
+  </div>
+</div>
+
+<div class="act">
+  <div class="act-hdr">
+    <div class="act-bar" style="background:#059669;"></div>
+    <div>
+      <div class="act-label" style="color:#059669;">Act 3 · 28 min</div>
+      <div class="act-name">Show what you've built</div>
+      <div class="act-hint">The proof-of-work section — let the tools speak</div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#f0fdf4;color:#15803d;">4</div>
+      <div class="stop-title">Account Scoring Matrix</div>
+      <div class="min-badge" style="background:#f0fdf4;color:#15803d;">7 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#059669;"></div><span>Built directly from the FY26 GTM Operating Playbook — translates your ICP definition into a scoreable, repeatable framework with Lytx fleet signals weighted in.</span></li>
+        <li><div class="dot" style="background:#059669;"></div><span>Score a real account live so he sees it working — show how P1/P2/P3 tier designations are earned, not assigned by feel.</span></li>
+        <li><div class="dot" style="background:#059669;"></div><span>The implication: reps stop relying on gut feel for prioritization. Coverage decisions become defensible.</span></li>
+      </ul>
+      <div class="cue" style="background:#f0fdf4;color:#14532d;border-color:#86efac;">"This is what I'd use to stack-rank any territory and make sure we're not burning cycles on accounts that don't fit the profile."</div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#f0fdf4;color:#15803d;">5</div>
+      <div class="stop-title">Lytx Territory Planner</div>
+      <div class="min-badge" style="background:#f0fdf4;color:#15803d;">7 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#059669;"></div><span>Territory DNA view shows exactly how each rep's book is composed — fleet segment mix, account density, inbound hit rate.</span></li>
+        <li><div class="dot" style="background:#059669;"></div><span>The scenario builder lets us model territory changes before making them — run a live "what if" to show how the impact shakes out.</span></li>
+        <li><div class="dot" style="background:#059669;"></div><span>Executive risk matrix flags which territories need attention — good entry point for discussing specific reps or regions he's already watching.</span></li>
+      </ul>
+      <div class="cue" style="background:#f0fdf4;color:#14532d;border-color:#86efac;">"Before anyone's territory changes, I want to be able to model it here first so we see the impact before we pull the trigger."</div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#f0fdf4;color:#15803d;">6</div>
+      <div class="stop-title">Revenue Command Center</div>
+      <div class="min-badge" style="background:#f0fdf4;color:#15803d;">7 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#059669;"></div><span>Forecast/commit engine, deal health heatmap, and renewal radar in one place — this is what replaces a Clari dependency for day-to-day pipeline reviews.</span></li>
+        <li><div class="dot" style="background:#059669;"></div><span>The deal health view is the most valuable — surfaces at-risk deals before they slip, based on MEDDPICC completeness and activity signals.</span></li>
+        <li><div class="dot" style="background:#059669;"></div><span>Renewal radar is worth flagging to CS and Finance — ask if there are stakeholders who should have access to this view.</span></li>
+      </ul>
+      <div class="cue" style="background:#f0fdf4;color:#14532d;border-color:#86efac;">"The deal health heatmap is where I'd focus your attention — it tells you which deals are in trouble before the rep does."</div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#f0fdf4;color:#15803d;">7</div>
+      <div class="stop-title">Sales Rep Scorecard</div>
+      <div class="min-badge" style="background:#f0fdf4;color:#15803d;">7 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#059669;"></div><span>Weekly rep-level view with coaching insights built in — not just quota attainment but leading indicators: activity trends, pipeline creation rate, meeting quality.</span></li>
+        <li><div class="dot" style="background:#059669;"></div><span>Click through to any rep for their personalized breakdown. Pair with the Territory Planner to tell apart rep underperformance from a bad book.</span></li>
+        <li><div class="dot" style="background:#059669;"></div><span>Ask him: "Is this the format you'd want heading into manager 1:1s, or is there a different cut that would be more useful?"</span></li>
+      </ul>
+      <div class="cue" style="background:#f0fdf4;color:#14532d;border-color:#86efac;">"This is built so you can walk into any manager 1:1 with the coaching conversation already structured."</div>
+    </div>
+  </div>
+</div>
+
+<div class="act">
+  <div class="act-hdr">
+    <div class="act-bar" style="background:#d97706;"></div>
+    <div>
+      <div class="act-label" style="color:#d97706;">Act 4 · 10 min</div>
+      <div class="act-name">Show how you operate</div>
+      <div class="act-hint">Leave him confident you have a system, not just tools</div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#fffbeb;color:#b45309;">8</div>
+      <div class="stop-title">GTM Engineer Dashboard</div>
+      <div class="min-badge" style="background:#fffbeb;color:#b45309;">5 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#d97706;"></div><span>My daily command center — dynamic priorities, weekly cadence, and role pillar maturity all in one view. Built directly from the JD.</span></li>
+        <li><div class="dot" style="background:#d97706;"></div><span>The maturity tracker shows where I am across each pillar — it's how I hold myself accountable to the 90-day plan without needing a status meeting.</span></li>
+        <li><div class="dot" style="background:#d97706;"></div><span>Show him the 1:1 prep section at the bottom — ask if that format works for your weekly syncs with him.</span></li>
+      </ul>
+      <div class="cue" style="background:#fffbeb;color:#78350f;border-color:#fcd34d;">"I want you to always know what I'm working on and why. This is how I plan to make that visible without it requiring a meeting."</div>
+    </div>
+  </div>
+
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#fffbeb;color:#b45309;">9</div>
+      <div class="stop-title">RevOps Pain Point Tracker</div>
+      <div class="min-badge" style="background:#fffbeb;color:#b45309;">5 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#d97706;"></div><span>How I intake and prioritize GTM problems — every pain point gets a priority score and effort size before I commit to it.</span></li>
+        <li><div class="dot" style="background:#d97706;"></div><span>Show him the backlog. If anything should jump to the top or drop off, this is the moment to surface that.</span></li>
+        <li><div class="dot" style="background:#d97706;"></div><span>The principle: I want to be solving the highest-value problems, not the loudest ones. This tool enforces that discipline.</span></li>
+      </ul>
+      <div class="cue" style="background:#fffbeb;color:#78350f;border-color:#fcd34d;">"If you ever see something that should jump to the top of this list, drop it in here — and I'll have context queued up on the tradeoffs."</div>
+    </div>
+  </div>
+</div>
+
+<div class="div-lbl">back pocket — mention but don't open unless he asks</div>
+
+<div class="bp">
+  <div class="bp-lbl">Keep ready if he digs in</div>
+  <div class="bp-chips">
+    <div class="bp-chip">Pipeline Intelligence Hub</div>
+    <div class="bp-chip">Lytx Revenue Analytics</div>
+    <div class="bp-chip">Lytx Revenue Insights</div>
+    <div class="bp-chip">Sales Process Map</div>
+    <div class="bp-chip">Salesforce RevOps Schema</div>
+    <div class="bp-chip">Salesforce Target Toolkit</div>
+    <div class="bp-chip">Lytx Sales Navigator</div>
+    <div class="bp-chip">GTM Planning Studio</div>
+    <div class="bp-chip">RevOps AI Field Guide</div>
+  </div>
+</div>
+
+<div class="closing">
+  <div class="closing-ttl">Closing ask — last 2 min</div>
+  <div class="closing-body">"Based on everything you've seen — what's the one thing you'd want me to go deeper on first? And are there stakeholders beyond you and the sales team I should be building these views for?"</div>
+</div>
+
+</div>
+<script>
+function tog(hd){
+  const bd=hd.nextElementSibling;
+  const cv=hd.querySelector('.chev');
+  const o=bd.classList.toggle('open');
+  cv.classList.toggle('open',o);
+}
+</script>
+</body></html>

@@ -1,0 +1,622 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "07 · Insights · QBR Prep Workbook",
+  "schemaVersion": 1,
+  "description": "07 · Insights · QBR Prep Workbook — quarterly business review prep with revenue snapshot, team attainment, win/loss themes, pipeline outlook, and editable next-quarter plan."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>07 · Insights · QBR Prep Workbook</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{color-scheme:light;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;line-height:1.5;}
+.top{background:#0D1E5C;color:#fff;padding:12px 16px;}
+.top-row{display:flex;align-items:center;gap:10px;margin-bottom:3px;}
+.top-title{font-size:14px;font-weight:700;}
+.dot{width:8px;height:8px;border-radius:50%;background:#009FD9;flex-shrink:0;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.45);}
+.new-tag{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#009FD9;color:#fff;padding:2px 8px;border-radius:99px;margin-left:6px;}
+.qtr-bar{background:#1a3070;padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.qtr-label{font-size:11px;color:rgba(255,255,255,.6);font-weight:600;}
+.qtr-btn{font-size:10px;font-weight:700;padding:4px 12px;border-radius:99px;border:none;cursor:pointer;background:rgba(255,255,255,.15);color:#fff;}
+.qtr-btn.active{background:#009FD9;}
+.tab-bar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 16px;display:flex;overflow-x:auto;}
+.tab-btn{font-size:11px;font-weight:600;padding:10px 14px;border:none;background:none;cursor:pointer;color:#64748b;border-bottom:2px solid transparent;white-space:nowrap;}
+.tab-btn.active{color:#0D1E5C;border-bottom-color:#009FD9;}
+.tab-content{display:none;padding:14px 16px;max-width:1060px;margin:0 auto;}
+.tab-content.active{display:block;}
+.section{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;overflow:hidden;margin-bottom:12px;}
+.sec-hdr{padding:10px 14px;background:#f8fafc;border-bottom:0.5px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;}
+.sec-title{font-size:12px;font-weight:700;color:#0D1E5C;display:flex;align-items:center;gap:6px;}
+.sec-sub{font-size:10px;color:#64748b;}
+.sec-body{padding:14px;}
+.chart-box{position:relative;height:260px;}
+.chart-box-sm{position:relative;height:210px;}
+.chart-box-xs{position:relative;height:180px;}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+.kpi{background:#f8fafc;border:0.5px solid #e2e8f0;border-radius:8px;padding:10px 12px;text-align:center;}
+.kpi-val{font-size:20px;font-weight:800;}.kpi-lbl{font-size:10px;color:#94a3b8;margin-top:2px;}.kpi-delta{font-size:10px;margin-top:5px;}
+.d-up{display:inline-block;background:#dcfce7;color:#15803d;font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;}
+.d-dn{display:inline-block;background:#fee2e2;color:#dc2626;font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;}
+.d-neu{display:inline-block;background:#f1f5f9;color:#64748b;font-size:9px;font-weight:600;padding:1px 6px;border-radius:4px;}
+.d-na{display:inline-block;color:#94a3b8;font-size:9px;}
+.ip{color:#94a3b8;font-style:italic;font-size:11px;}
+.qoq-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+.qoq-cell{background:#f8fafc;border:0.5px solid #e2e8f0;border-radius:8px;padding:9px 10px;text-align:center;}
+.qoq-emoji{font-size:18px;margin-bottom:2px;}.qoq-lbl{font-size:10px;color:#64748b;margin-bottom:3px;}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.bar-lbl{font-size:10px;font-weight:600;min-width:72px;color:#64748b;}
+.bar-track{flex:1;height:16px;background:#f1f5f9;border-radius:5px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:5px;display:flex;align-items:center;padding:0 8px;font-size:9px;font-weight:800;color:#fff;white-space:nowrap;}
+.bar-val{min-width:36px;text-align:right;font-size:11px;font-weight:700;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;}
+table{width:100%;border-collapse:collapse;}
+thead th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;padding:7px 10px;background:#f8fafc;border-bottom:0.5px solid #e2e8f0;text-align:left;}
+tbody tr{border-bottom:0.5px solid #f1f5f9;}tbody tr:last-child{border-bottom:none;}
+tbody tr:hover td{background:#fafbff;}
+td{padding:8px 10px;font-size:11px;color:#334155;vertical-align:middle;}
+.rep-name{font-size:12px;font-weight:600;color:#1e293b;}
+.pill{font-size:9px;font-weight:700;padding:2px 7px;border-radius:5px;}
+.p-g{background:#dcfce7;color:#15803d;}.p-y{background:#fef9c3;color:#92400e;}.p-r{background:#fee2e2;color:#dc2626;}
+.mini-bar{height:4px;background:#f1f5f9;border-radius:2px;margin-top:3px;overflow:hidden;}
+.mini-fill{height:100%;border-radius:2px;}
+.wl-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:4px 9px;border-radius:6px;margin:3px;}
+.wl-win{background:#dcfce7;color:#15803d;}.wl-loss{background:#fee2e2;color:#dc2626;}
+.new-chip{font-size:8px;font-weight:700;background:#fef9c3;color:#92400e;padding:1px 4px;border-radius:3px;margin-left:2px;}
+.notes-area{width:100%;border:0.5px solid #e2e8f0;border-radius:7px;padding:10px;font-size:11px;font-family:inherit;resize:vertical;color:#334155;background:#fff;min-height:65px;outline:none;}
+.notes-area:focus{border-color:#009FD9;}
+.notes-lbl{font-size:10px;font-weight:600;color:#64748b;margin-bottom:5px;display:block;margin-top:10px;}
+.init-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;}
+.init-num{min-width:22px;height:22px;border-radius:50%;background:#0D1E5C;color:#fff;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex-shrink:0;margin-top:2px;}
+.edit-badge{font-size:9px;font-weight:600;color:#009FD9;margin-left:6px;}
+.ac-box{background:#eff6ff;border:0.5px solid #bfdbfe;border-radius:8px;padding:10px 13px;margin-bottom:12px;}
+.ac-title{font-size:10px;font-weight:700;color:#1e40af;margin-bottom:7px;text-transform:uppercase;letter-spacing:.06em;}
+.ac-row{display:flex;align-items:flex-start;gap:7px;font-size:11px;margin-bottom:4px;color:#1e40af;}
+.info{background:#f0fdf4;border:0.5px solid #bbf7d0;border-radius:7px;padding:8px 12px;font-size:11px;color:#15803d;margin-top:10px;}
+.warn{background:#fff7ed;border:0.5px solid #fed7aa;border-radius:7px;padding:8px 12px;font-size:11px;color:#9a3412;display:flex;gap:7px;margin-bottom:10px;}
+.leg-row{display:flex;gap:12px;font-size:10px;color:#64748b;margin-bottom:8px;flex-wrap:wrap;}
+.leg-sw{display:inline-block;width:12px;height:8px;border-radius:2px;vertical-align:middle;margin-right:3px;}
+.stat-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+.mc{background:#f8fafc;border:0.5px solid #e2e8f0;border-radius:8px;padding:10px 14px;text-align:center;}
+.mc .v{font-size:22px;font-weight:800;}.mc .l{font-size:10px;color:#94a3b8;margin-top:2px;}
+.sw{background:#eff6ff;border:0.5px solid #bfdbfe;border-radius:7px;padding:9px 12px;margin-top:10px;}
+.sw-lbl{font-size:9px;font-weight:700;color:#1e40af;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+.sw textarea{width:100%;border:none;background:transparent;font-size:11px;font-family:inherit;color:#1e40af;outline:none;resize:none;min-height:34px;line-height:1.5;}
+.tier-bar{height:8px;border-radius:3px;overflow:hidden;display:flex;margin-top:3px;}
+.tier-seg{height:100%;}
+.tier-badge{display:inline-block;font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;}
+.t-commit{background:#dcfce7;color:#15803d;}
+.t-bc{background:#dbeafe;color:#1e40af;}
+.t-pipe{background:#f1f5f9;color:#64748b;}
+.acc-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:5px;}
+.acc-good{background:#dcfce7;color:#15803d;}
+.acc-warn{background:#fef9c3;color:#92400e;}
+.acc-bad{background:#fee2e2;color:#dc2626;}
+</style></head><body>
+
+<div class="top">
+  <div class="top-row"><div class="dot"></div>
+    <div class="top-title">QBR Prep Workbook <span class="new-tag">Gap 6</span></div>
+  </div>
+  <div class="top-sub">Forecast tiers · Stage conversion · Rep accuracy · Competitive · Waterfall · Flow · Pacing · Velocity · QoQ</div>
+</div>
+<div class="qtr-bar">
+  <span class="qtr-label">Quarter:</span>
+  <button class="qtr-btn" onclick="setQtr('Q3 2025',this)">Q3 2025</button>
+  <button class="qtr-btn" onclick="setQtr('Q4 2025',this)">Q4 2025</button>
+  <button class="qtr-btn active" onclick="setQtr('Q1 2026',this)">Q1 2026</button>
+  <button class="qtr-btn" onclick="setQtr('Q2 2026',this)">Q2 2026 ↗</button>
+</div>
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('overview',this)">📊 Overview</button>
+  <button class="tab-btn" onclick="switchTab('forecast',this)">🎯 Forecast & Tiers</button>
+  <button class="tab-btn" onclick="switchTab('pipeline',this)">🌊 Pipeline</button>
+  <button class="tab-btn" onclick="switchTab('team',this)">👥 Team & Competition</button>
+  <button class="tab-btn" onclick="switchTab('prep',this)">📋 QBR Prep</button>
+</div>
+<div id="tab-overview" class="tab-content active"></div>
+<div id="tab-forecast" class="tab-content"></div>
+<div id="tab-pipeline" class="tab-content"></div>
+<div id="tab-team" class="tab-content"></div>
+<div id="tab-prep" class="tab-content"></div>
+
+<script>
+/* ── CONSTANTS ─────────────────────────────────────────────── */
+const QTRS=['Q3 2025','Q4 2025','Q1 2026','Q2 2026'];
+let CQ='Q1 2026',CT='overview';
+const C={},N={};
+
+const QD={
+  'Q3 2025':{closed:1650,quota:2200,deals:5,winRate:54,
+    reps:[{rep:'M. Rivera',q:600,c:582,d:2,pipe:920},{rep:'D. Park',q:520,c:468,d:1,pipe:680},{rep:'S. Chen',q:580,c:420,d:1,pipe:560},{rep:'T. Walsh',q:500,c:180,d:1,pipe:380}],
+    pipe:{Prospect:3800,Discovery:2800,Solution:1900,Proposal:1100,Commit:650},nextQ:2300,
+    winT:['DOT compliance ROI','Fleet safety outcomes','Executive champion'],
+    lossT:['No executive sponsor','Lost to Samsara pricing','Budget freeze'],
+    pri:['Expand refrigerated segment','Multi-thread enterprise deals','Build SDR motion for P2 accounts']},
+  'Q4 2025':{closed:1780,quota:2300,deals:6,winRate:58,
+    reps:[{rep:'M. Rivera',q:640,c:650,d:3,pipe:1050},{rep:'D. Park',q:560,c:490,d:2,pipe:760},{rep:'S. Chen',q:600,c:420,d:1,pipe:620},{rep:'T. Walsh',q:500,c:220,d:0,pipe:380}],
+    pipe:{Prospect:4200,Discovery:3100,Solution:2100,Proposal:1300,Commit:720},nextQ:2500,
+    winT:['DOT compliance ROI','Fleet safety outcomes','Competitive pricing vs Samsara'],
+    lossT:['No executive sponsor','Integration complexity','Budget freeze mid-cycle'],
+    pri:['Close Werner and Old Dominion before EOQ','T. Walsh coaching plan','Push refrigerated segment']},
+  'Q1 2026':{closed:2100,quota:2500,deals:7,winRate:62,
+    reps:[{rep:'M. Rivera',q:700,c:720,d:3,pipe:1200},{rep:'D. Park',q:600,c:540,d:2,pipe:880},{rep:'S. Chen',q:650,c:520,d:2,pipe:740},{rep:'T. Walsh',q:550,c:320,d:1,pipe:420}],
+    pipe:{Prospect:4800,Discovery:3600,Solution:2400,Proposal:1450,Commit:880},nextQ:2600,
+    winT:['DOT compliance ROI','Fleet safety outcomes','Competitive pricing vs Samsara','Strong VP champion','Fast implementation story'],
+    lossT:['No executive sponsor','Integration complexity','Lost to Samsara','Budget freeze mid-cycle'],
+    pri:['Re-engage Heartland Express + Cargo Transporters','T. Walsh exec escalation support','KLLM + Marten refrigerated push','Clean SF attribution']},
+  'Q2 2026':{closed:null,quota:2600,deals:null,winRate:null,
+    reps:[{rep:'M. Rivera',q:730,c:null,d:null,pipe:1100},{rep:'D. Park',q:630,c:null,d:null,pipe:920},{rep:'S. Chen',q:680,c:null,d:null,pipe:780},{rep:'T. Walsh',q:560,c:null,d:null,pipe:440}],
+    pipe:{Prospect:5100,Discovery:3900,Solution:2600,Proposal:1600,Commit:980},nextQ:null,
+    winT:[],lossT:[],pri:['Close refrigerated segment','Drive T. Walsh to 100% attainment','Launch BDR motion for P2 accounts']}
+};
+
+const WF={'Q3 2025':{start:2800,adds:2400,won:1650,lost:520,slipped:680},'Q4 2025':{start:2350,adds:2600,won:1780,lost:480,slipped:490},'Q1 2026':{start:2200,adds:2800,won:2100,lost:380,slipped:320},'Q2 2026':{start:2200,adds:1900,won:null,lost:null,slipped:null}};
+const COV=[{q:'Q3 25',pipe:3800,quota:2200},{q:'Q4 25',pipe:4200,quota:2300},{q:'Q1 26',pipe:4800,quota:2500},{q:'Q2 26',pipe:5100,quota:2600}];
+const FA=[{q:'Q1 25',called:1.3,actual:1.35,quota:1.8},{q:'Q2 25',called:1.55,actual:1.55,quota:1.9},{q:'Q3 25',called:1.7,actual:1.65,quota:2.2},{q:'Q4 25',called:1.8,actual:1.78,quota:2.3},{q:'Q1 26',called:2.0,actual:2.1,quota:2.5}];
+const PACE={'Q3 2025':[{rep:'M. Rivera',p:92},{rep:'D. Park',p:88},{rep:'S. Chen',p:79},{rep:'T. Walsh',p:56}],'Q4 2025':[{rep:'M. Rivera',p:104},{rep:'D. Park',p:91},{rep:'S. Chen',p:82},{rep:'T. Walsh',p:62}],'Q1 2026':[{rep:'M. Rivera',p:118},{rep:'D. Park',p:104},{rep:'S. Chen',p:96},{rep:'T. Walsh',p:71}],'Q2 2026':[{rep:'M. Rivera',p:72},{rep:'D. Park',p:68},{rep:'S. Chen',p:65},{rep:'T. Walsh',p:48}]};
+const VEL={'Q3 2025':[9,15,20,18,10],'Q4 2025':[9,16,22,17,11],'Q1 2026':[8,16,21,19,11],'Q2 2026':[10,17,24,21,12]};
+const WRS={'Q3 2025':[68,60,51,42,24],'Q4 2025':[70,63,54,44,26],'Q1 2026':[75,68,58,47,29],'Q2 2026':[null,null,null,null,null]};
+const WRS_LABELS=['P1 Truckload','P1 LTL','P2 Truckload','P2 Refrigerated','P3 Other'];
+const RISK={'Q3 2025':[{a:'S. Chen · Marten Transport',s:'Proposal',d:18,r:'High',v:'$140K'},{a:'T. Walsh · Roehl Transport',s:'Discovery',d:12,r:'High',v:'$95K'}],'Q4 2025':[{a:'T. Walsh · KLLM Transport',s:'Solution',d:16,r:'High',v:'$155K'},{a:'D. Park · USA Truck',s:'Proposal',d:11,r:'Med',v:'$180K'}],'Q1 2026':[{a:'T. Walsh · Cargo Transporters',s:'Solution',d:21,r:'High',v:'$120K'},{a:'S. Chen · USA Truck',s:'Discovery',d:14,r:'High',v:'$95K'},{a:'D. Park · Roehl Transport',s:'Proposal',d:10,r:'Med',v:'$180K'},{a:'T. Walsh · Marten Transport',s:'Commit',d:7,r:'Med',v:'$210K'},{a:'M. Rivera · Crete Carrier',s:'Discovery',d:4,r:'Low',v:'$340K'}],'Q2 2026':[{a:'T. Walsh · Cargo Transporters',s:'Proposal',d:8,r:'Med',v:'$120K'}]};
+
+const TIERS={'Q3 2025':{commit:1400,bestCase:1800,pipeline:2400,actual:1650,quota:2200},'Q4 2025':{commit:1600,bestCase:2000,pipeline:2800,actual:1780,quota:2300},'Q1 2026':{commit:1800,bestCase:2200,pipeline:3200,actual:2100,quota:2500},'Q2 2026':{commit:1200,bestCase:1900,pipeline:3100,actual:null,quota:2600}};
+const REP_TIERS={'Q3 2025':[{rep:'M. Rivera',commit:560,bestCase:640,pipe:780,q:600},{rep:'D. Park',commit:420,bestCase:500,pipe:620,q:520},{rep:'S. Chen',commit:360,bestCase:440,pipe:560,q:580},{rep:'T. Walsh',commit:160,bestCase:220,pipe:280,q:500}],'Q4 2025':[{rep:'M. Rivera',commit:620,bestCase:710,pipe:860,q:640},{rep:'D. Park',commit:470,bestCase:540,pipe:680,q:560},{rep:'S. Chen',commit:380,bestCase:460,pipe:580,q:600},{rep:'T. Walsh',commit:130,bestCase:190,pipe:280,q:500}],'Q1 2026':[{rep:'M. Rivera',commit:680,bestCase:780,pipe:950,q:700},{rep:'D. Park',commit:480,bestCase:580,pipe:720,q:600},{rep:'S. Chen',commit:440,bestCase:560,pipe:680,q:650},{rep:'T. Walsh',commit:200,bestCase:280,pipe:450,q:550}],'Q2 2026':[{rep:'M. Rivera',commit:380,bestCase:520,pipe:680,q:730},{rep:'D. Park',commit:320,bestCase:450,pipe:580,q:630},{rep:'S. Chen',commit:290,bestCase:420,pipe:540,q:680},{rep:'T. Walsh',commit:140,bestCase:210,pipe:300,q:560}]};
+
+const SCONV={'Q3 2025':[100,72,57,40,27,17],'Q4 2025':[100,74,60,44,31,20],'Q1 2026':[100,76,63,46,33,22],'Q2 2026':[100,78,66,50,37,null]};
+const SNAMES=['Prospect','Discovery','Solution','Proposal','Commit','Closed Won'];
+
+const RATT={'M. Rivera':[{q:'Q3 25',called:550,actual:582},{q:'Q4 25',called:620,actual:650},{q:'Q1 26',called:680,actual:720}],'D. Park':[{q:'Q3 25',called:500,actual:468},{q:'Q4 25',called:520,actual:490},{q:'Q1 26',called:560,actual:540}],'S. Chen':[{q:'Q3 25',called:450,actual:420},{q:'Q4 25',called:440,actual:420},{q:'Q1 26',called:540,actual:520}],'T. Walsh':[{q:'Q3 25',called:250,actual:180},{q:'Q4 25',called:280,actual:220},{q:'Q1 26',called:400,actual:320}]};
+
+const COMP={'Q3 2025':[{comp:'vs Samsara',wins:3,losses:5,wr:38},{comp:'vs Motive',wins:2,losses:2,wr:50},{comp:'vs Status Quo',wins:1,losses:3,wr:25},{comp:'Uncontested',wins:2,losses:0,wr:100}],'Q4 2025':[{comp:'vs Samsara',wins:4,losses:5,wr:44},{comp:'vs Motive',wins:2,losses:1,wr:67},{comp:'vs Status Quo',wins:1,losses:2,wr:33},{comp:'Uncontested',wins:3,losses:0,wr:100}],'Q1 2026':[{comp:'vs Samsara',wins:4,losses:4,wr:50},{comp:'vs Motive',wins:3,losses:1,wr:75},{comp:'vs Status Quo',wins:2,losses:2,wr:50},{comp:'Uncontested',wins:2,losses:0,wr:100}],'Q2 2026':[{comp:'vs Samsara',wins:1,losses:2,wr:33},{comp:'vs Motive',wins:1,losses:1,wr:50},{comp:'vs Status Quo',wins:0,losses:1,wr:0},{comp:'Uncontested',wins:1,losses:0,wr:100}]};
+
+const FLOW={
+  'Q3 2025':{
+    src:[{id:'commit',label:'Existing Commit',v:300,color:'#15803d'},{id:'proposal',label:'Existing Proposal',v:500,color:'#d97706'},{id:'solution',label:'Existing Solution',v:700,color:'#5b21b6'},{id:'discovery',label:'Existing Discovery',v:800,color:'#64748b'},{id:'prospect',label:'Existing Prospect',v:500,color:'#94a3b8'},{id:'new',label:'New Q3 Adds',v:2400,color:'#009FD9'}],
+    tgt:[{id:'won',label:'Won',v:1650,color:'#15803d'},{id:'lost',label:'Lost',v:520,color:'#dc2626'},{id:'slipped',label:'Slipped to Q4',v:680,color:'#f59e0b'},{id:'active',label:'Active / Carried',v:2350,color:'#3b82f6'}],
+    flows:[{s:'commit',t:'won',v:270},{s:'commit',t:'lost',v:30},{s:'proposal',t:'won',v:420},{s:'proposal',t:'lost',v:60},{s:'proposal',t:'slipped',v:20},{s:'solution',t:'won',v:540},{s:'solution',t:'lost',v:80},{s:'solution',t:'slipped',v:50},{s:'solution',t:'active',v:30},{s:'discovery',t:'won',v:200},{s:'discovery',t:'lost',v:150},{s:'discovery',t:'slipped',v:200},{s:'discovery',t:'active',v:250},{s:'prospect',t:'won',v:20},{s:'prospect',t:'lost',v:80},{s:'prospect',t:'slipped',v:100},{s:'prospect',t:'active',v:300},{s:'new',t:'won',v:200},{s:'new',t:'lost',v:120},{s:'new',t:'slipped',v:310},{s:'new',t:'active',v:1770}]
+  },
+  'Q4 2025':{
+    src:[{id:'commit',label:'Existing Commit',v:350,color:'#15803d'},{id:'proposal',label:'Existing Proposal',v:550,color:'#d97706'},{id:'solution',label:'Existing Solution',v:650,color:'#5b21b6'},{id:'discovery',label:'Existing Discovery',v:550,color:'#64748b'},{id:'prospect',label:'Existing Prospect',v:250,color:'#94a3b8'},{id:'new',label:'New Q4 Adds',v:2600,color:'#009FD9'}],
+    tgt:[{id:'won',label:'Won',v:1780,color:'#15803d'},{id:'lost',label:'Lost',v:480,color:'#dc2626'},{id:'slipped',label:'Slipped to Q1',v:490,color:'#f59e0b'},{id:'active',label:'Active / Carried',v:2200,color:'#3b82f6'}],
+    flows:[{s:'commit',t:'won',v:320},{s:'commit',t:'lost',v:30},{s:'proposal',t:'won',v:460},{s:'proposal',t:'lost',v:60},{s:'proposal',t:'slipped',v:30},{s:'solution',t:'won',v:540},{s:'solution',t:'lost',v:70},{s:'solution',t:'slipped',v:40},{s:'discovery',t:'won',v:230},{s:'discovery',t:'lost',v:120},{s:'discovery',t:'slipped',v:130},{s:'discovery',t:'active',v:70},{s:'prospect',t:'won',v:30},{s:'prospect',t:'lost',v:70},{s:'prospect',t:'slipped',v:100},{s:'prospect',t:'active',v:50},{s:'new',t:'won',v:200},{s:'new',t:'lost',v:130},{s:'new',t:'slipped',v:190},{s:'new',t:'active',v:2080}]
+  },
+  'Q1 2026':{
+    src:[{id:'commit',label:'Existing Commit',v:720,color:'#15803d'},{id:'proposal',label:'Existing Proposal',v:480,color:'#d97706'},{id:'solution',label:'Existing Solution',v:520,color:'#5b21b6'},{id:'discovery',label:'Existing Discovery',v:480,color:'#64748b'},{id:'new',label:'New Q1 Adds',v:2800,color:'#009FD9'}],
+    tgt:[{id:'won',label:'Won',v:2100,color:'#15803d'},{id:'lost',label:'Lost',v:380,color:'#dc2626'},{id:'slipped',label:'Slipped to Q2',v:320,color:'#f59e0b'},{id:'active',label:'Active in Q2',v:2200,color:'#3b82f6'}],
+    flows:[{s:'commit',t:'won',v:680},{s:'commit',t:'lost',v:40},{s:'proposal',t:'won',v:400},{s:'proposal',t:'lost',v:60},{s:'proposal',t:'slipped',v:20},{s:'solution',t:'won',v:440},{s:'solution',t:'lost',v:60},{s:'solution',t:'slipped',v:20},{s:'discovery',t:'won',v:80},{s:'discovery',t:'lost',v:100},{s:'discovery',t:'slipped',v:100},{s:'discovery',t:'active',v:200},{s:'new',t:'won',v:500},{s:'new',t:'lost',v:120},{s:'new',t:'slipped',v:180},{s:'new',t:'active',v:2000}]
+  },
+  'Q2 2026':{
+    src:[{id:'commit',label:'Existing Commit',v:600,color:'#15803d'},{id:'proposal',label:'Existing Proposal',v:750,color:'#d97706'},{id:'solution',label:'Existing Solution',v:500,color:'#5b21b6'},{id:'discovery',label:'Existing Discovery',v:350,color:'#64748b'},{id:'new',label:'New Q2 Adds',v:1900,color:'#009FD9'}],
+    tgt:[{id:'won',label:'Projected Won',v:1700,color:'#15803d'},{id:'lost',label:'Projected Lost',v:500,color:'#dc2626'},{id:'slipped',label:'Projected Slip',v:300,color:'#f59e0b'},{id:'active',label:'Active Pipeline',v:1600,color:'#3b82f6'}],
+    flows:[{s:'commit',t:'won',v:540},{s:'commit',t:'lost',v:40},{s:'commit',t:'slipped',v:20},{s:'proposal',t:'won',v:600},{s:'proposal',t:'lost',v:100},{s:'proposal',t:'slipped',v:50},{s:'solution',t:'won',v:350},{s:'solution',t:'lost',v:100},{s:'solution',t:'slipped',v:50},{s:'discovery',t:'won',v:60},{s:'discovery',t:'lost',v:120},{s:'discovery',t:'slipped',v:70},{s:'discovery',t:'active',v:100},{s:'new',t:'won',v:150},{s:'new',t:'lost',v:140},{s:'new',t:'slipped',v:110},{s:'new',t:'active',v:1500}]
+  }
+};
+
+/* ── HELPERS ─────────────────────────────────────────────── */
+function pQ(q){const i=QTRS.indexOf(q);return i>0?QTRS[i-1]:null;}
+function fK(v){if(v==null)return '—';return v>=1000?'$'+(v/1000).toFixed(1).replace(/\.0$/,'')+'M':'$'+v+'K';}
+function att(c,q){return c==null||q==null?null:Math.round(c/q*100);}
+function pC(p){return p>=100?'p-g':p>=75?'p-y':'p-r';}
+function ds(v){return v>0?'+':'';}
+function db(curr,prev,fmt,hi=true){
+  if(curr==null||prev==null)return '<span class="d-na">—</span>';
+  const d=curr-prev;if(d===0)return '<span class="d-neu">No change</span>';
+  const good=hi?(d>0):(d<0);
+  return `<span class="${good?'d-up':'d-dn'}">${typeof fmt==='function'?fmt(d):(d>0?'+':'')+d}</span>`;}
+function sw(key,ph='Add your key takeaway for the room…'){
+  return `<div class="sw"><div class="sw-lbl">💡 So What? — Key takeaway for the room</div><textarea oninput="N['${key}']=this.value" placeholder="${ph}">${N[key]||''}</textarea></div>`;}
+function dC(id){if(C[id]){C[id].destroy();delete C[id];}}
+
+function buildSankey(src,tgt,flows,inProgress){
+  const W=680,H=310,nW=46,vGap=7;
+  const total=src.reduce((s,n)=>s+n.v,0);
+  const srcUseH=H-(src.length-1)*vGap,tgtUseH=H-(tgt.length-1)*vGap;
+  let sy=0;
+  const sNodes=src.map(n=>{const h=Math.max(4,n.v/total*srcUseH);const r={...n,y:sy,h};sy+=h+vGap;return r;});
+  let ty=0;
+  const tNodes=tgt.map(n=>{const h=Math.max(4,n.v/total*tgtUseH);const r={...n,y:ty,h};ty+=h+vGap;return r;});
+  const so={},to={};
+  sNodes.forEach(n=>{so[n.id]=n.y;});
+  tNodes.forEach(n=>{to[n.id]=n.y;});
+  let paths='';
+  flows.forEach(f=>{
+    if(!f.v||f.v<=0)return;
+    const fH=Math.max(1,f.v/total*srcUseH);
+    const x1=nW,y1=so[f.s],x2=W-nW,y2=to[f.t];
+    so[f.s]+=fH;to[f.t]+=fH;
+    const cpx=(x1+x2)/2;
+    const d=`M${x1} ${y1.toFixed(1)} C${cpx} ${y1.toFixed(1)},${cpx} ${y2.toFixed(1)},${x2} ${y2.toFixed(1)} L${x2} ${(y2+fH).toFixed(1)} C${cpx} ${(y2+fH).toFixed(1)},${cpx} ${(y1+fH).toFixed(1)},${x1} ${(y1+fH).toFixed(1)} Z`;
+    const tn=tNodes.find(n=>n.id===f.t);
+    paths+=`<path d="${d}" fill="${tn.color}" fill-opacity="0.22" stroke="${tn.color}" stroke-width="0.4" stroke-opacity="0.5"/>`;
+  });
+  let nodes='';
+  sNodes.forEach(n=>{
+    nodes+=`<rect x="0" y="${n.y.toFixed(1)}" width="${nW}" height="${n.h.toFixed(1)}" fill="${n.color}" rx="2"/>`;
+    if(n.h>10)nodes+=`<text x="${nW+8}" y="${(n.y+n.h/2).toFixed(1)}" font-size="10" fill="#334155" dominant-baseline="middle" font-family="-apple-system,sans-serif"><tspan font-weight="600">${n.label}</tspan>  <tspan fill="#94a3b8" font-size="9">${fK(n.v)}</tspan></text>`;
+  });
+  tNodes.forEach(n=>{
+    nodes+=`<rect x="${W-nW}" y="${n.y.toFixed(1)}" width="${nW}" height="${n.h.toFixed(1)}" fill="${n.color}" rx="2"/>`;
+    if(n.h>10)nodes+=`<text x="${W-nW-8}" y="${(n.y+n.h/2).toFixed(1)}" font-size="10" fill="#334155" dominant-baseline="middle" text-anchor="end" font-family="-apple-system,sans-serif"><tspan font-weight="600">${n.label}${inProgress?' ◦':''}</tspan>  <tspan fill="#94a3b8" font-size="9">${fK(n.v)}</tspan></text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">${paths}${nodes}</svg>`;
+}
+
+/* ── TAB 1: OVERVIEW ─────────────────────────────────────── */
+function renderOverview(){
+  const d=QD[CQ],pq=pQ(CQ),p=pq?QD[pq]:null;
+  const cA=att(d.closed,d.quota),pA=p?att(p.closed,p.quota):null,inP=d.closed==null;
+  const cells=[
+    {e:inP?'⏳':(d.closed>=(p?.closed||0)?'📈':'📉'),l:'Closed Won',c:fK(d.closed)||'In Progress',pv:p?fK(p.closed):null,dt:p?db(d.closed,p.closed,v=>(v>=0?'+':'-')+'$'+Math.round(Math.abs(v)/1000)+'K'):null},
+    {e:cA==null?'⏳':(cA>=(pA||0)?'📈':'📉'),l:'Quota Attainment',c:cA!=null?cA+'%':'In Progress',pv:pA!=null?pA+'%':null,dt:p&&cA!=null?db(cA,pA,v=>ds(v)+v+'pts'):null},
+    {e:d.deals==null?'⏳':(d.deals>=(p?.deals||0)?'📈':'📉'),l:'Deals Closed',c:d.deals!=null?d.deals+' deals':'In Progress',pv:p?p.deals+' deals':null,dt:p&&d.deals!=null?db(d.deals,p.deals,v=>ds(v)+v+' deals'):null},
+    {e:d.winRate==null?'⏳':(d.winRate>=(p?.winRate||0)?'📈':'📉'),l:'Win Rate',c:d.winRate!=null?d.winRate+'%':'In Progress',pv:p?p.winRate+'%':null,dt:p&&d.winRate!=null?db(d.winRate,p.winRate,v=>ds(v)+v+'pts'):null}
+  ];
+  const t=TIERS[CQ];
+  document.getElementById('tab-overview').innerHTML=`
+    <div class="section"><div class="sec-hdr"><div class="sec-title">📊 QoQ Snapshot${p?' — '+CQ+' vs '+pq:''}</div></div>
+      <div class="sec-body">
+        <div class="qoq-grid">${cells.map(c=>`<div class="qoq-cell">
+          <div class="qoq-emoji">${c.e}</div><div class="qoq-lbl">${c.l}</div>
+          ${c.pv?`<div style="font-size:10px;"><span style="color:#94a3b8;">${c.pv} →</span> <strong>${c.c}</strong></div>`:`<div><strong style="font-size:11px;">${c.c}</strong></div>`}
+          <div style="margin-top:4px;">${c.dt||'<span class="d-na">No prior data</span>'}</div>
+        </div>`).join('')}</div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-val" style="color:#0D1E5C;">${inP?'<span class="ip">—</span>':fK(d.closed)}</div><div class="kpi-lbl">Closed Won</div><div class="kpi-delta">${p?db(d.closed,p.closed,v=>(v>=0?'+':'-')+'$'+Math.round(Math.abs(v)/1000)+'K'):'<span class="d-na">—</span>'}</div></div>
+          <div class="kpi"><div class="kpi-val" style="color:#009FD9;">${cA!=null?cA+'%':'<span class="ip">—</span>'}</div><div class="kpi-lbl">Quota Attainment</div><div class="kpi-delta">${p&&cA!=null?db(cA,pA,v=>ds(v)+v+'pts'):'<span class="d-na">—</span>'}</div></div>
+          <div class="kpi"><div class="kpi-val" style="color:#5b21b6;">${d.deals??'<span class="ip">—</span>'}</div><div class="kpi-lbl">Deals Closed</div><div class="kpi-delta">${p&&d.deals!=null?db(d.deals,p.deals,v=>ds(v)+v+' deals'):'<span class="d-na">—</span>'}</div></div>
+          <div class="kpi"><div class="kpi-val" style="color:#d97706;">${d.winRate!=null?d.winRate+'%':'<span class="ip">—</span>'}</div><div class="kpi-lbl">Win Rate</div><div class="kpi-delta">${p&&d.winRate!=null?db(d.winRate,p.winRate,v=>ds(v)+v+'pts'):'<span class="d-na">—</span>'}</div></div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;margin-bottom:8px;"><span>Attainment${p?' — '+CQ+' vs '+pq:''}</span><span style="color:#64748b;">${fK(d.closed)} / ${fK(d.quota)}</span></div>
+          ${p&&pA!=null?`<div class="bar-row"><div class="bar-lbl" style="color:#94a3b8;">${pq}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,pA)}%;background:#cbd5e1;">${pA}%</div></div><div class="bar-val" style="color:#94a3b8;">${pA}%</div></div>`:''}
+          <div class="bar-row"><div class="bar-lbl" style="color:#0D1E5C;">${CQ}</div><div class="bar-track"><div class="bar-fill" style="width:${cA!=null?Math.min(100,cA):0}%;background:linear-gradient(90deg,#009FD9,#0D1E5C);">${cA!=null?cA+'%':'In Progress'}</div></div><div class="bar-val">${cA!=null?cA+'%':'—'}</div></div>
+          <div style="font-size:10px;color:#94a3b8;margin-top:5px;">Quota: ${fK(d.quota)} · Gap: ${d.closed!=null&&d.closed<d.quota?fK(d.quota-d.closed)+' remaining':'—'}</div>
+        </div>
+        <div style="background:#f8fafc;border:0.5px solid #e2e8f0;border-radius:8px;padding:11px 13px;">
+          <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Forecast Tiers — ${CQ}</div>
+          <div class="three-col" style="margin-bottom:0;">
+            <div class="mc" style="border-color:#bbf7d0;"><div class="v" style="color:#15803d;">${fK(t.commit)}</div><div class="l">Commit</div><div style="font-size:9px;color:#64748b;margin-top:2px;">${Math.round(t.commit/t.quota*100)}% of quota</div></div>
+            <div class="mc" style="border-color:#93c5fd;"><div class="v" style="color:#1e40af;">${fK(t.bestCase)}</div><div class="l">Best Case</div><div style="font-size:9px;color:#64748b;margin-top:2px;">${Math.round(t.bestCase/t.quota*100)}% of quota</div></div>
+            <div class="mc"><div class="v" style="color:#64748b;">${fK(t.pipeline)}</div><div class="l">Total Pipeline</div><div style="font-size:9px;color:#64748b;margin-top:2px;">${Math.round(t.pipeline/t.quota*100)}% of quota</div></div>
+          </div>
+        </div>
+      </div></div>`;
+}
+
+/* ── TAB 2: FORECAST & TIERS ─────────────────────────────── */
+function renderForecast(){
+  ['tierChart','faChart','paceChart','repAccChart','velChart'].forEach(dC);
+  const d=QD[CQ],pq=pQ(CQ);
+  const rt=REP_TIERS[CQ],t=TIERS[CQ];
+  const pace=PACE[CQ],vel=VEL[CQ],risk=RISK[CQ]||[];
+  const prevVel=pq?VEL[pq]:null;
+  const totalVel=vel.reduce((a,b)=>a+b,0);
+
+  const tierRows=rt.map(r=>{
+    const bcInc=r.bestCase-r.commit,pipeInc=r.pipe-r.bestCase;
+    const maxW=Math.max(...rt.map(x=>x.pipe));
+    const cPct=Math.round(r.commit/maxW*100),bcPct=Math.round(bcInc/maxW*100),pPct=Math.round(pipeInc/maxW*100);
+    const coversPct=Math.round(r.commit/r.q*100);
+    return `<tr>
+      <td><div class="rep-name">${r.rep}</div></td>
+      <td>${fK(r.q)}</td>
+      <td><span class="tier-badge t-commit">${fK(r.commit)}</span></td>
+      <td><span class="tier-badge t-bc">${fK(r.bestCase)}</span></td>
+      <td><span class="tier-badge t-pipe">${fK(r.pipe)}</span></td>
+      <td><div class="tier-bar"><div class="tier-seg" style="width:${cPct}%;background:#15803d;"></div><div class="tier-seg" style="width:${bcPct}%;background:#009FD9;"></div><div class="tier-seg" style="width:${pPct}%;background:#e2e8f0;"></div></div>
+        <div style="font-size:9px;color:${coversPct>=100?'#15803d':coversPct>=75?'#d97706':'#dc2626'};margin-top:2px;">${coversPct}% commit coverage</div></td>
+    </tr>`;
+  }).join('');
+
+  const paceRows=pace.map(r=>{
+    const c=r.p>=100?'#15803d':r.p>=80?'#d97706':'#dc2626';
+    return `<div class="bar-row" style="margin-bottom:8px;"><div class="bar-lbl" style="min-width:90px;">${r.rep.split(' ')[1]}</div><div class="bar-track" style="height:20px;"><div class="bar-fill" style="width:${Math.min(100,r.p)}%;background:${c};">${r.p}%${r.p>100?' 🚀':''}</div></div><div class="bar-val" style="color:${c};">${r.p}%</div></div>`;
+  }).join('');
+
+  const velRows=Object.keys(QD[CQ].pipe).map((s,i)=>{
+    const pv=prevVel?prevVel[i]:null;
+    return `<div class="bar-row"><div class="bar-lbl" style="min-width:90px;">${s}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(vel[i]/totalVel*100)}%;background:#0D1E5C;">${vel[i]}d</div></div><div class="bar-val">${vel[i]}d</div><div style="min-width:55px;text-align:right;">${pv!=null?db(vel[i],pv,v=>ds(v)+v+'d',false):'<span class="d-na">—</span>'}</div></div>`;
+  }).join('');
+
+  const riskRows=(risk).map(r=>`<tr><td>${r.a}</td><td>${r.s}</td><td style="font-weight:700;color:${r.d>=14?'#dc2626':r.d>=7?'#d97706':'#64748b'};">${r.d}d ago</td><td>${r.v}</td><td><span class="pill ${r.r==='High'?'p-r':r.r==='Med'?'p-y':'p-g'}">${r.r}</span></td></tr>`).join('');
+
+  const repNames=Object.keys(RATT);
+  const accTableRows=repNames.map(rep=>{
+    const hist=RATT[rep];
+    const cells=hist.map(h=>{
+      const acc=Math.round(h.actual/h.called*100);
+      const cls=acc>=95?'acc-good':acc>=80?'acc-warn':'acc-bad';
+      return `<td><span class="acc-badge ${cls}">${acc}%</span><div style="font-size:9px;color:#94a3b8;margin-top:2px;">${fK(h.called)}→${fK(h.actual)}</div></td>`;
+    }).join('');
+    const last=hist[hist.length-1];
+    const trend=hist.length>1?Math.round(last.actual/last.called*100)-Math.round(hist[hist.length-2].actual/hist[hist.length-2].called*100):0;
+    return `<tr><td><div class="rep-name">${rep}</div></td>${cells}<td style="text-align:center;">${trend>=0?`<span class="d-up">+${trend}pts</span>`:`<span class="d-dn">${trend}pts</span>`}</td></tr>`;
+  }).join('');
+
+  document.getElementById('tab-forecast').innerHTML=`
+    <div class="section"><div class="sec-hdr"><div class="sec-title">🎯 Forecast Tiers — ${CQ}</div><div class="sec-sub">Commit · Best Case · Total Pipeline vs Quota & Actual</div></div>
+      <div class="sec-body">
+        <div class="leg-row"><span><span class="leg-sw" style="background:#15803d;"></span>Commit</span><span><span class="leg-sw" style="background:#009FD9;"></span>Best Case</span><span><span class="leg-sw" style="background:#e2e8f0;border:0.5px solid #cbd5e1;"></span>Pipeline</span><span><span class="leg-sw" style="background:#dc2626;"></span>Quota</span><span>● Actual Closed</span></div>
+        <div class="chart-box"><canvas id="tierChart"></canvas></div>
+        ${sw('tier_'+CQ,'e.g. Commit coverage at 72% — need $700K more in commit to feel confident on the number. T. Walsh is the biggest gap.')}
+        <div style="margin-top:14px;overflow-x:auto;"><table>
+          <thead><tr><th>Rep</th><th>Quota</th><th>Commit</th><th>Best Case</th><th>Pipeline</th><th>Tier Coverage</th></tr></thead>
+          <tbody>${tierRows}
+            <tr style="background:#f8fafc;font-weight:700;"><td>Team</td><td>${fK(t.quota)}</td>
+              <td><span class="tier-badge t-commit">${fK(t.commit)}</span></td>
+              <td><span class="tier-badge t-bc">${fK(t.bestCase)}</span></td>
+              <td><span class="tier-badge t-pipe">${fK(t.pipeline)}</span></td>
+              <td><div class="tier-bar" style="height:10px;"><div class="tier-seg" style="width:${Math.round(t.commit/t.pipeline*100)}%;background:#15803d;"></div><div class="tier-seg" style="width:${Math.round((t.bestCase-t.commit)/t.pipeline*100)}%;background:#009FD9;"></div><div class="tier-seg" style="flex:1;background:#e2e8f0;"></div></div><div style="font-size:9px;color:#64748b;margin-top:2px;">${Math.round(t.commit/t.quota*100)}% · ${Math.round(t.bestCase/t.quota*100)}% · ${Math.round(t.pipeline/t.quota*100)}%</div></td>
+            </tr>
+          </tbody>
+        </table></div>
+      </div></div>
+
+    <div class="two-col">
+      <div class="section"><div class="sec-hdr"><div class="sec-title">📉 Forecast Accuracy Trend</div><div class="sec-sub">Called vs Actual vs Quota ($M)</div></div>
+        <div class="sec-body"><div class="chart-box-sm"><canvas id="faChart"></canvas></div></div></div>
+      <div class="section"><div class="sec-hdr"><div class="sec-title">🔮 Rep Forecast Accuracy</div><div class="sec-sub">How well each rep calls their number</div></div>
+        <div class="sec-body">
+          <div class="chart-box-xs"><canvas id="repAccChart"></canvas></div>
+          <div style="margin-top:12px;overflow-x:auto;"><table>
+            <thead><tr><th>Rep</th><th>Q3 '25</th><th>Q4 '25</th><th>Q1 '26</th><th style="text-align:center;">Trend</th></tr></thead>
+            <tbody>${accTableRows}</tbody>
+          </table></div>
+          ${sw('acc_'+CQ,'e.g. Rivera consistently beats her number (+6%). Walsh is the most volatile — calling $400K but tracking to $320K. Adjust manager call down.')}
+        </div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="section"><div class="sec-hdr"><div class="sec-title">🏃 Rep Pacing — ${CQ}</div><div class="sec-sub">Projected attainment at current velocity</div></div>
+        <div class="sec-body">${paceRows}
+          <div class="info">Team avg: <strong>${Math.round(pace.reduce((a,r)=>a+r.p,0)/pace.length)}%</strong> paced${pace.reduce((a,r)=>a+r.p,0)/pace.length>=100?' — on track 🟢':' — intervention needed ⚠️'}</div>
+        </div></div>
+      <div class="section"><div class="sec-hdr"><div class="sec-title">⏱ Deal Velocity by Stage</div><div class="sec-sub">Avg days${pq?' — vs '+pq:''}</div></div>
+        <div class="sec-body">${velRows}
+          <div style="font-size:11px;color:#64748b;padding-top:8px;border-top:0.5px solid #f1f5f9;margin-top:4px;">Total avg cycle: <strong style="color:#1e293b;">${totalVel}d</strong>${pq?` vs ${prevVel.reduce((a,b)=>a+b,0)}d in ${pq}`:''}</div>
+        </div></div>
+    </div>
+
+    <div class="section"><div class="sec-hdr"><div class="sec-title">🚨 Activity Risk — Deals With No Recent Contact</div><div style="font-size:10px;color:#dc2626;">${risk.filter(r=>r.r==='High').length} High · ${risk.filter(r=>r.r==='Med').length} Medium</div></div>
+      <div class="sec-body"><table>
+        <thead><tr><th>Account</th><th>Stage</th><th>Last Activity</th><th>Value</th><th>Risk</th></tr></thead>
+        <tbody>${riskRows||'<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:16px;">No at-risk deals.</td></tr>'}</tbody>
+      </table></div></div>`;
+
+  setTimeout(()=>{
+    const allQ=QTRS.slice(0,3);
+    C.tierChart=new Chart(document.getElementById('tierChart'),{
+      type:'bar',
+      data:{labels:allQ,datasets:[
+        {label:'Commit',data:allQ.map(q=>TIERS[q].commit),backgroundColor:'rgba(21,128,61,.8)',stack:'f'},
+        {label:'Best Case',data:allQ.map(q=>TIERS[q].bestCase-TIERS[q].commit),backgroundColor:'rgba(0,159,217,.6)',stack:'f'},
+        {label:'Pipeline',data:allQ.map(q=>TIERS[q].pipeline-TIERS[q].bestCase),backgroundColor:'rgba(148,163,184,.35)',stack:'f'},
+        {label:'Quota',type:'line',data:allQ.map(q=>TIERS[q].quota),borderColor:'#dc2626',borderDash:[4,4],pointRadius:0,borderWidth:1.5,fill:false},
+        {label:'Actual',type:'line',data:allQ.map(q=>TIERS[q].actual),borderColor:'#0D1E5C',pointRadius:5,pointBackgroundColor:'#0D1E5C',borderWidth:2.5,fill:false,tension:0}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{labels:{font:{size:10},boxWidth:12}},tooltip:{callbacks:{label:ctx=>` ${fK(ctx.raw)}`}}},
+        scales:{y:{stacked:true,ticks:{callback:v=>fK(v)},grid:{color:'#f1f5f9'}},x:{stacked:true,grid:{display:false}}}}
+    });
+    C.faChart=new Chart(document.getElementById('faChart'),{
+      type:'line',
+      data:{labels:FA.map(f=>f.q),datasets:[
+        {label:'Quota',data:FA.map(f=>f.quota),borderColor:'#94a3b8',borderDash:[4,4],pointRadius:0,borderWidth:1.5,tension:0},
+        {label:'Called',data:FA.map(f=>f.called),borderColor:'#009FD9',fill:false,tension:.3,pointRadius:4,borderWidth:2},
+        {label:'Actual',data:FA.map(f=>f.actual),borderColor:'#15803d',fill:false,tension:.3,pointRadius:5,borderWidth:2.5}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:10},boxWidth:12}}},scales:{y:{ticks:{callback:v=>'$'+v+'M'},grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}
+    });
+    const repColors={'M. Rivera':'#15803d','D. Park':'#009FD9','S. Chen':'#5b21b6','T. Walsh':'#dc2626'};
+    const accQtrs=RATT['M. Rivera'].map(h=>h.q);
+    C.repAccChart=new Chart(document.getElementById('repAccChart'),{
+      type:'line',
+      data:{labels:accQtrs,datasets:[
+        ...Object.entries(RATT).map(([rep,hist])=>({label:rep.split(' ')[1],data:hist.map(h=>Math.round(h.actual/h.called*100)),borderColor:repColors[rep],pointRadius:4,borderWidth:2,fill:false,tension:.3})),
+        {label:'Perfect (100%)',data:accQtrs.map(()=>100),borderColor:'#94a3b8',borderDash:[4,4],pointRadius:0,borderWidth:1,fill:false}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:10},boxWidth:12}},tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.raw}% accuracy`}}},scales:{y:{min:60,max:130,ticks:{callback:v=>v+'%'},grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}
+    });
+  },50);
+}
+
+/* ── TAB 3: PIPELINE ─────────────────────────────────────── */
+function renderPipeline(){
+  ['wfChart','covChart','convChart'].forEach(dC);
+  const wf=WF[CQ],pq=pQ(CQ),inP=wf.won==null;
+  const conv=SCONV[CQ],prevConv=pq?SCONV[pq]:null;
+  const pipeStages=Object.keys(QD[CQ].pipe),pipeVals=Object.values(QD[CQ].pipe);
+  const prevPipe=pq?QD[pq].pipe:null;
+  const allMax=Math.max(...pipeVals,...(prevPipe?Object.values(prevPipe):[]));
+
+  const stageRows=pipeStages.map(s=>{
+    const v=QD[CQ].pipe[s],pv=prevPipe?prevPipe[s]:null;
+    const colors={Prospect:'#94a3b8',Discovery:'#009FD9',Solution:'#5b21b6',Proposal:'#d97706',Commit:'#15803d'};
+    return `<div class="bar-row"><div class="bar-lbl" style="min-width:90px;">${s}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/allMax*100)}%;background:${colors[s]||'#009FD9'};">${fK(v)}</div></div><div class="bar-val">${fK(v)}</div><div style="min-width:70px;text-align:right;">${pv!=null?db(v,pv,vv=>(vv>=0?'+':'-')+'$'+Math.round(Math.abs(vv)/1000)+'K'):'<span class="d-na">—</span>'}</div></div>`;
+  }).join('');
+
+  const wfEnd=!inP?wf.start+wf.adds-wf.won-wf.lost-wf.slipped:wf.start+wf.adds;
+  document.getElementById('tab-pipeline').innerHTML=`
+    <div class="section"><div class="sec-hdr"><div class="sec-title">🌊 Pipeline Waterfall — ${CQ}</div><div class="sec-sub">Clari-style bridge: how pipeline moved through the quarter</div></div>
+      <div class="sec-body">
+        ${inP?'<div class="warn"><span>⚠️</span><span>In progress — Won/Lost/Slipped not yet final.</span></div>':''}
+        <div class="leg-row"><span><span class="leg-sw" style="background:#3b82f6;"></span>Start/End</span><span><span class="leg-sw" style="background:#22c55e;"></span>New Adds</span><span><span class="leg-sw" style="background:#8b5cf6;"></span>Won</span><span><span class="leg-sw" style="background:#ef4444;"></span>Lost</span><span><span class="leg-sw" style="background:#f59e0b;"></span>Slipped</span></div>
+        <div class="chart-box"><canvas id="wfChart"></canvas></div>
+        <div class="stat-strip"><div class="mc"><div class="v" style="color:#22c55e;">+${fK(wf.adds)}</div><div class="l">New Added</div></div><div class="mc"><div class="v" style="color:#8b5cf6;">${wf.won?fK(wf.won):'—'}</div><div class="l">Closed Won</div></div><div class="mc"><div class="v" style="color:#ef4444;">${wf.lost?fK((wf.lost||0)+(wf.slipped||0)):'—'}</div><div class="l">Lost + Slipped</div></div></div>
+        ${sw('wf_'+CQ,'e.g. New pipeline creation (+$2.8M) outpaced losses — but $700K slipped to Q2. Investigate Werner and Heartland push-outs.')}
+      </div></div>
+
+    <div class="section"><div class="sec-hdr"><div class="sec-title">🔀 Pipeline Flow — ${CQ}${inP?' (Projected)':''}</div><div class="sec-sub">How pipeline from each starting stage resolved: Won · Lost · Slipped · Active</div></div>
+      <div class="sec-body">
+        ${inP?'<div class="warn"><span>ℹ️</span><span>Quarter in progress — right-side outcomes are projected based on current pacing.</span></div>':''}
+        <div style="padding:2px 0 8px;">${buildSankey(FLOW[CQ].src,FLOW[CQ].tgt,FLOW[CQ].flows,inP)}</div>
+        <div class="leg-row" style="justify-content:flex-end;"><span><span class="leg-sw" style="background:#15803d;"></span>Won</span><span><span class="leg-sw" style="background:#dc2626;"></span>Lost</span><span><span class="leg-sw" style="background:#f59e0b;"></span>Slipped</span><span><span class="leg-sw" style="background:#3b82f6;"></span>Active</span></div>
+        ${sw('flow_'+CQ,'e.g. New pipeline adds are the largest source but only 18% convert to Won. Commit-stage carries at 94%+. Discovery is highest-risk — 50%+ lost or slipped. Focus mid-funnel intervention here.')}
+      </div></div>
+
+    <div class="section"><div class="sec-hdr"><div class="sec-title">🔽 Stage Conversion Funnel — ${CQ}${pq?' vs '+pq:''}</div><div class="sec-sub">% of opportunities reaching each stage</div></div>
+      <div class="sec-body">
+        <div class="chart-box"><canvas id="convChart"></canvas></div>
+        ${sw('conv_'+CQ,'e.g. Prospect→Discovery conversion improved 4pts QoQ. Biggest drop-off is Proposal→Commit (46%→33%) — deal qualification issue at mid-stage.')}
+      </div></div>
+
+    <div class="two-col">
+      <div class="section"><div class="sec-hdr"><div class="sec-title">📈 Coverage Trend</div><div class="sec-sub">Pipeline ÷ Quota · 3× target</div></div>
+        <div class="sec-body"><div class="chart-box-sm"><canvas id="covChart"></canvas></div></div></div>
+      <div class="section"><div class="sec-hdr"><div class="sec-title">📐 Pipeline by Stage${pq?' vs '+pq:''}</div></div>
+        <div class="sec-body">${stageRows}
+          <div style="font-size:11px;color:#64748b;padding-top:8px;border-top:0.5px solid #f1f5f9;margin-top:4px;">${QD[CQ].nextQ?`Next quarter quota: <strong>${fK(QD[CQ].nextQ)}</strong> · Commit coverage: <strong style="color:${Math.round(QD[CQ].pipe.Commit/QD[CQ].nextQ*100)>=40?'#15803d':'#dc2626'};">${Math.round(QD[CQ].pipe.Commit/QD[CQ].nextQ*100)}%</strong>`:''}</div>
+        </div></div>
+    </div>`;
+
+  setTimeout(()=>{
+    const wfBars=[],wfC=[],wfL=[];let r2=0;
+    function addWF(l,v,color,isTotal=false){
+      wfL.push(l);wfC.push(color);
+      if(isTotal){wfBars.push([0,v]);r2=v;}
+      else if(v>0){wfBars.push([r2,r2+v]);r2+=v;}
+      else{const nr=r2+v;wfBars.push([nr,r2]);r2=nr;}
+    }
+    addWF('Start',wf.start,'#3b82f6',true);
+    addWF('+New Adds',wf.adds,'#22c55e');
+    if(!inP){addWF('Won',-wf.won,'#8b5cf6');addWF('Lost',-wf.lost,'#ef4444');addWF('Slipped',-wf.slipped,'#f59e0b');}
+    addWF(inP?'Current Active':('End of '+CQ.split(' ')[0]),inP?wf.start+wf.adds:wfEnd,'#0D1E5C',true);
+    C.wfChart=new Chart(document.getElementById('wfChart'),{
+      type:'bar',
+      data:{labels:wfL,datasets:[{data:wfBars,backgroundColor:wfC,borderRadius:4,borderSkipped:false}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{const[lo,hi]=Array.isArray(ctx.raw)?ctx.raw:[0,ctx.raw];return ' $'+Math.round(Math.abs(hi-lo)/1000)+'K';}}}},scales:{y:{ticks:{callback:v=>'$'+Math.round(v/1000)+'K'},grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}
+    });
+    C.convChart=new Chart(document.getElementById('convChart'),{
+      type:'bar',
+      data:{labels:SNAMES,datasets:[
+        ...(prevConv?[{label:pq,data:prevConv,backgroundColor:'rgba(203,213,225,.6)',borderRadius:3,borderSkipped:false}]:[]),
+        {label:CQ,data:conv,backgroundColor:conv.map(v=>v==null?'#e2e8f0':v>=60?'#15803d':v>=35?'#009FD9':'#f59e0b'),borderRadius:3,borderSkipped:false}
+      ]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{labels:{font:{size:10},boxWidth:12}},tooltip:{callbacks:{label:ctx=>` ${ctx.raw}% reach this stage`}}},
+        scales:{x:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'#f1f5f9'}},y:{grid:{display:false}}}}
+    });
+    C.covChart=new Chart(document.getElementById('covChart'),{
+      type:'line',
+      data:{labels:COV.map(c=>c.q),datasets:[
+        {label:'Coverage',data:COV.map(c=>+(c.pipe/c.quota).toFixed(2)),borderColor:'#009FD9',backgroundColor:'rgba(0,159,217,.1)',fill:true,tension:.4,pointRadius:4},
+        {label:'3× Target',data:COV.map(()=>3),borderColor:'#dc2626',borderDash:[4,4],pointRadius:0,borderWidth:1.5}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:10},boxWidth:12}}},scales:{y:{min:0,max:4,ticks:{callback:v=>v+'×'},grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}
+    });
+  },50);
+}
+
+/* ── TAB 4: TEAM & COMPETITION ───────────────────────────── */
+function renderTeam(){
+  ['wrChart','compChart'].forEach(dC);
+  const d=QD[CQ],pq=pQ(CQ),p=pq?QD[pq]:null,inP=d.closed==null;
+  const comp=COMP[CQ],prevComp=pq?COMP[pq]:null;
+  const prevWinT=p?p.winT:[],prevLossT=p?p.lossT:[];
+
+  const teamRows=d.reps.map(r=>{
+    const pr=p?.reps.find(x=>x.rep===r.rep);
+    const cA=att(r.c,r.q),pA=pr?att(pr.c,pr.q):null;
+    const bc=cA!=null?(cA>=100?'#15803d':cA>=75?'#d97706':'#dc2626'):'#e2e8f0';
+    return `<tr><td><div class="rep-name">${r.rep}</div></td><td>${fK(r.q)}</td><td>${r.c!=null?fK(r.c):'<span class="ip">—</span>'}</td>
+      <td>${cA!=null?`<span class="pill ${pC(cA)}">${cA}%</span><div class="mini-bar"><div class="mini-fill" style="width:${Math.min(100,cA)}%;background:${bc};"></div></div>`:'<span class="ip">—</span>'}</td>
+      <td style="text-align:center;color:#94a3b8;">${pA!=null?pA+'%':'—'}</td>
+      <td style="text-align:center;">${cA!=null&&pA!=null?db(cA,pA,v=>ds(v)+v+'pts'):'<span class="d-na">—</span>'}</td>
+      <td>${r.d!=null?r.d:'<span class="ip">—</span>'}</td><td>${fK(r.pipe)}</td></tr>`;
+  }).join('');
+  const tQ=d.reps.reduce((s,r)=>s+r.q,0),tC=inP?null:d.reps.reduce((s,r)=>s+(r.c||0),0),tP=d.reps.reduce((s,r)=>s+r.pipe,0),tD=inP?null:d.reps.reduce((s,r)=>s+(r.d||0),0),tA=att(tC,tQ);
+  const ptA=p?att(p.reps.reduce((s,r)=>s+r.c,0),p.reps.reduce((s,r)=>s+r.q,0)):null;
+
+  const compRows=comp.map(r=>{const pr=prevComp?.find(x=>x.comp===r.comp);return `<tr><td><strong>${r.comp}</strong></td><td style="color:#15803d;font-weight:700;">${r.wins}</td><td style="color:#dc2626;font-weight:700;">${r.losses}</td><td>${r.wins+r.losses}</td><td><span class="pill ${r.wr>=60?'p-g':r.wr>=40?'p-y':'p-r'}">${r.wr}%</span></td><td>${pr?db(r.wr,pr.wr,v=>ds(v)+v+'pts'):'<span class="d-na">—</span>'}</td></tr>`;}).join('');
+
+  const winTags=d.winT.length?d.winT.map(t=>`<span class="wl-tag wl-win">✓ ${t}${p&&!prevWinT.includes(t)?'<span class="new-chip">NEW</span>':''}</span>`).join(''):'<span class="d-na">No data.</span>';
+  const lossTags=d.lossT.length?d.lossT.map(t=>`<span class="wl-tag wl-loss">✗ ${t}${p&&!prevLossT.includes(t)?'<span class="new-chip">NEW</span>':''}</span>`).join(''):'<span class="d-na">No data.</span>';
+
+  document.getElementById('tab-team').innerHTML=`
+    <div class="section"><div class="sec-hdr"><div class="sec-title">👥 Team Performance — ${CQ}</div></div>
+      <div class="sec-body" style="overflow-x:auto;"><table>
+        <thead><tr><th>Rep</th><th>Quota</th><th>Closed</th><th>Attainment</th><th style="text-align:center;">${pq||'Prev'}</th><th style="text-align:center;">QoQ Δ</th><th>Deals</th><th>Pipeline</th></tr></thead>
+        <tbody>${teamRows}
+          <tr style="background:#f8fafc;font-weight:700;"><td>Team</td><td>${fK(tQ)}</td><td>${tC!=null?fK(tC):'<span class="ip">—</span>'}</td>
+            <td>${tA!=null?`<span class="pill ${pC(tA)}">${tA}%</span>`:'<span class="ip">—</span>'}</td>
+            <td style="text-align:center;color:#94a3b8;">${ptA!=null?ptA+'%':'—'}</td>
+            <td style="text-align:center;">${tA!=null&&ptA!=null?db(tA,ptA,v=>ds(v)+v+'pts'):'<span class="d-na">—</span>'}</td>
+            <td>${tD??'—'}</td><td>${fK(tP)}</td>
+          </tr></tbody>
+      </table></div></div>
+
+    <div class="two-col">
+      <div class="section"><div class="sec-hdr"><div class="sec-title">⚔️ Competitive Win/Loss — ${CQ}${pq?' vs '+pq:''}</div><div class="sec-sub">Win rate head-to-head</div></div>
+        <div class="sec-body">
+          <div class="chart-box-sm"><canvas id="compChart"></canvas></div>
+          <table style="margin-top:12px;">
+            <thead><tr><th>Competitor</th><th style="color:#15803d;">Wins</th><th style="color:#dc2626;">Losses</th><th>Opps</th><th>Win Rate</th><th>QoQ Δ</th></tr></thead>
+            <tbody>${compRows}</tbody>
+          </table>
+          ${sw('comp_'+CQ,'e.g. Win rate vs Samsara improved from 44%→50%. Motive is our strongest matchup at 75%. Status Quo deals are still hard — need stronger ROI story.')}
+        </div></div>
+      <div class="section"><div class="sec-hdr"><div class="sec-title">📊 Win Rate by Segment${pq?' vs '+pq:''}</div></div>
+        <div class="sec-body"><div class="chart-box-sm"><canvas id="wrChart"></canvas></div></div></div>
+    </div>
+
+    <div class="section"><div class="sec-hdr"><div class="sec-title">🏆 Win / Loss Themes</div><div style="font-size:9px;color:#009FD9;">${p?'NEW = appeared this quarter for first time':''}</div></div>
+      <div class="sec-body"><div class="two-col">
+        <div><div style="font-size:10px;font-weight:700;color:#15803d;margin-bottom:6px;">🟢 Win Themes</div>${winTags}<label class="notes-lbl">Win notes</label><textarea class="notes-area" placeholder="Quotes, deal names, patterns…"></textarea></div>
+        <div><div style="font-size:10px;font-weight:700;color:#dc2626;margin-bottom:6px;">🔴 Loss Themes</div>${lossTags}<label class="notes-lbl">Loss notes</label><textarea class="notes-area" placeholder="Competitor intel, deal names…"></textarea></div>
+      </div></div></div>`;
+
+  setTimeout(()=>{
+    C.compChart=new Chart(document.getElementById('compChart'),{
+      type:'bar',
+      data:{labels:comp.map(c=>c.comp),datasets:[
+        ...(prevComp?[{label:pq,data:prevComp.map(c=>c.wr),backgroundColor:'rgba(203,213,225,.7)',borderRadius:3,borderSkipped:false}]:[]),
+        {label:CQ,data:comp.map(c=>c.wr),backgroundColor:comp.map(c=>c.wr>=60?'rgba(21,128,61,.8)':c.wr>=40?'rgba(0,159,217,.8)':'rgba(220,38,38,.7)'),borderRadius:3,borderSkipped:false}
+      ]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:10},boxWidth:12}},tooltip:{callbacks:{label:ctx=>` ${ctx.raw}% win rate`}}},scales:{x:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'#f1f5f9'}},y:{grid:{display:false}}}}
+    });
+    const wrs=WRS[CQ],prevWrs=pq?WRS[pq]:null;
+    C.wrChart=new Chart(document.getElementById('wrChart'),{
+      type:'bar',
+      data:{labels:WRS_LABELS,datasets:[
+        ...(prevWrs&&prevWrs[0]!=null?[{label:pq,data:prevWrs,backgroundColor:'rgba(203,213,225,.7)',borderRadius:3,borderSkipped:false}]:[]),
+        {label:CQ,data:wrs[0]!=null?wrs:WRS_LABELS.map(()=>0),backgroundColor:'#009FD9',borderRadius:3,borderSkipped:false}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:10},boxWidth:12}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}
+    });
+  },50);
+}
+
+/* ── TAB 5: QBR PREP ─────────────────────────────────────── */
+function renderPrep(){
+  const d=QD[CQ],pq=pQ(CQ),p=pq?QD[pq]:null;
+  const acHtml=p&&p.pri?.length?`<div class="ac-box"><div class="ac-title">📋 Last Quarter Priorities (${pq}) — Accountability Check</div>${p.pri.map(pr=>`<div class="ac-row"><span>▸</span><span>${pr}</span></div>`).join('')}</div>`:'';
+  const initHtml=d.pri.map((pr,i)=>`<div class="init-row"><div class="init-num">${i+1}</div><div style="flex:1;"><input style="width:100%;border:0.5px solid #e2e8f0;border-radius:6px;padding:6px 10px;font-size:11px;font-family:inherit;color:#1e293b;outline:none;" value="${pr.replace(/"/g,'&quot;')}"></div></div>`).join('');
+  const pipeColors={Prospect:'#94a3b8',Discovery:'#009FD9',Solution:'#5b21b6',Proposal:'#d97706',Commit:'#15803d'};
+  const pvp=pq?QD[pq].pipe:null,pmx=Math.max(...Object.values(QD[CQ].pipe));
+  const stageRows=Object.keys(QD[CQ].pipe).map(s=>{const v=QD[CQ].pipe[s],pv=pvp?pvp[s]:null;return `<div class="bar-row"><div class="bar-lbl" style="min-width:90px;">${s}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/pmx*100)}%;background:${pipeColors[s]||'#009FD9'};">${fK(v)}</div></div><div class="bar-val">${fK(v)}</div><div style="min-width:70px;text-align:right;">${pv!=null?db(v,pv,vv=>(vv>=0?'+':'-')+'$'+Math.round(Math.abs(vv)/1000)+'K'):'<span class="d-na">—</span>'}</div></div>`;}).join('');
+  const commitCov=d.nextQ?Math.round(QD[CQ].pipe.Commit/d.nextQ*100):null;
+  document.getElementById('tab-prep').innerHTML=`
+    <div class="two-col">
+      <div class="section"><div class="sec-hdr"><div class="sec-title">🎯 Next Quarter Priorities <span class="edit-badge">editable</span></div></div>
+        <div class="sec-body">${acHtml}<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#64748b;margin-bottom:8px;">Priorities going into next quarter</div><div id="initiatives">${initHtml}</div><button onclick="addInit()" style="font-size:10px;font-weight:600;padding:5px 12px;border-radius:99px;border:0.5px dashed #009FD9;color:#009FD9;background:transparent;cursor:pointer;margin-top:4px;">+ Add Priority</button></div></div>
+      <div class="section"><div class="sec-hdr"><div class="sec-title">🔭 Pipeline Entering Next Quarter${pq?' vs '+pq:''}</div></div>
+        <div class="sec-body">${stageRows}<div style="font-size:11px;color:#64748b;padding-top:8px;border-top:0.5px solid #f1f5f9;margin-top:6px;">${d.nextQ?`Next quota: <strong>${fK(d.nextQ)}</strong> · Commit coverage: <strong style="color:${commitCov>=40?'#15803d':'#dc2626'};">${commitCov}%</strong>`:''}</div></div></div>
+    </div>
+    <div class="section"><div class="sec-hdr"><div class="sec-title">📝 QBR Narrative <span class="edit-badge">editable</span></div></div>
+      <div class="sec-body"><div class="two-col">
+        <div><label class="notes-lbl" style="margin-top:0;">What went well this quarter?</label><textarea class="notes-area" placeholder="Key wins, team highlights, market tailwinds…"></textarea></div>
+        <div><label class="notes-lbl" style="margin-top:0;">What needs to change next quarter?</label><textarea class="notes-area" placeholder="Gaps, coaching needs, process improvements…"></textarea></div>
+      </div></div></div>`;
+}
+
+/* ── NAVIGATION ──────────────────────────────────────────── */
+const TABS={overview:renderOverview,forecast:renderForecast,pipeline:renderPipeline,team:renderTeam,prep:renderPrep};
+function switchTab(t,el){document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));document.getElementById('tab-'+t).classList.add('active');el.classList.add('active');CT=t;TABS[t]();}
+function setQtr(q,el){CQ=q;document.querySelectorAll('.qtr-btn').forEach(x=>x.classList.remove('active'));el.classList.add('active');TABS[CT]();}
+function addInit(){const w=document.getElementById('initiatives');const n=w.querySelectorAll('.init-row').length+1;const r=document.createElement('div');r.className='init-row';r.innerHTML=`<div class="init-num">${n}</div><div style="flex:1;"><input style="width:100%;border:0.5px solid #e2e8f0;border-radius:6px;padding:6px 10px;font-size:11px;font-family:inherit;color:#1e293b;outline:none;" placeholder="Add a priority…"></div>`;w.appendChild(r);r.querySelector('input').focus();}
+
+renderOverview();
+</script>
+</body></html>

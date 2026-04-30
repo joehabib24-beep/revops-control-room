@@ -1,0 +1,463 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "03 · Territory · Territory Planner",
+  "schemaVersion": 1,
+  "description": "Lytx Territory Planner — fleet-industry territory management with current state overview, drilldown DNA + deals + accounts, scenario builder, executive risk matrix, performance leaderboard, and territory change request form."
+}
+</script>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>lytx. Territory Planner</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCbjDGJr" crossorigin="anonymous"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#080f1e;--surface:#102035;--card:#172840;--border:#1e3558;--blue:#009CDE;--teal:#4BBEE3;--purple:#7C9FD4;--orange:#f59e0b;--green:#34d399;--red:#f87171;--yellow:#fbbf24;--text:#f0f6ff;--muted:#8aaccc;--dim:#4f728a;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.5;}
+.topbar{background:rgba(8,15,30,.97);border-bottom:1px solid var(--border);padding:0 1.25rem;display:flex;align-items:center;gap:.75rem;height:50px;position:sticky;top:0;z-index:200;overflow-x:auto;}
+.logo{font-weight:800;font-size:.9rem;color:var(--blue);white-space:nowrap;flex-shrink:0;}
+.logo span{color:var(--muted);font-weight:400;}
+.tabs{display:flex;flex-shrink:0;}
+.tb{padding:0 .9rem;height:50px;display:flex;align-items:center;font-size:.78rem;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;}
+.tb:hover{color:var(--text);}
+.tb.active{color:var(--blue);border-bottom-color:var(--blue);}
+.topbar-right{margin-left:auto;display:flex;gap:.4rem;align-items:center;flex-shrink:0;}
+.btn{padding:.35rem .75rem;border-radius:6px;font-size:.76rem;font-weight:600;cursor:pointer;border:none;white-space:nowrap;font-family:inherit;}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue);}
+.btn-primary{background:var(--blue);color:#0f172a;}
+.btn-green{background:rgba(52,211,153,.15);color:var(--green);border:1px solid rgba(52,211,153,.3);}
+.btn-orange{background:rgba(245,158,11,.15);color:var(--orange);border:1px solid rgba(245,158,11,.3);}
+.page{display:none;padding:1.25rem;max-width:1400px;margin:0 auto;}
+.page.active{display:block;}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.875rem;margin-bottom:1.25rem;}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.875rem 1rem;}
+.kpi-l{font-size:.67rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem;}
+.kpi-v{font-size:1.4rem;font-weight:800;}
+.kpi-s{font-size:.7rem;color:var(--dim);margin-top:.1rem;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.ch{padding:.875rem 1.1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.ct{font-weight:600;font-size:.88rem;}
+.cs{font-size:.73rem;color:var(--muted);margin-top:.1rem;}
+.cb{padding:1rem 1.1rem;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.1rem;}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.1rem;}
+.tc{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .18s,box-shadow .18s;}
+.tc:hover{box-shadow:0 0 0 1px var(--blue)30;}
+.th{padding:.875rem 1.1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.625rem;}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0;}
+.tm-row{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--border);}
+.tm{padding:.6rem 0;text-align:center;border-right:1px solid var(--border);}
+.tm:last-child{border-right:none;}
+.tm-v{font-size:.92rem;font-weight:700;}
+.tm-l{font-size:.6rem;color:var(--dim);text-transform:uppercase;letter-spacing:.04em;margin-top:.1rem;}
+.tb2{padding:.6rem 1.1rem;}
+.st-chips{display:flex;flex-direction:column;gap:.25rem;margin-top:.4rem;}
+.st-chip{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:.3rem .6rem;font-size:.74rem;display:flex;align-items:center;gap:.4rem;}
+.st-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.tf{padding:.6rem 1.1rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:.75rem;}
+.cap-bar{width:56px;height:4px;background:var(--card);border-radius:2px;margin-top:3px;}
+.cap-fill{height:100%;border-radius:2px;}
+.tag{font-size:.65rem;font-weight:600;padding:.15rem .5rem;border-radius:999px;display:inline-flex;align-items:center;}
+.tblue{background:rgba(0,156,222,.12);color:var(--blue);border:1px solid rgba(0,156,222,.25);}
+.tgreen{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.25);}
+.torange{background:rgba(245,158,11,.12);color:var(--orange);border:1px solid rgba(245,158,11,.25);}
+.tred{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.25);}
+.tyellow{background:rgba(251,191,36,.12);color:var(--yellow);border:1px solid rgba(251,191,36,.25);}
+.tteal{background:rgba(75,190,227,.12);color:var(--teal);border:1px solid rgba(75,190,227,.25);}
+.tog{padding:.35rem .8rem;border-radius:6px;font-size:.75rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .15s;font-family:inherit;}
+.tog.on{border-color:var(--blue);color:var(--blue);background:rgba(0,156,222,.08);}
+.bar-track{height:8px;background:rgba(30,53,88,.8);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;}
+.lb-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:1rem;margin-bottom:.75rem;}
+.lb-rank{font-size:1.3rem;font-weight:800;color:var(--dim);text-align:center;}
+.lb-bars{margin-top:.5rem;display:flex;flex-direction:column;gap:.3rem;}
+.lb-bar-row{display:flex;align-items:center;gap:.5rem;font-size:.7rem;}
+.lb-bar-label{color:var(--dim);width:70px;flex-shrink:0;}
+.lb-bar-track{flex:1;height:5px;background:var(--card);border-radius:3px;overflow:hidden;}
+.lb-bar-fill{height:100%;border-radius:3px;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:500;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-wrap{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:740px;max-width:96vw;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;}
+.mh{padding:1.1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.75rem;}
+.m-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;}
+.mt{padding:.6rem 1.1rem;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--muted);background:transparent;border:none;border-bottom:2px solid transparent;transition:all .15s;font-family:inherit;}
+.mt:hover{color:var(--text);}
+.mt.active{color:var(--blue);border-bottom-color:var(--blue);}
+.m-body{overflow-y:auto;flex:1;padding:1.25rem;}
+.dna-box{border-radius:12px;padding:1.25rem;margin-bottom:1rem;}
+.dna-h{font-size:1rem;font-weight:700;margin-bottom:.75rem;}
+.dna-sec{margin-bottom:1rem;}
+.dna-sec-t{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem;}
+.dna-li{font-size:.82rem;color:var(--muted);display:flex;gap:.5rem;margin-bottom:.3rem;align-items:flex-start;}
+.plan-layout{display:grid;grid-template-columns:280px 1fr;gap:1.1rem;}
+.sidebar-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:.875rem;}
+.sh{padding:.75rem .875rem;border-bottom:1px solid var(--border);font-size:.78rem;font-weight:600;display:flex;justify-content:space-between;align-items:center;}
+.pool-chip{background:var(--card);border:1px dashed var(--border);border-radius:7px;padding:.35rem .6rem;font-size:.74rem;cursor:grab;display:flex;align-items:center;gap:.45rem;transition:all .15s;margin:.2rem 0;}
+.pool-chip:hover{border-color:var(--blue);border-style:solid;}
+.plan-terr{background:var(--surface);border:2px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .15s;margin-bottom:.875rem;}
+.plan-terr.drag-over{border-color:var(--blue);background:rgba(0,156,222,.03);}
+.ib-banner{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.75rem 1.1rem;display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.875rem;}
+.ib-item{text-align:center;min-width:70px;}
+.ib-v{font-size:1rem;font-weight:700;}
+.ib-l{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+.dz{padding:.5rem;min-height:50px;display:flex;flex-direction:column;gap:.22rem;}
+.dz-hint{border:1.5px dashed var(--border);border-radius:6px;padding:.45rem;font-size:.72rem;color:var(--dim);text-align:center;}
+.ac{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:.3rem .55rem;font-size:.72rem;display:flex;align-items:center;gap:.35rem;}
+.rm{background:none;border:none;color:var(--dim);cursor:pointer;font-size:.75rem;padding:0 .1rem;margin-left:auto;}
+.rm:hover{color:var(--red);}
+/* Request form */
+.req-form{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.req-form-head{padding:.875rem 1.1rem;border-bottom:1px solid var(--border);background:rgba(245,158,11,.06);}
+.req-field{margin-bottom:.75rem;}
+.req-label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:.3rem;display:block;}
+.req-input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.82rem;padding:.45rem .7rem;font-family:inherit;outline:none;transition:border-color .15s;}
+.req-input:focus{border-color:var(--blue);}
+.req-textarea{width:100%;background:var(--card);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.82rem;padding:.45rem .7rem;font-family:inherit;outline:none;resize:vertical;min-height:80px;transition:border-color .15s;}
+.req-textarea:focus{border-color:var(--blue);}
+.req-output{background:var(--card);border:1px solid rgba(52,211,153,.3);border-radius:8px;padding:.875rem 1.1rem;font-size:.82rem;line-height:1.7;color:var(--text);white-space:pre-wrap;font-family:inherit;margin-top:.875rem;display:none;}
+@media(max-width:800px){.g2,.g3,.plan-layout,.tgrid{grid-template-columns:1fr;}}
+</style>
+</head><body>
+<div class="topbar">
+  <div class="logo">lytx. <span>Territory Planner</span></div>
+  <div class="tabs">
+    <div class="tb active" data-page="current">Current State</div>
+    <div class="tb" data-page="planner">Scenario Builder</div>
+    <div class="tb" data-page="compare">🔄 Compare</div>
+    <div class="tb" data-page="performance">Performance</div>
+    <div class="tb" data-page="executive" style="color:var(--yellow)">★ Executive</div>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-ghost" onclick="nav('planner')">Model Scenario →</button>
+    <button class="btn btn-orange" onclick="nav('compare')">Request Change →</button>
+    <button class="btn btn-primary" onclick="nav('executive')">★ Exec View</button>
+  </div>
+</div>
+
+<!-- CURRENT STATE -->
+<div class="page active" id="page-current">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem;flex-wrap:wrap;gap:.75rem;">
+    <div><div style="font-size:1.3rem;font-weight:700;letter-spacing:-.02em;">Current Territory State</div><div style="font-size:.82rem;color:var(--muted);">FY2026 · 5 Active Fleet Territories · Lytx ICP Segmentation</div></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;" id="toggles"></div>
+  </div>
+  <div class="kpi-row" id="cs-kpis"></div>
+  <div class="tgrid" id="terr-grid"></div>
+</div>
+
+<!-- SCENARIO BUILDER -->
+<div class="page" id="page-planner">
+  <div class="plan-layout">
+    <div>
+      <div class="sidebar-card"><div class="sh">Sub-Territory Pool <span class="tag tblue" id="pool-cnt">12</span></div><div style="padding:.6rem;" id="sub-pool"></div></div>
+      <div class="sidebar-card"><div class="sh">Growth Assumption</div><div style="padding:.75rem;"><div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem;"><input type="range" id="growth-slider" min="0" max="50" value="20" style="flex:1;accent-color:var(--blue);" oninput="updateGrowth(this.value)"><span id="growth-val" style="font-size:.8rem;font-weight:600;color:var(--blue);min-width:33px;">+20%</span></div><button class="btn btn-ghost" style="width:100%;font-size:.72rem;margin-top:.25rem;" onclick="resetScenario()">Reset to Current State</button></div></div>
+      <div class="sidebar-card"><div class="sh">Saved Scenarios</div><div style="padding:.6rem;" id="saved-list"></div></div>
+    </div>
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.875rem;flex-wrap:wrap;gap:.6rem;">
+        <input id="plan-name" style="background:transparent;border:none;font-size:1.1rem;font-weight:700;color:var(--text);outline:none;font-family:inherit;" value="Scenario A — Split Southeast" placeholder="Name this scenario…">
+        <div style="display:flex;gap:.4rem;"><button class="btn btn-ghost" onclick="saveScenario()">Save</button><button class="btn btn-ghost" onclick="nav('compare')">Compare ↗</button><button class="btn btn-primary" onclick="nav('executive')">★ Exec View</button></div>
+      </div>
+      <div class="ib-banner" id="impact-banner"></div>
+      <div id="plan-terrs"></div>
+      <div style="background:rgba(0,156,222,.04);border:1.5px dashed rgba(0,156,222,.2);border-radius:10px;padding:.875rem;text-align:center;cursor:pointer;" onclick="addRep()"><div style="font-size:.8rem;color:var(--blue);font-weight:500;">+ Add New Territory / Rep</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPARE -->
+<div class="page" id="page-compare">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem;">
+    <div><div style="font-size:1.3rem;font-weight:700;">Scenario Comparison</div><div style="font-size:.82rem;color:var(--muted)">Current State vs. Scenario A — Split Southeast</div></div>
+    <button class="btn btn-orange" onclick="showRequestForm()">Request Territory Change →</button>
+  </div>
+  <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.2);border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.1rem;display:flex;align-items:center;gap:.75rem;"><div style="font-size:1.4rem;">🏆</div><div><div style="font-weight:600;color:var(--green);">Scenario A reduces territory imbalance 34% · improves seeded quota $1.1M</div><div style="font-size:.8rem;color:var(--muted);margin-top:.2rem;">187 fleet accounts move. +$1.7M projected pipeline from better fleet coverage and response rates.</div></div></div>
+  <div class="g2" style="margin-bottom:1.1rem;" id="compare-cols"></div>
+  <div class="card"><div class="ch"><div class="ct">Territory-by-Territory Impact</div><div class="cs">187 accounts moving · $1.13M pipeline shifting</div></div><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.8rem;" id="compare-table"></table></div></div>
+
+  <!-- Territory Change Request Form -->
+  <div id="requestFormSection" style="display:none;margin-top:1.5rem;">
+    <div class="req-form">
+      <div class="req-form-head">
+        <div style="font-size:.88rem;font-weight:700;color:var(--orange);margin-bottom:.2rem;">📋 Territory Change Request</div>
+        <div style="font-size:.75rem;color:var(--muted);">Generates a structured handoff note to share with your VP and the affected reps before any territory move is actioned in Salesforce.</div>
+      </div>
+      <div style="padding:1rem 1.1rem;">
+        <div class="g2" style="margin-bottom:.75rem;">
+          <div class="req-field"><label class="req-label">Scenario name</label><input class="req-input" id="req-scenario" value="Scenario A — Split Southeast"></div>
+          <div class="req-field"><label class="req-label">Requested by</label><input class="req-input" id="req-by" placeholder="Your name · GTM Engineer"></div>
+        </div>
+        <div class="g2" style="margin-bottom:.75rem;">
+          <div class="req-field"><label class="req-label">Accounts moving</label><input class="req-input" id="req-accounts" value="187 fleet accounts"></div>
+          <div class="req-field"><label class="req-label">Target go-live date</label><input class="req-input" id="req-date" type="date"></div>
+        </div>
+        <div class="req-field"><label class="req-label">Business justification</label><textarea class="req-textarea" id="req-justification" placeholder="e.g. Southeast territory is at 114% capacity. Splitting reduces imbalance by 34% and adds $1.1M seeded quota for a new hire.">Southeast territory at 114% capacity. Splitting NE and SE sub-territories reduces imbalance by 34%, improves average utilization to 78%, and seeds $1.1M additional quota for incoming rep.</textarea></div>
+        <div class="req-field"><label class="req-label">In-flight deals that need attention (owner change risk)</label><textarea class="req-textarea" id="req-deals" placeholder="List any open deals that would change owner under this scenario.">Werner Enterprises SE — $188K Negotiation (close May 20) — hold territory move until after signature
+D.R. Horton Fleet — $88K Proposal (close Jun 28) — AE override recommended through close</textarea></div>
+        <div class="req-field"><label class="req-label">VP sign-off needed by</label><input class="req-input" id="req-deadline" placeholder="e.g. May 1 to hit Jun 1 go-live"></div>
+        <div style="display:flex;gap:.5rem;margin-top:.5rem;">
+          <button class="btn btn-primary" onclick="generateRequest()">Generate handoff note</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('requestFormSection').style.display='none'">Cancel</button>
+        </div>
+        <div id="req-output" class="req-output"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PERFORMANCE -->
+<div class="page" id="page-performance">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem;">
+    <div><div style="font-size:1.3rem;font-weight:700;">Performance</div><div style="font-size:.82rem;color:var(--muted);">Territory leaderboard · Forecast roll-up · ICP win rate benchmarks</div></div>
+    <div style="display:flex;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;"><button class="mt active" onclick="perfTab('lb',this)">🏆 Leaderboard</button><button class="mt" onclick="perfTab('fc',this)">📈 Forecast</button></div>
+  </div>
+  <div id="perf-lb"></div><div id="perf-fc" style="display:none;"></div>
+</div>
+
+<!-- EXECUTIVE -->
+<div class="page" id="page-executive">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem;"><div><div style="font-size:1.3rem;font-weight:700;color:var(--yellow);">★ Executive Portfolio View</div><div style="font-size:.82rem;color:var(--muted);">CRO-level snapshot · Revenue at Risk · Territory Equity · ICP Tier Mix</div></div></div>
+  <div class="kpi-row" id="exec-kpis"></div>
+  <div class="g2" style="margin-bottom:1.1rem;"><div class="card"><div class="ch"><div class="ct">Pipeline Coverage vs. Attainment</div></div><div class="cb"><svg id="exec-matrix" viewBox="0 0 380 200" style="width:100%;display:block;" preserveAspectRatio="xMidYMid meet"></svg></div></div><div class="card"><div class="ch"><div class="ct">Territory Equity — Account Load</div></div><div class="cb" id="exec-equity"></div></div></div>
+  <div class="g2"><div class="card"><div class="ch"><div class="ct">⚠ Revenue at Risk from Scenario A</div></div><div class="cb" id="exec-risk"></div></div><div class="card"><div class="ch"><div class="ct">Top Opportunities — All Territories</div></div><div class="cb" id="exec-opps"></div></div></div>
+</div>
+
+<!-- DRILLDOWN MODAL -->
+<div class="modal-overlay" id="dd-modal" onclick="if(event.target===this)closeDD()">
+  <div class="modal-wrap">
+    <div class="mh"><div id="dd-av" style="width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;flex-shrink:0;"></div><div style="flex:1"><div id="dd-title" style="font-weight:700;font-size:1rem;"></div><div id="dd-sub" style="font-size:.73rem;color:var(--muted);margin-top:.1rem;"></div></div><button onclick="closeDD()" style="background:none;border:none;color:var(--dim);font-size:1.2rem;cursor:pointer;">✕</button></div>
+    <div class="m-tabs">
+      <button class="mt active" data-dt="dna" onclick="ddTab('dna',this)">🧬 Territory DNA</button>
+      <button class="mt" data-dt="accounts" onclick="ddTab('accounts',this)">🚛 Accounts</button>
+      <button class="mt" data-dt="deals" onclick="ddTab('deals',this)">💰 Deals</button>
+      <button class="mt" data-dt="marketing" onclick="ddTab('marketing',this)">📣 Marketing</button>
+      <button class="mt" data-dt="risk" onclick="ddTab('risk',this)">⚠ Owner Risk</button>
+    </div>
+    <div class="m-body" id="dd-body"></div>
+  </div>
+</div>
+
+<script>
+const BLUE='#009CDE',TEAL='#4BBEE3',PURPLE='#7C9FD4',ORANGE='#f59e0b',GREEN='#34d399',RED='#f87171',YELLOW='#fbbf24',MUTED='#8aaccc',DIM='#4f728a';
+const INITS=['MR','TL','SC','JW','AK'];
+const territories=[
+  {id:'t1',name:'Northeast Enterprise Fleet',rep:'Marcus R.',csm:'Diana P.',segment:'Enterprise (750+ veh)',accounts:287,maxAccounts:300,pipeline:2.1,arr:620,closedArr:620,quota:1300,winRate:18,health:82,enriched:241,color:BLUE},
+  {id:'t2',name:'Southeast & Mid-Atlantic',rep:'Tanya L.',csm:'Kevin M.',segment:'Mid-Market (200–749 veh)',accounts:341,maxAccounts:300,pipeline:2.8,arr:510,closedArr:510,quota:1500,winRate:15,health:51,enriched:198,color:TEAL},
+  {id:'t3',name:'West Coast Strategic',rep:'Sam C.',csm:'Lisa N.',segment:'Strategic (A-tier, 750+ veh)',accounts:198,maxAccounts:250,pipeline:2.2,arr:690,closedArr:690,quota:1200,winRate:18,health:88,enriched:193,color:PURPLE},
+  {id:'t4',name:'Central & Midwest Freight',rep:'Jake W.',csm:'Robin T.',segment:'Mid-Market (200–749 veh)',accounts:261,maxAccounts:280,pipeline:0.9,arr:210,closedArr:210,quota:900,winRate:15,health:62,enriched:140,color:ORANGE},
+  {id:'t5',name:'Southwest Growth',rep:'Anika K.',csm:'Chris B.',segment:'Small–Mid (50–199 veh)',accounts:161,maxAccounts:250,pipeline:0.4,arr:130,closedArr:130,quota:600,winRate:13,health:44,enriched:62,color:GREEN},
+];
+const subTerritories=[
+  {id:'s1',name:'NE · Freight & Distribution',accounts:89,pipeline:0.72,territory:'t1',criteria:'MA,CT,NY · Freight · 750+ veh',inbound:42,conv:31,whitespace:18},
+  {id:'s2',name:'NE · Manufacturing Fleet',accounts:64,pipeline:0.48,territory:'t1',criteria:'NJ,PA · Manufacturing · 200–749 veh',inbound:28,conv:25,whitespace:12},
+  {id:'s3',name:'NE · Construction & Field Svcs',accounts:134,pipeline:0.90,territory:'t1',criteria:'NY,PA · Construction · 100+ veh',inbound:19,conv:21,whitespace:31},
+  {id:'s4',name:'SE · Freight Carriers',accounts:112,pipeline:0.95,territory:'t2',criteria:'FL,GA · Trucking · 200+ veh',inbound:61,conv:18,whitespace:24,isPartner:true},
+  {id:'s5',name:'SE · Construction',accounts:98,pipeline:0.72,territory:'t2',criteria:'NC,SC · Construction · 50–199 veh',inbound:38,conv:22,whitespace:19},
+  {id:'s6',name:'Mid-Atlantic · Field Services',accounts:131,pipeline:1.13,territory:'t2',criteria:'VA,MD,NC · Field Services · 200–749 veh',inbound:44,conv:29,whitespace:22},
+  {id:'s7',name:'CA · Strategic Accounts',accounts:142,pipeline:1.80,territory:'t3',criteria:'CA · All Verticals · 750+ veh',inbound:55,conv:38,whitespace:8},
+  {id:'s8',name:'Pacific NW · Enterprise',accounts:56,pipeline:0.40,territory:'t3',criteria:'WA,OR · Distribution · 500+ veh',inbound:22,conv:32,whitespace:14},
+  {id:'s9',name:'Central Valley · Mid-Market',accounts:198,pipeline:0.70,territory:'t4',criteria:'CA,CO · Ag/Construction · 200–499 veh',inbound:71,conv:14,whitespace:47},
+  {id:'s10',name:'Mountain West · Freight',accounts:63,pipeline:0.20,territory:'t4',criteria:'CO,AZ,NV · Trucking · 100–499 veh',inbound:24,conv:17,whitespace:21},
+  {id:'s11',name:'Texas · Construction & Energy',accounts:98,pipeline:0.28,territory:'t5',criteria:'TX · Construction · 100+ veh',inbound:29,conv:12,whitespace:38},
+  {id:'s12',name:'Midwest · Manufacturing',accounts:63,pipeline:0.12,territory:'t5',criteria:'OH,IN,IL,MI · Manufacturing · 200+ veh',inbound:15,conv:10,whitespace:27},
+];
+const mktgData={
+  t1:{touches:182,mqlToSql:29,topCampaign:'FMCSA Compliance Webinar — NE Distribution',sdOutbound:94,darkAccts:18,inboundTrend:'+18% YoY'},
+  t2:{touches:241,mqlToSql:18,topCampaign:'Southeast Fleet Safety Summit — Charlotte',sdOutbound:103,darkAccts:19,inboundTrend:'+31% YoY'},
+  t3:{touches:148,mqlToSql:37,topCampaign:'Enterprise Fleet ROI Calculator — West Coast',sdOutbound:72,darkAccts:8,inboundTrend:'+9% YoY'},
+  t4:{touches:295,mqlToSql:14,topCampaign:'Midwest Fleet Safety Assessment Offer',sdOutbound:168,darkAccts:47,inboundTrend:'+22% YoY'},
+  t5:{touches:109,mqlToSql:11,topCampaign:'TX/AZ Construction Fleet Compliance Series',sdOutbound:61,darkAccts:38,inboundTrend:'+41% YoY'},
+};
+const dna={
+  t1:{headline:"Dense enterprise fleet corridor — highest average ARR in the portfolio",great:["3 of the 10 largest food distribution fleets in the US — A-tier avg $321K ARR","FMCSA compliance pressure highest in Northeast","Average fleet size 485 vehicles — 50% larger than national average","NE Freight: 42 inbound/yr with 31% MQL-to-SQL — best conversion in the org"],plays:["Lead enterprise conversations with insurance ROI — avg Lytx customer saves $1,200/vehicle/year","Sysco in Negotiation at $280K — align Safety Director and CFO on ROI before legal","FMCSA violation trigger sequence to 18 dark CT/PA accounts","XPO champion call — understand Samsara competitive gap"]},
+  t2:{headline:"Fastest-growing freight corridor — overloaded, but packed with B-tier deals",great:["SE freight corridor grew 22% YoY — new fleets entering NC/VA/GA monthly","Mid-Atlantic sub-territory: highest B-tier pipeline density — $1.13M","Werner Enterprises in Negotiation at $188K — carrier reference unlocks peer referrals","D.R. Horton construction fleet expanding 25% YoY"],plays:["Werner close is #1 priority — carrier reference unlocks SE freight network","D.R. Horton: lead with driver coaching + incident reduction","Territory split conversation with manager — 114% capacity means P1 accounts are underserved","Mid-Atlantic field services: driver turnover reduction angle"]},
+  t3:{headline:"The portfolio anchor — highest ACV, strongest safety ROI story",great:["Amazon Logistics West ($420K) + ABM Industries ($310K) in active evaluation","18% win rate matches ICP deck A-tier benchmark","CA Strategic sub: 55 inbound/yr with 38% conversion","Average fleet size 980 vehicles — largest ROI storytelling opportunity"],plays:["Amazon: last-mile delivery safety ROI is the close lever","ABM Industries: facilities fleet safety ties directly to worker comp","Expand into Pacific NW aggressively — utilities in WA/OR have April fiscal year-ends","PG&E in Discovery: wildfire liability is board-level topic"]},
+  t4:{headline:"Midwest freight corridor with 95 inbound leads/year — fixing 14% conversion is the entire opportunity",great:["95 inbound leads/year is highest in the portfolio","Gordon Food Service in Discovery at $95K — largest food distribution fleet in Midwest","Heartland Express and regional LTL carriers avg 1.9-month close cycles","Construction fleet segment growing: Granite Construction is the beachhead"],plays:["Fix inbound SLA to 4 hours — 82 qualified fleet managers walked away this year","Free 'fleet safety assessment' offer to 47 dark accounts","Heartland Express: push to Proposal with insurance savings comparison","FMCSA SAFER alert: notify when Central accounts appear in violation reports"]},
+  t5:{headline:"Construction and utility fleet boom — most underpenetrated territory",great:["Texas construction spending grew 18% YoY — 12 accounts posted fleet hiring surges","64% of quota set — leadership priced in a build year","Southwest utility fleets (APS, Southwest Gas) have board-level safety mandates","Arizona and Nevada construction markets expanding rapidly"],plays:["Target 12 accounts with hiring surges — highest-intent signal","CEMEX beachhead: construction materials fleet win unlocks peer referrals","APS and Southwest Gas: wildfire liability creating urgency","Territory expansion meeting with manager — Texas alone has enough ICP accounts"]},
+};
+const topAccounts={
+  t1:[{n:'Sysco Corp (NE)',v:'1,200+ veh',p:'$280K',s:'Negotiation'},{n:'XPO Logistics NE',v:'850+ veh',p:'$185K',s:'Proposal'},{n:'Waste Connections NE',v:'420+ veh',p:'$92K',s:'Proposal'},{n:'Republic Services NE',v:'380+ veh',p:'$78K',s:'Discovery'},{n:'Quanta Services',v:'315+ veh',p:'$65K',s:'Discovery'}],
+  t2:[{n:'Werner Enterprises SE',v:'680+ veh',p:'$188K',s:'Negotiation'},{n:'SAIA Motor Freight',v:'820+ veh',p:'$0',s:'Partner ⚠'},{n:'D.R. Horton Fleet',v:'425+ veh',p:'$88K',s:'Proposal'},{n:'Clean Harbors SE',v:'340+ veh',p:'$72K',s:'Discovery'},{n:'Rollins Inc.',v:'280+ veh',p:'$55K',s:'Discovery'}],
+  t3:[{n:'Amazon Logistics West',v:'1,800+ veh',p:'$420K',s:'Negotiation'},{n:'ABM Industries',v:'1,100+ veh',p:'$310K',s:'Proposal'},{n:'PG&E Fleet',v:'1,350+ veh',p:'$185K',s:'Discovery'},{n:'Republic Services West',v:'520+ veh',p:'$140K',s:'Proposal'},{n:'Cintas Corp West',v:'420+ veh',p:'$92K',s:'Discovery'}],
+  t4:[{n:'Gordon Food Service',v:'880+ veh',p:'$95K',s:'Discovery'},{n:'Heartland Express',v:'460+ veh',p:'$82K',s:'Proposal'},{n:'Granite Construction',v:'380+ veh',p:'$44K',s:'Prospecting'},{n:'Ryder Supply Chain',v:'290+ veh',p:'$38K',s:'Discovery'},{n:'Great Lakes Concrete',v:'220+ veh',p:'$28K',s:'Discovery'}],
+  t5:[{n:'CEMEX USA SW',v:'380+ veh',p:'$55K',s:'Discovery'},{n:'Sundt Construction',v:'275+ veh',p:'$48K',s:'Prospecting'},{n:'Arizona Pub. Service',v:'220+ veh',p:'$41K',s:'Discovery'},{n:'Southwest Gas',v:'190+ veh',p:'$38K',s:'Prospecting'},{n:'Sunstate Equipment',v:'145+ veh',p:'$22K',s:'Discovery'}],
+};
+const deals={
+  t1:[{n:'Sysco Corp (NE)',acv:280000,s:'Negotiation',close:'2026-05-15',age:62,risk:false},{n:'XPO Logistics NE',acv:185000,s:'Proposal',close:'2026-06-30',age:34,risk:false},{n:'Waste Connections NE',acv:92000,s:'Proposal',close:'2026-07-15',age:28,risk:false}],
+  t2:[{n:'Werner Enterprises SE',acv:188000,s:'Negotiation',close:'2026-05-20',age:78,risk:true},{n:'D.R. Horton Fleet',acv:88000,s:'Proposal',close:'2026-06-28',age:41,risk:true},{n:'Clean Harbors SE',acv:72000,s:'Discovery',close:'2026-08-15',age:19,risk:false}],
+  t3:[{n:'Amazon Logistics West',acv:420000,s:'Negotiation',close:'2026-05-30',age:94,risk:false},{n:'ABM Industries',acv:310000,s:'Proposal',close:'2026-07-01',age:55,risk:false},{n:'PG&E Fleet',acv:185000,s:'Discovery',close:'2026-08-15',age:22,risk:false}],
+  t4:[{n:'Heartland Express',acv:82000,s:'Proposal',close:'2026-06-15',age:33,risk:false},{n:'Gordon Food Service',acv:95000,s:'Discovery',close:'2026-08-01',age:21,risk:false}],
+  t5:[{n:'CEMEX USA SW',acv:55000,s:'Discovery',close:'2026-08-30',age:18,risk:false},{n:'Arizona Pub. Service',acv:41000,s:'Discovery',close:'2026-09-15',age:14,risk:false}],
+};
+const layers={quota:true,renewal:false,enrich:false,partner:false,marketing:false};
+let scenarioAssignments={},scenarioTerritories=JSON.parse(JSON.stringify(territories)),savedScenarios=[],growthPct=20,activeDDId=null;
+const fmt$=v=>v>=1?`$${v.toFixed(1)}M`:`$${Math.round(v*1000)}K`;
+const capColor=p=>p>=100?RED:p>=80?ORANGE:GREEN;
+const healthColor=h=>h>=75?GREEN:h>=50?YELLOW:RED;
+const tagClass=s=>s==='Negotiation'?'tgreen':s==='Proposal'?'tblue':s==='Partner ⚠'?'torange':'tteal';
+function av(t,i,sm=false){const s=sm?'width:28px;height:28px;font-size:.68rem;':'';return `<div class="av" style="${s}background:${t.color}20;color:${t.color}">${INITS[i]}</div>`;}
+function toast(m){const el=document.createElement('div');el.textContent=m;Object.assign(el.style,{position:'fixed',bottom:'1.25rem',right:'1.25rem',background:'var(--surface)',border:'1px solid var(--border)',borderRadius:'8px',padding:'.5rem .875rem',fontSize:'.8rem',color:'var(--text)',zIndex:'999',boxShadow:'0 4px 20px rgba(0,0,0,.4)',transition:'opacity .3s'});document.body.appendChild(el);setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),300);},2500);}
+function nav(page){document.querySelectorAll('.tb').forEach(t=>t.classList.toggle('active',t.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));if(page==='planner')renderPlanner();if(page==='performance')renderPerformance();if(page==='executive')renderExecutive();if(page==='compare')renderCompare();}
+document.querySelectorAll('.tb').forEach(t=>t.addEventListener('click',()=>nav(t.dataset.page)));
+
+function showRequestForm(){
+  const sec=document.getElementById('requestFormSection');
+  sec.style.display=sec.style.display==='none'?'block':'none';
+  if(sec.style.display==='block'){sec.scrollIntoView({behavior:'smooth'});}
+}
+
+function generateRequest(){
+  const scenario=document.getElementById('req-scenario').value;
+  const by=document.getElementById('req-by').value||'GTM Engineer';
+  const accounts=document.getElementById('req-accounts').value;
+  const date=document.getElementById('req-date').value;
+  const justification=document.getElementById('req-justification').value;
+  const deals=document.getElementById('req-deals').value;
+  const deadline=document.getElementById('req-deadline').value;
+  const today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+
+  const note=`TERRITORY CHANGE REQUEST
+Requested by: ${by}
+Date: ${today}
+Scenario: ${scenario}
+
+━━ SUMMARY ━━
+Accounts moving: ${accounts}
+Target go-live: ${date||'TBD'}
+VP sign-off needed by: ${deadline||'TBD'}
+
+━━ BUSINESS JUSTIFICATION ━━
+${justification}
+
+━━ IN-FLIGHT DEAL RISK ━━
+${deals||'No in-flight deals identified at risk.'}
+
+━━ NEXT STEPS ━━
+1. VP to review and approve/reject this request
+2. GTM Engineer to prep SFDC territory update in sandbox
+3. Affected reps briefed 5 business days before go-live
+4. SFDC territory fields updated on approved go-live date
+5. LeanData routing rules updated same day as SFDC change
+6. 48-hour monitoring period after go-live
+
+━━ DO NOT ACTION IN SALESFORCE UNTIL VP APPROVED ━━`;
+
+  const output=document.getElementById('req-output');
+  output.textContent=note;
+  output.style.display='block';
+  navigator.clipboard.writeText(note).then(()=>toast('Request note copied to clipboard')).catch(()=>{});
+}
+
+function renderToggles(){const defs=[['quota','📊 Quota Seeding'],['renewal','🔄 Renewal Layer'],['enrich','🧠 Enrichment'],['partner','🤝 Partner Conflicts'],['marketing','📣 Marketing & Prospecting']];document.getElementById('toggles').innerHTML=`<span style="font-size:.73rem;color:var(--dim);font-weight:600;">OVERLAYS:</span>`+defs.map(([k,l])=>`<button class="tog ${layers[k]?'on':''}" id="tog-${k}" onclick="toggleLayer('${k}')">${l}</button>`).join('');}
+function toggleLayer(k){layers[k]=!layers[k];renderToggles();renderCurrentState();}
+
+function nextBestAction(t,i){
+  const cap=Math.round(t.accounts/t.maxAccounts*100);
+  const subs=subTerritories.filter(s=>s.territory===t.id);
+  const darkTotal=subs.reduce((a,s)=>a+s.whitespace,0);
+  const lowConv=subs.find(s=>s.conv<15);
+  if(cap>=100)return{text:`Territory overloaded (${cap}%). Request split or reduce account load.`,color:RED};
+  if(t.health<50)return{text:`Health ${t.health}/100 — review deal velocity and P1 account coverage.`,color:ORANGE};
+  if(lowConv)return{text:`${lowConv.name}: ${lowConv.conv}% conversion rate — review inbound SLA and routing rules.`,color:ORANGE};
+  if(darkTotal>50)return{text:`${darkTotal} dark accounts across sub-territories — sequence free safety assessment offer.`,color:YELLOW};
+  return{text:`On track. Focus: top 3 open deals in Negotiation/Proposal.`,color:GREEN};
+}
+
+function renderCurrentState(){
+  document.getElementById('cs-kpis').innerHTML=`<div class="kpi"><div class="kpi-l">Total Accounts</div><div class="kpi-v" style="color:${BLUE}">1,248</div><div class="kpi-s">across 5 territories</div></div><div class="kpi"><div class="kpi-l">Open Pipeline</div><div class="kpi-v" style="color:${TEAL}">$8.4M</div><div class="kpi-s">142 open opportunities</div></div><div class="kpi"><div class="kpi-l">Closed ARR YTD</div><div class="kpi-v" style="color:${GREEN}">$2.1M</div><div class="kpi-s">vs $1.8M prior year</div></div><div class="kpi"><div class="kpi-l">Total Quota</div><div class="kpi-v" style="color:${YELLOW}">$5.5M</div><div class="kpi-s">38% attainment YTD</div></div><div class="kpi"><div class="kpi-l">Coverage Gaps</div><div class="kpi-v" style="color:${RED}">23</div><div class="kpi-s">unrouted fleet accounts</div></div><div class="kpi"><div class="kpi-l">Avg Utilization</div><div class="kpi-v" style="color:${ORANGE}">74%</div><div class="kpi-s">2 territories overloaded</div></div>`;
+  document.getElementById('terr-grid').innerHTML=territories.map((t,i)=>{
+    const cap=Math.round(t.accounts/t.maxAccounts*100),subs=subTerritories.filter(s=>s.territory===t.id),sq=Math.round(t.closedArr*1.44),qd=sq-t.quota,enPct=Math.round(t.enriched/t.accounts*100),mk=mktgData[t.id],totalIn=subs.reduce((a,s)=>a+s.inbound,0);
+    const nba=nextBestAction(t,i);
+    const chips=layers.marketing?subs.map(s=>`<div class="st-chip"><div class="st-dot" style="background:${s.isPartner&&layers.partner?ORANGE:t.color}"></div><span style="flex:1;font-size:.74rem;">${s.name}</span><span style="font-size:.67rem;color:var(--muted);">${s.inbound}in·<span style="color:${s.conv>=25?GREEN:s.conv>=15?TEAL:ORANGE}">${s.conv}%</span>·${s.whitespace}✕</span></div>`).join(''):subs.map(s=>`<div class="st-chip"><div class="st-dot" style="background:${s.isPartner&&layers.partner?ORANGE:t.color}"></div><span style="flex:1;font-size:.74rem;">${s.name}</span><span style="font-size:.67rem;color:var(--muted);">${s.accounts}ac·${fmt$(s.pipeline)}</span></div>`).join('');
+    return `<div class="tc" onclick="openDrilldown('${t.id}')" onmouseenter="this.style.borderColor='${t.color}80'" onmouseleave="this.style.borderColor=''">
+      <div class="th">${av(t,i)}<div style="flex:1"><div style="font-weight:600;font-size:.85rem;">${t.name}</div><div style="font-size:.72rem;color:var(--muted);">${t.rep}${layers.renewal?` · <span style="color:var(--teal)">CSM: ${t.csm}</span>`:''}</div></div>
+        <div style="text-align:right;display:flex;align-items:center;gap:.5rem;"><div><div style="font-size:.78rem;font-weight:600;color:${capColor(cap)}">${cap}%</div><div class="cap-bar"><div class="cap-fill" style="width:${Math.min(cap,100)}%;background:${capColor(cap)}"></div></div></div><span style="font-size:.65rem;color:${t.color};background:${t.color}15;border:1px solid ${t.color}30;border-radius:5px;padding:.15rem .45rem;white-space:nowrap;">Deep Dive →</span></div>
+      </div>
+      <div class="tm-row"><div class="tm"><div class="tm-v">${t.accounts}</div><div class="tm-l">Accts</div></div><div class="tm"><div class="tm-v">${fmt$(t.pipeline)}</div><div class="tm-l">Pipeline</div></div><div class="tm"><div class="tm-v">${t.winRate}%</div><div class="tm-l">Win Rate</div></div><div class="tm"><div class="tm-v" style="color:${healthColor(t.health)}">${t.health}</div><div class="tm-l">Health</div></div></div>
+      <div style="padding:.6rem 1.1rem;background:${nba.color}10;border-bottom:1px solid ${nba.color}25;display:flex;align-items:flex-start;gap:.5rem;"><span style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:${nba.color};white-space:nowrap;margin-top:.05rem">Next action</span><span style="font-size:.72rem;color:var(--text);line-height:1.4">${nba.text}</span></div>
+      <div class="tb2"><div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);margin-bottom:.4rem;">Sub-Territories (${subs.length})</div><div class="st-chips">${chips}</div></div>
+      ${layers.marketing&&mk?`<div style="border-top:1px solid var(--border);padding:.65rem 1.1rem;background:rgba(244,114,182,.03);"><div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#f472b6;margin-bottom:.5rem;">📣 Marketing & Prospecting</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem;">${[['Inbound/yr',totalIn,BLUE],['MQL→SQL',mk.mqlToSql+'%',mk.mqlToSql>=25?GREEN:ORANGE],['Touches Q2',mk.touches,PURPLE],['Dark Accts',mk.darkAccts,mk.darkAccts>30?RED:ORANGE]].map(([l,v,c])=>`<div style="background:var(--card);border-radius:5px;padding:.35rem .45rem;text-align:center;"><div style="font-size:.82rem;font-weight:700;color:${c}">${v}</div><div style="font-size:.58rem;color:var(--dim);text-transform:uppercase;letter-spacing:.04em;">${l}</div></div>`).join('')}</div><div style="font-size:.7rem;color:var(--muted);margin-top:.35rem;">Top: <strong style="color:#f472b6">${mk.topCampaign}</strong> · ${mk.inboundTrend}</div></div>`:''}
+      <div class="tf">${layers.quota?`<div style="display:flex;align-items:center;gap:.5rem;"><span style="color:var(--dim)">Seeded Quota:</span><span style="font-weight:600;">$${sq.toLocaleString()}</span><span style="font-size:.68rem;font-weight:600;padding:.1rem .4rem;border-radius:4px;background:${qd>=0?'rgba(52,211,153,.1)':'rgba(248,113,113,.1)'};color:${qd>=0?GREEN:RED}">${qd>=0?'+':''}${(qd/1000).toFixed(0)}K vs set</span></div>`:'<div></div>'}<div style="display:flex;gap:.3rem;">${layers.enrich?`<span style="font-size:.68rem;color:var(--purple);background:rgba(124,159,212,.1);border:1px solid rgba(124,159,212,.2);padding:.1rem .45rem;border-radius:4px;">🧠 ${enPct}%</span>`:''}${layers.renewal?`<span style="font-size:.68rem;color:var(--teal);background:rgba(75,190,227,.1);border:1px solid rgba(75,190,227,.2);padding:.1rem .45rem;border-radius:4px;">↻ Renewal</span>`:''}</div></div>
+    </div>`;
+  }).join('');
+}
+
+function openDrilldown(tid){
+  activeDDId=tid;const t=territories.find(x=>x.id===tid),i=territories.indexOf(t);
+  document.getElementById('dd-av').style.cssText=`width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;flex-shrink:0;background:${t.color}20;color:${t.color}`;
+  document.getElementById('dd-av').textContent=INITS[i];
+  document.getElementById('dd-title').textContent=t.name;
+  document.getElementById('dd-sub').textContent=`${t.rep} · ${t.segment} · ${t.accounts} accounts · Health ${t.health}/100`;
+  document.querySelectorAll('.mt[data-dt]').forEach(b=>b.classList.toggle('active',b.dataset.dt==='dna'));
+  renderDDTab('dna',tid);
+  document.getElementById('dd-modal').classList.add('open');
+}
+function closeDD(){document.getElementById('dd-modal').classList.remove('open');}
+function ddTab(tab,btn){document.querySelectorAll('.mt[data-dt]').forEach(b=>b.classList.toggle('active',b.dataset.dt===tab));renderDDTab(tab,activeDDId);}
+
+function renderDDTab(tab,tid){
+  const t=territories.find(x=>x.id===tid),d=dna[tid],ac=topAccounts[tid]||[],dl=deals[tid]||[];
+  const body=document.getElementById('dd-body');
+  if(tab==='marketing'){body.innerHTML=renderMktDDTab(tid);return;}
+  if(tab==='dna'){
+    const qwCount=subTerritories.filter(s=>s.territory===tid).reduce((a,s)=>a+s.whitespace,0);
+    body.innerHTML=`<div class="dna-box" style="background:${t.color}10;border:1px solid ${t.color}25;"><div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:${t.color};margin-bottom:.5rem;">Why This Territory Is Great</div><div class="dna-h">${d.headline}</div><div class="dna-sec"><div class="dna-sec-t" style="color:${YELLOW}">★ Strengths</div>${d.great.map(x=>`<div class="dna-li"><span style="color:${YELLOW}">★</span><span>${x}</span></div>`).join('')}</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;"><div style="background:rgba(124,159,212,.06);border:1px solid rgba(124,159,212,.2);border-radius:10px;padding:1rem;"><div class="dna-sec-t" style="color:var(--purple)">▶ Recommended Plays</div>${d.plays.map(x=>`<div class="dna-li"><span style="color:var(--blue);font-size:.6rem;">▶</span><span>${x}</span></div>`).join('')}</div><div style="background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);border-radius:10px;padding:1rem;"><div class="dna-sec-t" style="color:var(--green)">Key Signals</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;">${[['Quick Wins',qwCount,GREEN],['Inbound/yr',subTerritories.filter(s=>s.territory===tid).reduce((a,s)=>a+s.inbound,0),BLUE],['Win Rate',t.winRate+'%',t.winRate>=18?GREEN:t.winRate>=15?YELLOW:ORANGE],['Health',t.health+'/100',healthColor(t.health)]].map(([l,v,c])=>`<div style="background:var(--card);border-radius:7px;padding:.6rem;text-align:center;"><div style="font-size:1.1rem;font-weight:700;color:${c}">${v}</div><div style="font-size:.62rem;color:var(--dim)">${l}</div></div>`).join('')}</div></div></div>`;
+  }else if(tab==='accounts'){
+    const stageC=s=>s==='Negotiation'?'rgba(52,211,153,.1)':s==='Proposal'?'rgba(0,156,222,.1)':'rgba(100,116,139,.1)';
+    const stageT=s=>s==='Negotiation'?GREEN:s==='Proposal'?BLUE:DIM;
+    body.innerHTML=`<div style="display:grid;grid-template-columns:1fr 60px 65px 70px;gap:.5rem;padding:.3rem 0;border-bottom:1px solid var(--border);font-size:.63rem;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem;"><div>Account</div><div style="text-align:right">Fleet Size</div><div style="text-align:right">Pipeline</div><div style="text-align:right">Stage</div></div>`+ac.map((a,i)=>`<div style="display:grid;grid-template-columns:1fr 60px 65px 70px;gap:.5rem;align-items:center;padding:.5rem 0;border-bottom:1px solid rgba(30,53,88,.4);font-size:.8rem;"><div style="font-weight:${i<2?'600':'400'}">${a.n}</div><div style="text-align:right;color:var(--muted);font-size:.72rem;">${a.v}</div><div style="text-align:right;font-weight:600;color:var(--blue)">${a.p}</div><div style="text-align:right"><span style="font-size:.62rem;font-weight:600;padding:.12rem .4rem;border-radius:4px;background:${stageC(a.s)};color:${stageT(a.s)}">${a.s}</span></div></div>`).join('');
+  }else if(tab==='deals'){
+    const stC=s=>s==='Negotiation'?GREEN:s==='Proposal'?BLUE:DIM;
+    const totalPipe=dl.reduce((a,d)=>a+d.acv,0);
+    body.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:1rem;">${[['Total Pipeline','$'+Math.round(totalPipe/1000)+'K',BLUE],['In Negotiation',dl.filter(d=>d.s==='Negotiation').length,GREEN],['Avg Deal Age',Math.round(dl.reduce((a,d)=>a+d.age,0)/dl.length)+' days',YELLOW]].map(([l,v,c])=>`<div style="background:var(--card);border-radius:8px;padding:.75rem;text-align:center;"><div style="font-size:1rem;font-weight:700;color:${c}">${v}</div><div style="font-size:.62rem;color:var(--dim)">${l}</div></div>`).join('')}</div>`+dl.map(d=>`<div style="display:grid;grid-template-columns:1fr 70px 80px 90px;gap:.5rem;align-items:center;padding:.55rem 0;border-bottom:1px solid rgba(30,53,88,.4);font-size:.78rem;${d.risk?'background:rgba(245,158,11,.04);border-radius:6px;padding-left:.4rem;':''}"><div><div style="font-weight:500;">${d.n}</div><div style="font-size:.68rem;color:var(--muted);">Age: ${d.age}d</div></div><div style="text-align:right;font-weight:600;color:var(--blue)">$${(d.acv/1000).toFixed(0)}K</div><div style="text-align:right;font-size:.72rem;color:var(--muted)">${d.close}</div><div style="text-align:right"><span style="font-size:.62rem;font-weight:600;padding:.12rem .4rem;border-radius:4px;background:${d.s==='Negotiation'?'rgba(52,211,153,.1)':'rgba(56,189,248,.1)'};color:${stC(d.s)}">${d.s}</span>${d.risk?'<span class="tag torange" style="font-size:.58rem;margin-left:.25rem">⚠ Risk</span>':''}</div></div>`).join('');
+  }else{
+    const riskDeals=dl.filter(d=>d.risk);
+    body.innerHTML=riskDeals.length?`<div style="background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.25);border-radius:12px;padding:1rem;margin-bottom:1rem;"><div style="font-weight:600;color:var(--orange);font-size:.9rem;margin-bottom:.3rem;">⚠ ${riskDeals.length} deal${riskDeals.length>1?'s':''} will change owner if Scenario A activates</div><div style="font-size:.8rem;color:var(--muted)">Sequence the territory move after close to protect revenue.</div></div>`+riskDeals.map(d=>`<div style="border:1px solid rgba(245,158,11,.3);border-radius:10px;padding:1rem;margin-bottom:.75rem;"><div style="display:flex;justify-content:space-between;margin-bottom:.5rem;"><div style="font-weight:700">${d.n}</div><div style="font-weight:700;color:${ORANGE}">$${(d.acv/1000).toFixed(0)}K · ${d.s}</div></div><div style="font-size:.8rem;color:${ORANGE}">💡 Hold territory move until after ${d.close}. Assign outgoing rep as deal owner override through signature.</div></div>`).join(''):`<div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.2);border-radius:12px;padding:2rem;text-align:center;"><div style="font-size:1.5rem;margin-bottom:.5rem">✓</div><div style="font-weight:600;color:var(--green)">No owner change risk</div><div style="font-size:.82rem;color:var(--muted);margin-top:.3rem">No open deals in ${t.name} will change owner under the current scenario.</div></div>`;
+  }
+}
+
+function renderMktDDTab(tid){
+  const t=territories.find(x=>x.id===tid),subs=subTerritories.filter(s=>s.territory===tid),mk=mktgData[tid],totalIn=subs.reduce((a,s)=>a+s.inbound,0),avgConv=Math.round(subs.reduce((a,s)=>a+s.conv,0)/subs.length),totalDark=subs.reduce((a,s)=>a+s.whitespace,0),maxIn=Math.max(...subs.map(s=>s.inbound));
+  return`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.25rem;">${[['Inbound Leads/yr',totalIn,BLUE],['Avg MQL→SQL',avgConv+'%',avgConv>=25?GREEN:ORANGE],['SDR Touches Q2',mk.touches,PURPLE],['Dark Accounts',totalDark,totalDark>30?RED:ORANGE]].map(([l,v,c])=>`<div style="background:var(--card);border-radius:8px;padding:.75rem;text-align:center;border:1px solid var(--border);"><div style="font-size:1.15rem;font-weight:700;color:${c}">${v}</div><div style="font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;margin-top:.1rem;">${l}</div></div>`).join('')}</div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:1rem;"><div style="padding:.75rem 1rem;border-bottom:1px solid var(--border);font-size:.78rem;font-weight:600;">Inbound Volume &amp; Conversion by Sub-Territory</div><div style="padding:.75rem 1rem;">${subs.map(s=>`<div style="margin-bottom:.75rem;"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.25rem;"><span style="font-weight:500;">${s.name}</span><div style="display:flex;gap:.5rem;"><span style="color:var(--muted);">${s.inbound} leads</span><span style="font-weight:600;color:${s.conv>=30?GREEN:s.conv>=20?TEAL:RED}">${s.conv}% conv</span><span style="color:${s.whitespace>25?RED:DIM};">${s.whitespace} dark</span></div></div><div style="height:7px;background:var(--card);border-radius:4px;overflow:hidden;"><div style="height:100%;width:${maxIn?Math.round(s.inbound/maxIn*100):0}%;background:${t.color};border-radius:4px;opacity:.8;"></div></div></div>`).join('')}</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:.875rem;"><div style="background:rgba(244,114,182,.06);border:1px solid rgba(244,114,182,.2);border-radius:10px;padding:1rem;"><div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#f472b6;margin-bottom:.6rem;">Top Active Campaign</div><div style="font-size:.88rem;font-weight:600;margin-bottom:.3rem;">${mk.topCampaign}</div><div style="font-size:.72rem;color:var(--teal);">${mk.inboundTrend}</div></div>
+  <div style="background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:10px;padding:1rem;"><div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:${ORANGE};margin-bottom:.4rem;">⚡ Dark Account Opportunity</div><div style="font-size:.82rem;color:var(--muted);">${totalDark} accounts — zero activity 90+ days. Free fleet safety ROI assessment = fastest re-engage hook.</div></div></div>`;
+}
+
+function initScenario(){scenarioAssignments={};subTerritories.forEach(s=>scenarioAssignments[s.id]=s.territory);scenarioTerritories=JSON.parse(JSON.stringify(territories));}
+function getScenTerrs(){return scenarioTerritories.map(t=>{const a=subTerritories.filter(s=>scenarioAssignments[s.id]===t.id),accts=a.reduce((x,s)=>x+s.accounts,0),pipe=a.reduce((x,s)=>x+s.pipeline,0);return{...t,sA:accts,sP:pipe,sCap:Math.round(accts/t.maxAccounts*100)};});}
+function getMoving(){return subTerritories.reduce((n,s)=>n+(scenarioAssignments[s.id]!==s.territory?s.accounts:0),0);}
+function updateBanner(){const ts=getScenTerrs(),totalA=ts.reduce((a,t)=>a+t.sA,0),totalP=ts.reduce((a,t)=>a+t.sP,0)*(1+growthPct/100),avgCap=Math.round(ts.reduce((a,t)=>a+t.sCap,0)/ts.length),over=ts.filter(t=>t.sCap>100).length,mv=getMoving(),pd=totalP-8.4,totQ=territories.reduce((a,t)=>a+t.quota,0)/1000,seQ=(totQ*(1+growthPct/100)).toFixed(1);document.getElementById('impact-banner').innerHTML=`<div class="ib-item"><div class="ib-v">${totalA}</div><div class="ib-l">Accounts</div></div><div class="ib-item"><div class="ib-v">${fmt$(totalP)}</div><div class="ib-l">Proj. Pipeline</div><div style="font-size:.68rem;font-weight:600;color:${pd>=0?GREEN:RED}">${pd>=0?'+':''}${fmt$(pd)}</div></div><div class="ib-item"><div class="ib-v">${avgCap}%</div><div class="ib-l">Avg Util.</div></div><div class="ib-item"><div class="ib-v" style="color:${over?RED:GREEN}">${over}</div><div class="ib-l">Overloaded</div></div><div class="ib-item"><div class="ib-v">${mv}</div><div class="ib-l">Accts Moving</div></div><div style="margin-left:auto;text-align:right"><div style="font-size:.68rem;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;">Quota Seeded '27</div><div style="font-size:.88rem;font-weight:600;color:${YELLOW}">$${totQ.toFixed(1)}M → $${seQ}M</div></div>`;}
+function renderPool(){document.getElementById('sub-pool').innerHTML=subTerritories.map(s=>`<div class="pool-chip" id="pool-${s.id}" draggable="true" ondragstart="dragStart(event,'${s.id}')" ondragend="dragEnd()"><span style="color:var(--dim)">⠿</span><div style="flex:1"><div style="font-weight:500;color:var(--text)">${s.name}</div><div style="font-size:.65rem;color:var(--muted)">${s.criteria}</div></div><span style="font-size:.68rem;font-weight:600;color:var(--blue);background:rgba(0,156,222,.1);padding:.1rem .4rem;border-radius:4px">${s.accounts}</span></div>`).join('');}
+function renderPlanTerrs(){const ts=getScenTerrs();document.getElementById('plan-terrs').innerHTML=ts.map((t,i)=>{const assigned=subTerritories.filter(s=>scenarioAssignments[s.id]===t.id);return `<div class="plan-terr" id="pt-${t.id}" ondragover="allowDrop(event)" ondrop="dropSub(event,'${t.id}')" ondragenter="this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')"><div style="padding:.75rem .875rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.5rem;">${av(t,i,true)}<div style="flex:1"><div style="font-weight:600;font-size:.8rem;">${t.name}</div><div style="font-size:.68rem;color:var(--muted)">${t.rep}</div></div><span style="font-size:.62rem;font-weight:600;padding:.15rem .4rem;border-radius:4px;background:${t.color}15;color:${t.color};border:1px solid ${t.color}30">${t.sCap}%</span></div><div style="padding:.5rem .875rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:.35rem;border-bottom:1px solid var(--border);">${[['Accts',t.sA],['Pipe',fmt$(t.sP)],['Max',t.maxAccounts]].map(([l,v])=>`<div style="text-align:center"><div style="font-size:.82rem;font-weight:700">${v}</div><div style="font-size:.58rem;color:var(--dim);text-transform:uppercase">${l}</div></div>`).join('')}</div><div class="dz" id="dz-${t.id}">${assigned.length===0?'<div class="dz-hint">Drop sub-territories here</div>':''}${assigned.map(s=>`<div class="ac"><span style="flex:1;font-size:.72rem;font-weight:500">${s.name}</span><span style="font-size:.67rem;color:var(--muted)">${s.accounts}ac</span><button class="rm" onclick="removeSub('${s.id}')">✕</button></div>`).join('')}</div></div>`;}).join('');}
+let draggedId=null;
+function dragStart(e,id){draggedId=id;e.dataTransfer.setData('text/plain',id);setTimeout(()=>{const el=document.getElementById('pool-'+id);if(el)el.style.opacity='.4';},0);}
+function dragEnd(){const el=document.getElementById('pool-'+draggedId);if(el)el.style.opacity='1';draggedId=null;document.querySelectorAll('.plan-terr').forEach(t=>t.classList.remove('drag-over'));}
+function allowDrop(e){e.preventDefault();}
+function dropSub(e,tid){e.preventDefault();document.getElementById('pt-'+tid)?.classList.remove('drag-over');const id=e.dataTransfer.getData('text/plain')||draggedId;if(!id)return;scenarioAssignments[id]=tid;renderPlanTerrs();updateBanner();}
+function removeSub(sid){const orig=subTerritories.find(s=>s.id===sid);if(orig)scenarioAssignments[sid]=orig.territory;renderPlanTerrs();updateBanner();}
+function updateGrowth(v){growthPct=parseInt(v);document.getElementById('growth-val').textContent='+'+v+'%';updateBanner();}
+function resetScenario(){initScenario();renderPlanTerrs();updateBanner();}
+function addRep(){const name=prompt('New rep name:')||'New Rep';const nid='t'+(scenarioTerritories.length+6);scenarioTerritories.push({id:nid,name:'New Territory · '+name.split(' ')[0],rep:name,csm:'TBD',segment:'TBD',accounts:0,maxAccounts:250,pipeline:0,arr:0,closedArr:0,quota:0,winRate:0,health:50,enriched:0,color:'#60a5fa'});renderPlanTerrs();updateBanner();}
+function saveScenario(){const name=document.getElementById('plan-name').value||'Unnamed';savedScenarios.push({name,assignments:{...scenarioAssignments}});renderSavedList();toast('Saved: '+name);}
+function renderSavedList(){document.getElementById('saved-list').innerHTML=savedScenarios.map((s,i)=>`<div style="background:var(--card);border:1px solid var(--border);border-radius:7px;padding:.45rem .65rem;font-size:.75rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:.3rem;" onclick="loadScenario(${i})"><span style="font-weight:500">${s.name}</span><span class="tag tblue" style="font-size:.6rem">Load</span></div>`).join('')||'<div style="font-size:.75rem;color:var(--dim);padding:.5rem">No saved scenarios yet</div>';}
+function loadScenario(i){if(savedScenarios[i]){scenarioAssignments={...savedScenarios[i].assignments};document.getElementById('plan-name').value=savedScenarios[i].name;renderPlanTerrs();updateBanner();toast('Loaded: '+savedScenarios[i].name);}}
+function renderPlanner(){renderPool();renderPlanTerrs();updateBanner();renderSavedList();}
+
+function renderCompare(){
+  document.getElementById('compare-cols').innerHTML=[{title:'Current State · FY2026',badge:'Baseline',bc:'tblue',rows:territories.map(t=>{const cap=Math.round(t.accounts/t.maxAccounts*100);return`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem;padding:.55rem 1.1rem;border-bottom:1px solid rgba(30,53,88,.5);font-size:.8rem;"><div style="color:var(--muted)">${t.name}</div><div style="font-weight:600;text-align:right">${t.accounts}</div><div style="text-align:right;color:${capColor(cap)}">${cap}%</div></div>`;}).join('')},{title:'Scenario A — Split Southeast',badge:'Proposed',bc:'tgreen',rows:[{n:'Northeast Enterprise',a:287,cap:96,d:0},{n:'Southeast South (Tanya)',a:210,cap:70,d:-131},{n:'Southeast North (New)',a:131,cap:52,d:131,nw:true},{n:'West Coast Strategic',a:198,cap:79,d:0},{n:'Central & Midwest',a:261,cap:93,d:0},{n:'SW Growth',a:161,cap:64,d:0}].map(r=>`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem;padding:.55rem 1.1rem;border-bottom:1px solid rgba(30,53,88,.5);font-size:.8rem;"><div style="color:var(--muted)">${r.n}${r.nw?' <span class="tag tgreen" style="font-size:.58rem">NEW</span>':''}</div><div style="font-weight:600;text-align:right">${r.a}${r.d?` <span style="font-size:.7rem;color:${r.d>0?GREEN:RED}">${r.d>0?'+':''}${r.d}</span>`:''}</div><div style="text-align:right;color:${capColor(r.cap)}">${r.cap}%</div></div>`).join('')}].map(col=>`<div class="card"><div class="ch"><div class="ct">${col.title}</div><span class="tag ${col.bc}">${col.badge}</span></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;padding:.5rem 1.1rem;border-bottom:1px solid var(--border);font-size:.63rem;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.05em;"><span>Territory</span><span style="text-align:right">Accounts</span><span style="text-align:right">Cap %</span></div>${col.rows}</div>`).join('');
+  document.getElementById('compare-table').innerHTML=`<thead><tr style="border-bottom:1px solid var(--border);background:rgba(8,15,30,.4);">${['Territory','Current Accts','Scenario Accts','Δ Accounts','Pipeline Δ','Seeded Quota'].map(h2=>`<th style="padding:.6rem 1rem;text-align:${h2==='Territory'?'left':'center'};color:var(--dim);font-size:.67rem;font-weight:600;text-transform:uppercase;">${h2}</th>`).join('')}</tr></thead><tbody>${[{n:'Northeast Enterprise',cu:287,sc:287,pd:0,q:'$1.3M→$1.3M'},{n:'Southeast (Tanya)',cu:341,sc:210,pd:-1.08,q:'$1.5M→$1.1M'},{n:'Southeast North',cu:0,sc:131,pd:1.13,nw:true,q:'—→$680K'},{n:'West Strategic',cu:198,sc:198,pd:0,q:'$1.2M→$1.2M'},{n:'Central Freight',cu:261,sc:261,pd:0,q:'$900K→$900K'},{n:'SW Growth',cu:161,sc:161,pd:0,q:'$600K→$600K'}].map(r=>{const d=r.sc-r.cu;return`<tr style="border-bottom:1px solid rgba(30,53,88,.4);"><td style="padding:.6rem 1rem;font-weight:500">${r.n}${r.nw?' <span class="tag tgreen" style="font-size:.58rem">NEW</span>':''}</td><td style="text-align:center;padding:.6rem;color:var(--muted)">${r.cu||'—'}</td><td style="text-align:center;padding:.6rem;font-weight:500">${r.sc||'—'}</td><td style="text-align:center;padding:.6rem;font-weight:600;color:${d>0?GREEN:d<0?RED:'var(--muted)'}">${d>0?'+':''}${d||'—'}</td><td style="text-align:center;padding:.6rem;color:${r.pd>0?GREEN:r.pd<0?RED:'var(--muted)'};">${r.pd?`${r.pd>0?'+':''}${fmt$(r.pd)}`:'—'}</td><td style="text-align:center;padding:.6rem;font-size:.75rem;color:var(--muted)">${r.q}</td></tr>`;}).join('')}</tbody>`;}
+
+function renderPerformance(){renderLeaderboard();renderForecast();}
+function perfTab(tab,btn){document.querySelectorAll('.mt:not([data-dt])').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.getElementById('perf-lb').style.display=tab==='lb'?'block':'none';document.getElementById('perf-fc').style.display=tab==='fc'?'block':'none';}
+function renderLeaderboard(){const medals=['🥇','🥈','🥉','4','5'],sorted=[...territories].sort((a,b)=>b.health-a.health);document.getElementById('perf-lb').innerHTML=sorted.map((t,i)=>{const capPct=Math.round(t.accounts/t.maxAccounts*100),qA=Math.round(t.closedArr/(t.quota/1000)*100),badges=[];if(t.winRate>=18)badges.push(`<span style="font-size:.62rem;font-weight:600;padding:.15rem .4rem;border-radius:4px;background:rgba(52,211,153,.1);color:${GREEN}">Top Win Rate</span>`);if(capPct>=100)badges.push(`<span style="font-size:.62rem;font-weight:600;padding:.15rem .4rem;border-radius:4px;background:rgba(248,113,113,.1);color:${RED}">Overloaded</span>`);if(t.health<50)badges.push(`<span style="font-size:.62rem;font-weight:600;padding:.15rem .4rem;border-radius:4px;background:rgba(251,191,36,.1);color:${YELLOW}">Needs Attention</span>`);return `<div class="lb-card" style="cursor:pointer;" onclick="openDrilldown('${t.id}')"><div class="lb-rank" style="color:${i<3?[YELLOW,'#94a3b8',ORANGE][i]:DIM}">${medals[i]}</div><div><div style="font-weight:600;font-size:.9rem;">${t.name}</div><div style="font-size:.74rem;color:var(--muted)">${t.rep} · ${t.segment}</div><div class="lb-bars"><div class="lb-bar-row"><span class="lb-bar-label">Win Rate</span><div class="lb-bar-track"><div class="lb-bar-fill" style="width:${Math.min(t.winRate*2.5,100)}%;background:${TEAL}"></div></div><span style="width:30px;text-align:right;color:var(--muted)">${t.winRate}%</span></div><div class="lb-bar-row"><span class="lb-bar-label">Pipe Coverage</span><div class="lb-bar-track"><div class="lb-bar-fill" style="width:${Math.min(t.pipeline/(t.quota/1000)*33,100)}%;background:${BLUE}"></div></div><span style="width:30px;text-align:right;color:var(--muted)">${Math.round(t.pipeline/(t.quota/1000)*100)}%</span></div><div class="lb-bar-row"><span class="lb-bar-label">Attainment</span><div class="lb-bar-track"><div class="lb-bar-fill" style="width:${Math.min(qA,100)}%;background:${qA>=50?GREEN:ORANGE}"></div></div><span style="width:30px;text-align:right;color:var(--muted)">${qA}%</span></div></div><div style="display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.4rem;">${badges.join('')}</div></div><div style="text-align:center"><div style="font-size:1.6rem;font-weight:800;color:${healthColor(t.health)}">${t.health}</div><div style="font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;">Health</div></div></div>`;}).join('');}
+function renderForecast(){const totQ=(territories.reduce((a,t)=>a+t.quota,0)/1000).toFixed(1),totC=(territories.reduce((a,t)=>a+t.closedArr,0)/1000).toFixed(2),totP=territories.reduce((a,t)=>a+t.pipeline,0).toFixed(1);let rows='';territories.forEach(t=>{const covPct=Math.round(t.pipeline/(t.quota/1000)*100),attPct=Math.round(t.closedArr/(t.quota/1000)*100),gap=((t.quota/1000)-t.closedArr/1000).toFixed(1);rows+=`<tr style="border-bottom:1px solid rgba(30,53,88,.4);"><td style="padding:.6rem 1rem;font-weight:500;font-size:.82rem">${t.name}</td><td style="padding:.6rem;text-align:right;color:${YELLOW};font-weight:600">$${(t.quota/1000).toFixed(1)}M</td><td style="padding:.6rem;text-align:right;color:${GREEN};font-weight:600">$${(t.closedArr/1000).toFixed(2)}M</td><td style="padding:.6rem;text-align:right;font-weight:600;color:${attPct>=50?GREEN:ORANGE}">${attPct}%</td><td style="padding:.6rem;text-align:right;color:${BLUE};font-weight:600">$${t.pipeline.toFixed(1)}M</td><td style="padding:.6rem;text-align:right;color:${covPct>=150?GREEN:covPct>=100?YELLOW:RED};font-weight:600">${covPct}%</td><td style="padding:.6rem;text-align:right;color:${gap<=0?GREEN:RED};font-weight:600">${gap<=0?'✓ On Track':'-$'+gap+'M'}</td></tr>`;});document.getElementById('perf-fc').innerHTML=`<div class="card"><div class="ch"><div class="ct">Forecast by Territory — FY2026 Q2 Snapshot</div></div><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.8rem;"><thead><tr style="border-bottom:1px solid var(--border);background:rgba(8,15,30,.4);">${['Territory','Quota','Closed ARR','Attainment','Pipeline','Pipe Coverage','Gap'].map(h=>`<th style="padding:.6rem 1rem;text-align:${h==='Territory'?'left':'right'};color:var(--dim);font-size:.67rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em">${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`;}
+
+function renderExecutive(){const totQ=(territories.reduce((a,t)=>a+t.quota,0)/1000).toFixed(1),totC=(territories.reduce((a,t)=>a+t.closedArr,0)/1000).toFixed(1),totP=territories.reduce((a,t)=>a+t.pipeline,0).toFixed(1),attPct=Math.round(parseFloat(totC)/parseFloat(totQ)*100),allDeals=Object.values(deals).flat(),riskVal=allDeals.filter(d=>d.risk).reduce((a,d)=>a+d.acv,0);document.getElementById('exec-kpis').innerHTML=`<div class="kpi"><div class="kpi-l">Total Quota</div><div class="kpi-v" style="color:${YELLOW}">$${totQ}M</div><div class="kpi-s">5 territories</div></div><div class="kpi"><div class="kpi-l">Closed ARR YTD</div><div class="kpi-v" style="color:${GREEN}">$${totC}M</div><div class="kpi-s">${attPct}% attainment</div></div><div class="kpi"><div class="kpi-l">Open Pipeline</div><div class="kpi-v" style="color:${BLUE}">$${totP}M</div><div class="kpi-s">${Math.round(parseFloat(totP)/parseFloat(totQ)*100)}% coverage</div></div><div class="kpi"><div class="kpi-l">Revenue at Risk</div><div class="kpi-v" style="color:${RED}">$${(riskVal/1000).toFixed(0)}K</div><div class="kpi-s">from scenario moves</div></div><div class="kpi"><div class="kpi-l">Portfolio Health</div><div class="kpi-v" style="color:${YELLOW}">65</div><div class="kpi-s">avg · 2 territories critical</div></div><div class="kpi"><div class="kpi-l">Overloaded Terr.</div><div class="kpi-v" style="color:${ORANGE}">2 of 5</div><div class="kpi-s">≥100% capacity</div></div>`;
+const svg=document.getElementById('exec-matrix'),W=380,H=190,pad={l:40,r:20,t:20,b:30},cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;let sv=`<rect x="${pad.l+cW/2}" y="${pad.t}" width="${cW/2}" height="${cH/2}" fill="rgba(52,211,153,.05)"/><rect x="${pad.l}" y="${pad.t+cH/2}" width="${cW/2}" height="${cH/2}" fill="rgba(248,113,113,.05)"/><line x1="${pad.l+cW/2}" y1="${pad.t}" x2="${pad.l+cW/2}" y2="${H-pad.b}" stroke="rgba(100,116,139,.3)" stroke-width="1" stroke-dasharray="4,4"/><line x1="${pad.l}" y1="${pad.t+cH/2}" x2="${W-pad.r}" y2="${pad.t+cH/2}" stroke="rgba(100,116,139,.3)" stroke-width="1" stroke-dasharray="4,4"/>`;territories.forEach((t,i)=>{const covPct=Math.min(t.pipeline/(t.quota/1000)*100,200),att=Math.min(t.closedArr/(t.quota/1000)*100,100),x=pad.l+Math.round(covPct/200*cW),y=pad.t+Math.round((1-att/100)*cH);sv+=`<circle cx="${x}" cy="${y}" r="${Math.max(22,Math.round(t.accounts/30))}" fill="${t.color}25" stroke="${t.color}" stroke-width="1.5"/><text x="${x}" y="${y+3}" font-size="9" font-weight="700" fill="${t.color}" text-anchor="middle" font-family="Segoe UI,sans-serif">${INITS[i]}</text>`;});svg.innerHTML=sv;
+const avgA=territories.reduce((a,t)=>a+t.accounts,0)/territories.length,maxA=Math.max(...territories.map(t=>t.accounts));document.getElementById('exec-equity').innerHTML=`<div style="font-size:.72rem;color:var(--muted);margin-bottom:.75rem;">Ideal: ${Math.round(avgA)} avg accounts/rep.</div>`+territories.map((t,i)=>{const vs=Math.round((t.accounts-avgA)/avgA*100);return `<div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem;font-size:.78rem;cursor:pointer;" onclick="openDrilldown('${t.id}')"><div style="width:100px;flex-shrink:0;color:${t.color};font-weight:500">${INITS[i]} ${t.name.split(' ')[0]}</div><div style="flex:1;height:8px;background:var(--card);border-radius:3px;overflow:hidden;"><div style="height:100%;width:${Math.round(t.accounts/maxA*100)}%;background:${t.accounts>t.maxAccounts?RED:t.accounts>avgA*1.2?ORANGE:GREEN};border-radius:3px;"></div></div><div style="width:35px;text-align:right;font-weight:600">${t.accounts}</div><span style="font-size:.6rem;font-weight:600;padding:.12rem .4rem;border-radius:4px;${vs>20?`background:rgba(248,113,113,.1);color:${RED}`:vs<-20?`background:rgba(0,156,222,.1);color:${BLUE}`:`background:rgba(52,211,153,.1);color:${GREEN}`}">${vs>0?'+':''}${vs}%</span></div>`;}).join('');
+const rDeals=Object.values(deals).flat().filter(d=>d.risk);document.getElementById('exec-risk').innerHTML=rDeals.length?rDeals.map(d=>`<div style="border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:.75rem;margin-bottom:.5rem;"><div style="display:flex;justify-content:space-between;margin-bottom:.3rem;"><div style="font-weight:600;font-size:.85rem">${d.n}</div><span style="font-weight:700;color:${ORANGE}">$${(d.acv/1000).toFixed(0)}K</span></div><div style="font-size:.75rem;color:${ORANGE}">⚠ Request territory change via Compare tab → set go-live after ${d.close}</div></div>`).join(''):`<div style="text-align:center;padding:2rem;color:var(--dim);font-size:.82rem">✓ No revenue at risk from current scenario</div>`;
+const topDeals=[...Object.values(deals).flat()].sort((a,b)=>b.acv-a.acv).slice(0,6);document.getElementById('exec-opps').innerHTML=topDeals.map(d=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid rgba(30,53,88,.4);font-size:.8rem;"><div style="font-weight:500">${d.n}</div><div style="text-align:right"><div style="font-weight:700;color:${BLUE}">$${(d.acv/1000).toFixed(0)}K</div><span style="font-size:.62rem;font-weight:600;padding:.1rem .35rem;border-radius:4px;background:${d.s==='Negotiation'?'rgba(52,211,153,.1)':'rgba(0,156,222,.1)'};color:${d.s==='Negotiation'?GREEN:BLUE}">${d.s}</span></div></div>`).join('');}
+
+renderToggles();renderCurrentState();initScenario();renderSavedList();
+</script></body></html>

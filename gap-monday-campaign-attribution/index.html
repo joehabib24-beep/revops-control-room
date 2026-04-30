@@ -1,0 +1,70 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "02 · ICP & Targeting · Campaign / Channel Attribution",
+  "schemaVersion": 1,
+  "description": "Gap tool — Campaign / channel attribution view (dummy). Replace with SFDC Campaign / UTM / first-touch reporting."
+}
+</script>
+<html lang="en" class="lytx-fleet">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campaign / Channel Attribution</title>
+  <link rel="stylesheet" href="../_shared/lytx-brand.css">
+  <style>
+    :root{color-scheme:dark;--bg:#050a14;--card:rgba(12,22,40,.92);--border:rgba(30,53,88,.85);--muted:rgba(240,246,255,.72);--dim:rgba(240,246,255,.55);--blue:#009CDE;--teal:#4BBEE3;}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:#f0f6ff;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh}
+    .shell{max-width:1100px;margin:0 auto;padding:16px 18px 28px}
+    .hdr{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:14px 16px;background:linear-gradient(180deg,rgba(0,156,222,.14),rgba(8,15,30,.32));border:1px solid rgba(0,156,222,.22);border-radius:14px}
+    h1{font-size:16px;font-weight:950;letter-spacing:-.02em}
+    .sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.35;max-width:85ch}
+    .pill{font-size:11px;font-weight:850;color:var(--teal);background:rgba(75,190,227,.10);border:1px solid rgba(75,190,227,.20);padding:4px 10px;border-radius:999px;white-space:nowrap}
+    .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-top:14px;align-items:start}
+    @media(max-width:980px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px}
+    .k{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.12em;font-weight:950}
+    .v{font-size:22px;font-weight:950;margin-top:6px}
+    .note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+    .tbl{width:100%;border-collapse:collapse;margin-top:10px}
+    .tbl th{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.10em;text-align:left;padding:8px 8px;border-bottom:1px solid rgba(30,53,88,.55)}
+    .tbl td{padding:9px 8px;border-bottom:1px solid rgba(30,53,88,.35);font-size:12px;color:rgba(240,246,255,.85)}
+    .bar{height:8px;background:rgba(30,53,88,.45);border-radius:999px;overflow:hidden}
+    .fill{height:100%;background:linear-gradient(90deg,rgba(75,190,227,.95),rgba(0,156,222,.85));border-radius:999px}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="hdr">
+      <div>
+        <h1>Campaign / Channel Attribution</h1>
+        <div class="sub">Placeholder gap tool. Use this slot for first-touch channel mix, campaign influence, and “what drove this week’s MQL→SQL movement”.</div>
+      </div>
+      <div class="pill">WATCH · demo</div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="k">Channel mix (demo)</div>
+        <table class="tbl" aria-label="Channel attribution table">
+          <thead><tr><th>Channel</th><th style="width:120px">Share</th><th style="width:90px">Δ</th></tr></thead>
+          <tbody>
+            <tr><td>Event / Webinar</td><td><div class="bar"><div class="fill" style="width:28%"></div></div></td><td>+2</td></tr>
+            <tr><td>Content / SEO</td><td><div class="bar"><div class="fill" style="width:22%"></div></div></td><td>-1</td></tr>
+            <tr><td>SDR Outbound</td><td><div class="bar"><div class="fill" style="width:19%"></div></div></td><td>+0</td></tr>
+            <tr><td>Inbound Direct</td><td><div class="bar"><div class="fill" style="width:14%"></div></div></td><td>+1</td></tr>
+            <tr><td>Partner / Referral</td><td><div class="bar"><div class="fill" style="width:11%"></div></div></td><td>-0</td></tr>
+            <tr><td>Paid Search</td><td><div class="bar"><div class="fill" style="width:6%"></div></div></td><td>-2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="k">What to do</div>
+        <div class="v">Fix attribution gaps</div>
+        <div class="note">Wire SFDC Campaign + UTM hygiene, define source-of-truth for first-touch vs influenced, and set a weekly “marketing weather report” ritual.</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+

@@ -1,0 +1,154 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "02 · ICP & Targeting · Demand Signal Tracker",
+  "schemaVersion": 1,
+  "description": "02 · ICP & Targeting · Demand Signal Tracker — shows which target accounts are showing buying intent signals (G2, web, intent data, hiring, funding), with signal strength scoring and rep action queue."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>Demand Signal Tracker</title>
+<style>
+:root{color-scheme:light;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;line-height:1.5;}
+.top{background:#0D1E5C;color:#fff;padding:12px 16px;}
+.top-row{display:flex;align-items:center;gap:10px;margin-bottom:3px;}
+.top-title{font-size:14px;font-weight:700;}
+.lytx-dot{width:8px;height:8px;border-radius:50%;background:#009FD9;flex-shrink:0;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.45);}
+.new-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#009FD9;color:#fff;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;}
+.content{padding:14px 16px;max-width:1000px;margin:0 auto;}
+.stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px;}
+.stat{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:10px 12px;text-align:center;}
+.stat-val{font-size:18px;font-weight:800;}
+.stat-lbl{font-size:10px;color:#94a3b8;margin-top:1px;}
+.filters{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center;}
+.fb{font-size:10px;font-weight:600;padding:4px 11px;border-radius:99px;border:0.5px solid #e2e8f0;background:#fff;color:#64748b;cursor:pointer;user-select:none;}
+.fb.active{background:#0D1E5C;color:#fff;border-color:#0D1E5C;}
+.search-box{margin-left:auto;font-size:11px;padding:4px 10px;border-radius:99px;border:0.5px solid #e2e8f0;background:#fff;color:#1e293b;outline:none;width:160px;}
+.tbl-wrap{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;overflow:hidden;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;min-width:820px;}
+thead th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;padding:8px 10px;background:#f8fafc;border-bottom:0.5px solid #e2e8f0;text-align:left;white-space:nowrap;cursor:pointer;user-select:none;}
+thead th:hover{color:#0D1E5C;}
+thead th.sorted{color:#009FD9;}
+tbody tr{border-bottom:0.5px solid #f1f5f9;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover td{background:#fafbff;}
+td{padding:8px 10px;font-size:11px;color:#334155;vertical-align:middle;}
+.acct-name{font-size:12px;font-weight:600;color:#1e293b;}
+.acct-meta{font-size:10px;color:#94a3b8;margin-top:1px;}
+.signal-badge{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;padding:2px 8px;border-radius:5px;white-space:nowrap;}
+.sig-intent{background:#ede9fe;color:#5b21b6;}
+.sig-g2{background:#fef3c7;color:#92400e;}
+.sig-web{background:#dbeafe;color:#1e40af;}
+.sig-hire{background:#dcfce7;color:#15803d;}
+.sig-fund{background:#fce7f3;color:#9d174d;}
+.sig-news{background:#f0fdf4;color:#166534;}
+.strength-bar{display:flex;align-items:center;gap:6px;}
+.bar-track{flex:1;height:5px;background:#f1f5f9;border-radius:3px;overflow:hidden;min-width:60px;}
+.bar-fill{height:100%;border-radius:3px;}
+.bar-pct{font-size:10px;font-weight:700;min-width:28px;text-align:right;}
+.hot{color:#dc2626;}
+.warm{color:#d97706;}
+.cool{color:#2563eb;}
+.owner-badge{font-size:9px;font-weight:700;color:#5b21b6;background:#ede9fe;padding:2px 7px;border-radius:5px;white-space:nowrap;}
+.action-btn{font-size:9px;font-weight:700;padding:3px 9px;border-radius:5px;border:0.5px solid #009FD9;color:#009FD9;background:transparent;cursor:pointer;white-space:nowrap;}
+.action-btn:hover{background:#009FD9;color:#fff;}
+.action-btn.done{border-color:#d1d5db;color:#9ca3af;cursor:default;}
+.action-btn.done:hover{background:transparent;color:#9ca3af;}
+.days-badge{font-size:10px;color:#64748b;}
+.days-new{color:#dc2626;font-weight:700;}
+.signal-multi{display:flex;flex-wrap:wrap;gap:3px;}
+.empty{text-align:center;padding:32px;color:#94a3b8;font-size:12px;}
+.section-note{background:#eff6ff;border:0.5px solid #bfdbfe;border-radius:7px;padding:9px 12px;font-size:11px;color:#1e40af;margin-bottom:12px;line-height:1.5;}
+</style></head><body>
+<div class="top">
+  <div class="top-row">
+    <div class="lytx-dot"></div>
+    <div class="top-title">Demand Signal Tracker <span class="new-tag">New</span></div>
+  </div>
+  <div class="top-sub">Real-time buying signals from ICP target accounts — prioritized by signal strength for rep action. Feeds from intent data, G2, web, hiring, and news events.</div>
+</div>
+<div class="content">
+  <div class="stat-row">
+    <div class="stat"><div class="stat-val" style="color:#dc2626;" id="cnt-hot">—</div><div class="stat-lbl">🔴 Hot Signals</div></div>
+    <div class="stat"><div class="stat-val" style="color:#d97706;" id="cnt-warm">—</div><div class="stat-lbl">🟡 Warm Signals</div></div>
+    <div class="stat"><div class="stat-val" style="color:#2563eb;" id="cnt-cool">—</div><div class="stat-lbl">🔵 Cool Signals</div></div>
+    <div class="stat"><div class="stat-val" style="color:#15803d;" id="cnt-new">—</div><div class="stat-lbl">✨ New This Week</div></div>
+    <div class="stat"><div class="stat-val" style="color:#64748b;" id="cnt-actioned">—</div><div class="stat-lbl">✅ Actioned</div></div>
+  </div>
+  <div class="section-note">💡 <strong>Hot = 3+ signals or high-intent visit in last 7 days.</strong> Reach out within 24 hrs — buying windows are narrow. Cross-reference with Account Scoring Matrix before outreach.</div>
+  <div class="filters">
+    <div class="fb active" onclick="setFilter('all',this)">All Accounts</div>
+    <div class="fb" onclick="setFilter('hot',this)">🔴 Hot</div>
+    <div class="fb" onclick="setFilter('warm',this)">🟡 Warm</div>
+    <div class="fb" onclick="setFilter('new',this)">✨ New This Week</div>
+    <div class="fb" onclick="setFilter('unactioned',this)">Needs Action</div>
+    <input class="search-box" placeholder="Search accounts…" id="searchBox" oninput="render()">
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortBy('account')">Account ↕</th>
+          <th onclick="sortBy('segment')">Segment</th>
+          <th>Signals</th>
+          <th onclick="sortBy('strength')">Signal Strength ↕</th>
+          <th onclick="sortBy('days')">Last Signal ↕</th>
+          <th>Owner</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="tbl"></tbody>
+    </table>
+  </div>
+</div>
+<script>
+const SIGNALS={intent:{label:'Intent Data',cls:'sig-intent',icon:'🎯'},g2:{label:'G2 Visit',cls:'sig-g2',icon:'⭐'},web:{label:'Web Visit',cls:'sig-web',icon:'🌐'},hire:{label:'Hiring Signal',cls:'sig-hire',icon:'💼'},fund:{label:'Funding Event',cls:'sig-fund',icon:'💰'},news:{label:'News / PR',cls:'sig-news',icon:'📰'}};
+const DATA=[
+  {account:'Werner Enterprises',segment:'P1 · Truckload',signals:['intent','g2','hire'],strength:91,days:1,owner:'M. Rivera',actioned:false,isNew:true},
+  {account:'Crete Carrier Corp',segment:'P1 · Truckload',signals:['intent','web','fund'],strength:88,days:2,owner:'S. Chen',actioned:false,isNew:true},
+  {account:'Old Dominion Freight',segment:'P1 · LTL',signals:['g2','intent'],strength:76,days:3,owner:'D. Park',actioned:false,isNew:true},
+  {account:'Heartland Express',segment:'P2 · Truckload',signals:['web','hire','news'],strength:72,days:4,owner:'M. Rivera',actioned:true,isNew:true},
+  {account:'KLLM Transport',segment:'P2 · Refrigerated',signals:['intent'],strength:61,days:5,owner:'T. Walsh',actioned:false,isNew:false},
+  {account:'Roehl Transport',segment:'P2 · Truckload',signals:['g2','web'],strength:58,days:6,owner:'S. Chen',actioned:false,isNew:false},
+  {account:'Covenant Logistics',segment:'P1 · Truckload',signals:['fund','hire'],strength:54,days:7,owner:'D. Park',actioned:false,isNew:false},
+  {account:'Marten Transport',segment:'P2 · Refrigerated',signals:['web'],strength:42,days:9,owner:'T. Walsh',actioned:true,isNew:false},
+  {account:'USA Truck',segment:'P2 · Truckload',signals:['intent','news'],strength:67,days:3,owner:'M. Rivera',actioned:false,isNew:true},
+  {account:'US LBM Holdings',segment:'P3 · Construction',signals:['hire'],strength:31,days:14,owner:'S. Chen',actioned:false,isNew:false},
+  {account:'Cargo Transporters',segment:'P2 · Flatbed',signals:['g2'],strength:38,days:11,owner:'D. Park',actioned:false,isNew:false},
+  {account:'Anderson Trucking',segment:'P2 · Truckload',signals:['intent','g2','web'],strength:84,days:1,owner:'T. Walsh',actioned:false,isNew:true},
+];
+let filter='all',sortKey='strength',sortDir=-1;
+function tier(s){return s>=80?'hot':s>=55?'warm':'cool';}
+function setFilter(f,el){filter=f;document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));el.classList.add('active');render();}
+function sortBy(k){if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=-1;}render();}
+function render(){
+  const q=document.getElementById('searchBox').value.toLowerCase();
+  let rows=DATA.filter(r=>{
+    if(q&&!r.account.toLowerCase().includes(q)) return false;
+    if(filter==='hot') return tier(r.strength)==='hot';
+    if(filter==='warm') return tier(r.strength)==='warm';
+    if(filter==='new') return r.isNew;
+    if(filter==='unactioned') return !r.actioned;
+    return true;
+  });
+  rows.sort((a,b)=>{let av=a[sortKey],bv=b[sortKey];if(sortKey==='account'||sortKey==='segment'){av=av.toLowerCase();bv=bv.toLowerCase();}return av<bv?-sortDir:av>bv?sortDir:0;});
+  document.getElementById('cnt-hot').textContent=DATA.filter(r=>tier(r.strength)==='hot').length;
+  document.getElementById('cnt-warm').textContent=DATA.filter(r=>tier(r.strength)==='warm').length;
+  document.getElementById('cnt-cool').textContent=DATA.filter(r=>tier(r.strength)==='cool').length;
+  document.getElementById('cnt-new').textContent=DATA.filter(r=>r.isNew).length;
+  document.getElementById('cnt-actioned').textContent=DATA.filter(r=>r.actioned).length;
+  const tbody=document.getElementById('tbl');
+  if(!rows.length){tbody.innerHTML='<tr><td colspan="7" class="empty">No accounts match this filter.</td></tr>';return;}
+  tbody.innerHTML=rows.map(r=>{
+    const t=tier(r.strength);const tColor=t==='hot'?'#dc2626':t==='warm'?'#d97706':'#2563eb';const barColor=t==='hot'?'#ef4444':t==='warm'?'#f59e0b':'#3b82f6';
+    const sigPills=r.signals.map(s=>`<span class="signal-badge ${SIGNALS[s].cls}">${SIGNALS[s].icon} ${SIGNALS[s].label}</span>`).join('');
+    const daysTxt=r.days===1?'Today':r.days===2?'Yesterday':`${r.days}d ago`;const daysClass=r.days<=2?'days-new':'days-badge';
+    const newBadge=r.isNew?'<span style="font-size:8px;font-weight:700;color:#15803d;background:#dcfce7;padding:1px 5px;border-radius:3px;margin-left:4px;">NEW</span>':'';
+    const actionBtn=r.actioned?`<button class="action-btn done" disabled>Actioned ✓</button>`:`<button class="action-btn" onclick="markActioned('${r.account}')">Add to Sequence →</button>`;
+    return `<tr><td><div class="acct-name">${r.account}${newBadge}</div><div class="acct-meta">${r.segment}</div></td><td><span style="font-size:10px;color:#64748b;">${r.segment.split('·')[0].trim()}</span></td><td><div class="signal-multi">${sigPills}</div></td><td><div class="strength-bar"><div class="bar-track"><div class="bar-fill" style="width:${r.strength}%;background:${barColor};"></div></div><span class="bar-pct" style="color:${tColor};">${r.strength}</span></div></td><td><span class="${daysClass}">${daysTxt}</span></td><td><span class="owner-badge">${r.owner}</span></td><td>${actionBtn}</td></tr>`;
+  }).join('');
+}
+function markActioned(account){const r=DATA.find(d=>d.account===account);if(r)r.actioned=true;render();}
+render();
+</script>
+</body></html>

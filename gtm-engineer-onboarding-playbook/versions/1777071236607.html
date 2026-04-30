@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Gtm Engineer Onboarding Playbook",
+  "schemaVersion": 1,
+  "description": "A re-openable onboarding playbook for a GTM Engineer's first 90 days, synthesized from ~72 RevOps dashboards, Salesforce flows, validation rules, and end-to-end process diagrams in the Charts folder. Covers 15 pain-point templates with detection queries and fix templates, a lifecycle map, tech stack reference, and a 30/60/90 plan."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Lytx GTM Engineer Onboarding Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --navy:      #0D1B3E;
+  --navy-mid:  #1E3063;
+  --navy-lt:   #2B4A8A;
+  --blue:      #29ABE2;
+  --blue-dk:   #1B75BC;
+  --blue-lt:   #7DD4F0;
+  --blue-xlt:  #D6EEF8;
+  --blue-bg:   #EBF3F9;
+  --bg:        #F4F7FB;
+  --card:      #FFFFFF;
+  --alt:       #EBF3F9;
+  --text:      #0D1B3E;
+  --text-2:    #3D5A7A;
+  --text-3:    #7A96B0;
+  --border:    #C8DCE9;
+  --border-s:  #A8C4D8;
+  --amber:     #F7941D;
+  --amber-bg:  #FEF3E2;
+  --amber-bd:  #FDD18A;
+  --green:     #34A853;
+  --green-bg:  #E6F4EA;
+  --red:       #D42B2B;
+  --red-bg:    #FDEAEA;
+  --red-bd:    #FFCDD2;
+  --r:    3px;
+  --r-sm: 2px;
+  --shadow:    0 1px 4px rgba(13,27,62,.09), 0 0 0 1px rgba(13,27,62,.05);
+  --shadow-md: 0 4px 16px rgba(13,27,62,.12);
+  --shadow-lg: 0 8px 32px rgba(13,27,62,.18);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;}
+
+/* ── Shell ────────────────────────────── */
+#deck{width:100vw;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── Chrome ─── Lytx header bar ──────── */
+#chrome{
+  height:54px;flex-shrink:0;
+  background:var(--navy);
+  display:flex;align-items:center;
+  padding:0 24px;gap:16px;
+  border-bottom:3px solid var(--blue);
+}
+.lytx-logo{
+  display:flex;align-items:center;gap:8px;flex-shrink:0;
+}
+.lytx-mark{
+  width:22px;height:28px;
+  background:var(--blue);
+  clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);
+  flex-shrink:0;
+}
+.lytx-wordmark{
+  font-family:'Space Grotesk',system-ui;
+  font-size:18px;font-weight:700;
+  color:#fff;letter-spacing:-.01em;
+}
+.lytx-tagline{
+  font-size:9px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:rgba(255,255,255,.4);
+  border-left:1px solid rgba(255,255,255,.2);
+  padding-left:10px;white-space:nowrap;
+}
+.chrome-title{
+  font-size:11px;color:rgba(255,255,255,.4);
+  flex:1;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.chrome-nav{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.nav-btn{
+  width:30px;height:30px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:var(--r-sm);color:rgba(255,255,255,.7);
+  font-size:15px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .12s;
+}
+.nav-btn:hover{background:rgba(41,171,226,.25);color:#fff;border-color:var(--blue);}
+.nav-btn:disabled{opacity:.25;cursor:default;}
+.slide-ctr{font-size:11px;color:rgba(255,255,255,.4);font-variant-numeric:tabular-nums;min-width:48px;text-align:center;}
+
+/* ── Dot nav ─────────────────────────── */
+#dots{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:20;}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(13,27,62,.2);cursor:pointer;transition:all .15s;}
+.dot.on{background:var(--blue);width:20px;border-radius:2px;}
+
+/* ── Viewport ────────────────────────── */
+#viewport{flex:1;overflow:hidden;position:relative;}
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .25s;overflow:hidden;display:flex;flex-direction:column;}
+.slide.on{opacity:1;pointer-events:auto;}
+.si{flex:1;overflow-y:auto;padding:26px 44px 68px;}
+.si::-webkit-scrollbar{width:4px;}
+.si::-webkit-scrollbar-thumb{background:var(--border-s);border-radius:1px;}
+
+/* ── Slide section header bar ─────────── */
+.slide-bar{
+  background:var(--navy);
+  padding:12px 44px;
+  display:flex;align-items:center;
+  gap:14px;flex-shrink:0;
+  position:relative;overflow:hidden;
+}
+.slide-bar::after{
+  content:'';
+  position:absolute;right:-20px;top:-40px;
+  width:90px;height:110px;
+  background:var(--blue);
+  clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);
+  opacity:.35;
+}
+.slide-bar::before{
+  content:'';
+  position:absolute;right:40px;top:-20px;
+  width:50px;height:70px;
+  background:var(--blue-lt);
+  clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);
+  opacity:.2;
+}
+.bar-section{
+  font-size:9px;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--blue);
+  position:relative;z-index:1;
+}
+.bar-title{
+  font-family:'Space Grotesk',system-ui;
+  font-size:17px;font-weight:700;
+  color:#fff;letter-spacing:-.01em;
+  position:relative;z-index:1;
+}
+.bar-sep{color:rgba(255,255,255,.2);position:relative;z-index:1;}
+.bar-sub{font-size:12px;color:rgba(255,255,255,.5);position:relative;z-index:1;}
+
+/* ── Cover slide ──────────────────────── */
+#s0{background:var(--navy);}
+.cov{
+  flex:1;display:flex;flex-direction:column;
+  padding:52px 60px;
+  position:relative;overflow:hidden;
+}
+/* Large parallelogram shapes — Lytx cover motif */
+.para1{position:absolute;top:-40px;right:60px;width:220px;height:280px;background:var(--blue);clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);opacity:.3;}
+.para2{position:absolute;top:0;right:220px;width:120px;height:180px;background:var(--blue-lt);clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);opacity:.15;}
+.para3{position:absolute;bottom:-30px;right:0;width:300px;height:200px;background:var(--blue);clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);opacity:.5;}
+.para4{position:absolute;top:60px;right:300px;width:70px;height:100px;background:var(--blue-lt);clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);opacity:.1;}
+.cov-lytx{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:48px;
+  position:relative;z-index:1;
+}
+.cov-mark{
+  width:28px;height:36px;
+  background:var(--blue);
+  clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);
+}
+.cov-brand{
+  display:flex;flex-direction:column;gap:1px;
+}
+.cov-lytxname{
+  font-family:'Space Grotesk',system-ui;
+  font-size:22px;font-weight:700;color:#fff;letter-spacing:-.01em;
+}
+.cov-tagline-brand{
+  font-size:9px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--blue);
+}
+.cov-body{
+  flex:1;display:flex;flex-direction:column;
+  justify-content:center;position:relative;z-index:1;
+  max-width:640px;
+}
+.cov-eyebrow{
+  font-size:10px;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--blue);
+  margin-bottom:14px;
+}
+.cov-h1{
+  font-family:'Space Grotesk',system-ui;
+  font-size:46px;font-weight:700;color:#fff;
+  letter-spacing:-.02em;line-height:1.08;
+  margin-bottom:14px;
+}
+.cov-sub{
+  font-size:16px;color:rgba(255,255,255,.6);
+  line-height:1.7;max-width:480px;margin-bottom:36px;
+}
+.cov-stats{
+  display:flex;gap:2px;
+  border-radius:var(--r);overflow:hidden;
+  border:1px solid rgba(41,171,226,.25);
+  max-width:520px;
+}
+.cs{
+  background:rgba(255,255,255,.06);
+  border-right:1px solid rgba(41,171,226,.15);
+  padding:14px 24px;text-align:center;flex:1;
+  transition:background .15s;cursor:default;
+}
+.cs:last-child{border-right:none;}
+.cs:hover{background:rgba(41,171,226,.12);}
+.cs .n{
+  font-family:'Space Grotesk',system-ui;
+  font-size:28px;font-weight:700;color:var(--blue);
+  letter-spacing:-.02em;line-height:1;margin-bottom:4px;
+}
+.cs .l{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.45);}
+.cov-hint{
+  margin-top:24px;font-size:11px;color:rgba(255,255,255,.3);
+  position:relative;z-index:1;
+}
+
+/* ── Priority matrix (Lytx table style) ── */
+.lytx-matrix{width:100%;border-collapse:collapse;box-shadow:var(--shadow);}
+.lytx-matrix thead th{
+  background:var(--navy);color:#fff;
+  padding:11px 14px;text-align:center;
+  font-size:11px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.lytx-matrix thead th:first-child{text-align:left;}
+.lytx-matrix .pri-row{background:var(--card);}
+.lytx-matrix .pri-row:nth-child(even) .mat-cell{background:var(--alt);}
+.mat-pri-cell{
+  padding:10px 12px;border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  width:80px;text-align:center;
+  background:var(--navy)!important;
+}
+.mat-cell{
+  padding:8px 10px;border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  vertical-align:top;
+}
+.mat-cell:last-child{border-right:none;}
+.mat-chip{
+  display:block;padding:5px 9px;margin-bottom:4px;
+  background:var(--navy);color:#fff;
+  border-radius:var(--r-sm);font-size:11px;font-weight:500;
+  cursor:pointer;transition:all .12s;line-height:1.35;
+  border:1px solid transparent;
+}
+.mat-chip:last-child{margin-bottom:0;}
+.mat-chip:hover{background:var(--blue);border-color:var(--blue-dk);transform:translateX(2px);}
+.mat-chip span{font-size:9px;font-weight:700;opacity:.6;display:block;margin-bottom:1px;}
+.mat-wrap{border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
+
+/* Pri badges for matrix header */
+.pri-nav{background:var(--navy)!important;}
+.badge-p0{display:inline-flex;align-items:center;padding:4px 10px;border-radius:var(--r-sm);font-size:11px;font-weight:700;background:#fff;color:var(--red);}
+.badge-p1{display:inline-flex;align-items:center;padding:4px 10px;border-radius:var(--r-sm);font-size:11px;font-weight:700;background:rgba(255,255,255,.15);color:#fff;}
+.badge-p2{display:inline-flex;align-items:center;padding:4px 10px;border-radius:var(--r-sm);font-size:11px;font-weight:700;background:rgba(41,171,226,.2);color:var(--blue-lt);}
+
+/* ── Problem cards ────────────────────── */
+.prob-grid{display:grid;gap:10px;}
+.sg-2{grid-template-columns:1fr 1fr;}
+.sg-3{grid-template-columns:1fr 1fr 1fr;}
+.pc{
+  background:var(--card);border:1px solid var(--border);
+  border-top:3px solid var(--navy);
+  border-radius:var(--r);box-shadow:var(--shadow);
+  cursor:pointer;overflow:hidden;transition:all .15s;
+}
+.pc:hover{border-top-color:var(--blue);box-shadow:var(--shadow-md);transform:translateY(-1px);}
+.pc-head{padding:13px 15px 11px;border-bottom:1px solid var(--border);}
+.pc-num{
+  float:right;margin-left:8px;
+  font-family:'Space Grotesk',system-ui;
+  font-size:22px;font-weight:700;color:var(--blue-xlt);
+  line-height:1;
+}
+.pc-name{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:2px;line-height:1.3;}
+.pc-sub{font-size:11.5px;color:var(--text-2);}
+.pc-meta{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap;}
+.pc-body{padding:11px 15px;}
+.pc-lbl{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:3px;}
+.pc-val{font-size:12px;color:var(--text-2);line-height:1.6;}
+/* Detection bar */
+.det{margin-top:9px;}
+.det-row{display:flex;justify-content:space-between;font-size:9px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--text-3);margin-bottom:3px;}
+.det-track{height:4px;background:var(--alt);border-radius:1px;overflow:hidden;}
+.det-fill{height:100%;border-radius:1px;transition:width .3s;}
+/* Lytx priority badges */
+.pb{display:inline-flex;align-items:center;padding:2px 8px;border-radius:var(--r-sm);font-size:10px;font-weight:700;letter-spacing:.04em;}
+.pb-p0{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd);}
+.pb-p1{background:var(--navy);color:#fff;}
+.pb-p2{background:var(--blue-bg);color:var(--blue-dk);border:1px solid var(--border);}
+.cb{display:inline-flex;align-items:center;padding:2px 8px;border-radius:var(--r-sm);font-size:10px;font-weight:500;background:var(--alt);color:var(--text-2);border:1px solid var(--border);}
+
+/* ── 30/60/90 — Lytx week-grid ─────────── */
+.tl-wrap{border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
+/* Month header */
+.tl-month-row{
+  display:flex;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+}
+.tl-spacer{width:160px;flex-shrink:0;border-right:1px solid var(--border);padding:6px 12px;font-size:10px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--text-3);}
+.tl-months{display:flex;flex:1;}
+.tl-m{flex:1;padding:5px 4px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--navy);border-right:1px solid var(--border);}
+.tl-m:last-child{border-right:none;}
+/* Week numbers row */
+.tl-week-row{display:flex;background:var(--alt);border-bottom:2px solid var(--border);}
+.tl-wspacer{width:160px;flex-shrink:0;border-right:1px solid var(--border);}
+.tl-weeks{display:flex;flex:1;gap:4px;padding:5px 8px;}
+.tl-wn{
+  width:30px;flex-shrink:0;
+  background:var(--navy);color:#fff;
+  text-align:center;font-size:10px;font-weight:700;
+  padding:3px 0;border-radius:var(--r-sm);
+}
+/* Section header */
+.tl-sec-hdr{
+  background:var(--navy);color:#fff;
+  padding:7px 12px;font-size:10px;font-weight:700;
+  letter-spacing:.10em;text-transform:uppercase;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+/* Row */
+.tl-row{display:flex;align-items:center;border-bottom:1px solid var(--border);}
+.tl-row:last-child{border-bottom:none;}
+.tl-label{
+  width:160px;flex-shrink:0;
+  background:var(--navy-mid);color:#fff;
+  padding:9px 12px;font-size:11.5px;font-weight:600;
+  border-right:1px solid rgba(255,255,255,.08);
+}
+.tl-cells{display:flex;gap:3px;padding:6px 8px;flex:1;overflow:hidden;}
+.tl-cell{
+  width:30px;height:26px;border-radius:var(--r-sm);
+  background:var(--blue);border:1px solid var(--blue-dk);
+  cursor:pointer;transition:all .12s;flex-shrink:0;
+  position:relative;
+}
+.tl-cell:hover{background:var(--navy);border-color:var(--navy-mid);transform:scale(1.15);z-index:2;box-shadow:0 2px 8px rgba(13,27,62,.25);}
+.tl-cell.dense{width:12px;border-radius:1px;}
+.tl-empty{width:30px;flex-shrink:0;}
+
+/* ── Cadence table (Lytx table pattern) ── */
+.cad-table{width:100%;border-collapse:collapse;}
+.cad-table thead th{
+  background:var(--navy);color:#fff;
+  padding:10px 14px;text-align:left;
+  font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+}
+.cad-table thead th:first-child{border-radius:var(--r) 0 0 0;}
+.cad-table thead th:last-child{border-radius:0 var(--r) 0 0;}
+.cad-table tbody td{
+  padding:11px 14px;border-bottom:1px solid var(--border);
+  font-size:12.5px;color:var(--text-2);vertical-align:top;line-height:1.55;
+}
+.cad-table tbody td:first-child{font-weight:700;color:var(--navy);}
+.cad-table tbody tr:nth-child(even) td{background:var(--alt);}
+.cad-table tbody tr:hover td{background:var(--blue-xlt);}
+.cad-wrap{border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
+
+/* ── Modal ──────────────────────────────── */
+.modal-overlay{position:fixed;inset:0;z-index:100;background:rgba(13,27,62,.5);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay.on{opacity:1;pointer-events:auto;}
+.modal{background:var(--card);border-radius:var(--r);border:1px solid var(--border-s);box-shadow:var(--shadow-lg);max-width:740px;width:100%;max-height:84vh;overflow:hidden;display:flex;flex-direction:column;transform:translateY(8px);transition:transform .2s;}
+.modal-overlay.on .modal{transform:translateY(0);}
+.m-hdr{
+  background:var(--navy);padding:16px 22px;
+  display:flex;align-items:flex-start;gap:12px;
+  border-bottom:3px solid var(--blue);
+}
+.m-num{font-family:'Space Grotesk',system-ui;font-size:28px;font-weight:700;color:var(--blue);flex-shrink:0;line-height:1;margin-top:2px;}
+.m-name{font-size:17px;font-weight:700;color:#fff;margin-bottom:2px;}
+.m-sub{font-size:12.5px;color:rgba(255,255,255,.55);}
+.m-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+.mclose{
+  width:28px;height:28px;border-radius:var(--r-sm);
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+  color:rgba(255,255,255,.7);font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.mclose:hover{background:rgba(41,171,226,.25);color:#fff;}
+.m-body{padding:18px 22px;overflow-y:auto;flex:1;}
+.m-body::-webkit-scrollbar{width:4px;}
+.m-body::-webkit-scrollbar-thumb{background:var(--border-s);border-radius:1px;}
+.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;}
+.ms h5{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:7px;}
+.ms ul{padding-left:14px;}
+.ms li{font-size:12.5px;color:var(--text-2);line-height:1.65;padding:1px 0;}
+.m-evidence{
+  grid-column:1/-1;
+  background:var(--alt);border:1px solid var(--border);
+  border-left:3px solid var(--navy);
+  border-radius:var(--r-sm);padding:11px 14px;
+  font-size:12px;color:var(--text-2);line-height:1.65;
+}
+.m-evidence strong{color:var(--navy);}
+.m-callout{
+  margin-top:12px;padding:10px 14px;
+  background:var(--amber-bg);border-left:3px solid var(--amber);
+  border-radius:var(--r-sm);font-size:12px;color:var(--text-2);line-height:1.6;
+}
+
+/* ── Callout bar ────────────────────────── */
+.callout{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:11px 14px;border-radius:var(--r);
+  border-left:4px solid;margin-top:12px;
+  font-size:12.5px;line-height:1.65;
+}
+.ca-amber{background:var(--amber-bg);border-color:var(--amber);color:var(--text-2);}
+.ca-navy{background:var(--alt);border-color:var(--navy);color:var(--text-2);}
+.ca-blue{background:var(--blue-xlt);border-color:var(--blue);color:var(--text-2);}
+.callout strong{color:var(--text);}
+
+/* ── Phase cards for 30/60/90 col headers ─ */
+.phase-hdr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;margin-bottom:0;}
+.ph{padding:12px 14px;text-align:center;border-right:1px solid var(--border-s);}
+.ph:last-child{border-right:none;}
+.ph-0{background:var(--navy);}
+.ph-1{background:var(--navy-mid);}
+.ph-2{background:var(--navy-lt);}
+.ph-lbl{font-family:'Space Grotesk',system-ui;font-size:13px;font-weight:700;color:#fff;margin-bottom:2px;}
+.ph-theme{font-size:10px;color:rgba(255,255,255,.5);}
+.ph-badge{display:inline-block;background:var(--blue);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:var(--r-sm);margin-top:4px;}
+</style>
+</head>
+<body>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="m-hdr">
+      <div class="m-num" id="m-num"></div>
+      <div style="flex:1;">
+        <div class="m-name" id="m-name"></div>
+        <div class="m-sub" id="m-sub"></div>
+        <div class="m-tags" id="m-tags"></div>
+      </div>
+      <button class="mclose" onclick="closeModal()">✕</button>
+    </div>
+    <div class="m-body" id="m-body"></div>
+  </div>
+</div>
+
+<div id="deck">
+  <!-- Chrome -->
+  <div id="chrome">
+    <div class="lytx-logo">
+      <div class="lytx-mark"></div>
+      <div class="lytx-wordmark">lytx</div>
+      <div class="lytx-tagline">Protecting a World in Motion</div>
+    </div>
+    <div class="chrome-title" id="chrome-title">GTM Engineer Onboarding Playbook</div>
+    <div class="chrome-nav">
+      <button class="nav-btn" id="btn-prev" onclick="go(-1)">‹</button>
+      <span class="slide-ctr" id="ctr">1 / 8</span>
+      <button class="nav-btn" id="btn-next" onclick="go(1)">›</button>
+    </div>
+  </div>
+
+  <div id="viewport">

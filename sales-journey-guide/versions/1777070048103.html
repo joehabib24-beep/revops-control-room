@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Sales Journey Guide",
+  "schemaVersion": 1,
+  "description": "How-To guide for the Sales Journey app — role-toggled between Sales Rep/Manager and RevOps. Covers when to use each tab, what to do at each stage, pipeline review playbook, and RevOps audit guide."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><title>Sales Journey — How-To Guide</title>
+<style>
+:root{color-scheme:light;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8fafc;color:#1e293b;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+#hdr{display:flex;align-items:center;justify-content:space-between;padding:0 18px;height:52px;background:#1e1b4b;flex-shrink:0;}
+.brand{display:flex;align-items:center;gap:6px;color:#fff;font-size:13px;font-weight:800;}
+.bstar{color:#f43f5e;font-size:16px;}
+.htag{font-size:10px;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.8);padding:2px 8px;border-radius:10px;margin-left:6px;}
+/* Role toggle */
+.role-wrap{display:flex;gap:4px;background:rgba(255,255,255,0.1);border-radius:20px;padding:3px;}
+.rbtn{padding:5px 16px;border-radius:16px;border:none;cursor:pointer;font-size:11px;font-weight:700;transition:all 0.15s;color:rgba(255,255,255,0.5);background:transparent;}
+.rbtn.active-sales{background:#dbeafe;color:#1d4ed8;}
+.rbtn.active-revops{background:#dcfce7;color:#15803d;}
+.rbtn:hover:not(.active-sales):not(.active-revops){color:rgba(255,255,255,0.85);}
+/* Scroll container */
+.scroll{flex:1;overflow-y:auto;padding:18px;}
+/* Section */
+.section{margin-bottom:22px;}
+.s-title{font-size:14px;font-weight:800;color:#1e293b;margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.s-desc{font-size:11.5px;color:#64748b;margin-top:-6px;margin-bottom:12px;line-height:1.5;}
+/* 3-col cards */
+.cards3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:4px;}
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px;}
+.card{background:#fff;border-radius:9px;padding:14px;border:1.5px solid #e2e8f0;transition:box-shadow 0.12s;}
+.card:hover{box-shadow:0 3px 10px rgba(0,0,0,0.08);}
+.c-icon{font-size:20px;margin-bottom:7px;}
+.c-title{font-size:12px;font-weight:700;color:#1e293b;margin-bottom:5px;}
+.c-body{font-size:11px;color:#64748b;line-height:1.6;}
+.c-accent{border-left-width:3px;border-left-style:solid;}
+/* Steps */
+.steps{display:flex;flex-direction:column;gap:8px;}
+.step{display:flex;gap:12px;background:#fff;border-radius:8px;padding:12px 14px;border:1px solid #f1f5f9;}
+.step-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;}
+.step-title{font-size:12px;font-weight:700;color:#1e293b;margin-bottom:3px;}
+.step-body{font-size:11px;color:#64748b;line-height:1.5;}
+/* Q&A */
+.qas{display:flex;flex-direction:column;gap:8px;}
+.qa{background:#f0f9ff;border-left:3px solid #0891b2;border-radius:0 8px 8px 0;padding:11px 14px;}
+.qa-q{font-size:12px;font-weight:700;color:#0c4a6e;margin-bottom:5px;}
+.qa-a{font-size:11px;color:#164e63;line-height:1.6;}
+/* Callouts */
+.tip{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:11px 14px;margin-bottom:8px;}
+.tip-title{font-size:10px;font-weight:800;color:#92400e;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;}
+.tip-body{font-size:11px;color:#78350f;line-height:1.5;}
+.warn{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:11px 14px;margin-bottom:8px;}
+.warn-title{font-size:10px;font-weight:800;color:#b91c1c;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;}
+.warn-body{font-size:11px;color:#7f1d1d;line-height:1.5;}
+.note{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:11px 14px;margin-bottom:8px;}
+.note-title{font-size:10px;font-weight:800;color:#15803d;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;}
+.note-body{font-size:11px;color:#14532d;line-height:1.5;}
+/* Checklist */
+.checklist{display:flex;flex-direction:column;gap:4px;}
+.ci{display:flex;gap:8px;padding:8px 10px;background:#fff;border-radius:6px;border:1px solid #f1f5f9;font-size:11px;color:#374151;line-height:1.5;}
+.ci::before{content:'☐';color:#818cf8;flex-shrink:0;font-size:13px;margin-top:-1px;}
+/* Integration grid */
+.int-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.int-card{background:#fff;border-radius:8px;padding:12px;border:1.5px solid #e2e8f0;}
+.int-name{font-size:12px;font-weight:800;color:#1e293b;margin-bottom:2px;}
+.int-role{font-size:10px;color:#94a3b8;margin-bottom:8px;}
+.int-item{font-size:10.5px;color:#475569;padding:3px 0;display:flex;gap:6px;line-height:1.4;}
+.int-item::before{content:'•';color:#94a3b8;flex-shrink:0;}
+/* divider */
+.divider{height:1px;background:#e2e8f0;margin:18px 0;}
+.view{display:none;}
+.view.active{display:block;}
+</style>
+</head>
+<body>
+<div id="hdr">
+  <div class="brand"><span class="bstar">✦</span> Sales Journey Guide<span class="htag">How-To</span></div>
+  <div class="role-wrap">
+    <button class="rbtn active-sales" id="rbtn-sales" onclick="setRole('sales')">💼 Sales Rep &amp; Manager</button>
+    <button class="rbtn" id="rbtn-revops" onclick="setRole('revops')">📊 Rev Ops</button>
+  </div>
+</div>
+
+<div class="scroll">
+  <!-- SALES VIEW -->
+  <div class="view active" id="v-sales">
+
+    <div class="section">
+      <div class="s-title">🧭 When would you actually open this?</div>
+      <div class="s-desc">This tool is designed for three specific moments in your week. If none of these apply right now, close it and come back later.</div>
+      <div class="cards3">
+        <div class="card c-accent" style="border-left-color:#0891b2">
+          <div class="c-icon">📞</div>
+          <div class="c-title">Before a discovery call</div>
+          <div class="c-body">Go to <strong>Playbook → your current stage</strong>. Read the Exit Criteria — those are the questions you need answered before the call ends. Scan Objection Handling for what you'll likely hear.</div>
+        </div>
+        <div class="card c-accent" style="border-left-color:#7c3aed">
+          <div class="c-icon">📋</div>
+          <div class="c-title">Before pipeline review</div>
+          <div class="c-body">Go to <strong>Playbook → your deal's stage</strong>. Read the Required Salesforce Fields. If you can't answer those from memory, fill them in SFDC before your manager asks. Saves you an embarrassing moment.</div>
+        </div>
+        <div class="card c-accent" style="border-left-color:#dc2626">
+          <div class="c-icon">🔥</div>
+          <div class="c-title">When a deal is stuck</div>
+          <div class="c-body">Go to <strong>Playbook → your stage → Common Stalls</strong>. Find the symptom that matches. Almost every stuck deal follows a recognizable pattern — and each one has a specific fix, not just "follow up more."</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="s-title">📖 What each tab actually does for you</div>
+      <div class="cards3">
+        <div class="card">
+          <div class="c-icon">🗺️</div>
+          <div class="c-title">Journey tab</div>
+          <div class="c-body">Shows you everything that happened <em>before</em> a lead reached your queue — how it was scored, enriched, de-duped, and qualified by an SDR. Click any step to see what data was captured. Click a Stage card to see which SFDC fields you need to fill in.</div>
+        </div>
+        <div class="card">
+          <div class="c-icon">📚</div>
+          <div class="c-title">Playbook tab</div>
+          <div class="c-body">Your stage-by-stage execution guide. What to do, what your manager will check, what objections to expect, and what to do when a deal stalls. Navigate by clicking the stage number at the top that matches your current deal.</div>
+        </div>
+        <div class="card">
+          <div class="c-icon">🗂️</div>
+          <div class="c-title">Schema tab</div>
+          <div class="c-body">Lists all the Salesforce fields for each object. <strong>You only need the ★ starred ones</strong> — those are the fields required to advance a deal to the next stage. Think of it as the official deal hygiene checklist your admin built.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="s-title">❓ Questions you're probably asking</div>
+      <div class="qas">
+        <div class="qa">
+          <div class="qa-q">"Why do I care how leads get created in Marketo? I just work deals."</div>
+          <div class="qa-a">Because it explains why some leads show up warm and some show up cold. A lead who hit the pricing page three times and watched a webinar is very different from someone imported off a list. The Journey shows you what your SDR was supposed to find out before handing it to you — so you know what should already be in the SFDC notes.</div>
+        </div>
+        <div class="qa">
+          <div class="qa-q">"There are percentages between each step in the Journey. What are those?"</div>
+          <div class="qa-a">Benchmarks — what a healthy pipeline conversion rate looks like at each handoff point. If your team's actual numbers are far off these, it signals a problem worth investigating. The number between SDR and Stage 0 (40–60%) is the most important one: it tells you whether your SDR qualification is working. Ask your RevOps team what your actual rates are.</div>
+        </div>
+        <div class="qa">
+          <div class="qa-q">"The right panel in the Journey tab has Salesforce field names. Do I need to understand those?"</div>
+          <div class="qa-a">Not really — that's more for your RevOps or admin team. What <em>you</em> need is the ★ REQUIRED label. Any field with a ★ in the SFDC panel is something SFDC will enforce (or your manager will ask about) before you can advance the deal. Those are the only ones you need to care about as a rep.</div>
+        </div>
+        <div class="qa">
+          <div class="qa-q">"The Objection Handling scripts sound canned. Do I actually use them word for word?"</div>
+          <div class="qa-a">No — they're starting frameworks, not scripts. The value isn't memorizing the words, it's knowing the structure of the response. "Don't react immediately. Come back with a question that reframes the objection" is the pattern — the exact words should sound like you.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="s-title">👔 For Sales Managers — Running Pipeline Reviews with This</div>
+      <div class="s-desc">The Exit Criteria in the Playbook aren't just documentation. They're your pipeline review script. Here's how to use them.</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num" style="background:#4f46e5;color:#fff">1</div>
+          <div><div class="step-title">Pull up Playbook → the stage your rep says the deal is in</div><div class="step-body">Before your 1:1, navigate to that stage. Read the Exit Criteria out loud to yourself. These are the questions you're about to ask.</div></div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:#4f46e5;color:#fff">2</div>
+          <div><div class="step-title">Ask the rep to answer each milestone out loud</div><div class="step-body">Don't read SFDC for them. Ask: "Who is the Economic Buyer?" "What's the champion's score?" "Has the customer seen the Order Form?" If they can't answer, the deal isn't in that stage — it's in the stage below it.</div></div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:#4f46e5;color:#fff">3</div>
+          <div><div class="step-title">Use Common Stalls as coaching prompts</div><div class="step-body">If a deal has been in Stage 2 for 30 days, go to Playbook → Stage 2 → Common Stalls. "Is the champion introducing other stakeholders? Are they coaching you?" That's your coaching conversation, not "what's the update?"</div></div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:#4f46e5;color:#fff">4</div>
+          <div><div class="step-title">Check conversion benchmarks for your team's pipeline health</div><div class="step-body">Low Stage 1→2 conversion = discovery quality issue. Low Stage 3→4 = SE bottleneck or Vendor of Choice challenges. Low SDR→Stage 0 = SQL acceptance problem. Each conversion point tells a different diagnostic story.</div></div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:#4f46e5;color:#fff">5</div>
+          <div><div class="step-title">Use the SFDC panel to prep Deal Desk conversations</div><div class="step-body">Before a deal goes to Deal Desk or legal, open Journey → click the Stage 4 or 5 card → confirm all ★ fields are filled. Incomplete fields are the #1 cause of booking delays at quarter-end.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip">
+      <div class="tip-title">💡 Pro Tip — The Conversion Benchmarks Are Not Your Targets</div>
+      <div class="tip-body">The percentages in the Journey tab (e.g. "~65% · S1→2") are industry benchmarks, not your company's actuals. Ask your RevOps team what your real conversion rates are — then set those as your team's baseline. A benchmark that's 20 points off from reality is a coaching opportunity, not a coincidence.</div>
+    </div>
+
+    <div class="warn">
+      <div class="warn-title">⚠ Common Mistake — Advancing a Stage Before Filling Required Fields</div>
+      <div class="warn-body">The ★ fields in the Schema tab (and SFDC panel) map to Validation Rules in Salesforce. If you try to advance a deal to the next stage without filling them in, SFDC will block you — or worse, it'll let you through but your forecast will be wrong. Check the Playbook's Required Salesforce Fields section before any stage advancement.</div>
+    </div>
+
+    <div class="note">
+      <div class="note-title">✓ Quick Wins — Start Here This Week</div>
+      <div class="note-body">1. Open the Playbook tab and navigate to the stage of your top 3 deals.<br>2. Read each deal's Exit Criteria. For any question you can't answer — that's your next call objective.<br>3. Check Common Stalls for any deal that's been in the same stage for 2+ weeks.<br>4. Before your next pipeline review, confirm all ★ SFDC fields are filled for every deal you're reporting on.</div>
+    </div>
+
+  </div><!-- end sales view -->
+
+  <!-- REVOPS VIEW -->
+  <div class="view" id="v-revops">
+
+    <div class="section">
+      <div class="s-title">🗂️ What this tool documents</div>
+      <div class="s-desc">The Sales Journey app is a living map of your lead-to-cash process, tied to system integrations and field-level SFDC writes. Here's how to use it operationally.</div>
+      <div class="cards2">
+        <div class="card">
+          <div class="c-icon">🔗</div>
+          <div class="c-title">Integration spec</div>
+          <div class="c-body">Each step in the Journey tab = a system action that writes or reads from SFDC. The right panel shows the exact fields affected. Cross-reference these against your actual integration configurations to find gaps.</div>
+        </div>
+        <div class="card">
+          <div class="c-icon">⚙️</div>
+          <div class="c-title">Stage gate reference</div>
+          <div class="c-body">Every ★ field in the Playbook's "Required Salesforce Fields" section should map to a Validation Rule or required field in SFDC. The Schema tab shows this in full — verify these match your org's actual enforcement.</div>
+        </div>
+        <div class="card">
+          <div class="c-icon">📊</div>
+          <div class="c-title">Conversion benchmarks</div>
+          <div class="c-body">The percentages between Journey phases are starting benchmarks. Replace these with your actuals from SFDC or Clari. A gap between benchmark and actual is a diagnostic starting point — not a problem in itself.</div>
+        </div>
+        <div class="card">
+          <div class="c-icon">🎓</div>
+          <div class="c-title">Enablement backbone</div>
+          <div class="c-body">The Playbook tab (activities, exit criteria, stalls, objections) can serve as the curriculum for SDR/AE onboarding. Use it as the "what good looks like" reference you build training programs around.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="s-title">🔌 Integration touchpoints to verify</div>
+      <div class="s-desc">Each step in the Journey writes to specific SFDC fields. For each integration below, verify your configuration matches what the tool documents.</div>
+      <div class="int-grid">
+        <div class="int-card">
+          <div class="int-name">⚡ Marketo ↔ Salesforce</div>
+          <div class="int-role">Marketing Automation → CRM Sync</div>
+          <div class="int-item">Bidirectional sync field mapping (50+ fields) — verify in Marketo admin under SFDC field mapping</div>
+          <div class="int-item">Lifecycle_Stage__c sync — confirm Marketo writes to this field and SFDC reads it correctly</div>
+          <div class="int-item">Marketo_Score__c real-time sync — confirm trigger fires on every score change, not batch</div>
+          <div class="int-item">Unsubscribed__c field — verify this suppresses Groove sequences (Groove reads from SFDC, not Marketo)</div>
+        </div>
+        <div class="int-card">
+          <div class="int-name">🔍 ZoomInfo Enrichment</div>
+          <div class="int-role">Contact + Account Enrichment</div>
+          <div class="int-item">Enrichment trigger on Lead/Contact creation — verify webhook or scheduled batch config</div>
+          <div class="int-item">Confidence score threshold — tool documents 70 as the floor; verify your config matches</div>
+          <div class="int-item">Direct_Dial__c is a custom field — confirm it exists in your org and ZI is mapped to it</div>
+          <div class="int-item">Account enrichment trigger — verify ZI_Enrichment_Pending__c field exists and Flow fires on True</div>
+        </div>
+        <div class="int-card">
+          <div class="int-name">🔁 Ringblead</div>
+          <div class="int-role">Dedup · Account Match · Assignment</div>
+          <div class="int-item">Dedup rules: email exact match → then phone → then fuzzy name+domain — verify rule order matches</div>
+          <div class="int-item">Account matching: domain-first → fuzzy name — verify your account matching priority in Ringblead config</div>
+          <div class="int-item">Territory rules: geo → segment → industry → size — verify rule hierarchy matches your org's actual segmentation</div>
+          <div class="int-item">Round-robin: OOO/PTO status, capacity cap — confirm Ringblead reads OOO from SFDC or HR system</div>
+        </div>
+        <div class="int-card">
+          <div class="int-name">📞 Groove</div>
+          <div class="int-role">Sequences · Tasks · SLA Enforcement</div>
+          <div class="int-item">Task creation trigger on SDR assignment — verify Groove automation fires when OwnerId changes to SDR</div>
+          <div class="int-item">4-hr SLA for MQLs, same-day for non-MQL — confirm SLA values match in Groove settings</div>
+          <div class="int-item">SLA breach alert routing — verify manager is notified, not just the rep</div>
+          <div class="int-item">Disposition logging back to SFDC — confirm Call_Disposition__c and Rejection_Reason__c are mapped</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="s-title">🔎 Using the Schema tab as a field audit</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num" style="background:#059669;color:#fff">1</div>
+          <div><div class="step-title">Map ★ fields to Validation Rules</div><div class="step-body">Every ★ field in the Opportunity object should have a corresponding SFDC Validation Rule (or required field config) that prevents stage advancement without it. Audit Schema → Opportunity against your current Validation Rules. Any ★ without enforcement is a forecast accuracy risk.</div></div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:#059669;color:#fff">2</div>
+          <div><div class="step-title">Verify Stage column alignment with Process Builder / Flow</div><div class="step-body">Each field's "Stage" tag shows when it should be first populated. Check that your SFDC Flows fire at those exact stage transitions — not earlier (pre-populating) or later (missing the gate). Stage mismatch = field data you can't trust in reporting.</div></div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:#059669;color:#fff">3</div>
+          <div><div class="step-title">Verify ZoomInfo field API names match your org</div><div class="step-body">Custom fields like Direct_Dial__c, Seniority__c, ZI_Match_Score__c, Tech_Stack__c may have different API names in your org — especially if ZI was installed via a managed package. Pull your field list from Setup and compare.</div></div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:#059669;color:#fff">4</div>
+          <div><div class="step-title">Audit Lead-to-Contact conversion field mapping</div><div class="step-body">The Schema shows which Lead fields should carry over to Contact on conversion. Verify this in SFDC Setup → Lead Fields → Map Lead Fields. Unmapped fields (like custom ZoomInfo fields) silently drop their data on conversion — a common data quality hole.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="s-title">💬 Conversation starters with Sales leadership</div>
+      <div class="s-desc">Use these to frame RevOps value in language that resonates with Sales managers and CROs.</div>
+      <div class="qas">
+        <div class="qa">
+          <div class="qa-q">On pipeline coverage gaps:</div>
+          <div class="qa-a">"Our Stage 1→2 conversion is [X]% versus the 65% benchmark. That gap costs us roughly [Y pipeline dollars] per quarter in coverage. The likely cause is [discovery quality / SE bottleneck / single-threaded deals]. Here's what we can change."</div>
+        </div>
+        <div class="qa">
+          <div class="qa-q">On MQL quality:</div>
+          <div class="qa-a">"We're converting [X]% of MQLs to SQLs — the benchmark is 30–40%. If we're below that, either our scoring model is letting low-fit leads through, or SDR follow-up quality is the issue. I can pull the rejection reason data from SFDC to tell you which."</div>
+        </div>
+        <div class="qa">
+          <div class="qa-q">On forecast accuracy:</div>
+          <div class="qa-a">"Every ★ field in the Journey app maps to a required field in SFDC. Right now, [X]% of Commit-category deals have gaps in [Champion_Score__c / Decision_Process__c / etc.]. That's why our forecast keeps slipping — the stage data doesn't match what's actually happening in the deals."</div>
+        </div>
+        <div class="qa">
+          <div class="qa-q">On data quality ROI:</div>
+          <div class="qa-a">"The reason we invested in Ringblead + ZoomInfo is documented here — [X] integration touchpoints before a lead reaches an SDR. Each one is enriching or validating data. If any of those integrations has a config issue, you see it as unexplained lead quality variance. Here's the audit."</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="s-title">🛠️ What to customize for your org</div>
+      <div class="checklist">
+        <div class="ci"><strong>Conversion benchmarks</strong> — Replace the % values between Journey phases with your actuals. Pull from SFDC reports or Clari and update them quarterly.</div>
+        <div class="ci"><strong>Lead scoring weights</strong> — The scoring model (+10 content, +15 webinar, etc.) should match your actual Marketo scoring program. Verify and update if your model differs.</div>
+        <div class="ci"><strong>SLA values</strong> — "4-hr MQL SLA" and "same-day non-MQL" should match your Groove task configuration. Adjust if your team uses different thresholds.</div>
+        <div class="ci"><strong>Custom field API names</strong> — Any field ending in __c is a custom field. Verify the API names in the Schema tab match your SFDC org (especially if you use a Ringblead or ZoomInfo managed package).</div>
+        <div class="ci"><strong>Territory logic</strong> — "Geo → segment → industry → size" is documented as the Ringblead rule order. Update the Journey tab description if your actual rule priority differs.</div>
+        <div class="ci"><strong>Stage names</strong> — If your SFDC stages are named differently from "0-Handoff, 1-Qualify…", update the Playbook stage headers to match exactly — so reps can cross-reference with their SFDC picklist.</div>
+      </div>
+    </div>
+
+    <div class="tip">
+      <div class="tip-title">💡 Using this for SDR & AE Onboarding</div>
+      <div class="tip-body">The Journey tab explains the full pre-funnel process to new SDRs who don't understand why some leads are warm. The Playbook tab is the deal execution guide new AEs need in their first 30 days. The Schema tab is for RevOps and admin reference. Share access to all three during onboarding — it compresses ramp time significantly when reps understand the system behind their pipeline.</div>
+    </div>
+
+  </div><!-- end revops view -->
+</div><!-- end scroll -->
+
+<script>
+function setRole(r){
+  document.getElementById('v-sales').classList.toggle('active',r==='sales');
+  document.getElementById('v-revops').classList.toggle('active',r==='revops');
+  document.getElementById('rbtn-sales').className='rbtn'+(r==='sales'?' active-sales':'');
+  document.getElementById('rbtn-revops').className='rbtn'+(r==='revops'?' active-revops':'');
+  document.querySelector('.scroll').scrollTop=0;
+}
+</script>
+</body>
+</html>

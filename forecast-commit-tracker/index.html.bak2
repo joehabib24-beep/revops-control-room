@@ -1,0 +1,713 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "05 · Pipeline · Forecast Commit Tracker",
+  "schemaVersion": 1,
+  "description": "Weekly forecast submission ritual: rep-level commit/best case/upside entry, gap-to-quota waterfall, manager team rollup with overrides and lock, and historical call accuracy tracking. The accountability layer for the CRO call."
+}
+</script>
+<html lang="en" class="lytx-fleet"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>05 · Pipeline · Forecast &amp; Commit Tracker</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{--bg:#080f1e;--surface:#102035;--card:#172840;--border:#1e3558;--blue:#009CDE;--teal:#4BBEE3;--orange:#f59e0b;--green:#34d399;--red:#f87171;--yellow:#fbbf24;--text:#f0f6ff;--muted:#8aaccc;--dim:#4f728a;--purple:#a78bfa;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.5;min-height:100vh;}
+.topbar{background:#0D1E5C;border-bottom:2px solid var(--blue);padding:0 1.5rem;display:flex;align-items:center;gap:1rem;height:52px;position:sticky;top:0;z-index:100;}
+.logo{font-weight:900;font-size:.95rem;color:rgba(12,22,40,.92);letter-spacing:-.01em;flex-shrink:0;}
+.logo em{color:var(--blue);font-style:normal;}
+.qctx{margin-left:auto;display:flex;gap:1.25rem;align-items:center;}
+.qctx-item{text-align:center;}
+.qctx-label{font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);}
+.qctx-val{font-size:.82rem;font-weight:800;}
+.tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface);overflow-x:auto;}
+.tb{padding:.7rem 1.4rem;font-size:.8rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;border:none;background:transparent;font-family:inherit;}
+.tb.active{color:var(--blue);border-bottom-color:var(--blue);}
+.tb:hover:not(.active){color:var(--text);}
+.ai-tab.active{color:var(--purple);border-bottom-color:var(--purple);}
+.ai-tab:hover:not(.active){color:var(--purple);}
+.page{display:none;padding:1.25rem;max-width:1400px;margin:0 auto;}
+.page.active{display:block;}
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:.875rem;margin-bottom:1.25rem;}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.875rem 1rem;}
+.kpi-l{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin-bottom:.3rem;}
+.kpi-v{font-size:1.3rem;font-weight:800;margin-bottom:.15rem;}
+.kpi-s{font-size:.69rem;color:var(--muted);}
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:1rem;overflow:hidden;}
+.card-head{padding:.875rem 1.1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface);}
+.card-title{font-size:.88rem;font-weight:700;}
+.card-sub{font-size:.72rem;color:var(--muted);margin-top:.15rem;}
+.card-body{padding:1rem 1.1rem;}
+.rep-select{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap;}
+.rep-btn{padding:.4rem 1rem;border-radius:6px;font-size:.78rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:inherit;transition:all .15s;}
+.rep-btn.active{background:var(--blue);color:#0a1628;border-color:var(--blue);}
+.commit-row{display:flex;align-items:center;gap:1rem;padding:.875rem 1rem;background:rgba(0,156,222,.06);border:1px solid rgba(0,156,222,.2);border-radius:8px;margin-bottom:1rem;}
+.commit-label{font-size:.82rem;font-weight:700;color:var(--blue);flex-shrink:0;}
+.commit-input{background:var(--surface);border:1px solid var(--blue);border-radius:6px;color:var(--text);font-size:1.15rem;font-weight:800;padding:.4rem .875rem;font-family:inherit;width:160px;outline:none;}
+.commit-math{margin-left:auto;display:flex;gap:1.25rem;}
+.cm-item{text-align:center;}
+.cm-label{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);}
+.cm-val{font-size:.9rem;font-weight:800;}
+table.dt{width:100%;border-collapse:collapse;font-size:.78rem;}
+table.dt th{padding:.45rem .75rem;text-align:left;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);border-bottom:1px solid var(--border);}
+table.dt td{padding:.5rem .75rem;border-bottom:1px solid rgba(30,53,88,.4);vertical-align:middle;}
+table.dt tr:hover td{background:rgba(0,156,222,.03);}
+.cat-sel{padding:.25rem .5rem;border-radius:5px;font-size:.72rem;font-weight:700;border:none;cursor:pointer;font-family:inherit;outline:none;}
+.cc{background:rgba(52,211,153,.15);color:#34d399;}
+.cbc{background:rgba(0,156,222,.15);color:var(--blue);}
+.cu{background:rgba(75,190,227,.15);color:#4BBEE3;}
+.cp{background:rgba(79,114,138,.15);color:var(--muted);}
+.mbar{display:inline-flex;align-items:center;gap:.3rem;}
+.mt{width:48px;height:5px;background:var(--surface);border-radius:3px;overflow:hidden;}
+.mf{height:5px;border-radius:3px;}
+.mn{font-size:.68rem;color:var(--muted);width:26px;}
+.risk{font-size:.68rem;font-weight:700;padding:.15rem .4rem;border-radius:999px;background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.25);}
+.sub-btn{background:var(--blue);color:#0a1628;border:none;border-radius:7px;padding:.5rem 1.5rem;font-size:.82rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:.875rem;display:inline-flex;align-items:center;gap:.4rem;}
+.lock-btn{background:var(--green);color:#0a1628;border:none;border-radius:7px;padding:.5rem 1.5rem;font-size:.82rem;font-weight:800;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:.4rem;}
+table.rt{width:100%;border-collapse:collapse;font-size:.78rem;}
+table.rt th{padding:.5rem .75rem;text-align:left;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);border-bottom:1px solid var(--border);}
+table.rt td{padding:.5rem .75rem;border-bottom:1px solid rgba(30,53,88,.4);vertical-align:middle;}
+table.rt tr:last-child td{background:rgba(0,156,222,.05);font-weight:700;border-top:1px solid var(--border);}
+.chip{font-size:.62rem;font-weight:700;padding:.18rem .5rem;border-radius:999px;}
+.chip-ok{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.2);}
+.chip-pend{background:rgba(245,158,11,.12);color:var(--orange);border:1px solid rgba(245,158,11,.2);}
+.nudge{background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--dim);font-size:.65rem;cursor:pointer;padding:.15rem .4rem;font-family:inherit;margin-left:.3rem;}
+.nudge:hover{border-color:var(--orange);color:var(--orange);}
+.ov-input{background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:.75rem;padding:.25rem .4rem;font-family:inherit;width:88px;outline:none;}
+.ov-input:focus{border-color:var(--blue);}
+.cov-bar{width:56px;height:5px;background:var(--surface);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:.3rem;}
+.cov-fill{height:5px;border-radius:3px;}
+.gap-track{height:30px;background:rgba(30,53,88,.8);border-radius:6px;overflow:hidden;display:flex;margin:.75rem 0;}
+.gap-seg{height:30px;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;min-width:60px;}
+.prog-strip{height:4px;background:var(--surface);border-radius:2px;overflow:hidden;margin-bottom:1.25rem;}
+.prog-fill{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--teal));}
+.wk-label{font-size:.68rem;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:.3rem;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem;}
+/* FIXED chart containers — this is the key fix */
+.chart-wrap{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;display:flex;flex-direction:column;}
+.chart-inner{position:relative;height:220px;width:100%;}
+.ct{font-size:.8rem;font-weight:700;margin-bottom:.75rem;flex-shrink:0;}
+table.at{width:100%;border-collapse:collapse;font-size:.78rem;}
+table.at th{padding:.45rem .75rem;text-align:left;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);border-bottom:1px solid var(--border);}
+table.at td{padding:.5rem .75rem;border-bottom:1px solid rgba(30,53,88,.4);}
+.beat{color:var(--green);font-weight:700;}
+.miss{color:var(--red);font-weight:700;}
+.close{color:var(--muted);font-weight:700;}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#0f2a1a;border:1px solid var(--green);border-radius:8px;padding:.75rem 1.25rem;color:var(--green);font-size:.82rem;font-weight:600;z-index:9999;display:none;box-shadow:0 4px 20px rgba(0,0,0,.4);}
+.toast.show{display:block;}
+
+/* AI FORECAST STYLES */
+.ai-badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.62rem;font-weight:700;padding:.2rem .55rem;border-radius:999px;background:rgba(167,139,250,.12);color:var(--purple);border:1px solid rgba(167,139,250,.25);margin-left:.5rem;}
+.conf-meter{margin:1rem 0;}
+.conf-bar-bg{height:12px;background:var(--surface);border-radius:6px;overflow:hidden;position:relative;margin:.4rem 0;}
+.conf-bar-fill{height:12px;border-radius:6px;transition:width .6s;}
+.conf-range{display:flex;justify-content:space-between;font-size:.65rem;color:var(--muted);}
+.signal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:1rem;}
+.signal-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.875rem;}
+.signal-icon{font-size:1.2rem;margin-bottom:.35rem;}
+.signal-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin-bottom:.2rem;}
+.signal-val{font-size:1.05rem;font-weight:800;}
+.signal-sub{font-size:.68rem;color:var(--muted);margin-top:.15rem;}
+.risk-table{width:100%;border-collapse:collapse;font-size:.78rem;}
+.risk-table th{padding:.45rem .75rem;text-align:left;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);border-bottom:1px solid var(--border);}
+.risk-table td{padding:.6rem .75rem;border-bottom:1px solid rgba(30,53,88,.4);vertical-align:middle;}
+.risk-table tr:hover td{background:rgba(0,156,222,.03);}
+.risk-score{display:inline-flex;align-items:center;gap:.4rem;}
+.rs-bar{width:52px;height:6px;background:var(--surface);border-radius:3px;overflow:hidden;}
+.rs-fill{height:6px;border-radius:3px;}
+.attain-pill{font-size:.72rem;font-weight:800;padding:.25rem .6rem;border-radius:999px;}
+.attain-hi{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.25);}
+.attain-mid{background:rgba(245,158,11,.12);color:var(--orange);border:1px solid rgba(245,158,11,.25);}
+.attain-lo{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.25);}
+.action-list{list-style:none;display:flex;flex-direction:column;gap:.6rem;}
+.action-item{display:flex;gap:.75rem;padding:.7rem .875rem;background:var(--surface);border-radius:7px;border:1px solid var(--border);align-items:flex-start;}
+.action-icon{font-size:.95rem;flex-shrink:0;margin-top:.05rem;}
+.action-text{font-size:.78rem;line-height:1.5;}
+.action-text strong{color:var(--text);font-weight:700;}
+.action-text span{color:var(--muted);}
+.momentum-row{display:flex;align-items:center;gap:.6rem;padding:.5rem .75rem;border-bottom:1px solid rgba(30,53,88,.3);}
+.momentum-row:last-child{border-bottom:none;}
+.mom-acct{font-size:.78rem;font-weight:700;min-width:140px;}
+.mom-rep{font-size:.68rem;color:var(--muted);min-width:80px;}
+.mom-amt{font-size:.78rem;font-weight:700;min-width:55px;}
+.mom-signal{font-size:.65rem;font-weight:700;padding:.2rem .5rem;border-radius:999px;white-space:nowrap;}
+.mom-hot{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.2);}
+.mom-cold{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.2);}
+.mom-watch{background:rgba(245,158,11,.12);color:var(--orange);border:1px solid rgba(245,158,11,.2);}
+.mom-reason{font-size:.68rem;color:var(--muted);margin-left:.25rem;}
+.prob-scale{display:flex;align-items:center;gap:.3rem;font-size:.68rem;color:var(--muted);margin-top:.5rem;}
+.prob-dot{width:10px;height:10px;border-radius:50%;}
+.forecast-range-display{display:flex;align-items:baseline;gap:.5rem;margin:.5rem 0;}
+.fr-lo{font-size:.88rem;color:var(--muted);font-weight:700;}
+.fr-mid{font-size:1.5rem;font-weight:900;color:var(--blue);}
+.fr-hi{font-size:.88rem;color:var(--muted);font-weight:700;}
+.fr-label{font-size:.65rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;}
+.insight-callout{padding:.65rem .875rem;border-radius:7px;font-size:.75rem;line-height:1.5;border-left:3px solid;}
+.insight-warn{background:rgba(245,158,11,.07);border-color:var(--orange);color:var(--text);}
+.insight-good{background:rgba(52,211,153,.07);border-color:var(--green);color:var(--text);}
+.insight-info{background:rgba(167,139,250,.07);border-color:var(--purple);color:var(--text);}
+</style>
+<style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head>
+<body>
+<div class="topbar">
+  <div class="logo"><em>lytx.</em> Forecast &amp; Commit Tracker</div>
+  <div class="qctx">
+    <div class="qctx-item"><div class="qctx-label">Quarter</div><div class="qctx-val">Q2 2026</div></div>
+    <div class="qctx-item"><div class="qctx-label">Week</div><div class="qctx-val">7 of 13</div></div>
+    <div class="qctx-item"><div class="qctx-label">Close</div><div class="qctx-val">Jun 30</div></div>
+    <div class="qctx-item"><div class="qctx-label">CRO Call</div><div class="qctx-val" style="color:var(--blue)">$2.80M</div></div>
+    <div class="qctx-item"><div class="qctx-label">vs Plan</div><div class="qctx-val" style="color:var(--orange)">80%</div></div>
+  </div>
+</div>
+<div class="tabs">
+  <button class="tb active" onclick="showTab('mycommit',this)">My Commit</button>
+  <button class="tb" onclick="showTab('rollup',this)">Team Rollup</button>
+  <button class="tb" onclick="showTab('gap',this)">Gap Waterfall</button>
+  <button class="tb" onclick="showTab('accuracy',this)">Call Accuracy</button>
+  <button class="tb ai-tab" onclick="showTab('aiforecast',this)">✦ AI Forecast</button>
+</div>
+
+<!-- MY COMMIT -->
+<div class="page active" id="page-mycommit">
+  <div class="wk-label"><span>Q2 Start (Apr 1)</span><span>▶ Week 7</span><span>Q2 End (Jun 30)</span></div>
+  <div class="prog-strip"><div class="prog-fill" style="width:54%"></div></div>
+  <div class="kpi-row" id="rep-kpis"></div>
+  <div class="rep-select" id="rep-selector"></div>
+  <div class="card">
+    <div class="card-head">
+      <div><div class="card-title" id="rep-name-lbl">Rep Commit Entry</div><div class="card-sub">What number are you calling this week?</div></div>
+    </div>
+    <div class="card-body">
+      <div class="commit-row">
+        <span class="commit-label">🎯 Hard Commit:</span>
+        <input class="commit-input" id="commit-input" type="text" value="$0">
+        <div class="commit-math" id="commit-math"></div>
+      </div>
+      <table class="dt"><thead><tr><th>Account</th><th>Stage</th><th>Amount</th><th>Category</th><th>Close Date</th><th>MEDDPICC</th><th>Risk</th></tr></thead>
+      <tbody id="deal-tbody"></tbody></table>
+      <button class="sub-btn" onclick="submitCommit()">✓ Submit Forecast</button>
+    </div>
+  </div>
+</div>
+
+<!-- ROLLUP -->
+<div class="page" id="page-rollup">
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-l">Team Quota</div><div class="kpi-v" style="color:var(--blue)">$3.50M</div><div class="kpi-s">Q2 2026</div></div>
+    <div class="kpi"><div class="kpi-l">Closed to Date</div><div class="kpi-v" style="color:var(--green)">$1.39M</div><div class="kpi-s">39.7% of quota</div></div>
+    <div class="kpi"><div class="kpi-l">Team Commit</div><div class="kpi-v">$1.42M</div><div class="kpi-s">Running deal-level</div></div>
+    <div class="kpi"><div class="kpi-l">Best Case</div><div class="kpi-v">$1.98M</div><div class="kpi-s">If all go green</div></div>
+    <div class="kpi"><div class="kpi-l">CRO Call</div><div class="kpi-v" style="color:var(--blue)">$2.80M</div><div class="kpi-s">↑ $300K vs last wk</div></div>
+    <div class="kpi"><div class="kpi-l">Submissions</div><div class="kpi-v">4 / 5</div><div class="kpi-s">Priya pending</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <div><div class="card-title">Manager Rollup — Week of Apr 21</div><div class="card-sub">Review, override, and lock before CRO call (Thu 9am)</div></div>
+      <button class="lock-btn" onclick="lockForecast()">🔒 Lock &amp; Submit to CRO</button>
+    </div>
+    <div class="card-body">
+      <table class="rt" id="rollup-table"></table>
+    </div>
+  </div>
+</div>
+
+<!-- GAP WATERFALL -->
+<div class="page" id="page-gap">
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-l">Quota</div><div class="kpi-v" style="color:var(--blue)">$3.50M</div><div class="kpi-s">Q2 2026</div></div>
+    <div class="kpi"><div class="kpi-l">Closed</div><div class="kpi-v" style="color:var(--green)">$1.39M</div><div class="kpi-s">39.7% complete</div></div>
+    <div class="kpi"><div class="kpi-l">Commit Pipeline</div><div class="kpi-v">$1.42M</div><div class="kpi-s">Deal-level commits</div></div>
+    <div class="kpi"><div class="kpi-l">Best Case</div><div class="kpi-v">$560K</div><div class="kpi-s">Upside on top of commit</div></div>
+    <div class="kpi"><div class="kpi-l">Upside</div><div class="kpi-v">$490K</div><div class="kpi-s">Stretch pipeline</div></div>
+    <div class="kpi"><div class="kpi-l">Gap to Quota</div><div class="kpi-v" style="color:var(--red)">$150K</div><div class="kpi-s">Best case closes it</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">Q2 Gap Waterfall — $3.5M Quota</div></div>
+    <div class="card-body">
+      <div class="gap-track">
+        <div class="gap-seg" style="width:39.7%;background:var(--green);color:#0a1628;">Closed $1.39M</div>
+        <div class="gap-seg" style="width:40.6%;background:rgba(52,211,153,.4);color:var(--green);">Commit $1.42M</div>
+        <div class="gap-seg" style="width:16%;background:rgba(0,156,222,.35);color:var(--blue);">Best Case $560K</div>
+        <div class="gap-seg" style="width:14%;background:rgba(75,190,227,.2);color:#4BBEE3;">Upside $490K</div>
+        <div class="gap-seg" style="width:4.3%;background:rgba(248,113,113,.2);color:var(--red);">Gap $150K</div>
+      </div>
+      <div style="font-size:.72rem;color:var(--muted);margin-top:.5rem;">
+        Quota covered through best case: <span style="color:var(--green);font-weight:700;">$3.37M (96%)</span> &nbsp;·&nbsp;
+        Gap: <span style="color:var(--red);font-weight:700;">$150K</span> &nbsp;·&nbsp;
+        1 upside deal closes it
+      </div>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="chart-wrap">
+      <div class="ct">Gap to Quota by Rep</div>
+      <div class="chart-inner"><canvas id="gapChart"></canvas></div>
+    </div>
+    <div class="card" style="margin:0;">
+      <div class="card-head"><div class="card-title">Slippage Watch</div><div class="card-sub">Deals that moved out of period this week</div></div>
+      <div class="card-body">
+        <table class="dt"><thead><tr><th>Account</th><th>Rep</th><th>Amount</th><th>Was</th><th>Now</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:600;">Heartland Express</td><td>S. Chen</td><td style="color:var(--orange);font-weight:700;">$89K</td><td>Apr</td><td>May</td></tr>
+          <tr><td style="font-weight:600;">Kenan Advantage</td><td>P. Patel</td><td style="color:var(--orange);font-weight:700;">$55K</td><td>Apr</td><td>Jun</td></tr>
+          <tr><td style="font-weight:600;">Hub Group Inc</td><td>M. Torres</td><td style="color:var(--orange);font-weight:700;">$112K</td><td>Apr</td><td>May</td></tr>
+        </tbody></table>
+        <div style="margin-top:.875rem;padding:.6rem .875rem;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:6px;font-size:.75rem;">
+          Total slippage: <span style="color:var(--orange);font-weight:700;">$256K</span> &nbsp;·&nbsp; Root cause: end-of-month legal review delays
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ACCURACY -->
+<div class="page" id="page-accuracy">
+  <div class="kpi-row" style="grid-template-columns:repeat(4,1fr);">
+    <div class="kpi"><div class="kpi-l">8-Week Avg Accuracy</div><div class="kpi-v" style="color:var(--blue)">93%</div><div class="kpi-s">Called vs Closed</div></div>
+    <div class="kpi"><div class="kpi-l">Best Week</div><div class="kpi-v" style="color:var(--green)">105%</div><div class="kpi-s">Mar 24 — beat the number</div></div>
+    <div class="kpi"><div class="kpi-l">Worst Week</div><div class="kpi-v" style="color:var(--red)">86%</div><div class="kpi-s">Mar 17 — pushed deals</div></div>
+    <div class="kpi"><div class="kpi-l">Most Accurate Rep</div><div class="kpi-v">Alex Kim</div><div class="kpi-s">97% avg, improving</div></div>
+  </div>
+  <div class="two-col">
+    <div class="chart-wrap">
+      <div class="ct">Called vs Closed — Last 8 Weeks</div>
+      <div class="chart-inner"><canvas id="accChart"></canvas></div>
+    </div>
+    <div class="card" style="margin:0;">
+      <div class="card-head"><div class="card-title">Rep Accuracy Scorecard</div><div class="card-sub">8-week rolling average</div></div>
+      <div class="card-body">
+        <table class="at"><thead><tr><th>Rep</th><th>Avg Acc.</th><th>Trend</th><th>Rating</th></tr></thead>
+        <tbody id="acc-rep-tbody"></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1rem;">
+    <div class="card-head"><div class="card-title">Weekly Call History</div><div class="card-sub">What the team called vs what actually closed</div></div>
+    <div class="card-body"><table class="at" id="acc-hist-table"></table></div>
+  </div>
+</div>
+
+<!-- AI FORECAST -->
+<div class="page" id="page-aiforecast">
+  <!-- TOP SIGNALS -->
+  <div class="signal-grid">
+    <div class="signal-card">
+      <div class="signal-icon">🎯</div>
+      <div class="signal-label">Quarter-End Forecast</div>
+      <div class="forecast-range-display">
+        <div>
+          <div class="fr-label">Bear</div>
+          <div class="fr-lo">$2.65M</div>
+        </div>
+        <div style="margin:0 .5rem;">
+          <div class="fr-label">Base</div>
+          <div class="fr-mid">$2.96M</div>
+        </div>
+        <div>
+          <div class="fr-label">Bull</div>
+          <div class="fr-hi">$3.41M</div>
+        </div>
+      </div>
+      <div class="signal-sub">Based on close rate, velocity &amp; accuracy history</div>
+    </div>
+    <div class="signal-card">
+      <div class="signal-icon">📊</div>
+      <div class="signal-label">Quota Attainment Probability</div>
+      <div class="signal-val" style="color:var(--orange)">41%</div>
+      <div class="conf-meter">
+        <div class="conf-bar-bg"><div class="conf-bar-fill" style="width:41%;background:linear-gradient(90deg,var(--orange),var(--red))"></div></div>
+      </div>
+      <div class="signal-sub">$3.5M target — 6 weeks remaining, $256K slippage risk</div>
+    </div>
+    <div class="signal-card">
+      <div class="signal-icon">⚡</div>
+      <div class="signal-label">Forecast Confidence Score</div>
+      <div class="signal-val" style="color:var(--blue)">72 / 100</div>
+      <div class="conf-meter">
+        <div class="conf-bar-bg"><div class="conf-bar-fill" style="width:72%;background:linear-gradient(90deg,var(--blue),var(--teal))"></div></div>
+      </div>
+      <div class="signal-sub">High accuracy history (+93%) tempered by 1 missing submission</div>
+    </div>
+    <div class="signal-card">
+      <div class="signal-icon">🔥</div>
+      <div class="signal-label">Hot Deals (Close &lt;21 Days)</div>
+      <div class="signal-val" style="color:var(--green)">4 deals</div>
+      <div class="signal-sub" style="margin-top:.3rem;">$1.04M combined · MEDDPICC avg 84%</div>
+    </div>
+    <div class="signal-card">
+      <div class="signal-icon">⚠️</div>
+      <div class="signal-label">Slippage Risk</div>
+      <div class="signal-val" style="color:var(--red)">$256K</div>
+      <div class="signal-sub" style="margin-top:.3rem;">3 deals with legal review delays · Legal is the #1 blocker this period</div>
+    </div>
+    <div class="signal-card">
+      <div class="signal-icon">📈</div>
+      <div class="signal-label">Pace vs Last Quarter</div>
+      <div class="signal-val" style="color:var(--teal)">+8%</div>
+      <div class="signal-sub" style="margin-top:.3rem;">Closed $1.39M by Wk 7 vs $1.29M same point Q1</div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-bottom:1rem;">
+    <!-- FORECAST PROJECTION CHART -->
+    <div class="chart-wrap">
+      <div class="ct">Q2 Forecast Trajectory — Confidence Bands <span class="ai-badge">✦ AI</span></div>
+      <div class="chart-inner" style="height:230px;"><canvas id="projChart"></canvas></div>
+    </div>
+    <!-- AI WEEKLY ACTIONS -->
+    <div class="card" style="margin:0;">
+      <div class="card-head">
+        <div><div class="card-title">AI-Generated Weekly Actions <span class="ai-badge">✦ AI</span></div><div class="card-sub">Highest-leverage moves to protect & grow the number</div></div>
+      </div>
+      <div class="card-body">
+        <ul class="action-list">
+          <li class="action-item">
+            <span class="action-icon">🚨</span>
+            <div class="action-text"><strong>Get Priya's commit before EOD today.</strong> <span>She's the only missing submission — Roehl Transport ($143K) closes Apr 28. Without her commit, the CRO number is built on incomplete data. Escalate if no response by noon.</span></div>
+          </li>
+          <li class="action-item">
+            <span class="action-icon">⚖️</span>
+            <div class="action-text"><strong>Unblock legal on Heartland, Kenan &amp; Hub Group.</strong> <span>All 3 slipped deals ($256K total) share the same root cause: end-of-month legal reviews. Loop in your legal ops contact or exec sponsor to expedite. These are salvageable in May if contacted this week.</span></div>
+          </li>
+          <li class="action-item">
+            <span class="action-icon">🎯</span>
+            <div class="action-text"><strong>Accelerate Schneider National ($395K) — David Park's biggest deal.</strong> <span>MEDDPICC at 88%, closes May 5. Any legal or procurement delays here directly blow up the CRO call. Schedule a mutual action plan check-in this week.</span></div>
+          </li>
+          <li class="action-item">
+            <span class="action-icon">📊</span>
+            <div class="action-text"><strong>Reforecast Covenant Logistics ($203K upside).</strong> <span>Alex Kim's largest upside deal has MEDDPICC at only 58% with a May 28 close. At current velocity it's more likely June. Either accelerate or move to Q3 pipeline to protect call accuracy.</span></div>
+          </li>
+          <li class="action-item">
+            <span class="action-icon">💡</span>
+            <div class="action-text"><strong>Consider a late-quarter pull-in from Q3 pipeline.</strong> <span>The $150K gap-to-quota is within reach if one strong Q3 deal can be accelerated. Review accounts with late-May discovery meetings — Werner NorCal and Amazon Freight are candidates.</span></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- REP RISK TABLE -->
+  <div class="card">
+    <div class="card-head">
+      <div><div class="card-title">Rep-Level Forecast Risk Assessment <span class="ai-badge">✦ AI</span></div><div class="card-sub">Attainment probability, key risk, and recommended action per rep</div></div>
+    </div>
+    <div class="card-body">
+      <table class="risk-table" id="rep-risk-table"></table>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <!-- DEAL MOMENTUM -->
+    <div class="card" style="margin:0;">
+      <div class="card-head">
+        <div><div class="card-title">Deal Momentum Signals <span class="ai-badge">✦ AI</span></div><div class="card-sub">Accelerating, stalling, and at-risk deals this week</div></div>
+      </div>
+      <div class="card-body" style="padding:.5rem 0;" id="momentum-list"></div>
+    </div>
+    <!-- FORECAST ACCURACY TREND CHART -->
+    <div class="chart-wrap" style="margin:0;">
+      <div class="ct">Rep Attainment Probability <span class="ai-badge">✦ AI</span></div>
+      <div class="chart-inner" style="height:220px;"><canvas id="attainChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1rem;">
+    <div class="card-head"><div class="card-title">Forecast Intelligence Summary <span class="ai-badge">✦ AI</span></div><div class="card-sub">Synthesized read of this week's forecast vs what the data is saying</div></div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:.65rem;">
+      <div class="insight-callout insight-warn">⚠️ <strong>Gap risk is real but manageable.</strong> The $150K gap-to-quota sits entirely within the best case range — but 2 of the 4 best-case deals have MEDDPICC scores below 65%, making them fragile. If either slips, the gap widens to $265K–$350K and the CRO call drops below 80% attainment.</div>
+      <div class="insight-callout insight-good">✅ <strong>Closed pipeline pace is healthy.</strong> At $1.39M closed through Week 7 (39.7% of quota), the team is 8% ahead of Q1 same-period pace. If this holds, Q2 will be the team's strongest quarter in 3 periods regardless of the late-quarter push.</div>
+      <div class="insight-callout insight-info">✦ <strong>Forecast call accuracy is unusually stable.</strong> With 93% 8-week accuracy and no rep below 88%, this team's CRO calls are more reliable than 80% of enterprise sales teams at comparable deal sizes. David Park and Alex Kim are setting the standard — use their forecasting habits as a coaching template for Priya.</div>
+      <div class="insight-callout insight-warn">⚠️ <strong>Legal review delays are a systemic pattern.</strong> 3 slipped deals in a single week — all blocked by the same bottleneck — suggests this is a process issue, not a rep issue. If the pattern repeats in Week 8, escalate to RevOps for a legal SLA agreement with procurement timelines built into the deal qualification criteria.</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const reps=[
+  {id:'SC',name:'Sarah Chen',terr:'Enterprise West',quota:750000,closed:312000,commit:280000,bestCase:420000,upside:560000,submitted:true,hardCommit:280000,
+   attainProb:62,riskScore:38,primaryRisk:'CRST legal review stalling May deal',recAction:'Get CRST legal timeline by Apr 30',
+   deals:[
+    {acct:'Werner Enterprises',stage:'Negotiate',amt:287000,cat:'commit',close:'Apr 30',medd:86,risk:false,momentum:'hot',momReason:'Verbal received, MSA in review'},
+    {acct:'CRST International',stage:'Proposal',amt:134000,cat:'bestCase',close:'May 15',medd:62,risk:true,momentum:'watch',momReason:'No response to proposal in 8 days'},
+    {acct:'Heartland Express',stage:'Discovery',amt:89000,cat:'upside',close:'May 30',medd:44,risk:false,momentum:'cold',momReason:'Slipped Apr → May, legal hold'},
+  ]},
+  {id:'MT',name:'Mike Torres',terr:'Enterprise East',quota:700000,closed:198000,commit:340000,bestCase:480000,upside:590000,submitted:true,hardCommit:340000,
+   attainProb:74,riskScore:28,primaryRisk:'Hub Group slippage absorbed into May',recAction:'Confirm Old Dominion May 2 close with exec sponsor',
+   deals:[
+    {acct:'Old Dominion Freight',stage:'Negotiate',amt:512000,cat:'commit',close:'May 2',medd:91,risk:false,momentum:'hot',momReason:'Contract redline returned, final approval pending'},
+    {acct:'Estes Express Lines',stage:'Proposal',amt:78000,cat:'bestCase',close:'May 20',medd:58,risk:false,momentum:'watch',momReason:'Champion engaged but no economic buyer yet'},
+   ]},
+  {id:'PP',name:'Priya Patel',terr:'Mid-Market',quota:600000,closed:287000,commit:185000,bestCase:260000,upside:320000,submitted:false,hardCommit:0,
+   attainProb:52,riskScore:61,primaryRisk:'Missing submission + Roehl Transport at risk (Apr 28 close)',recAction:'Submit forecast immediately, confirm Roehl close date',
+   deals:[
+    {acct:'Roehl Transport',stage:'Proposal',amt:143000,cat:'commit',close:'Apr 28',medd:74,risk:true,momentum:'watch',momReason:'Close date tomorrow — no MSA returned yet'},
+    {acct:'Bison Transport',stage:'Verbal',amt:67000,cat:'bestCase',close:'May 10',medd:71,risk:false,momentum:'hot',momReason:'Verbal commitment, legal fast-track requested'},
+    {acct:'Kenan Advantage',stage:'Discovery',amt:55000,cat:'upside',close:'Jun 5',medd:39,risk:false,momentum:'cold',momReason:'Slipped Apr → Jun, likely Q3'},
+   ]},
+  {id:'AK',name:'Alex Kim',terr:'Enterprise Central',quota:750000,closed:411000,commit:220000,bestCase:310000,upside:380000,submitted:true,hardCommit:220000,
+   attainProb:84,riskScore:18,primaryRisk:'Covenant Logistics upside overstated at 58% MEDDPICC',recAction:'Reforecast Covenant to Jun or Q3; defend the commit number',
+   deals:[
+    {acct:'Anderson Trucking',stage:'Verbal',amt:148000,cat:'commit',close:'Apr 30',medd:83,risk:false,momentum:'hot',momReason:'POC completed, procurement approved budget'},
+    {acct:'Marten Transport',stage:'Proposal',amt:97000,cat:'bestCase',close:'May 14',medd:67,risk:false,momentum:'watch',momReason:'Active evaluation, 2 competitors still in play'},
+    {acct:'Covenant Logistics',stage:'Discovery',amt:203000,cat:'upside',close:'May 28',medd:58,risk:true,momentum:'cold',momReason:'Velocity slow, likely Jun–Jul at current pace'},
+   ]},
+  {id:'DP',name:'David Park',terr:'Strategic',quota:700000,closed:178000,commit:395000,bestCase:510000,upside:620000,submitted:true,hardCommit:395000,
+   attainProb:79,riskScore:22,primaryRisk:'Schneider is single-threaded on champion only',recAction:'Multi-thread Schneider: get CFO or VP Ops engaged this week',
+   deals:[
+    {acct:'Schneider National',stage:'Negotiate',amt:395000,cat:'commit',close:'May 5',medd:88,risk:false,momentum:'hot',momReason:'Pricing agreed, legal review started'},
+    {acct:'Saia Inc',stage:'Proposal',amt:215000,cat:'bestCase',close:'May 20',medd:72,risk:false,momentum:'watch',momReason:'Strong interest but budget approval pending board meeting'},
+   ]},
+];
+const history=[
+  {wk:'Feb 24',called:3200000,closed:2940000},
+  {wk:'Mar 3',called:3350000,closed:3180000},
+  {wk:'Mar 10',called:3100000,closed:2720000},
+  {wk:'Mar 17',called:3450000,closed:2980000},
+  {wk:'Mar 24',called:3200000,closed:3350000},
+  {wk:'Mar 31',called:3600000,closed:3240000},
+  {wk:'Apr 7',called:3400000,closed:3070000},
+  {wk:'Apr 14',called:3550000,closed:3490000},
+];
+const repAcc=[
+  {name:'Sarah Chen',avg:91,trend:'↑ Improving'},
+  {name:'Mike Torres',avg:94,trend:'→ Steady'},
+  {name:'Priya Patel',avg:88,trend:'↓ Slipping'},
+  {name:'Alex Kim',avg:97,trend:'↑ Improving'},
+  {name:'David Park',avg:95,trend:'↑ Improving'},
+];
+let cur=0;
+const fmt=n=>'$'+Math.round(n/1000)+'K';
+const fmtM=n=>'$'+(n/1000000).toFixed(2)+'M';
+const pct=(n,d)=>Math.round(n/d*100)+'%';
+
+function showTab(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tb').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='aiforecast'&&!window._aiChartsBuilt){buildAICharts();window._aiChartsBuilt=true;}
+}
+function selectRep(i){cur=i;renderSel();renderKPIs();renderDeals();renderName();}
+function renderSel(){
+  document.getElementById('rep-selector').innerHTML=reps.map((r,i)=>`<button class="rep-btn${i===cur?' active':''}" onclick="selectRep(${i})">${r.name.split(' ')[0]} ${r.name.split(' ')[1][0]}.</button>`).join('');
+}
+function renderName(){
+  const r=reps[cur];
+  document.getElementById('rep-name-lbl').textContent=r.name+' — '+r.terr;
+  document.getElementById('commit-input').value=r.hardCommit>0?fmt(r.hardCommit):'$0';
+}
+function renderKPIs(){
+  const r=reps[cur];
+  const gap=r.quota-r.closed-r.commit;
+  document.getElementById('rep-kpis').innerHTML=`
+    <div class="kpi"><div class="kpi-l">Quota</div><div class="kpi-v" style="color:var(--blue)">${fmtM(r.quota)}</div><div class="kpi-s">Q2 2026</div></div>
+    <div class="kpi"><div class="kpi-l">Closed</div><div class="kpi-v" style="color:var(--green)">${fmt(r.closed)}</div><div class="kpi-s">${pct(r.closed,r.quota)} of quota</div></div>
+    <div class="kpi"><div class="kpi-l">Committed</div><div class="kpi-v">${fmt(r.commit)}</div><div class="kpi-s">Deal-level</div></div>
+    <div class="kpi"><div class="kpi-l">Best Case</div><div class="kpi-v">${fmt(r.bestCase)}</div><div class="kpi-s">If all go green</div></div>
+    <div class="kpi"><div class="kpi-l">Upside</div><div class="kpi-v">${fmt(r.upside)}</div><div class="kpi-s">Stretch pipeline</div></div>
+    <div class="kpi"><div class="kpi-l">Gap to Quota</div><div class="kpi-v" style="color:${gap>0?'var(--red)':'var(--green)'}">${gap>0?fmt(gap):'✓ Covered'}</div><div class="kpi-s">${gap>0?'Needs coverage':'Over quota range'}</div></div>
+  `;
+}
+function renderDeals(){
+  const r=reps[cur];
+  const cc={commit:'cc',bestCase:'cbc',upside:'cu',pipeline:'cp'};
+  document.getElementById('deal-tbody').innerHTML=r.deals.map((d,di)=>`
+    <tr>
+      <td style="font-weight:600;">${d.acct}</td>
+      <td><span style="font-size:.7rem;font-weight:600;padding:.18rem .5rem;border-radius:5px;background:rgba(0,156,222,.1);color:var(--blue);">${d.stage}</span></td>
+      <td style="font-weight:700;">${fmt(d.amt)}</td>
+      <td><select class="cat-sel ${cc[d.cat]}" onchange="upCat(${di},this)">
+        <option value="commit"${d.cat==='commit'?' selected':''}>Commit</option>
+        <option value="bestCase"${d.cat==='bestCase'?' selected':''}>Best Case</option>
+        <option value="upside"${d.cat==='upside'?' selected':''}>Upside</option>
+        <option value="pipeline"${d.cat==='pipeline'?' selected':''}>Pipeline</option>
+      </select></td>
+      <td style="color:var(--muted);">${d.close}</td>
+      <td><div class="mbar"><div class="mt"><div class="mf" style="width:${d.medd}%;background:${d.medd>=75?'var(--green)':d.medd>=50?'var(--orange)':'var(--red)'}"></div></div><span class="mn">${d.medd}%</span></div></td>
+      <td>${d.risk?'<span class="risk">⚠ Risk</span>':''}</td>
+    </tr>
+  `).join('');
+  const tc=r.deals.filter(d=>d.cat==='commit').reduce((s,d)=>s+d.amt,0);
+  const tbc=r.deals.filter(d=>d.cat==='bestCase').reduce((s,d)=>s+d.amt,0);
+  const gap=Math.max(0,r.quota-r.closed-tc);
+  document.getElementById('commit-math').innerHTML=`
+    <div class="cm-item"><div class="cm-label">Commit Deals</div><div class="cm-val" style="color:var(--green)">${fmt(tc)}</div></div>
+    <div class="cm-item"><div class="cm-label">Best Case</div><div class="cm-val" style="color:var(--blue)">${fmt(tbc)}</div></div>
+    <div class="cm-item"><div class="cm-label">Gap</div><div class="cm-val" style="color:${gap>0?'var(--red)':'var(--green)'}">${gap>0?fmt(gap):'✓'}</div></div>
+  `;
+}
+function upCat(di,sel){
+  const cc2={commit:'cc',bestCase:'cbc',upside:'cu',pipeline:'cp'};
+  sel.className='cat-sel '+cc2[sel.value];
+  reps[cur].deals[di].cat=sel.value;
+  renderDeals();
+}
+function submitCommit(){reps[cur].submitted=true;toast('✓ Forecast submitted for '+reps[cur].name);}
+function renderRollup(){
+  const rows=reps.map(r=>{
+    const cov=Math.round((r.closed+r.commit)/r.quota*100);
+    const gap=r.quota-r.closed-r.commit;
+    return `<tr>
+      <td style="font-weight:700;">${r.name}</td>
+      <td style="color:var(--muted);font-size:.72rem;">${r.terr}</td>
+      <td>${fmtM(r.quota)}</td>
+      <td style="color:var(--green);font-weight:700;">${fmt(r.closed)}</td>
+      <td style="font-weight:700;">${fmt(r.commit)}</td>
+      <td style="color:var(--blue);">${fmt(r.bestCase)}</td>
+      <td><div class="cov-bar"><div class="cov-fill" style="width:${Math.min(cov,100)}%;background:${cov>=80?'var(--green)':cov>=60?'var(--orange)':'var(--red)'}"></div></div>${cov}%</td>
+      <td style="color:${gap>0?'var(--red)':'var(--green)'};">${gap>0?fmt(gap):'✓'}</td>
+      <td><input class="ov-input" value="${fmt(r.commit)}"></td>
+      <td><span class="chip ${r.submitted?'chip-ok':'chip-pend'}">${r.submitted?'Submitted':'Pending'}</span>${!r.submitted?`<button class="nudge" onclick="nudge('${r.name}')">Nudge</button>`:''}</td>
+    </tr>`;
+  });
+  const tot=reps.reduce((a,r)=>({q:a.q+r.quota,c:a.c+r.closed,k:a.k+r.commit,b:a.b+r.bestCase}),{q:0,c:0,k:0,b:0});
+  const tc=Math.round((tot.c+tot.k)/tot.q*100);
+  rows.push(`<tr><td colspan="2" style="font-weight:800;">TOTAL</td><td>${fmtM(tot.q)}</td><td style="color:var(--green);">${fmtM(tot.c)}</td><td>${fmtM(tot.k)}</td><td style="color:var(--blue);">${fmtM(tot.b)}</td><td>${tc}%</td><td style="color:var(--red);">${fmt(Math.max(0,tot.q-tot.c-tot.k))}</td><td><input class="ov-input" value="$2.80M" style="border-color:var(--blue);"></td><td style="color:var(--blue);font-size:.75rem;font-weight:700;">CRO Override</td></tr>`);
+  document.getElementById('rollup-table').innerHTML=`<thead><tr><th>Rep</th><th>Territory</th><th>Quota</th><th>Closed</th><th>Commit</th><th>Best Case</th><th>Coverage</th><th>Gap</th><th>Override</th><th>Status</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+}
+function nudge(name){toast('📧 Slack nudge sent to '+name);}
+function lockForecast(){toast('🔒 Forecast locked & submitted to CRO');}
+function renderAccuracy(){
+  document.getElementById('acc-hist-table').innerHTML=`<thead><tr><th>Week</th><th>Called</th><th>Actual Close</th><th>Delta</th><th>Accuracy</th><th>Assessment</th></tr></thead><tbody>${history.map(h=>{
+    const acc=Math.round(h.closed/h.called*100);
+    const d=h.closed-h.called;
+    return `<tr><td style="font-weight:600;">${h.wk}</td><td>${fmtM(h.called)}</td><td>${fmtM(h.closed)}</td><td class="${d>=0?'beat':'miss'}">${d>=0?'+':''}${fmtM(d)}</td><td class="${acc>=100?'beat':acc>=90?'close':'miss'}">${acc}%</td><td>${acc>=100?'🟢 Beat':acc>=90?'🟡 Close':'🔴 Miss'}</td></tr>`;
+  }).join('')}</tbody>`;
+  document.getElementById('acc-rep-tbody').innerHTML=repAcc.map(r=>`<tr><td style="font-weight:600;">${r.name}</td><td class="${r.avg>=95?'beat':r.avg>=90?'close':'miss'}">${r.avg}%</td><td style="color:var(--muted);font-size:.72rem;">${r.trend}</td><td>${r.avg>=95?'🟢 Reliable':r.avg>=90?'🟡 Good':'🔴 Improve'}</td></tr>`).join('');
+}
+function renderRepRiskTable(){
+  const rows=reps.map(r=>{
+    const pillCls=r.attainProb>=75?'attain-hi':r.attainProb>=55?'attain-mid':'attain-lo';
+    const rsColor=r.riskScore>=50?'var(--red)':r.riskScore>=30?'var(--orange)':'var(--green)';
+    return `<tr>
+      <td style="font-weight:700;">${r.name}</td>
+      <td style="color:var(--muted);font-size:.72rem;">${r.terr}</td>
+      <td><span class="attain-pill ${pillCls}">${r.attainProb}%</span></td>
+      <td>
+        <div class="risk-score">
+          <div class="rs-bar"><div class="rs-fill" style="width:${r.riskScore}%;background:${rsColor}"></div></div>
+          <span style="font-size:.72rem;font-weight:700;color:${rsColor}">${r.riskScore}</span>
+        </div>
+      </td>
+      <td style="font-size:.75rem;color:var(--muted);max-width:200px;">${r.primaryRisk}</td>
+      <td style="font-size:.75rem;color:var(--text);">${r.recAction}</td>
+    </tr>`;
+  });
+  document.getElementById('rep-risk-table').innerHTML=`<thead><tr><th>Rep</th><th>Territory</th><th>Attainment Prob.</th><th>Risk Score</th><th>Primary Risk Factor</th><th>Recommended Action</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+}
+function renderMomentum(){
+  const all=reps.flatMap(r=>r.deals.map(d=>({...d,repName:r.name.split(' ').map((p,i)=>i===0?p[0]+'.':p).join(' ')})));
+  const order={'hot':0,'watch':1,'cold':2};
+  all.sort((a,b)=>order[a.momentum]-order[b.momentum]);
+  document.getElementById('momentum-list').innerHTML=all.map(d=>{
+    const cls=d.momentum==='hot'?'mom-hot':d.momentum==='cold'?'mom-cold':'mom-watch';
+    const label=d.momentum==='hot'?'🔥 Accelerating':d.momentum==='cold'?'❄ Stalling':'👀 Watch';
+    return `<div class="momentum-row">
+      <div class="mom-acct">${d.acct}</div>
+      <div class="mom-rep">${d.repName}</div>
+      <div class="mom-amt" style="color:var(--text)">${fmt(d.amt)}</div>
+      <span class="mom-signal ${cls}">${label}</span>
+      <span class="mom-reason">${d.momReason}</span>
+    </div>`;
+  }).join('');
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+
+function buildMainCharts(){
+  new Chart(document.getElementById('gapChart').getContext('2d'),{
+    type:'bar',
+    data:{labels:reps.map(r=>r.name.split(' ')[0]),datasets:[
+      {label:'Closed',data:reps.map(r=>Math.round(r.closed/1000)),backgroundColor:'rgba(52,211,153,.7)',stack:'a'},
+      {label:'Commit',data:reps.map(r=>Math.round(r.commit/1000)),backgroundColor:'rgba(52,211,153,.35)',stack:'a'},
+      {label:'Best Case',data:reps.map(r=>Math.round((r.bestCase-r.commit)/1000)),backgroundColor:'rgba(0,156,222,.3)',stack:'a'},
+      {label:'Quota',data:reps.map(r=>Math.round((r.quota-r.bestCase)/1000)),backgroundColor:'rgba(79,114,138,.2)',stack:'a'},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#8aaccc',font:{size:10}}}},
+      scales:{
+        x:{ticks:{color:'#8aaccc',font:{size:10}},grid:{color:'rgba(30,53,88,.5)'}},
+        y:{ticks:{color:'#8aaccc',font:{size:10},callback:v=>'$'+v+'K'},grid:{color:'rgba(30,53,88,.5)'},stacked:true}
+      }
+    }
+  });
+  new Chart(document.getElementById('accChart').getContext('2d'),{
+    type:'line',
+    data:{labels:history.map(h=>h.wk),datasets:[
+      {label:'Called',data:history.map(h=>+(h.called/1000000).toFixed(2)),borderColor:'#009CDE',backgroundColor:'rgba(0,156,222,.1)',tension:.3,fill:true,pointRadius:4},
+      {label:'Closed',data:history.map(h=>+(h.closed/1000000).toFixed(2)),borderColor:'#34d399',backgroundColor:'rgba(52,211,153,.1)',tension:.3,fill:true,pointRadius:4},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#8aaccc',font:{size:10}}}},
+      scales:{
+        x:{ticks:{color:'#8aaccc',font:{size:10}},grid:{color:'rgba(30,53,88,.5)'}},
+        y:{ticks:{color:'#8aaccc',font:{size:10},callback:v=>'$'+v.toFixed(1)+'M'},grid:{color:'rgba(30,53,88,.5)'}}
+      }
+    }
+  });
+}
+
+function buildAICharts(){
+  // Quarter trajectory with confidence bands — weeks 1–13, actuals weeks 1–7
+  const wkLabels=['Wk1','Wk2','Wk3','Wk4','Wk5','Wk6','Wk7','Wk8','Wk9','Wk10','Wk11','Wk12','Wk13'];
+  const actuals=[null,null,null,null,null,null,null,null,null,null,null,null,null];
+  // cumulative closed progress implied by data
+  const closedPace=[0.12,0.18,0.24,0.29,0.33,0.37,0.397,null,null,null,null,null,null].map(v=>v?+(v*3500000/1000000).toFixed(2):null);
+  const baseProj=[null,null,null,null,null,null,0.397,0.48,0.57,0.67,0.78,0.87,0.845].map((v,i)=>i<6?null:v?+(v*3500000/1000000).toFixed(2):null);
+  const bearProj=[null,null,null,null,null,null,0.397,0.46,0.54,0.62,0.71,0.77,0.757].map((v,i)=>i<6?null:v?+(v*3500000/1000000).toFixed(2):null);
+  const bullProj=[null,null,null,null,null,null,0.397,0.50,0.60,0.72,0.84,0.95,0.974].map((v,i)=>i<6?null:v?+(v*3500000/1000000).toFixed(2):null);
+  
+  new Chart(document.getElementById('projChart').getContext('2d'),{
+    type:'line',
+    data:{labels:wkLabels,datasets:[
+      {label:'Closed (Actual)',data:closedPace,borderColor:'#34d399',backgroundColor:'rgba(52,211,153,.15)',tension:.35,fill:true,pointRadius:3,borderWidth:2},
+      {label:'Base Forecast',data:baseProj,borderColor:'#009CDE',backgroundColor:'rgba(0,156,222,.08)',tension:.35,fill:false,pointRadius:2,borderDash:[5,3],borderWidth:2},
+      {label:'Bull Case',data:bullProj,borderColor:'rgba(75,190,227,.5)',backgroundColor:'transparent',tension:.35,fill:false,pointRadius:0,borderDash:[3,4],borderWidth:1.5},
+      {label:'Bear Case',data:bearProj,borderColor:'rgba(248,113,113,.5)',backgroundColor:'transparent',tension:.35,fill:false,pointRadius:0,borderDash:[3,4],borderWidth:1.5},
+      {label:'Quota ($3.5M)',data:wkLabels.map(()=>3.5),borderColor:'rgba(167,139,250,.5)',backgroundColor:'transparent',tension:0,fill:false,pointRadius:0,borderDash:[8,4],borderWidth:1.5},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#8aaccc',font:{size:10},boxWidth:12}}},
+      scales:{
+        x:{ticks:{color:'#8aaccc',font:{size:9}},grid:{color:'rgba(30,53,88,.4)'}},
+        y:{min:0,max:4,ticks:{color:'#8aaccc',font:{size:9},callback:v=>'$'+v.toFixed(1)+'M'},grid:{color:'rgba(30,53,88,.4)'}}
+      }
+    }
+  });
+
+  // Rep attainment probability horizontal bar
+  new Chart(document.getElementById('attainChart').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:reps.map(r=>r.name.split(' ')[0]),
+      datasets:[
+        {label:'Attainment Prob.',data:reps.map(r=>r.attainProb),backgroundColor:reps.map(r=>r.attainProb>=75?'rgba(52,211,153,.7)':r.attainProb>=55?'rgba(245,158,11,.6)':'rgba(248,113,113,.6)'),borderRadius:4},
+        {label:'Risk Score',data:reps.map(r=>r.riskScore),backgroundColor:'rgba(167,139,250,.3)',borderRadius:4},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{labels:{color:'#8aaccc',font:{size:10},boxWidth:12}}},
+      scales:{
+        x:{max:100,ticks:{color:'#8aaccc',font:{size:9},callback:v=>v+'%'},grid:{color:'rgba(30,53,88,.4)'}},
+        y:{ticks:{color:'#8aaccc',font:{size:10}},grid:{display:false}}
+      }
+    }
+  });
+}
+
+renderSel();renderName();renderKPIs();renderDeals();renderRollup();renderAccuracy();renderRepRiskTable();renderMomentum();
+
+window.addEventListener('load',()=>{buildMainCharts();});
+</script>
+</body></html>

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Lytx Funnel Intelligence",
+  "schemaVersion": 1,
+  "description": "Lytx full-cycle marketing funnel analysis dashboard — seeded from FUNNEL_Stage_Metrics, GTM_Coverage_Model, and TERRITORY_Sub_Territories sheets. Includes funnel waterfall, stage conversion vs benchmark, velocity chart, segment radar, 8-week trend, territory leaderboard, and AI insights. Segment-filterable (All / Enterprise / Mid-Market)."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lytx · Funnel Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{color-scheme:light;--bg:#f0f1fb;--bgc:#fff;--bgc2:#f5f6ff;--bgh:#eceeff;--bdr:rgba(99,102,241,.1);--bdr2:rgba(99,102,241,.22);--t1:#111128;--t2:#4a4a78;--t3:#9090b8;--in:#6366f1;--gr:#10b981;--am:#f59e0b;--rd:#ef4444}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--t1);-webkit-font-smoothing:antialiased;font-size:13px}
+
+.hdr{background:#fff;border-bottom:1px solid var(--bdr2);padding:11px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 1px 8px rgba(99,102,241,.06)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 3px 10px rgba(99,102,241,.3)}
+.htitle{font-size:14px;font-weight:800;letter-spacing:-.4px}
+.hsub{font-size:10px;color:var(--t3);letter-spacing:.6px;text-transform:uppercase}
+.hdr-r{display:flex;align-items:center;gap:8px}
+.seg-tabs{display:flex;background:var(--bgc2);border:1px solid var(--bdr2);border-radius:8px;padding:3px;gap:2px}
+.stab{font-size:11.5px;font-weight:600;padding:5px 13px;border-radius:6px;border:none;background:none;color:var(--t3);cursor:pointer;transition:background .15s,color .15s}
+.stab.on{background:#fff;color:var(--in);box-shadow:0 1px 4px rgba(99,102,241,.15)}
+.livepill{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#059669;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);padding:4px 9px;border-radius:20px;letter-spacing:.4px}
+.ldot{width:5px;height:5px;border-radius:50%;background:#10b981;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+.page{max-width:1400px;margin:0 auto;padding:18px 20px 48px}
+
+/* KPIs */
+.krow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--bdr);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden;transition:box-shadow .2s,transform .2s;cursor:default}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:12px 12px 0 0}
+.kpi:nth-child(1)::before{background:linear-gradient(90deg,#6366f1,#8b5cf6)}
+.kpi:nth-child(2)::before{background:linear-gradient(90deg,#8b5cf6,#06b6d4)}
+.kpi:nth-child(3)::before{background:linear-gradient(90deg,#06b6d4,#10b981)}
+.kpi:nth-child(4)::before{background:linear-gradient(90deg,#10b981,#059669)}
+.kpi:hover{box-shadow:0 4px 20px rgba(99,102,241,.1);transform:translateY(-1px)}
+.klbl{font-size:9.5px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:7px}
+.kval{font-size:26px;font-weight:900;line-height:1;letter-spacing:-1px;margin-bottom:5px}
+.kchg{font-size:11px;font-weight:600;display:flex;align-items:center;gap:4px}
+.cup{color:#059669}.cdn{color:var(--rd)}
+.kvs{color:var(--t3);font-weight:400;font-size:10.5px;margin-left:2px}
+
+/* MAIN 2-col */
+.main{display:grid;grid-template-columns:410px 1fr;gap:16px;margin-bottom:16px;align-items:start}
+.rcol{display:flex;flex-direction:column;gap:14px}
+
+/* CARD */
+.card{background:#fff;border:1px solid var(--bdr);border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(99,102,241,.05)}
+.chdr{padding:13px 18px 11px;border-bottom:1px solid var(--bdr);display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ctitle{font-size:12.5px;font-weight:700;letter-spacing:-.2px}
+.csub{font-size:10.5px;color:var(--t3);margin-top:2px}
+.badge{font-size:9.5px;font-weight:700;padding:3px 8px;border-radius:20px;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap}
+.bp{background:rgba(99,102,241,.1);color:#5555e8}
+.br{background:rgba(239,68,68,.1);color:#dc2626}
+.bg{background:rgba(16,185,129,.1);color:#059669}
+.ba{background:rgba(245,158,11,.1);color:#b45309}
+
+/* FUNNEL SVG */
+.fbody{padding:14px 12px 16px}
+.stage-trap{transition:filter .15s}
+.stage-trap:hover{filter:brightness(1.1)}
+.stage-trap.sel{filter:brightness(1.08) drop-shadow(0 0 7px rgba(99,102,241,.45))}
+
+/* DETAIL PANEL */
+.dempty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;text-align:center;min-height:230px}
+.dei{font-size:38px;margin-bottom:12px}
+.det{font-size:14px;font-weight:600;color:var(--t2);margin-bottom:6px}
+.des{font-size:11.5px;color:var(--t3);line-height:1.5}
+.dcontent{padding:15px 18px}
+.convbig{font-size:46px;font-weight:900;line-height:1;letter-spacing:-2px}
+.convmeta{display:flex;align-items:center;gap:8px;margin-top:4px;margin-bottom:10px;flex-wrap:wrap}
+.cbench{font-size:11px;color:var(--t3)}
+.cgap{font-size:12px;font-weight:700}
+.cbar{height:6px;background:rgba(99,102,241,.1);border-radius:4px;overflow:hidden;position:relative;margin-bottom:14px}
+.cbarfill{height:100%;border-radius:4px;transition:width .8s ease}
+.cbline{position:absolute;top:-3px;width:2px;height:12px;background:var(--t3);border-radius:1px}
+.volgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.vc{background:var(--bgc2);border:1px solid var(--bdr);border-radius:9px;padding:10px 12px;text-align:center}
+.vclbl{font-size:9px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+.vcval{font-size:20px;font-weight:900;line-height:1;letter-spacing:-.5px}
+.metarow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.mi{background:var(--bgc2);border:1px solid var(--bdr);border-radius:8px;padding:9px 12px;flex:1;min-width:90px}
+.milbl{font-size:9px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.mival{font-size:14px;font-weight:700}
+.misub{font-size:10px;color:var(--t3);margin-top:2px}
+.dnote{background:rgba(239,68,68,.05);border:1px solid rgba(239,68,68,.2);border-radius:9px;padding:10px 13px}
+.dnlbl{font-size:10px;font-weight:700;color:#dc2626;margin-bottom:4px}
+.dntxt{font-size:11px;color:var(--t2);line-height:1.55}
+.dok{background:rgba(16,185,129,.05);border:1px solid rgba(16,185,129,.2);border-radius:9px;padding:10px 13px}
+.doklbl{font-size:10px;font-weight:700;color:#059669;margin-bottom:4px}
+.doktxt{font-size:11px;color:var(--t2);line-height:1.55}
+
+/* CHARTS */
+.secl{font-size:9.5px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:11px;display:flex;align-items:center;gap:10px}
+.secl::after{content:'';flex:1;height:1px;background:var(--bdr)}
+.crow{display:grid;grid-template-columns:1.1fr 1fr 1.1fr;gap:14px;margin-bottom:16px}
+.cbody{padding:14px}
+.cwrap{position:relative;height:180px}
+
+/* BOTTOM */
+.brow{display:grid;grid-template-columns:1fr 370px;gap:14px}
+.ttable{width:100%;border-collapse:collapse}
+.ttable th{font-size:9px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.7px;padding:8px 12px;background:var(--bgc2);border-bottom:1px solid var(--bdr);text-align:left;white-space:nowrap}
+.ttable th:not(:first-child):not(:nth-child(2)){text-align:right}
+.ttable td{padding:9px 12px;font-size:11.5px;border-bottom:1px solid var(--bdr);vertical-align:middle}
+.ttable tr:last-child td{border-bottom:none}
+.ttable tr:hover td{background:var(--bgh);cursor:pointer}
+.ttable tr.tsel td{background:rgba(99,102,241,.06)}
+.trank{font-size:10.5px;font-weight:700;color:var(--t3);width:22px;display:inline-block}
+.tname{font-weight:600;color:var(--t1);font-size:11.5px}
+.trep{font-size:9px;color:var(--t3);margin-top:1px}
+.cpill{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:6px}
+.cex{background:rgba(16,185,129,.12);color:#059669}
+.cgd{background:rgba(6,182,212,.12);color:#0e7490}
+.cok{background:rgba(245,158,11,.12);color:#b45309}
+.clo{background:rgba(239,68,68,.12);color:#dc2626}
+.mbw{display:flex;align-items:center;gap:5px;justify-content:flex-end}
+.mb{height:4px;border-radius:2px;background:var(--bdr);width:50px;overflow:hidden}
+.mbf{height:100%;border-radius:2px}
+.ins-body{padding:13px 16px}
+.ins-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--bdr)}
+.ins-item:last-child{border-bottom:none;padding-bottom:0}
+.ins-item:first-child{padding-top:0}
+.iico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.ir{background:rgba(239,68,68,.1)}.ia{background:rgba(245,158,11,.1)}.ig{background:rgba(16,185,129,.1)}.ib{background:rgba(99,102,241,.1)}
+.ihl{font-size:11.5px;font-weight:700;color:var(--t1);margin-bottom:3px;line-height:1.3}
+.ibd{font-size:10.5px;color:var(--t2);line-height:1.55}
+.ibd strong{color:var(--t1)}.ibd em{color:var(--in);font-style:normal}
+.foot{margin-top:14px;padding-top:14px;border-top:1px solid var(--bdr);display:flex;justify-content:space-between}
+.ft{font-size:10px;color:var(--t3)}
+.fi{animation:fi .4s ease both}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="brand">
+    <div class="logo">🎯</div>
+    <div><div class="htitle">Lytx · Funnel Intelligence</div><div class="hsub">Marketing → Revenue</div></div>
+  </div>
+  <div class="hdr-r">
+    <div class="livepill"><div class="ldot"></div>LIVE · Q2 FY26</div>
+    <div class="seg-tabs">
+      <button class="stab on" onclick="setSeg('all',this)">All Segments</button>
+      <button class="stab" onclick="setSeg('ent',this)">Enterprise</button>
+      <button class="stab" onclick="setSeg('mm',this)">Mid-Market</button>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+  <div class="krow" id="krow"></div>
+  <div class="main">
+    <div class="card">
+      <div class="chdr">
+        <div><div class="ctitle">Full-Cycle Funnel</div><div class="csub" id="fsub">312 MQLs → 17 Closed Won</div></div>
+        <span class="badge br" id="bbadge">2 Bottlenecks</span>
+      </div>
+      <div class="fbody" id="fsvg"></div>
+    </div>
+    <div class="rcol">
+      <div class="card">
+        <div class="chdr">
+          <div id="dtitle"><div class="ctitle">Stage Explorer</div><div class="csub">Click any funnel stage to drill down</div></div>
+          <span class="badge bp" id="dbadge" style="display:none"></span>
+        </div>
+        <div id="dpanel">
+          <div class="dempty"><div class="dei">👆</div><div class="det">Click any stage to explore</div><div class="des">Conversion rates · drop-off volumes<br>velocity vs benchmark · action items</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="secl">Funnel Analytics</div>
+  <div class="crow">
+    <div class="card"><div class="chdr"><div><div class="ctitle">Stage Velocity</div><div class="csub">Avg days · Actual vs Target</div></div></div><div class="cbody"><div class="cwrap"><canvas id="velC"></canvas></div></div></div>
+    <div class="card"><div class="chdr"><div><div class="ctitle">Segment Radar</div><div class="csub">Enterprise vs Mid-Market vs Benchmark</div></div></div><div class="cbody"><div class="cwrap"><canvas id="segC"></canvas></div></div></div>
+    <div class="card"><div class="chdr"><div><div class="ctitle">8-Week Trend</div><div class="csub">MQL · SQL · Pipeline weekly</div></div></div><div class="cbody"><div class="cwrap"><canvas id="trendC"></canvas></div></div></div>
+  </div>
+
+  <div class="secl">Territory &amp; Intelligence</div>
+  <div class="brow">
+    <div class="card">
+      <div class="chdr"><div><div class="ctitle">Territory Conversion Leaderboard</div><div class="csub">Ranked by MQL → Closed Won · click to highlight</div></div><span class="badge bp">12 Sub-territories</span></div>
+      <table class="ttable"><thead><tr><th>#</th><th>Territory / Rep</th><th>MQLs</th><th>MQL→SQL</th><th>Conv %</th><th>Pipeline</th><th>YoY</th></tr></thead><tbody id="tbody"></tbody></table>
+    </div>
+    <div class="card">
+      <div class="chdr"><div><div class="ctitle">🤖 Funnel Intelligence</div><div class="csub">Auto-generated · updated weekly</div></div></div>
+      <div class="ins-body" id="insbody"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span class="ft">📊 Salesforce FUNNEL_Stage_Metrics · TERRITORY_Sub_Territories · GTM_Coverage_Model</span>
+    <span class="ft">Synced Apr 25, 2026</span>
+  </div>
+</div>
+
+<script>
+const D={
+  all:{
+    kpis:[
+      {l:'MQLs Generated',v:'312',c:'+18%',d:'up',vs:'vs Q1 FY26'},
+      {l:'MQL → Close Rate',v:'5.4%',c:'+0.9 pts',d:'up',vs:'vs Q1 FY26'},
+      {l:'Avg Cycle Time',v:'89d',c:'−11d',d:'up',vs:'faster this quarter'},
+      {l:'Open Pipeline',v:'$8.4M',c:'+22%',d:'up',vs:'QoQ growth'},
+    ],
+    funnel:[
+      {id:'icp',name:'ICP Accounts Reached',sub:'Marketing Reach · Q2 FY26',n:890,arr:null,vd:null,vb:null,conv:null,ben:null,ins:'890 ICP accounts in marketing reach this quarter across 12 sub-territories.'},
+      {id:'mql',name:'MQL',sub:'Nurture / Inbound Qualified',n:312,arr:null,vd:18,vb:14,conv:35.1,ben:38,ins:'Volume strong (+18% QoQ). Tighten ICP scoring to lift MQL→SQL rate from 35% toward 38% benchmark.'},
+      {id:'s1',name:'S1: IM / Qualify',sub:'Initial Meeting & Qualify',n:178,arr:3560,vd:7,vb:7,conv:57.1,ben:55,ins:'Above benchmark — AEs converting MQLs well at first meeting. Velocity on target at 7 days.'},
+      {id:'s2',name:'S2: Discovery',sub:'Discovery & Needs Analysis',n:103,arr:2060,vd:12,vb:10,conv:57.9,ben:65,warn:true,ins:'−7.1pt gap vs benchmark. Ensure discovery agenda includes EB identification before S2 closes.'},
+      {id:'s3',name:'S3: Biz Alignment',sub:'Business Alignment',n:58,arr:1160,vd:24,vb:18,conv:56.3,ben:60,ins:'Velocity 33% over target (24d vs 18d). Executive sponsor must be confirmed before advancing to S3.'},
+      {id:'s4',name:'S4: Validation',sub:'Solution Validation / POC',n:29,arr:580,vd:19,vb:14,conv:50.0,ben:55,botl:true,note:'EB engagement gap — champion-only deals stalling. MEDDPICC <40% on $100K+ opps. Action: mandate EB intro as S2 exit criterion.'},
+      {id:'s5',name:'S5: Negotiation',sub:'Negotiation & Legal',n:21,arr:420,vd:9,vb:10,conv:72.4,ben:65,botl:true,note:'Velocity flag: POC delays in S4 pushing S4→S5 handoff 8 days over target. SE & Central Valley worst. Action: formalize POC success doc at S3 exit.'},
+      {id:'won',name:'Closed Won',sub:'Q2 FY26 · Live',n:17,arr:3060,vd:null,vb:null,conv:81.0,ben:80,ins:'On track. Deals reaching S5 are well-qualified. Focus: push more volume through earlier stages.'},
+    ],
+    vel:{labels:['MQL Nurture','S1 IM/Qualify','S2 Discovery','S3 Biz Align','S4 Validation','S5 Negotiation'],actual:[18,7,12,24,19,9],benchmark:[14,7,10,18,14,10]},
+    seg:{labels:['MQL→S1','S1→S2','S2→S3','S3→S4','S4→S5','S5→Won'],ent:[57,67,57,48,73,69],mm:[50,57,58,62,70,78],bench:[55,65,60,55,65,80]},
+    trend:{wks:['Mar 3','Mar 10','Mar 17','Mar 24','Mar 31','Apr 7','Apr 14','Apr 21'],mql:[32,35,29,41,38,44,39,48],sql:[18,20,17,24,21,26,22,28],pip:[178,186,181,195,189,210,198,225]},
+    terrs:[
+      {rk:1,name:'CA · Strategic Accounts',rep:'Sam C.',reg:'West Strategic',mqls:55,ms:38,cv:38,pip:1.80,yoy:'+9%'},
+      {rk:2,name:'NE · Freight & Distribution',rep:'Marcus R.',reg:'NE Enterprise Fleet',mqls:42,ms:31,cv:31,pip:0.72,yoy:'+18%'},
+      {rk:3,name:'Mid-Atlantic · Field Svcs',rep:'Tanya L.',reg:'SE & Mid-Atlantic',mqls:44,ms:29,cv:29,pip:1.13,yoy:'+18%'},
+      {rk:4,name:'NE · Manufacturing Fleet',rep:'Marcus R.',reg:'NE Enterprise Fleet',mqls:28,ms:25,cv:25,pip:0.48,yoy:'+12%'},
+      {rk:5,name:'SE · Construction',rep:'Tanya L.',reg:'SE & Mid-Atlantic',mqls:38,ms:22,cv:22,pip:0.72,yoy:'+22%'},
+      {rk:6,name:'Pacific NW · Enterprise',rep:'Sam C.',reg:'West Strategic',mqls:22,ms:32,cv:22,pip:0.40,yoy:'+14%'},
+      {rk:7,name:'NE · Construction & Field',rep:'Marcus R.',reg:'NE Enterprise Fleet',mqls:19,ms:21,cv:21,pip:0.90,yoy:'+9%'},
+      {rk:8,name:'SE · Freight Carriers',rep:'Tanya L.',reg:'SE & Mid-Atlantic',mqls:61,ms:18,cv:18,pip:0.95,yoy:'+31%'},
+      {rk:9,name:'Mountain West · Freight',rep:'Jake W.',reg:'Central & Midwest',mqls:24,ms:17,cv:17,pip:0.20,yoy:'+15%'},
+      {rk:10,name:'Central Valley · Mid-Mkt',rep:'Jake W.',reg:'Central & Midwest',mqls:71,ms:14,cv:14,pip:0.70,yoy:'+22%'},
+      {rk:11,name:'TX · Construction & Energy',rep:'Anika K.',reg:'Southwest Growth',mqls:29,ms:12,cv:12,pip:0.28,yoy:'+41%'},
+      {rk:12,name:'Midwest · Manufacturing',rep:'Anika K.',reg:'Southwest Growth',mqls:15,ms:10,cv:10,pip:0.12,yoy:'+28%'},
+    ],
+    insights:[
+      {ic:'🔴',cl:'ir',h:'S3→S4 is your #1 pipeline leak',b:'<strong>50% conv vs 55% benchmark</strong> — 29 opps stalled avg 24 days. Root cause: EB not engaged before S3. <strong>Fix:</strong> mandate EB intro as S2 exit criterion.'},
+      {ic:'⏱️',cl:'ia',h:'POC delays adding 8d to S4 velocity',b:'Validation running <strong>19d vs 14d target</strong>. TX + Central Valley worst. <strong>Fix:</strong> assign dedicated SE; formalize POC success doc at S3 exit.'},
+      {ic:'📈',cl:'ig',h:'West Strategic outconverting all territories',b:'<em>CA · Strategic Accounts</em>: <strong>38% MQL→SQL</strong>, top of org. Replicate their <em>Fleet ROI Calculator</em> campaign across NE and SE immediately.'},
+      {ic:'⚡',cl:'ib',h:'MQL volume up 50% — SQL lagging',b:'MQLs grew 32→48/wk over 8 weeks. SQL conversion not keeping pace. <strong>+1 SDR in West + NE</strong> = ~18 additional SQLs/qtr at current rates.'},
+    ],
+  },
+  ent:{
+    kpis:[
+      {l:'MQLs Generated',v:'198',c:'+14%',d:'up',vs:'vs Q1 FY26'},
+      {l:'MQL → Close Rate',v:'5.6%',c:'+1.1 pts',d:'up',vs:'vs Q1 FY26'},
+      {l:'Avg Cycle Time',v:'107d',c:'−8d',d:'up',vs:'faster this quarter'},
+      {l:'Open Pipeline',v:'$5.2M',c:'+19%',d:'up',vs:'QoQ growth'},
+    ],
+    funnel:[
+      {id:'icp',name:'ICP Universe',sub:'Enterprise Accounts 750+ veh',n:524,arr:null,vd:null,vb:null,conv:null,ben:null,ins:'524 Enterprise ICP accounts in territory coverage.'},
+      {id:'mql',name:'MQL',sub:'Enterprise-Qualified Lead',n:198,arr:null,vd:21,vb:14,conv:37.8,ben:40,ins:'Slightly below benchmark. Tighten BDR outbound ICP targeting for 750+ fleet accounts.'},
+      {id:'s1',name:'S1: IM / Qualify',sub:'Initial Meeting',n:121,arr:5445,vd:8,vb:7,conv:61.1,ben:60,ins:'On track. Enterprise AEs qualifying well at first meeting.'},
+      {id:'s2',name:'S2: Discovery',sub:'Discovery & Needs',n:81,arr:3645,vd:15,vb:12,conv:66.9,ben:65,ins:'Slightly above benchmark. Discovery quality solid — the leak is downstream at S3→S4.'},
+      {id:'s3',name:'S3: Biz Alignment',sub:'Business Alignment',n:46,arr:2070,vd:28,vb:18,conv:56.8,ben:60,warn:true,ins:'28d avg vs 18d target — worst velocity in funnel. EB not confirmed in 8 of 22 opps before advancing.'},
+      {id:'s4',name:'S4: Validation',sub:'Solution Validation',n:22,arr:990,vd:24,vb:18,conv:47.8,ben:60,botl:true,note:'MEDDPICC <40% on $100K+ deals. EB not introduced before S3 in 8/22 opps. 28d avg vs 18d target. Action: mandate EB intro at S2 exit.'},
+      {id:'s5',name:'S5: Negotiation',sub:'Negotiation & Legal',n:16,arr:720,vd:11,vb:10,conv:72.7,ben:65,ins:'Above benchmark on conversion. Legal friction adding ~2 weeks — pre-engage procurement at S4.'},
+      {id:'won',name:'Closed Won',sub:'Q2 FY26 · Enterprise',n:11,arr:4950,vd:null,vb:null,conv:68.8,ben:75,warn:true,note:'Close rate below 75% benchmark. Legal/procurement cycles adding friction. Pre-engage procurement team at S4 to compress close cycle.'},
+    ],
+    vel:{labels:['MQL Nurture','S1 IM/Qualify','S2 Discovery','S3 Biz Align','S4 Validation','S5 Negotiation'],actual:[21,8,15,28,24,11],benchmark:[14,7,12,18,18,10]},
+    seg:{labels:['MQL→S1','S1→S2','S2→S3','S3→S4','S4→S5','S5→Won'],ent:[61,67,57,48,73,69],mm:[50,57,58,62,70,78],bench:[60,65,60,60,65,75]},
+    trend:{wks:['Mar 3','Mar 10','Mar 17','Mar 24','Mar 31','Apr 7','Apr 14','Apr 21'],mql:[20,22,18,26,24,28,25,31],sql:[12,13,11,16,14,17,15,19],pip:[108,114,110,121,118,130,122,139]},
+    insights:[
+      {ic:'🔴',cl:'ir',h:'S3→S4 Enterprise bottleneck is severe',b:'<strong>47.8% vs 60% benchmark</strong> — worst in org. 28d avg velocity. MEDDPICC <40%. <strong>Fix:</strong> mandate EB intro at S2, not S3.'},
+      {ic:'⏱️',cl:'ia',h:'S4 Validation 33% slower than target',b:'24d vs 18d benchmark. POC scope creep adds 6d. Formalize POC success criteria doc at S3 exit gate.'},
+      {ic:'📈',cl:'ig',h:'S1→S2 above benchmark',b:'<strong>66.9% vs 65%</strong> — AEs qualifying well. Leak is at S3→S4 EB engagement, not discovery.'},
+      {ic:'⚡',cl:'ib',h:'S5→Won declining vs Mid-Market',b:'<strong>68.8% vs 75% benchmark</strong>. Pre-engage procurement at S4 to compress legal cycles.'},
+    ],
+  },
+  mm:{
+    kpis:[
+      {l:'MQLs Generated',v:'114',c:'+24%',d:'up',vs:'vs Q1 FY26'},
+      {l:'MQL → Close Rate',v:'6.1%',c:'+0.6 pts',d:'up',vs:'vs Q1 FY26'},
+      {l:'Avg Cycle Time',v:'60d',c:'−9d',d:'up',vs:'faster this quarter'},
+      {l:'Open Pipeline',v:'$3.2M',c:'+28%',d:'up',vs:'QoQ growth'},
+    ],
+    funnel:[
+      {id:'icp',name:'ICP Universe',sub:'Mid-Market 100–749 veh',n:724,arr:null,vd:null,vb:null,conv:null,ben:null,ins:'724 Mid-Market ICP accounts in territory coverage.'},
+      {id:'mql',name:'MQL',sub:'Mid-Market Qualified Lead',n:114,arr:null,vd:14,vb:12,conv:15.7,ben:18,ins:'Below benchmark. Ag/construction lead mix may need separate nurture track or ICP re-scoring.'},
+      {id:'s1',name:'S1: IM / Qualify',sub:'Initial Meeting',n:57,arr:1140,vd:6,vb:5,conv:50.0,ben:50,ins:'On target. Sub-5-min inbound response SLA could lift this by 4–6 pts.'},
+      {id:'s2',name:'S2: Discovery',sub:'Discovery & Needs',n:36,arr:720,vd:9,vb:8,conv:63.2,ben:65,ins:'Just below benchmark. MM cycles faster — keep discovery tight to 1 call where possible.'},
+      {id:'s3',name:'S3: Biz Alignment',sub:'Business Alignment',n:21,arr:420,vd:14,vb:12,conv:58.3,ben:60,ins:'Slightly under benchmark but velocity solid. EB identified earlier in MM deals than Enterprise.'},
+      {id:'s4',name:'S4: Validation',sub:'Solution Validation',n:13,arr:260,vd:10,vb:10,conv:61.9,ben:62,ins:'On target. MM POCs faster and more scoped — great model for Enterprise to learn from.'},
+      {id:'s5',name:'S5: Negotiation',sub:'Negotiation',n:9,arr:180,vd:7,vb:8,conv:69.2,ben:65,ins:'Above benchmark. MM deal cycles compress quickly once in negotiation. Maintain.'},
+      {id:'won',name:'Closed Won',sub:'Q2 FY26 · Mid-Market',n:7,arr:560,vd:null,vb:null,conv:77.8,ben:78,ins:'On track. Focus: get more MM deals to S5 by improving S1→S2 throughput.'},
+    ],
+    vel:{labels:['MQL Nurture','S1 IM/Qualify','S2 Discovery','S3 Biz Align','S4 Validation','S5 Negotiation'],actual:[14,6,9,14,10,7],benchmark:[12,5,8,12,10,8]},
+    seg:{labels:['MQL→S1','S1→S2','S2→S3','S3→S4','S4→S5','S5→Won'],ent:[61,67,57,48,73,69],mm:[50,63,58,62,69,78],bench:[50,65,60,62,65,78]},
+    trend:{wks:['Mar 3','Mar 10','Mar 17','Mar 24','Mar 31','Apr 7','Apr 14','Apr 21'],mql:[12,13,11,15,14,16,14,17],sql:[6,7,6,8,7,9,7,9],pip:[70,72,71,74,71,80,76,86]},
+    insights:[
+      {ic:'📈',cl:'ig',h:'MM is the fastest-moving segment',b:'60d avg cycle — <strong>44% faster</strong> than Enterprise. MQL growth +24% QoQ. Replicate MM POC speed as Enterprise model.'},
+      {ic:'⚡',cl:'ib',h:'MQL → S1 opportunity',b:'50% vs 50% benchmark — flat. <strong>Sub-5-min inbound response SLA</strong> could lift by 4–6 pts.'},
+      {ic:'📈',cl:'ig',h:'S5→Won strong at 78%',b:'On target. Focus: get more deals to S5 by fixing S1→S2 throughput volume.'},
+      {ic:'🔴',cl:'ir',h:'Central Valley: 71 MQLs, only 14% convert',b:'Largest inbound volume but worst conversion. Ag/construction leads need separate nurture track or ICP re-scoring.'},
+    ],
+  },
+};
+
+let seg='all', selStage=null, selTerr=null, vC, sC, tC;
+const SC=['#6366f1','#7c3aed','#8b5cf6','#0284c7','#0891b2','#0d9488','#047857','#065f46'];
+const SL=['#a5b4fc','#c4b5fd','#ddd6fe','#7dd3fc','#67e8f9','#5eead4','#6ee7b7','#a7f3d0'];
+const SN=['ICP Accounts','MQL','S1: Qualify','S2: Discovery','S3: Biz Align','S4: Validation','S5: Negotiate','Closed Won'];
+const GRID={color:'rgba(99,102,241,.07)',drawBorder:false};
+const TTP={backgroundColor:'#fff',borderColor:'rgba(99,102,241,.2)',borderWidth:1,padding:10,cornerRadius:8,titleFont:{size:11,weight:'700'},bodyFont:{size:11},titleColor:'#111128',bodyColor:'#4a4a78'};
+Chart.defaults.color='#9090b8';
+Chart.defaults.font.family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
+Chart.defaults.font.size=10;
+
+function gd(){return D[seg]||D.all;}
+
+function buildSVG(stages,sel){
+  const CX=220,MHW=130,SH=48,GH=32;
+  const mc=stages[0].n;
+  const hw=stages.map(s=>Math.max(18,Math.sqrt(s.n/mc)*MHW));
+  const tH=stages.length*(SH+GH)-GH+8;
+  let defs='<defs>';
+  stages.forEach((s,i)=>{
+    defs+=`<linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${SC[i]}"/><stop offset="100%" stop-color="${SL[i]}" stop-opacity=".8"/></linearGradient>`;
+  });
+  defs+='</defs>';
+  let els='';
+  stages.forEach((s,i)=>{
+    const yT=i*(SH+GH),yB=yT+SH;
+    const w1=hw[i],w2=i<stages.length-1?hw[i+1]:hw[i]*.82;
+    const pts=`${CX-w1},${yT} ${CX+w1},${yT} ${CX+w2},${yB} ${CX-w2},${yB}`;
+    const isSel=i===sel,isBotl=!!s.botl;
+    const pctTop=((s.n/stages[0].n)*100).toFixed(0);
+    // click target
+    els+=`<rect x="0" y="${yT}" width="440" height="${SH}" fill="transparent" style="cursor:pointer" onclick="selS(${i})"/>`;
+    // trapezoid
+    els+=`<polygon points="${pts}" fill="url(#g${i})" class="stage-trap${isSel?' sel':''}" onclick="selS(${i})" style="cursor:pointer"/>`;
+    // selected accent line
+    if(isSel) els+=`<line x1="${CX-w1-7}" y1="${yT+4}" x2="${CX-w2-7}" y2="${yB-4}" stroke="#6366f1" stroke-width="3" stroke-linecap="round"/>`;
+    // bottleneck dashed border
+    if(isBotl) els+=`<polygon points="${pts}" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5 3" opacity=".6"/>`;
+    // count text
+    els+=`<text x="${CX}" y="${yT+SH/2+5}" text-anchor="middle" font-size="13" font-weight="800" fill="white" style="pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.25)">${s.n.toLocaleString()}</text>`;
+    // % of top (small, inside right)
+    if(i>0) els+=`<text x="${CX+w1-10}" y="${yT+SH/2+5}" text-anchor="end" font-size="9" fill="rgba(255,255,255,.7)" style="pointer-events:none">${pctTop}%</text>`;
+    // label left
+    els+=`<text x="${CX-w1-9}" y="${yT+SH/2+5}" text-anchor="end" font-size="${isSel?10:9.5}" font-weight="${isSel?700:500}" fill="${isSel?'#111128':'#9090b8'}" style="pointer-events:none">${SN[Math.min(i,SN.length-1)]}</text>`;
+    // ARR right
+    if(s.arr){const a=s.arr>=1000?`$${(s.arr/1000).toFixed(1)}M`:`$${s.arr}K`;els+=`<text x="${CX+w1+7}" y="${yT+SH/2+5}" text-anchor="start" font-size="9" fill="${isSel?'#6366f1':'#9090b8'}" font-weight="${isSel?700:400}" style="pointer-events:none">${a}</text>`;}
+    // connector gap
+    if(i<stages.length-1){
+      const nx=stages[i+1];
+      if(nx.conv!==null){
+        const gap=nx.conv-nx.ben,cY=yB+GH/2;
+        const col=gap>=0?'#059669':gap>-5?'#d97706':'#dc2626';
+        const dropped=s.n-nx.n;
+        els+=`<line x1="${CX-w2}" y1="${yB}" x2="${CX-w2}" y2="${yB+GH}" stroke="#dde0ff" stroke-width="1"/>`;
+        els+=`<line x1="${CX+w2}" y1="${yB}" x2="${CX+w2}" y2="${yB+GH}" stroke="#dde0ff" stroke-width="1"/>`;
+        els+=`<text x="${CX}" y="${cY+3}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}">${nx.conv.toFixed(1)}% ↓</text>`;
+        const gs=(gap>=0?'▲':'▼')+Math.abs(gap).toFixed(1)+'pt';
+        els+=`<text x="${CX}" y="${cY+14}" text-anchor="middle" font-size="8" fill="${col}" opacity=".8">${gs} vs target</text>`;
+        els+=`<text x="${CX+Math.max(w1,w2)+7}" y="${cY+4}" text-anchor="start" font-size="8.5" fill="#9090b8">−${dropped} lost</text>`;
+        if(nx.botl){
+          els+=`<circle cx="${CX-Math.max(w1,w2)-16}" cy="${cY}" r="4" fill="#ef4444"><animate attributeName="r" values="4;7;4" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;.15;.9" dur="1.8s" repeatCount="indefinite"/></circle>`;
+        }
+      }
+    }
+  });
+  return `<svg viewBox="0 0 440 ${tH}" width="100%" style="display:block;overflow:visible">${defs}${els}</svg>`;
+}
+
+function renderFunnel(){
+  const d=gd(),f=d.funnel;
+  const mql=f.find(s=>s.id==='mql'),won=f.find(s=>s.id==='won');
+  if(mql&&won){const r=((won.n/mql.n)*100).toFixed(1);document.getElementById('fsub').textContent=`${mql.n} MQLs → ${won.n} Closed Won · ${r}% overall rate`;}
+  const bl=f.filter(s=>s.botl).length;
+  const bb=document.getElementById('bbadge');bb.textContent=bl>0?`${bl} Bottleneck${bl>1?'s':''}`:'All Clear ✓';bb.className=`badge ${bl>0?'br':'bg'}`;
+  document.getElementById('fsvg').innerHTML=buildSVG(f,selStage);
+}
+
+function renderDetail(idx){
+  const d=gd(),f=d.funnel;
+  if(idx===null){
+    document.getElementById('dtitle').innerHTML='<div class="ctitle">Stage Explorer</div><div class="csub">Click any funnel stage to drill down</div>';
+    document.getElementById('dbadge').style.display='none';
+    document.getElementById('dpanel').innerHTML='<div class="dempty"><div class="dei">👆</div><div class="det">Click any stage to explore</div><div class="des">Conversion rates · drop-off volumes<br>velocity vs benchmark · action items</div></div>';
+    return;
+  }
+  const s=f[idx],prev=idx>0?f[idx-1]:null,next=idx<f.length-1?f[idx+1]:null;
+  const gap=s.conv!==null?s.conv-s.ben:null;
+  const isBotl=!!s.botl,isWarn=!!s.warn;
+  const sl=isBotl?'🔴 Bottleneck':isWarn?'🟡 Monitor':s.conv===null?'◯ Top of Funnel':s.conv>=s.ben?'🟢 On Track':'🟡 Watch';
+  const cc=s.conv===null?'#6366f1':isBotl?'#dc2626':isWarn?'#d97706':s.conv>=s.ben?'#059669':'#d97706';
+  const arr=s.arr?(s.arr>=1000?`$${(s.arr/1000).toFixed(1)}M`:`$${s.arr}K`):null;
+  const vover=s.vd&&s.vb?s.vd-s.vb:null;
+  const pctTop=((s.n/f[0].n)*100).toFixed(1);
+  document.getElementById('dtitle').innerHTML=`<div class="ctitle">${s.name}</div><div class="csub">${s.sub}</div>`;
+  const db=document.getElementById('dbadge');db.style.display='';db.textContent=sl;db.className=`badge ${isBotl?'br':isWarn?'ba':s.conv!==null&&s.conv>=s.ben?'bg':'ba'}`;
+  let h='<div class="dcontent">';
+  if(s.conv!==null){
+    h+=`<div class="convbig" style="color:${cc}">${s.conv.toFixed(1)}%</div>
+    <div class="convmeta"><span class="cbench">Benchmark ${s.ben}%</span><span class="cgap" style="color:${gap>=0?'#059669':'#dc2626'}">${gap>=0?'▲':'▼'}${Math.abs(gap).toFixed(1)} pts</span>${s.vd?`<span style="font-size:11px;color:#9090b8">· ⏱ ${s.vd}d avg${vover>0?` (+${vover}d)`:vover<0?` (${vover}d)`:''}`:''}</span></div>
+    <div class="cbar"><div class="cbarfill" style="width:${Math.min(100,s.conv)}%;background:${cc}"></div><div class="cbline" style="left:${Math.min(100,s.ben)}%"></div></div>`;
+  }
+  h+='<div class="volgrid">';
+  if(prev){
+    h+=`<div class="vc"><div class="vclbl">Entered</div><div class="vcval" style="color:#6366f1">${prev.n}</div></div>`;
+    h+=`<div class="vc"><div class="vclbl">Converted</div><div class="vcval" style="color:#059669">${s.n}</div></div>`;
+    h+=`<div class="vc"><div class="vclbl">Dropped</div><div class="vcval" style="color:#dc2626">−${prev.n-s.n}</div></div>`;
+  }else{
+    h+=`<div class="vc"><div class="vclbl">In Stage</div><div class="vcval" style="color:#6366f1">${s.n}</div></div>`;
+    h+=`<div class="vc"><div class="vclbl">% of ICP</div><div class="vcval" style="color:#0891b2">100%</div></div>`;
+    h+=`<div class="vc"><div class="vclbl">Will Drop</div><div class="vcval" style="color:#dc2626">${next?'−'+(s.n-next.n):'—'}</div></div>`;
+  }
+  h+='</div><div class="metarow">';
+  if(arr) h+=`<div class="mi"><div class="milbl">💰 ARR in Pipeline</div><div class="mival">${arr}</div><div class="misub">at this stage</div></div>`;
+  if(s.vd) h+=`<div class="mi"><div class="milbl">⏱ Velocity</div><div class="mival" style="color:${vover>0?'#dc2626':vover<0?'#059669':'#111128'}">${s.vd}d avg</div><div class="misub">Target ${s.vb}d${vover>0?` · +${vover}d slow`:vover<0?` · ${Math.abs(vover)}d fast`:' · on pace'}</div></div>`;
+  h+=`<div class="mi"><div class="milbl">📊 % of Top</div><div class="mival">${pctTop}%</div><div class="misub">reach this stage</div></div>`;
+  h+='</div>';
+  if(s.note) h+=`<div class="dnote"><div class="dnlbl">⚠️ Action Required</div><div class="dntxt">${s.note}</div></div>`;
+  else if(s.ins) h+=`<div class="dok"><div class="doklbl">💡 Insight</div><div class="doktxt">${s.ins}</div></div>`;
+  h+='</div>';
+  document.getElementById('dpanel').innerHTML=h;
+}
+
+function selS(i){selStage=selStage===i?null:i;renderFunnel();renderDetail(selStage);}
+
+function renderKPIs(){
+  document.getElementById('krow').innerHTML=gd().kpis.map(k=>`<div class="kpi fi"><div class="klbl">${k.l}</div><div class="kval">${k.v}</div><div class="kchg ${k.d==='up'?'cup':'cdn'}">${k.d==='up'?'↑':'↓'} ${k.c}<span class="kvs">${k.vs}</span></div></div>`).join('');
+}
+
+function renderCharts(){
+  const d=gd();
+  if(vC)vC.destroy();
+  vC=new Chart(document.getElementById('velC'),{type:'bar',data:{labels:d.vel.labels,datasets:[{label:'Actual',data:d.vel.actual,backgroundColor:d.vel.actual.map((v,i)=>v>d.vel.benchmark[i]?'rgba(239,68,68,.7)':'rgba(99,102,241,.7)'),borderColor:d.vel.actual.map((v,i)=>v>d.vel.benchmark[i]?'#ef4444':'#6366f1'),borderWidth:1,borderRadius:5,barPercentage:.6},{label:'Target',data:d.vel.benchmark,backgroundColor:'rgba(0,0,0,.05)',borderColor:'rgba(0,0,0,.14)',borderWidth:1,borderRadius:5,barPercentage:.6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:8,padding:10}},tooltip:TTP},scales:{x:{grid:GRID,ticks:{font:{size:9}}},y:{grid:GRID,beginAtZero:true,ticks:{callback:v=>v+'d'}}}}});
+  if(sC)sC.destroy();
+  sC=new Chart(document.getElementById('segC'),{type:'radar',data:{labels:d.seg.labels,datasets:[{label:'Enterprise',data:d.seg.ent,borderColor:'#6366f1',backgroundColor:'rgba(99,102,241,.12)',pointBackgroundColor:'#6366f1',pointRadius:3,borderWidth:2},{label:'Mid-Market',data:d.seg.mm,borderColor:'#06b6d4',backgroundColor:'rgba(6,182,212,.08)',pointBackgroundColor:'#06b6d4',pointRadius:3,borderWidth:2},{label:'Benchmark',data:d.seg.bench,borderColor:'rgba(0,0,0,.18)',backgroundColor:'transparent',borderDash:[4,3],pointRadius:0,borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:8,padding:10}},tooltip:TTP},scales:{r:{grid:{color:'rgba(99,102,241,.1)'},angleLines:{color:'rgba(99,102,241,.1)'},ticks:{display:false},min:0,max:100,pointLabels:{font:{size:9},color:'#9090b8'}}}}});
+  if(tC)tC.destroy();
+  tC=new Chart(document.getElementById('trendC'),{type:'line',data:{labels:d.trend.wks,datasets:[{label:'MQLs',data:d.trend.mql,borderColor:'#7c3aed',backgroundColor:'rgba(124,58,237,.08)',fill:true,tension:.4,pointRadius:3,borderWidth:2},{label:'SQLs',data:d.trend.sql,borderColor:'#06b6d4',backgroundColor:'rgba(6,182,212,.06)',fill:true,tension:.4,pointRadius:3,borderWidth:2},{label:'Pipeline',data:d.trend.pip,borderColor:'#10b981',backgroundColor:'rgba(16,185,129,.04)',fill:true,tension:.4,pointRadius:0,borderWidth:1.5,borderDash:[4,2],yAxisID:'y2'}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{boxWidth:8,padding:10}},tooltip:TTP},scales:{x:{grid:GRID,ticks:{font:{size:9}}},y:{grid:GRID,beginAtZero:true},y2:{display:false}}}});
+}
+
+function renderTerr(){
+  const terrs=gd().terrs||D.all.terrs;
+  const mp=Math.max(...terrs.map(t=>t.pip)),mm=Math.max(...terrs.map(t=>t.ms));
+  document.getElementById('tbody').innerHTML=terrs.map((t,i)=>{
+    const pc=t.cv>=32?'cex':t.cv>=22?'cgd':t.cv>=14?'cok':'clo';
+    const mc=t.ms>=30?'#059669':t.ms>=20?'#0891b2':t.ms>=14?'#b45309':'#dc2626';
+    return `<tr class="${i===selTerr?'tsel':''}" onclick="selT(${i})">
+      <td><span class="trank">#${t.rk}</span></td>
+      <td><div class="tname">${t.name}</div><div class="trep">${t.rep} · ${t.reg}</div></td>
+      <td style="text-align:right;font-weight:700">${t.mqls}</td>
+      <td><div class="mbw"><div class="mb"><div class="mbf" style="width:${(t.ms/mm)*100}%;background:${mc}"></div></div><span style="font-size:10.5px;font-weight:700;color:${mc};min-width:28px;text-align:right">${t.ms}%</span></div></td>
+      <td style="text-align:right"><span class="cpill ${pc}">${t.cv}%</span></td>
+      <td><div class="mbw"><div class="mb"><div class="mbf" style="width:${(t.pip/mp)*100}%;background:#6366f1"></div></div><span style="font-size:10.5px;color:#4a4a78;min-width:38px;text-align:right">$${t.pip.toFixed(2)}M</span></div></td>
+      <td style="text-align:right;font-size:10.5px;font-weight:700;color:${t.yoy.startsWith('+')?'#059669':'#dc2626'}">${t.yoy}</td>
+    </tr>`;
+  }).join('');
+}
+function selT(i){selTerr=selTerr===i?null:i;renderTerr();}
+
+function renderIns(){
+  document.getElementById('insbody').innerHTML=gd().insights.map(x=>`<div class="ins-item"><div class="iico ${x.cl}">${x.ic}</div><div><div class="ihl">${x.h}</div><div class="ibd">${x.b}</div></div></div>`).join('');
+}
+
+function setSeg(s,el){
+  seg=s;selStage=null;selTerr=null;
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  renderAll();
+}
+
+function renderAll(){renderKPIs();renderFunnel();renderDetail(selStage);renderCharts();renderTerr();renderIns();}
+window.addEventListener('DOMContentLoaded',renderAll);
+</script>
+</body>
+</html>

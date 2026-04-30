@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Revops Ai Field Guide",
+  "schemaVersion": 1,
+  "description": "Interactive RevOps AI Field Guide covering Claude Pro and Gemini Pro workflows, prompt library, plugin directory, and stack builder"
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RevOps AI Field Guide</title>
+<style>
+  :root {
+    color-scheme: light;
+    --blue: #1B4F8A;
+    --teal: #0E7C7B;
+    --gold: #C9A84C;
+    --blue-light: #D6E4F0;
+    --teal-light: #D0EEEE;
+    --gold-light: #FDF3DC;
+    --gray-light: #F5F7FA;
+    --gray-mid: #E2E8F0;
+    --gray-dark: #64748B;
+    --text: #1A202C;
+    --white: #FFFFFF;
+    --sidebar-w: 230px;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.09);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--gray-light); color: var(--text); display: flex; height: 100vh; overflow: hidden; font-size: 14px; }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar-w); background: var(--blue); color: var(--white);
+    display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto;
+  }
+  #sidebar-header { padding: 20px 16px 12px; border-bottom: 1px solid rgba(255,255,255,0.15); }
+  #sidebar-header .logo { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-bottom: 4px; }
+  #sidebar-header h2 { font-size: 15px; font-weight: 700; line-height: 1.3; }
+  #sidebar-header p { font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 4px; }
+  .nav-section { padding: 10px 0 4px; }
+  .nav-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.4); padding: 0 16px 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px; padding: 9px 16px;
+    cursor: pointer; font-size: 13px; color: rgba(255,255,255,0.8);
+    border-left: 3px solid transparent; transition: all 0.15s;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .nav-item.active { background: rgba(255,255,255,0.12); color: #fff; border-left-color: var(--gold); font-weight: 600; }
+  .nav-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+
+  /* ── MAIN ── */
+  #main { flex: 1; overflow-y: auto; padding: 28px 32px; }
+
+  /* ── PAGE HEADERS ── */
+  .page-header { margin-bottom: 24px; }
+  .page-header .eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--teal); font-weight: 600; margin-bottom: 6px; }
+  .page-header h1 { font-size: 26px; font-weight: 700; color: var(--blue); line-height: 1.25; }
+  .page-header p { margin-top: 8px; color: var(--gray-dark); font-size: 14px; line-height: 1.6; max-width: 680px; }
+
+  /* ── CARDS ── */
+  .card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 20px; }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--blue); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .card-title .icon { font-size: 18px; }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  /* ── BADGES ── */
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+  .badge-blue { background: var(--blue-light); color: var(--blue); }
+  .badge-teal { background: var(--teal-light); color: var(--teal); }
+  .badge-gold { background: var(--gold-light); color: #8B6914; }
+  .badge-gray { background: var(--gray-mid); color: var(--gray-dark); }
+
+  /* ── COMPARISON TABLE ── */
+  .comp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .comp-table th { padding: 10px 14px; text-align: left; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .comp-table td { padding: 10px 14px; border-top: 1px solid var(--gray-mid); vertical-align: top; line-height: 1.5; }
+  .comp-table tr:hover td { background: var(--gray-light); }
+  .th-blue { background: var(--blue); color: #fff; }
+  .th-teal { background: var(--teal); color: #fff; }
+  .th-gold { background: var(--gold); color: #fff; }
+
+  /* ── PROMPT BOXES ── */
+  .prompt-box { background: var(--gold-light); border: 1.5px solid var(--gold); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; position: relative; }
+  .prompt-label { font-size: 11px; font-weight: 700; color: #8B6914; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .prompt-text { font-size: 13px; color: #4A4A4A; line-height: 1.65; font-style: italic; white-space: pre-wrap; }
+  .copy-btn {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--gold); color: #fff; border: none; border-radius: 6px;
+    padding: 5px 12px; font-size: 11px; font-weight: 700; cursor: pointer;
+    transition: background 0.15s; display: flex; align-items: center; gap: 4px;
+  }
+  .copy-btn:hover { background: #a8891f; }
+  .copy-btn.copied { background: var(--teal); }
+
+  /* ── CALLOUT ── */
+  .callout { border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
+  .callout-header { padding: 10px 16px; font-size: 13px; font-weight: 700; color: #fff; }
+  .callout-body { padding: 14px 16px; font-size: 13px; line-height: 1.7; }
+  .callout-body li { margin-left: 18px; margin-bottom: 4px; }
+
+  /* ── TOOL CARDS ── */
+  .tool-card { border: 1.5px solid var(--gray-mid); border-radius: var(--radius); padding: 16px; background: #fff; transition: box-shadow 0.15s, border-color 0.15s; }
+  .tool-card:hover { box-shadow: var(--shadow); border-color: var(--blue); }
+  .tool-name { font-size: 14px; font-weight: 700; color: var(--blue); margin-bottom: 4px; }
+  .tool-tagline { font-size: 12px; color: var(--gray-dark); margin-bottom: 10px; }
+  .tool-ai-note { font-size: 12px; color: var(--text); line-height: 1.5; background: var(--gray-light); border-radius: 6px; padding: 8px 10px; margin-top: 8px; }
+
+  /* ── STACK BUILDER ── */
+  .stack-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .stack-tab { padding: 8px 18px; border-radius: 99px; font-size: 13px; font-weight: 600; cursor: pointer; border: 2px solid var(--gray-mid); background: #fff; color: var(--gray-dark); transition: all 0.15s; }
+  .stack-tab.active { border-color: var(--blue); background: var(--blue); color: #fff; }
+  .stack-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--gray-mid); }
+  .stack-item:last-child { border-bottom: none; }
+  .stack-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .stack-info h4 { font-size: 13px; font-weight: 700; color: var(--blue); margin-bottom: 3px; }
+  .stack-info p { font-size: 12px; color: var(--gray-dark); line-height: 1.5; }
+
+  /* ── RECOMMENDER ── */
+  .rec-question { font-size: 16px; font-weight: 600; color: var(--blue); margin-bottom: 16px; }
+  .rec-option { border: 2px solid var(--gray-mid); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 8px; cursor: pointer; font-size: 13px; transition: all 0.15s; display: flex; align-items: center; gap: 10px; }
+  .rec-option:hover { border-color: var(--blue); background: var(--blue-light); }
+  .rec-option.selected { border-color: var(--blue); background: var(--blue); color: #fff; }
+  .rec-result { border-radius: var(--radius); padding: 20px; margin-top: 16px; }
+  .rec-result h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .rec-result p { font-size: 13px; line-height: 1.65; }
+  .rec-result ul { margin-top: 10px; padding-left: 18px; }
+  .rec-result li { font-size: 13px; line-height: 1.7; margin-bottom: 3px; }
+
+  /* ── WORKFLOW PILLS ── */
+  .workflow-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .workflow-pill { padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--gray-mid); background: #fff; color: var(--gray-dark); transition: all 0.15s; }
+  .workflow-pill.active { border-color: var(--teal); background: var(--teal); color: #fff; }
+
+  /* ── DAILY REF TABLE ── */
+  .ref-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ref-table th { padding: 10px 14px; text-align: left; background: var(--blue); color: #fff; font-size: 12px; font-weight: 700; }
+  .ref-table td { padding: 10px 14px; border-top: 1px solid var(--gray-mid); vertical-align: top; line-height: 1.5; }
+  .ref-table tr:nth-child(even) td { background: var(--gray-light); }
+  .ref-table td:first-child { font-weight: 600; color: var(--blue); }
+
+  /* ── HOME DASHBOARD ── */
+  .stat-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; text-align: center; }
+  .stat-num { font-size: 32px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+  .stat-label { font-size: 12px; color: var(--gray-dark); font-weight: 500; }
+  .quick-link { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #fff; border-radius: var(--radius); border: 1.5px solid var(--gray-mid); cursor: pointer; transition: all 0.15s; text-decoration: none; }
+  .quick-link:hover { border-color: var(--blue); background: var(--blue-light); }
+  .quick-link .ql-icon { font-size: 20px; }
+  .quick-link .ql-text h4 { font-size: 13px; font-weight: 700; color: var(--blue); }
+  .quick-link .ql-text p { font-size: 11px; color: var(--gray-dark); }
+
+  /* ── SEARCH BAR ── */
+  .search-bar { width: 100%; padding: 10px 16px; border: 1.5px solid var(--gray-mid); border-radius: var(--radius); font-size: 14px; outline: none; margin-bottom: 20px; }
+  .search-bar:focus { border-color: var(--blue); }
+
+  /* ── CRISP TABLE ── */
+  .crisp-row { display: grid; grid-template-columns: 48px 120px 1fr; gap: 0; }
+  .crisp-cell { padding: 10px 14px; border: 1px solid var(--gray-mid); font-size: 13px; line-height: 1.5; }
+  .crisp-letter { font-size: 22px; font-weight: 800; color: var(--blue); text-align: center; display: flex; align-items: center; justify-content: center; }
+  .crisp-word { font-weight: 700; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gray-mid); border-radius: 99px; }
+
+  /* hide all pages */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* section divider */
+  .section-divider { height: 1px; background: var(--gray-mid); margin: 24px 0; }
+  .section-title { font-size: 16px; font-weight: 700; color: var(--blue); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div id="sidebar-header">
+    <div class="logo">RevOps AI</div>
+    <h2>Field Guide</h2>
+    <p>Claude Pro &amp; Gemini Pro</p>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Overview</div>
+    <div class="nav-item active" data-page="home"><span class="nav-icon">🏠</span> Dashboard</div>
+    <div class="nav-item" data-page="recommender"><span class="nav-icon">🤖</span> Which AI?</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">AI Arsenal</div>
+    <div class="nav-item" data-page="claude"><span class="nav-icon">🟣</span> Claude Pro</div>
+    <div class="nav-item" data-page="gemini"><span class="nav-icon">🔵</span> Gemini Pro</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Workflows</div>
+    <div class="nav-item" data-page="pipeline"><span class="nav-icon">📊</span> Pipeline &amp; Forecasting</div>
+    <div class="nav-item" data-page="crm"><span class="nav-icon">🗄️</span> CRM Hygiene</div>
+    <div class="nav-item" data-page="enablement"><span class="nav-icon">🎯</span> Sales Enablement</div>
+    <div class="nav-item" data-page="gtm"><span class="nav-icon">🚀</span> GTM Alignment</div>
+    <div class="nav-item" data-page="reporting"><span class="nav-icon">📈</span> Reporting</div>
+    <div class="nav-item" data-page="outbound"><span class="nav-icon">📧</span> Outbound</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Frameworks</div>
+    <div class="nav-item" data-page="prompts"><span class="nav-icon">✦</span> Prompt Library</div>
+    <div class="nav-item" data-page="crisp"><span class="nav-icon">⚡</span> CRISP Framework</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Tools &amp; Stack</div>
+    <div class="nav-item" data-page="plugins"><span class="nav-icon">🔌</span> Plugins &amp; Apps</div>
+    <div class="nav-item" data-page="stack"><span class="nav-icon">🏗️</span> Stack Builder</div>
+    <div class="nav-item" data-page="quickref"><span class="nav-icon">⚡</span> Daily Quick Ref</div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main id="main">
+
+  <!-- ═══ HOME ═══ -->
+  <div class="page active" id="page-home">
+    <div class="page-header">
+      <div class="eyebrow">RevOps AI Field Guide</div>
+      <h1>Hit the Ground Running</h1>
+      <p>Your interactive guide to making Claude Pro &amp; Gemini Pro work together as your unfair RevOps advantage. Navigate the sections on the left or use the quick links below.</p>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:24px">
+      <div class="stat-card"><div class="stat-num" style="color:var(--blue)">6</div><div class="stat-label">RevOps Workflow Playbooks</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--teal)">14+</div><div class="stat-label">Copy-Ready Prompt Templates</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--gold)">20+</div><div class="stat-label">Plugins &amp; Companion Apps</div></div>
+    </div>
+
+    <div class="section-title">🧭 Quick Navigation</div>
+    <div class="grid-2" style="margin-bottom:24px">
+      <a class="quick-link" onclick="goTo('recommender')"><span class="ql-icon">🤖</span><div class="ql-text"><h4>Which AI Should I Use?</h4><p>Interactive tool recommender for any RevOps task</p></div></a>
+      <a class="quick-link" onclick="goTo('prompts')"><span class="ql-icon">✦</span><div class="ql-text"><h4>Prompt Library</h4><p>Copy-ready prompts for every workflow</p></div></a>
+      <a class="quick-link" onclick="goTo('plugins')"><span class="ql-icon">🔌</span><div class="ql-text"><h4>Plugins &amp; Apps</h4><p>Tools that multiply your AI output</p></div></a>
+      <a class="quick-link" onclick="goTo('stack')"><span class="ql-icon">🏗️</span><div class="ql-text"><h4>Stack Builder</h4><p>Configurations for every team size</p></div></a>
+      <a class="quick-link" onclick="goTo('crisp')"><span class="ql-icon">⚡</span><div class="ql-text"><h4>CRISP Framework</h4><p>The prompting method that gets results every time</p></div></a>
+      <a class="quick-link" onclick="goTo('quickref')"><span class="ql-icon">📋</span><div class="ql-text"><h4>Daily Quick Reference</h4><p>Decide Claude vs. Gemini in seconds</p></div></a>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🗓️</span> 48-Hour Action Plan</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div>
+          <div style="font-weight:700;color:var(--teal);margin-bottom:8px;font-size:13px">Day 1 — Foundation (2–3 hrs)</div>
+          <ul style="font-size:13px;line-height:1.8;padding-left:18px;color:var(--text)">
+            <li>Activate Claude Pro + Gemini Advanced</li>
+            <li>Export pipeline CSV → run the Pipeline Audit prompt</li>
+            <li>Pick one recurring report → build a reusable Claude template</li>
+            <li>Load top 3 battle card notes into NotebookLM</li>
+          </ul>
+        </div>
+        <div>
+          <div style="font-weight:700;color:var(--blue);margin-bottom:8px;font-size:13px">Day 2 — Quick Wins (2–3 hrs)</div>
+          <ul style="font-size:13px;line-height:1.8;padding-left:18px;color:var(--text)">
+            <li>Run one CRM contact cleanup → reimport clean file</li>
+            <li>Draft this week's pipeline commentary with the Forecast template</li>
+            <li>Set up one Zapier automation for deal-stage notifications</li>
+            <li>Write first AI-personalized outbound sequence for 10 accounts</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ RECOMMENDER ═══ -->
+  <div class="page" id="page-recommender">
+    <div class="page-header">
+      <div class="eyebrow">Interactive Tool</div>
+      <h1>Which AI Should I Use?</h1>
+      <p>Select your task type to get an instant recommendation on whether to reach for Claude Pro or Gemini Pro — and exactly how to use it.</p>
+    </div>
+    <div class="card" id="rec-card">
+      <div class="rec-question">What are you trying to do?</div>
+      <div id="rec-options"></div>
+      <div id="rec-result" style="display:none"></div>
+      <button id="rec-reset" style="display:none;margin-top:16px;padding:8px 18px;border:none;border-radius:6px;background:var(--gray-mid);color:var(--text);font-size:13px;font-weight:600;cursor:pointer" onclick="resetRec()">← Start Over</button>
+    </div>
+  </div>
+
+  <!-- ═══ CLAUDE ═══ -->
+  <div class="page" id="page-claude">
+    <div class="page-header">
+      <div class="eyebrow">AI Arsenal</div>
+      <h1>Claude Pro for RevOps</h1>
+      <p>Claude's 200K context window, advanced reasoning, and structured output make it the heavy-lifting engine for complex RevOps analysis, document creation, and code generation.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">💪</span> Core Strengths</div>
+      <table class="comp-table" style="width:100%">
+        <thead><tr><th class="th-blue" style="width:38%">Capability</th><th class="th-blue">RevOps Application</th></tr></thead>
+        <tbody>
+          <tr><td><strong>200K token context window</strong></td><td>Ingest entire CRM exports, deal histories, or playbooks in one pass</td></tr>
+          <tr><td><strong>Structured output (JSON/XML/MD)</strong></td><td>Auto-generate clean data for CRM imports, Salesforce flows, and dashboards</td></tr>
+          <tr><td><strong>Advanced reasoning &amp; logic</strong></td><td>Build territory models, commission calculators, and forecast scenarios</td></tr>
+          <tr><td><strong>Long-form document creation</strong></td><td>Draft battle cards, ROI calculators, QBR decks, and SOW templates</td></tr>
+          <tr><td><strong>Code generation (Python/SQL)</strong></td><td>Write pipeline queries, Salesforce SOQL, and HubSpot workflow logic</td></tr>
+          <tr><td><strong>Instruction-following accuracy</strong></td><td>Follow complex multi-step RevOps SOPs with high fidelity</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🎯</span> Best Use Cases</div>
+      <div class="grid-2">
+        <div style="background:var(--blue-light);border-radius:8px;padding:14px"><strong style="color:var(--blue);font-size:13px">Data Analysis</strong><br><span style="font-size:12px;color:var(--text)">Paste a CSV and get instant pipeline audit, field completeness check, or rep performance breakdown</span></div>
+        <div style="background:var(--blue-light);border-radius:8px;padding:14px"><strong style="color:var(--blue);font-size:13px">Document Creation</strong><br><span style="font-size:12px;color:var(--text)">Battle cards, playbooks, RFP responses, QBRs, SOPs — all in minutes</span></div>
+        <div style="background:var(--blue-light);border-radius:8px;padding:14px"><strong style="color:var(--blue);font-size:13px">Code &amp; Automation</strong><br><span style="font-size:12px;color:var(--text)">Python scripts, SQL queries, Salesforce SOQL, HubSpot workflow JSON</span></div>
+        <div style="background:var(--blue-light);border-radius:8px;padding:14px"><strong style="color:var(--blue);font-size:13px">Pattern Analysis</strong><br><span style="font-size:12px;color:var(--text)">Feed 10+ call transcripts or win/loss notes and extract themes, patterns, and recommendations</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ GEMINI ═══ -->
+  <div class="page" id="page-gemini">
+    <div class="page-header">
+      <div class="eyebrow">AI Arsenal</div>
+      <h1>Gemini Pro for RevOps</h1>
+      <p>Gemini's native Google Workspace integration, live web grounding, and Deep Research capability make it the real-time intelligence layer for your revenue team.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">💡</span> Core Strengths</div>
+      <table class="comp-table">
+        <thead><tr><th class="th-teal" style="width:38%">Capability</th><th class="th-teal">RevOps Application</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Native Google Workspace</strong></td><td>Summarize Gmail threads, build Sheets models, draft Docs — zero copy/paste</td></tr>
+          <tr><td><strong>Google Search grounding</strong></td><td>Enrich prospect research with live news, funding rounds, and intent signals</td></tr>
+          <tr><td><strong>NotebookLM deep research</strong></td><td>Upload ICP docs, competitor decks, and call transcripts for Q&amp;A synthesis</td></tr>
+          <tr><td><strong>Gemini in Sheets</strong></td><td>Auto-clean CRM exports, generate formulas, flag data anomalies in real time</td></tr>
+          <tr><td><strong>Multimodal input</strong></td><td>Extract data from scanned contracts, decks, or signed order forms</td></tr>
+          <tr><td><strong>Deep Research mode</strong></td><td>Pull comprehensive account intelligence from dozens of web sources at once</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🎯</span> Best Use Cases</div>
+      <div class="grid-2">
+        <div style="background:var(--teal-light);border-radius:8px;padding:14px"><strong style="color:var(--teal);font-size:13px">Live Data Analysis</strong><br><span style="font-size:12px">Pull live Sheets data, run "Analyze this data" for instant summary stats and pivot suggestions</span></div>
+        <div style="background:var(--teal-light);border-radius:8px;padding:14px"><strong style="color:var(--teal);font-size:13px">Account Research</strong><br><span style="font-size:12px">Deep Research for pre-call briefs: funding history, leadership changes, tech stack signals</span></div>
+        <div style="background:var(--teal-light);border-radius:8px;padding:14px"><strong style="color:var(--teal);font-size:13px">Email &amp; Docs</strong><br><span style="font-size:12px">Draft follow-ups directly from Gmail threads; create GTM docs in Slides from a brief</span></div>
+        <div style="background:var(--teal-light);border-radius:8px;padding:14px"><strong style="color:var(--teal);font-size:13px">Knowledge Base</strong><br><span style="font-size:12px">NotebookLM as living RevOps brain — upload playbooks and query them with citations</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ WORKFLOW PAGES ═══ -->
+  <div class="page" id="page-pipeline">
+    <div class="page-header"><div class="eyebrow">Workflow Playbook</div><h1>📊 Pipeline Management &amp; Forecasting</h1><p>Accurate pipeline forecasting lives or dies on data quality and analytical rigor. Both AIs dramatically compress the time from raw data to executive-ready insight.</p></div>
+    <div id="wf-pipeline-content"></div>
+  </div>
+  <div class="page" id="page-crm">
+    <div class="page-header"><div class="eyebrow">Workflow Playbook</div><h1>🗄️ CRM Data Hygiene &amp; Enrichment</h1><p>Dirty data costs revenue teams weeks of wasted effort annually. AI turns data cleanup from a slog into an automated background process.</p></div>
+    <div id="wf-crm-content"></div>
+  </div>
+  <div class="page" id="page-enablement">
+    <div class="page-header"><div class="eyebrow">Workflow Playbook</div><h1>🎯 Sales Enablement &amp; Content</h1><p>Reps spend an outsized amount of time creating one-off assets. AI makes it possible to maintain a living content library that evolves with every product launch.</p></div>
+    <div id="wf-enablement-content"></div>
+  </div>
+  <div class="page" id="page-gtm">
+    <div class="page-header"><div class="eyebrow">Workflow Playbook</div><h1>🚀 Go-to-Market Alignment</h1><p>RevOps owns the connective tissue between Marketing, Sales, and CS. AI makes shared definitions, attribution models, and handoff protocols a reality.</p></div>
+    <div id="wf-gtm-content"></div>
+  </div>
+  <div class="page" id="page-reporting">
+    <div class="page-header"><div class="eyebrow">Workflow Playbook</div><h1>📈 Reporting &amp; Analytics</h1><p>Boards and CROs expect clean narrative-driven reporting. AI collapses the distance between raw data and board-ready story.</p></div>
+    <div id="wf-reporting-content"></div>
+  </div>
+  <div class="page" id="page-outbound">
+    <div class="page-header"><div class="eyebrow">Workflow Playbook</div><h1>📧 Outbound Sequencing &amp; Prospecting</h1><p>The era of generic sequences is over. AI makes hyper-personalized outbound at scale a reality rather than a hallucination.</p></div>
+    <div id="wf-outbound-content"></div>
+  </div>
+
+  <!-- ═══ PROMPT LIBRARY ═══ -->
+  <div class="page" id="page-prompts">
+    <div class="page-header">
+      <div class="eyebrow">Prompt Library</div>
+      <h1>Copy-Ready Prompt Templates</h1>
+      <p>Click any prompt to copy it to your clipboard. Customize the bracketed placeholders for your specific context.</p>
+    </div>
+    <input type="text" class="search-bar" id="prompt-search" placeholder="🔍  Search prompts by keyword..." oninput="filterPrompts()"/>
+    <div id="prompt-list"></div>
+  </div>
+
+  <!-- ═══ CRISP ═══ -->
+  <div class="page" id="page-crisp">
+    <div class="page-header">
+      <div class="eyebrow">Prompting Framework</div>
+      <h1>⚡ The CRISP Framework</h1>
+      <p>Use CRISP for any complex RevOps prompt to dramatically improve output quality. Each letter tells Claude or Gemini something critical about what you need.</p>
+    </div>
+    <div class="card">
+      <div style="display:grid;grid-template-columns:48px 130px 1fr;border-radius:8px;overflow:hidden;border:1px solid var(--gray-mid)">
+        <div class="crisp-cell th-blue crisp-letter" style="color:#fff;font-size:11px;font-weight:700">Letter</div>
+        <div class="crisp-cell th-blue" style="color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center">Stands For</div>
+        <div class="crisp-cell th-blue" style="color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center">What To Include</div>
+        ${[
+          ["C","Context","Your role, the company stage, the audience, and relevant background data","var(--blue-light)"],
+          ["R","Request","The specific deliverable — be explicit about format, length, and depth","#fff"],
+          ["I","Input","Paste or reference the actual data, docs, or examples you want processed","var(--blue-light)"],
+          ["S","Style","Tone (direct, executive, technical), format (table, bullets, prose), and voice","#fff"],
+          ["P","Parameters","Constraints — word count, field limits, column names, metric definitions","var(--blue-light)"],
+        ].map(([l,s,d,bg])=>`
+        <div class="crisp-cell crisp-letter" style="background:${bg}">${l}</div>
+        <div class="crisp-cell crisp-word" style="background:${bg}">${s}</div>
+        <div class="crisp-cell" style="background:${bg}">${d}</div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">✦</span> CRISP in Action — Worked Example</div>
+      <div class="prompt-box" style="position:relative">
+        <div class="prompt-label">✦ Full CRISP Prompt Example</div>
+        <div class="prompt-text" id="crisp-example">[C] You are a RevOps analyst at a 150-person B2B SaaS company. Our CRO reviews pipeline every Monday morning.
+
+[R] Write a 200-word pipeline commentary email summarizing this week's changes.
+
+[I] Here is this week's Salesforce export [paste data] and last week's [paste data].
+
+[S] Direct, confident, executive tone. Short paragraphs only — no bullet points.
+
+[P] Cover: total pipeline movement, top 3 deals to watch, one risk to flag, and current forecast vs. our $2.4M quarterly target. Keep it under 200 words.</div>
+        <button class="copy-btn" onclick="copyText('crisp-example', this)">📋 Copy</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">💡</span> Pro Tips for Better Prompts</div>
+      <div class="grid-2">
+        <div style="padding:12px;background:var(--gray-light);border-radius:8px"><strong style="font-size:13px;color:var(--blue)">Be specific about format</strong><br><span style="font-size:12px">Say "output as a table with columns X, Y, Z" not just "give me a table"</span></div>
+        <div style="padding:12px;background:var(--gray-light);border-radius:8px"><strong style="font-size:13px;color:var(--blue)">Define your metrics</strong><br><span style="font-size:12px">Always specify exactly how you calculate ARR, MQL, or pipeline coverage</span></div>
+        <div style="padding:12px;background:var(--gray-light);border-radius:8px"><strong style="font-size:13px;color:var(--blue)">Give an example of done</strong><br><span style="font-size:12px">Paste a previous output you liked — "do it like this" beats 100 words of description</span></div>
+        <div style="padding:12px;background:var(--gray-light);border-radius:8px"><strong style="font-size:13px;color:var(--blue)">Tell it what NOT to do</strong><br><span style="font-size:12px">"No bullet points", "don't include caveats", "skip the intro" — negative constraints matter</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PLUGINS ═══ -->
+  <div class="page" id="page-plugins">
+    <div class="page-header">
+      <div class="eyebrow">Plugins &amp; Companion Apps</div>
+      <h1>Tools That Scale Your AI Stack</h1>
+      <p>The right integrations are what make Claude and Gemini dangerous at scale. These 20+ tools multiply RevOps output when paired with your AI engines.</p>
+    </div>
+    <div id="plugin-tabs" class="stack-tabs" style="margin-bottom:20px"></div>
+    <div id="plugin-grid"></div>
+  </div>
+
+  <!-- ═══ STACK BUILDER ═══ -->
+  <div class="page" id="page-stack">
+    <div class="page-header">
+      <div class="eyebrow">Stack Builder</div>
+      <h1>Build Your AI RevOps Stack</h1>
+      <p>Select your team size to see the recommended AI stack configuration, estimated monthly cost, and expected time savings.</p>
+    </div>
+    <div class="stack-tabs" id="stack-tabs"></div>
+    <div id="stack-content"></div>
+  </div>
+
+  <!-- ═══ QUICK REF ═══ -->
+  <div class="page" id="page-quickref">
+    <div class="page-header">
+      <div class="eyebrow">Daily Reference</div>
+      <h1>Claude vs. Gemini — Quick Decision Table</h1>
+      <p>Bookmark this page. When you're about to start a RevOps task, use this table to decide which AI to reach for first.</p>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <table class="ref-table">
+        <thead><tr><th>Task Type</th><th>Use Claude Pro When…</th><th>Use Gemini Pro When…</th></tr></thead>
+        <tbody id="ref-table-body"></tbody>
+      </table>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <div class="card-title"><span class="icon">💡</span> The Golden Rule</div>
+      <p style="font-size:14px;line-height:1.7;color:var(--text)">Use <strong>Claude</strong> when you're bringing the data <em>to</em> the AI. Use <strong>Gemini</strong> when the data already lives <em>in</em> Google's ecosystem or when you need the AI to go fetch live information from the web. When in doubt, start with Claude — its reasoning depth is unmatched for complex analysis.</p>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════════
+
+const PROMPTS = [
+  { id:'p1', category:'Pipeline', label:'Pipeline Audit', ai:'Claude',
+    text:`Here is a CSV export of my Q2 open opportunities [paste data]. Analyze each deal and:
+(1) flag any missing MEDDIC fields,
+(2) identify deals where next steps are more than 14 days old,
+(3) calculate average deal size and cycle time per sales rep,
+(4) give me a prioritized list of deals most at risk of slipping.
+Output as a structured table.` },
+  { id:'p2', category:'Pipeline', label:'Weekly Forecast Email', ai:'Claude',
+    text:`You are a RevOps analyst. Here is this week's Salesforce pipeline export [data] and last week's [data]. Write a 200-word CRO email summary covering pipeline movement, top 3 deals to watch, one risk to flag, and the current forecast vs. target of [$X]. Use a direct, confident tone. No bullet points — short paragraphs only.` },
+  { id:'p3', category:'Pipeline', label:'Leading Indicators Analysis', ai:'Claude',
+    text:`Here is a full quarter of historical won/lost opportunity data [paste CSV]. Analyze it and surface: (1) the top 5 leading indicators that correlate with a closed-won deal, (2) the top 3 warning signs that correlate with churn or loss, (3) average days in each stage for won vs. lost deals. Present findings as a summary table followed by 3 actionable recommendations.` },
+  { id:'p4', category:'CRM', label:'Contact Cleanup', ai:'Claude',
+    text:`I have a CSV with [X] contact records [attach file]. Please:
+(1) standardize all job titles to one of these seniority levels: [list your taxonomy],
+(2) flag duplicate emails,
+(3) identify companies with more than 5 contacts so I can review account coverage,
+(4) output a clean version ready for reimport with a separate exceptions tab.
+Use UTF-8 encoding.` },
+  { id:'p5', category:'CRM', label:'HubSpot Routing Logic', ai:'Claude',
+    text:`Write HubSpot workflow JSON that auto-assigns inbound leads to the correct sales rep based on this territory routing matrix [paste your table]. The workflow should trigger on new contact creation, check the Country and State/Province fields, and set the HubSpot Owner to the correct rep ID from this list [paste rep IDs]. Include a fallback for unmatched territories.` },
+  { id:'p6', category:'Enablement', label:'Competitive Battle Card', ai:'Claude',
+    text:`I'll paste (a) our product positioning doc, (b) our top competitor's G2 reviews, and (c) three lost-deal notes where we lost to them. Using all three sources, create a battle card with:
+— Head-to-Head Comparison Table (5 key dimensions)
+— Their Likely Objections to Us + Responses
+— Our Trap-Setting Discovery Questions
+— A one-sentence elevator differentiator for the phone` },
+  { id:'p7', category:'Enablement', label:'Multi-Persona Rewrite', ai:'Claude',
+    text:`Here is our product one-pager [paste]. Rewrite it for 3 different personas:
+1. CFO (focus: ROI, cost savings, risk reduction)
+2. CTO (focus: technical integration, security, scalability)
+3. End User / Power User (focus: daily workflow impact, ease of use)
+Keep each version under 200 words. Maintain our brand tone.` },
+  { id:'p8', category:'Enablement', label:'Win Pattern Extraction', ai:'Claude',
+    text:`Here are 10 winning sales call transcripts [paste or attach]. Analyze them and extract:
+(1) the top 5 discovery questions that consistently uncovered pain,
+(2) the 3 most common objections and how top reps handled them,
+(3) the talk tracks and framings used in the closing conversations,
+(4) the champion-building moves that got internal buy-in.
+Output as a structured playbook section.` },
+  { id:'p9', category:'GTM', label:'Lead Scoring Model', ai:'Claude',
+    text:`Here is our historical MQL-to-SQL conversion data [paste data] and our current lead scoring fields [list fields]. Analyze which attributes correlate most strongly with conversion and propose a revised lead scoring model with weights that sum to 100. Flag which current fields have low predictive value and suggest two new signals we should start capturing.` },
+  { id:'p10', category:'GTM', label:'NPS Clustering', ai:'Claude',
+    text:`Here are [X] NPS verbatim responses [paste]. Cluster them by:
+(1) theme (product, support, pricing, onboarding, etc.)
+(2) sentiment (positive, neutral, negative)
+(3) customer segment if identifiable
+Output: a summary table showing theme × sentiment counts, a top 3 themes to address list, and 5 representative verbatims per major theme.` },
+  { id:'p11', category:'Reporting', label:'KPI Definition Audit', ai:'Claude',
+    text:`Here is our BI tool data dictionary [paste]. Audit it for: (1) conflicting metric definitions across teams, (2) metrics with no clear business owner, (3) missing standard RevOps metrics (ARR, NRR, CAC Payback, Pipeline Coverage, Win Rate, ACV). For each issue, flag the conflict or gap and suggest a standard definition we can align on.` },
+  { id:'p12', category:'Reporting', label:'ARR Movement SQL', ai:'Claude',
+    text:`Write a SQL query for [Snowflake/BigQuery/Redshift] that calculates monthly ARR movement broken into: New Business, Expansion, Contraction, Churn, and Net New ARR. Assume these tables exist: [list your table names and key fields]. Add comments explaining each CTE. Output should include columns for: month, ARR_type, ARR_amount, and customer_count.` },
+  { id:'p13', category:'Outbound', label:'Personalized Outbound Sequence', ai:'Claude',
+    text:`Here is the LinkedIn profile [paste], company about page [paste], and two recent news articles [paste] for my prospect [Name], [Title] at [Company].
+
+Write a 3-email outbound sequence:
+— Email 1: Pattern interrupt, under 75 words, reference something specific
+— Email 2: Insight or value-add, under 100 words
+— Email 3: Breakup email, under 50 words
+
+My product: [one-sentence value prop]. Their likely pain: [your hypothesis].` },
+  { id:'p14', category:'Outbound', label:'Objection Response Library', ai:'Claude',
+    text:`Here are our top 10 sales objections [list them]. For each one, write:
+(1) an immediate verbal reframe (1-2 sentences),
+(2) a follow-up question that re-engages the prospect,
+(3) a proof point or social proof we can use.
+Format as a table reps can reference during live calls.` },
+];
+
+const WORKFLOWS = {
+  pipeline: {
+    claude: [
+      "Paste a CSV of open opportunities — ask Claude to flag missing fields, stale close dates, or anomalous discounts",
+      "Feed a full quarter of historical won/lost data and prompt Claude to surface the top 5 leading indicators of churn risk",
+      "Generate SQL queries for your data warehouse that build pipeline velocity and coverage ratio dashboards",
+      "Write a Python script that pulls Salesforce SOQL and calculates weighted vs. commit pipeline breakdowns",
+    ],
+    gemini: [
+      "Use Gemini in Google Sheets to auto-populate a pipeline tracker with live enrichment data",
+      "In Gmail, use Gemini to summarize email threads with open deals and extract action items instantly",
+      "Use Deep Research to build a full market-sizing model for a new segment you're targeting",
+    ],
+    prompts: ['p1','p2','p3'],
+  },
+  crm: {
+    claude: [
+      "Upload a contact export — Claude deduplicates records, standardizes job titles, and flags missing phone/email",
+      "Ask Claude to write a Python script using the Salesforce API to bulk-update Account Industry fields",
+      "Generate HubSpot workflow JSON that auto-assigns leads to the correct territory rep based on a routing matrix",
+    ],
+    gemini: [
+      "Use Gemini in Sheets with 'Help me organize' on a messy CRM export — it suggests column structures and flags outliers",
+      "Upload your ICP definition doc and accounts list to NotebookLM, then ask which accounts best match your ICP",
+    ],
+    prompts: ['p4','p5'],
+  },
+  enablement: {
+    claude: [
+      "Paste competitor G2 reviews + positioning docs + lost-deal notes → Claude generates a complete battle card in minutes",
+      "Upload a one-pager and rewrite it for 3 personas (CFO, CTO, End User) simultaneously",
+      "Feed 10 winning call transcripts → extract top discovery questions, objection handlers, and champion-building talk tracks",
+      "Build a 30/60/90-day ramp plan for new AE hires from your sales process SOP",
+    ],
+    gemini: [
+      "Use Gemini in Docs to draft a customized QBR — paste usage data and Gemini fills in narrative insights",
+      "Run Deep Research on a target account for a pre-discovery call brief: company strategy, earnings, tech stack, hiring trends",
+    ],
+    prompts: ['p6','p7','p8'],
+  },
+  gtm: {
+    claude: [
+      "Draft a lead scoring model — provide historical conversion data and Claude recommends score weights for each attribute",
+      "Write an SLA document defining marketing-to-sales handoff criteria, SDR follow-up SLAs, and escalation paths",
+      "Summarize NPS verbatims at scale — paste 200 responses and get clusters by theme, sentiment, and product area",
+      "Generate a customer health score formula explanation for CS team onboarding",
+    ],
+    gemini: [
+      "Use Gemini in Slides to auto-draft a GTM kickoff presentation from a product launch brief",
+      "Use Gemini in Gmail to draft alignment emails to CS and Marketing with structured recaps from sales calls",
+    ],
+    prompts: ['p9','p10'],
+  },
+  reporting: {
+    claude: [
+      "Paste weekly pipeline data and ask Claude to write CRO commentary for your Monday pipeline review email",
+      "Build a Python or SQL query library: ARR movement, cohort retention, NRR calculation, CAC payback period",
+      "Generate a Tableau/Looker calculated field library with documented formulas for every key RevOps metric",
+      "Audit your KPI definitions for consistency — paste your BI data dictionary and flag conflicting definitions",
+    ],
+    gemini: [
+      "Use Gemini in Sheets with 'Analyze this data' on your monthly revenue report for instant summary stats and anomaly callouts",
+      "Use NotebookLM to maintain a running digest of RevOps strategy docs — query with citations like a search engine",
+    ],
+    prompts: ['p11','p12'],
+  },
+  outbound: {
+    claude: [
+      "Design full multi-touch outbound sequences (email + LinkedIn + call scripts) for 3–5 different ICPs",
+      "Paste a prospect's annual report, LinkedIn profile, and recent news — Claude drafts a personalized first-touch email in <60 seconds",
+      "Build an objection-handling response library: 10 objections, multi-layered responses with reframe techniques for each",
+    ],
+    gemini: [
+      "Use Deep Research to build a full account intelligence brief: funding history, leadership changes, tech stack, hiring signals",
+      "In Gmail, use Gemini to draft follow-ups immediately after reviewing a thread — it has full conversation history",
+    ],
+    prompts: ['p13','p14'],
+  },
+};
+
+const PLUGINS = {
+  "CRM & Sales Intelligence": [
+    { name:"HubSpot", tagline:"CRM, email sequences, and pipeline management", note:"Claude: paste exports for analysis. HubSpot Breeze AI handles content & forecasting natively." },
+    { name:"Salesforce Einstein", tagline:"AI-powered forecasting, lead scoring, and activity capture built into SFDC", note:"Use Claude to write SOQL queries and Apex triggers. Gemini grounds reports with live search data." },
+    { name:"Apollo.io", tagline:"B2B prospecting database with 275M+ contacts and built-in outbound sequencing", note:"Use Claude to write personalized sequence copy at scale. Export leads to Claude for ICP scoring." },
+    { name:"Clay", tagline:"AI-enriched prospecting pulling 50+ data sources for hyper-targeted lists", note:"Native AI actions powered by Claude. Use for automated waterfall enrichment before outbound." },
+    { name:"Gong", tagline:"Conversation intelligence — records, transcribes, and analyzes every sales call", note:"Export Gong call transcripts to Claude for win/loss pattern analysis or talk track extraction." },
+  ],
+  "AI-Native RevOps": [
+    { name:"Clari", tagline:"Revenue forecasting, pipeline inspection, and deal risk scoring at the org level", note:"Use Claude to interpret Clari exports and write forecast narratives for leadership reviews." },
+    { name:"Chorus.ai / ZoomInfo", tagline:"Call intelligence and B2B intent data to identify accounts showing buying behavior", note:"Feed Chorus transcripts to Claude for coaching insights. Combine ZoomInfo intent with Clay for targeting." },
+    { name:"Coefficient", tagline:"Live Salesforce/HubSpot data directly inside Google Sheets — auto-refreshed", note:"Perfect Gemini companion: Coefficient pulls live CRM data into Sheets, Gemini analyses in place." },
+    { name:"Relay.app", tagline:"AI workflow automation — build multi-step agents acting on triggers across your tools", note:"Build Claude-powered agents that auto-draft emails when deals reach specific pipeline stages." },
+    { name:"Notion AI", tagline:"AI built into your wiki — drafts, summaries, action items, and database views", note:"Use for living RevOps playbooks, meeting notes auto-summarization, and onboarding doc creation." },
+  ],
+  "Workflow Automation": [
+    { name:"Zapier", tagline:"No-code automation connecting 6,000+ apps — trigger workflows across your stack", note:"Use Zapier's built-in AI steps to route Claude or Gemini responses back to Slack, HubSpot, or Sheets automatically." },
+    { name:"Make (Integromat)", tagline:"Advanced visual automation for complex multi-branch workflows", note:"Build advanced workflows: new deal in SFDC → Claude enriches the record → updates Slack channel." },
+    { name:"n8n", tagline:"Self-hosted automation with native LLM nodes — ideal for data-sensitive teams", note:"Wire Claude or Gemini directly into n8n pipelines for on-premise AI-powered data workflows." },
+    { name:"Outreach.io", tagline:"Sales engagement platform with AI-assisted email writing and sequence management", note:"Export sequence performance data to Claude for A/B analysis. Use Gemini for drafting new variants." },
+  ],
+  "Research & Knowledge": [
+    { name:"NotebookLM", tagline:"Upload PDFs, docs, and URLs — get AI that answers questions with citations from your sources", note:"The ultimate RevOps knowledge base. Upload playbooks, RFPs, competitor docs, and call transcripts." },
+    { name:"Perplexity Pro", tagline:"AI-powered research engine with cited, up-to-date answers from the web", note:"Use for rapid account research, competitive intel, and market sizing before analyst calls." },
+    { name:"Otter.ai / Fireflies", tagline:"AI meeting transcription with auto-summaries and action item extraction", note:"Export meeting notes to Claude for pipeline update drafts or CS action plan generation." },
+    { name:"Glean", tagline:"Enterprise AI search across all your connected tools (Slack, Drive, Salesforce, etc.)", note:"Surfaces institutional knowledge instantly — ensures reps find the right playbook or case study every time." },
+  ],
+};
+
+const STACKS = {
+  "Starter": {
+    desc: "Solo RevOps or 1–10 person sales team",
+    cost: "~$40–60/month",
+    savings: "10–15 hrs/week",
+    color: "var(--blue)",
+    lightColor: "var(--blue-light)",
+    items: [
+      { name:"Claude Pro", desc:"Primary AI for document creation, data analysis, and prompt workflows", badge:"Core" },
+      { name:"Gemini Advanced (Google Workspace)", desc:"Live in Gmail, Docs, and Sheets for day-to-day use", badge:"Core" },
+      { name:"NotebookLM", desc:"Free, powerful knowledge base for playbooks and competitive intel", badge:"Free" },
+      { name:"Zapier Starter", desc:"Connect your CRM to Claude/Gemini outputs automatically", badge:"Optional" },
+      { name:"HubSpot Free/Starter CRM", desc:"Clean data foundation for AI to work on", badge:"Core" },
+    ]
+  },
+  "Scale": {
+    desc: "Mid-market RevOps team, 10–50 AEs",
+    cost: "~$300–600/month",
+    savings: "30+ hrs/week",
+    color: "var(--teal)",
+    lightColor: "var(--teal-light)",
+    items: [
+      { name:"Claude Pro + Claude API", desc:"Reasoning engine for complex workflows and automations", badge:"Core" },
+      { name:"Gemini Advanced + Workspace Business", desc:"Deep Sheets/Docs/Gmail integration across the team", badge:"Core" },
+      { name:"Clay", desc:"Automated prospect enrichment feeding into outbound sequences", badge:"High Impact" },
+      { name:"Coefficient", desc:"Live CRM data in Sheets for Gemini-powered analysis", badge:"High Impact" },
+      { name:"Gong", desc:"Call intelligence with transcripts piped to Claude for pattern analysis", badge:"Core" },
+      { name:"Make (Integromat)", desc:"Orchestrate multi-step AI workflows across your stack", badge:"Optional" },
+      { name:"Notion AI", desc:"Living RevOps playbook and onboarding hub", badge:"Core" },
+    ]
+  },
+  "Enterprise": {
+    desc: "50+ AE team, full RevOps function",
+    cost: "$3,000–10,000+/month",
+    savings: "Analyst-level automation",
+    color: "#8B6914",
+    lightColor: "var(--gold-light)",
+    items: [
+      { name:"Claude API + Claude Pro Teams", desc:"Enterprise reasoning layer with admin controls and usage monitoring", badge:"Core" },
+      { name:"Gemini for Workspace Enterprise", desc:"Org-wide AI with security, audit logs, and admin controls", badge:"Core" },
+      { name:"Salesforce Einstein + Data Cloud", desc:"AI embedded in CRM with native RevOps models", badge:"Core" },
+      { name:"Clari", desc:"Enterprise forecast intelligence and pipeline inspection at scale", badge:"Core" },
+      { name:"Gong + Chorus.ai", desc:"Complete conversation intelligence coverage across all teams", badge:"Core" },
+      { name:"Apollo.io + ZoomInfo Intent", desc:"Full-funnel prospecting and buying signal data", badge:"Core" },
+      { name:"n8n self-hosted", desc:"Data-secure AI automation across all RevOps systems", badge:"Optional" },
+      { name:"Glean", desc:"Enterprise AI search connecting Slack, Salesforce, Drive, and wiki", badge:"High Impact" },
+    ]
+  }
+};
+
+const QUICK_REF = [
+  ["Pipeline Analysis","Analyzing a pasted CSV or long data dump for patterns and risks","You want live data pulled directly from Google Sheets"],
+  ["Email Drafting","Complex personalization using pasted research context","Drafting directly from a Gmail thread with full history"],
+  ["Reporting","Writing CRO commentary, building SQL/Python query libraries","Auto-summarizing data in Sheets or building pivot analysis"],
+  ["Research","Deep synthesis of uploaded documents and competitive intel","Live web research with recent news and funding data (Deep Research)"],
+  ["Content Creation","Battle cards, playbooks, RFP responses, training docs","Drafting inside Google Docs with direct export to Slides"],
+  ["Data Cleanup","Complex deduplication and taxonomy standardization from a file","Cleaning data directly in a Google Sheet in real time"],
+  ["Automation Build","Writing Python/SQL scripts and API call logic","Connecting Workspace tools via AppScript or Gemini extensions"],
+  ["Call Analysis","Extracting patterns from 10+ pasted call transcripts at once","Quick summaries of individual meeting notes in Docs"],
+];
+
+const RECOMMENDER_DATA = [
+  { task:"Analyze pipeline data / CRM export", winner:"claude", why:"Claude's 200K context window handles large CSV dumps in one pass. It reasons over the data, flags anomalies, and produces structured tables.", tips:["Paste the CSV directly into the prompt","Ask for output in a specific table format","Request a prioritized action list at the end"] },
+  { task:"Draft a personalized email or sequence", winner:"both", why:"Use Claude for deep personalization (paste their LinkedIn, news, and company page). Use Gemini when you're in Gmail and want to draft a reply in context.", tips:["Claude: paste all research sources in one prompt","Gemini: use 'Help me write' inside Gmail for quick follow-ups","Both: specify tone, word count, and call-to-action"] },
+  { task:"Research a target account", winner:"gemini", why:"Gemini's Deep Research mode pulls from dozens of live web sources simultaneously. It surfaces funding history, leadership changes, tech stack signals, and intent data.", tips:["Ask for a structured brief with specific sections","Request sources for any claims","Follow up with NotebookLM for deeper document synthesis"] },
+  { task:"Build a battle card or positioning doc", winner:"claude", why:"Claude can synthesize multiple documents (G2 reviews, competitor sites, lost deal notes) into a structured, action-ready battle card in one prompt.", tips:["Paste at least 3 source types for richness","Specify the exact sections you want","Ask for objection-response pairs, not just comparisons"] },
+  { task:"Create a dashboard or write SQL/Python", winner:"claude", why:"Claude generates accurate, commented SQL and Python code. It understands complex joins, window functions, and can write Salesforce SOQL, BigQuery, and Redshift dialects.", tips:["Always describe your schema before asking for queries","Ask Claude to add comments explaining each CTE","Test outputs against a small data sample first"] },
+  { task:"Analyze data already in Google Sheets", winner:"gemini", why:"Gemini works natively inside Sheets. You can type 'Analyze this data' or 'Create a pivot table showing X by Y' and it operates on your live data instantly.", tips:["Use Coefficient to first pull live CRM data into your Sheet","Ask Gemini to flag outliers and anomalies","Request suggested chart types for your data"] },
+  { task:"Write a playbook or training document", winner:"claude", why:"Claude excels at long-form structured document creation. Give it your SOP, persona info, and target audience and it produces complete, publication-ready documents.", tips:["Include an outline in your prompt for best structure","Ask for specific section headings you want covered","Request examples and callout boxes for key concepts"] },
+  { task:"Summarize a meeting or call transcript", winner:"both", why:"Use Gemini for Google Meet recordings already in Drive. Use Claude when you have a raw transcript you want deeply analyzed for patterns, not just summarized.", tips:["Claude: ask for action items, key decisions, and next steps separately","Gemini: use in Docs for recordings already in your Drive","For pattern analysis across 10+ calls, always use Claude"] },
+];
+
+// ══════════════════════════════════════════════════════════
+// RENDER FUNCTIONS
+// ══════════════════════════════════════════════════════════
+
+function renderWorkflow(key) {
+  const wf = WORKFLOWS[key];
+  const container = document.getElementById(`wf-${key}-content`);
+  if (!container || container.dataset.rendered) return;
+  container.dataset.rendered = "1";
+
+  const promptMap = {};
+  PROMPTS.forEach(p => promptMap[p.id] = p);
+
+  container.innerHTML = `
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-title"><span style="color:var(--blue)">🟣</span> Claude Pro Plays</div>
+        <ul style="padding-left:18px;font-size:13px;line-height:2;color:var(--text)">
+          ${wf.claude.map(c=>`<li>${c}</li>`).join('')}
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><span style="color:var(--teal)">🔵</span> Gemini Pro Plays</div>
+        <ul style="padding-left:18px;font-size:13px;line-height:2;color:var(--text)">
+          ${wf.gemini.map(g=>`<li>${g}</li>`).join('')}
+        </ul>
+      </div>
+    </div>
+    ${wf.prompts.length ? `
+    <div class="section-title">✦ Ready-to-Use Prompts</div>
+    ${wf.prompts.map(pid => {
+      const p = promptMap[pid];
+      if (!p) return '';
+      return `
+      <div class="prompt-box">
+        <div class="prompt-label">✦ ${p.label} <span class="badge badge-${p.ai==='Claude'?'blue':'teal'}" style="margin-left:6px">${p.ai}</span></div>
+        <div class="prompt-text" id="pt-${p.id}">${escHtml(p.text)}</div>
+        <button class="copy-btn" onclick="copyText('pt-${p.id}', this)">📋 Copy</button>
+      </div>`;
+    }).join('')}` : ''}
+  `;
+}
+
+function renderPromptLibrary() {
+  renderFilteredPrompts(PROMPTS);
+}
+
+function renderFilteredPrompts(list) {
+  const container = document.getElementById('prompt-list');
+  if (!list.length) {
+    container.innerHTML = '<div style="text-align:center;color:var(--gray-dark);padding:40px">No prompts match your search.</div>';
+    return;
+  }
+  const cats = [...new Set(list.map(p=>p.category))];
+  container.innerHTML = cats.map(cat => {
+    const catPrompts = list.filter(p=>p.category===cat);
+    return `
+      <div style="margin-bottom:24px">
+        <div class="section-title">${cat}</div>
+        ${catPrompts.map(p=>`
+          <div class="prompt-box">
+            <div class="prompt-label">✦ ${p.label} <span class="badge badge-${p.ai==='Claude'?'blue':'teal'}" style="margin-left:6px">${p.ai}</span></div>
+            <div class="prompt-text" id="pl-${p.id}">${escHtml(p.text)}</div>
+            <button class="copy-btn" onclick="copyText('pl-${p.id}', this)">📋 Copy</button>
+          </div>`).join('')}
+      </div>`;
+  }).join('');
+}
+
+function filterPrompts() {
+  const q = document.getElementById('prompt-search').value.toLowerCase();
+  const filtered = q ? PROMPTS.filter(p=>
+    p.label.toLowerCase().includes(q) ||
+    p.text.toLowerCase().includes(q) ||
+    p.category.toLowerCase().includes(q)
+  ) : PROMPTS;
+  renderFilteredPrompts(filtered);
+}
+
+function renderPlugins(category) {
+  const grid = document.getElementById('plugin-grid');
+  const items = PLUGINS[category];
+  grid.innerHTML = `<div class="grid-2">${items.map(t=>`
+    <div class="tool-card">
+      <div class="tool-name">${t.name}</div>
+      <div class="tool-tagline">${t.tagline}</div>
+      <div class="tool-ai-note">🤖 <strong>AI Integration:</strong> ${t.note}</div>
+    </div>`).join('')}</div>`;
+}
+
+function renderPluginTabs() {
+  const cats = Object.keys(PLUGINS);
+  const tabs = document.getElementById('plugin-tabs');
+  tabs.innerHTML = cats.map((c,i)=>`
+    <button class="stack-tab${i===0?' active':''}" onclick="selectPluginTab(this,'${c}')">${c}</button>
+  `).join('');
+  renderPlugins(cats[0]);
+}
+
+function selectPluginTab(btn, cat) {
+  document.querySelectorAll('#plugin-tabs .stack-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPlugins(cat);
+}
+
+function renderStack(tier) {
+  const s = STACKS[tier];
+  const container = document.getElementById('stack-content');
+  container.innerHTML = `
+    <div class="card" style="border-top:4px solid ${s.color}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <div>
+          <div style="font-size:18px;font-weight:800;color:${s.color}">${tier} Stack</div>
+          <div style="font-size:13px;color:var(--gray-dark);margin-top:2px">${s.desc}</div>
+        </div>
+        <div style="display:flex;gap:12px">
+          <div style="text-align:center;background:${s.lightColor};border-radius:8px;padding:10px 16px">
+            <div style="font-size:15px;font-weight:700;color:${s.color}">${s.cost}</div>
+            <div style="font-size:11px;color:var(--gray-dark)">Monthly AI Cost</div>
+          </div>
+          <div style="text-align:center;background:${s.lightColor};border-radius:8px;padding:10px 16px">
+            <div style="font-size:15px;font-weight:700;color:${s.color}">${s.savings}</div>
+            <div style="font-size:11px;color:var(--gray-dark)">Expected Savings</div>
+          </div>
+        </div>
+      </div>
+      ${s.items.map((item,i)=>`
+        <div class="stack-item">
+          <div class="stack-num" style="background:${s.lightColor};color:${s.color}">${i+1}</div>
+          <div class="stack-info">
+            <h4>${item.name} <span class="badge" style="background:${s.lightColor};color:${s.color};margin-left:6px">${item.badge}</span></h4>
+            <p>${item.desc}</p>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function renderStackTabs() {
+  const tiers = Object.keys(STACKS);
+  const tabs = document.getElementById('stack-tabs');
+  tabs.innerHTML = tiers.map((t,i)=>`
+    <button class="stack-tab${i===0?' active':''}" onclick="selectStackTab(this,'${t}')">${t}</button>
+  `).join('');
+  renderStack(tiers[0]);
+}
+
+function selectStackTab(btn, tier) {
+  document.querySelectorAll('#stack-tabs .stack-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderStack(tier);
+}
+
+function renderQuickRef() {
+  const body = document.getElementById('ref-table-body');
+  body.innerHTML = QUICK_REF.map(([task, cl, gm])=>`
+    <tr>
+      <td>${task}</td>
+      <td>${cl}</td>
+      <td>${gm}</td>
+    </tr>`).join('');
+}
+
+function renderRecommender() {
+  const container = document.getElementById('rec-options');
+  container.innerHTML = RECOMMENDER_DATA.map((r,i)=>`
+    <div class="rec-option" onclick="selectRec(${i}, this)">
+      <span style="font-size:18px">${['📊','📧','🔍','🎯','💻','📋','📄','🎙️'][i]}</span>
+      ${r.task}
+    </div>`).join('');
+}
+
+function selectRec(idx, el) {
+  document.querySelectorAll('.rec-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  const r = RECOMMENDER_DATA[idx];
+  const result = document.getElementById('rec-result');
+  const reset = document.getElementById('rec-reset');
+  const winnerColor = r.winner === 'claude' ? 'var(--blue)' : r.winner === 'gemini' ? 'var(--teal)' : 'var(--gold)';
+  const winnerLabel = r.winner === 'claude' ? '🟣 Use Claude Pro' : r.winner === 'gemini' ? '🔵 Use Gemini Pro' : '⚡ Either Works — Context Decides';
+  result.innerHTML = `
+    <div class="rec-result" style="background:${r.winner==='claude'?'var(--blue-light)':r.winner==='gemini'?'var(--teal-light)':'var(--gold-light)'};border:1.5px solid ${winnerColor}">
+      <h3 style="color:${winnerColor}">${winnerLabel}</h3>
+      <p>${r.why}</p>
+      <ul>${r.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+    </div>`;
+  result.style.display = 'block';
+  reset.style.display = 'inline-block';
+}
+
+function resetRec() {
+  document.querySelectorAll('.rec-option').forEach(o=>o.classList.remove('selected'));
+  document.getElementById('rec-result').style.display = 'none';
+  document.getElementById('rec-reset').style.display = 'none';
+}
+
+// ══════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════
+
+const workflowKeys = ['pipeline','crm','enablement','gtm','reporting','outbound'];
+
+function goTo(pageId) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const page = document.getElementById('page-'+pageId);
+  if (page) page.classList.add('active');
+  const nav = document.querySelector(`.nav-item[data-page="${pageId}"]`);
+  if (nav) nav.classList.add('active');
+  document.getElementById('main').scrollTop = 0;
+
+  // Lazy render
+  if (workflowKeys.includes(pageId)) renderWorkflow(pageId);
+  if (pageId === 'prompts') renderPromptLibrary();
+  if (pageId === 'plugins') renderPluginTabs();
+  if (pageId === 'stack') renderStackTabs();
+  if (pageId === 'quickref') renderQuickRef();
+  if (pageId === 'recommender') renderRecommender();
+}
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => goTo(item.dataset.page));
+});
+
+// ══════════════════════════════════════════════════════════
+// COPY TO CLIPBOARD
+// ══════════════════════════════════════════════════════════
+
+function copyText(elementId, btn) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  const text = el.innerText || el.textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    const orig = btn.innerHTML;
+    btn.innerHTML = '✅ Copied!';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.innerHTML = orig; btn.classList.remove('copied'); }, 2000);
+  }).catch(()=>{
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    const orig = btn.innerHTML;
+    btn.innerHTML = '✅ Copied!';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.innerHTML = orig; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+// Init
+renderQuickRef();
+</script>
+</body>
+</html>

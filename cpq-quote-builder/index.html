@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="en" class="lytx-fleet">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lytx CPQ Quote Builder</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #080f1e;
+      --surface: #102035;
+      --card: #172840;
+      --border: #1e3558;
+      --blue: #009CDE;
+      --teal: #4BBEE3;
+      --purple: #7C9FD4;
+      --orange: #f59e0b;
+      --green: #34d399;
+      --red: #f87171;
+      --yellow: #fbbf24;
+      --text: #f0f6ff;
+      --muted: #8aaccc;
+      --dim: #4f728a;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      overflow: hidden;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #132d47 0%, #102035 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-left h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .header-left p {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin: 0.25rem 0 0 0;
+    }
+
+    .header-right {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .header-info {
+      display: flex;
+      gap: 2rem;
+      font-size: 0.875rem;
+    }
+
+    .header-info-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .header-info-label {
+      color: var(--muted);
+    }
+
+    .header-info-value {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Tab Navigation */
+    .tabs-nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 0;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .tab-button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 1.25rem 2rem;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .tab-button:hover {
+      color: var(--text);
+      background: rgba(0, 156, 222, 0.05);
+    }
+
+    .tab-button.active {
+      color: var(--blue);
+      border-bottom-color: var(--blue);
+      background: rgba(0, 156, 222, 0.08);
+    }
+
+    /* Main Content Area */
+    .content {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .tab-content {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .tab-content.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Build Quote Tab Layout */
+    .build-quote-container {
+      display: flex;
+      gap: 2rem;
+      padding: 2rem;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .left-panel {
+      flex: 0 0 58%;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+
+    .right-panel {
+      flex: 0 0 42%;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      overflow-y: auto;
+      padding-left: 1rem;
+      border-left: 1px solid var(--border);
+    }
+
+    /* Section Styling */
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-input, .form-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      color: var(--text);
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--blue);
+      background: rgba(0, 156, 222, 0.05);
+      box-shadow: 0 0 0 3px rgba(0, 156, 222, 0.1);
+    }
+
+    .form-input::placeholder {
+      color: var(--dim);
+    }
+
+    /* ICP Tier Badge */
+    .icp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(75, 190, 227, 0.2);
+      border: 1px solid var(--teal);
+      border-radius: 6px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--teal);
+      margin-top: 0.5rem;
+    }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .product-card:hover {
+      border-color: var(--blue);
+      background: rgba(0, 156, 222, 0.08);
+    }
+
+    .product-card.selected {
+      border-color: var(--blue);
+      background: rgba(0, 156, 222, 0.12);
+      box-shadow: 0 0 0 1px var(--blue);
+    }
+
+    .product-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+    }
+
+    .product-name {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .product-price {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .product-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+      line-height: 1.4;
+    }
+
+    .product-features {
+      font-size: 0.75rem;
+      color: var(--dim);
+      list-style: none;
+      margin: 0.75rem 0;
+    }
+
+    .product-features li {
+      padding: 0.25rem 0;
+    }
+
+    .product-features li:before {
+      content: "▪ ";
+      color: var(--teal);
+      margin-right: 0.5rem;
+    }
+
+    .product-badge {
+      display: inline-block;
+      background: var(--orange);
+      color: #000;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+
+    /* Config Options */
+    .config-section {
+      margin-top: 1rem;
+    }
+
+    .toggle-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-btn:hover {
+      border-color: var(--blue);
+      color: var(--text);
+    }
+
+    .toggle-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color:#f0f6ff;
+    }
+
+    .discount-slider-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .discount-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--orange);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--surface);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--orange);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--orange);
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+    }
+
+    /* Quote Summary Card */
+    .summary-card {
+      background: linear-gradient(135deg, #1e3d52 0%, #172840 100%);
+      border: 1px solid var(--teal);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      position: sticky;
+      top: 2rem;
+    }
+
+    .summary-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+    }
+
+    .summary-customer-name {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .summary-customer-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      gap: 1rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(30, 53, 88, 0.5);
+    }
+
+    .summary-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .summary-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .summary-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .summary-discount {
+      color: var(--red);
+    }
+
+    .summary-section {
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+
+    .summary-arr {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .summary-arr-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--green);
+      margin-top: 0.25rem;
+    }
+
+    .summary-tcv {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .summary-tcv-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .approval-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: rgba(52, 211, 153, 0.15);
+      border: 1px solid var(--green);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    .approval-badge.warning {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: var(--orange);
+      color: var(--orange);
+    }
+
+    .approval-badge.critical {
+      background: rgba(248, 113, 113, 0.15);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .summary-actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    .btn {
+      flex: 1;
+      background: var(--blue);
+      color:#f0f6ff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.85rem;
+    }
+
+    .btn:hover {
+      background: #007aad;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 156, 222, 0.3);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--blue);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(0, 156, 222, 0.1);
+      border-color: var(--blue);
+    }
+
+    /* Intelligence Strip */
+    .intelligence-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: auto;
+    }
+
+    .intelligence-item {
+      display: flex;
+      gap: 1rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(30, 53, 88, 0.5);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .intelligence-item:last-child {
+      border-bottom: none;
+    }
+
+    .intelligence-icon {
+      flex-shrink: 0;
+      font-size: 1.1rem;
+    }
+
+    .intelligence-text {
+      color: var(--text);
+    }
+
+    .intelligence-text strong {
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    /* Scenario Comparison Tab */
+    .comparison-container {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      padding: 2rem;
+      overflow-y: auto;
+    }
+
+    .comparison-selector {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .comparison-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .comparison-card:hover {
+      border-color: var(--blue);
+      background: rgba(0, 156, 222, 0.08);
+    }
+
+    .comparison-card.selected {
+      border-color: var(--blue);
+      background: rgba(0, 156, 222, 0.12);
+      box-shadow: 0 0 0 1px var(--blue);
+    }
+
+    .comparison-product-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .comparison-monthly-price {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .comparison-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .comparison-row:last-child {
+      border-bottom: none;
+    }
+
+    .comparison-label {
+      color: var(--muted);
+    }
+
+    .comparison-value {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Quote Output Tab */
+    .quote-output-container {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      padding: 2rem;
+      overflow-y: auto;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .quote-document {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .quote-doc-header {
+      text-align: center;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .quote-doc-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 1rem;
+    }
+
+    .quote-doc-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 1rem;
+    }
+
+    .quote-doc-section {
+      margin: 2rem 0;
+    }
+
+    .quote-doc-section-title {
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .quote-doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+    }
+
+    .quote-doc-table th {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      text-align: left;
+      font-weight: 600;
+      color: var(--blue);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    .quote-doc-table td {
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      color: var(--text);
+    }
+
+    .quote-doc-table tr:nth-child(even) {
+      background: rgba(0, 156, 222, 0.02);
+    }
+
+    .quote-doc-total {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--blue);
+      padding: 1rem 0;
+      border-top: 2px solid var(--border);
+      margin-top: 1rem;
+    }
+
+    .quote-output-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    /* Approval Guide Tab */
+    .approval-guide-container {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      padding: 2rem;
+      overflow-y: auto;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .approval-matrix-visual {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .approval-tier {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .approval-tier-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color:#f0f6ff;
+      flex-shrink: 0;
+    }
+
+    .approval-tier-content {
+      flex: 1;
+    }
+
+    .approval-tier-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+    }
+
+    .approval-tier-range {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .approval-tier-details {
+      display: flex;
+      gap: 2rem;
+      font-size: 0.85rem;
+    }
+
+    .approval-tier-detail {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .approval-tier-detail-label {
+      color: var(--dim);
+    }
+
+    .approval-tier-detail-value {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .info-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .info-card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .info-card-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .info-card-item {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .info-card-bullet {
+      color: var(--teal);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .info-card-text {
+      color: var(--text);
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--surface);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--dim);
+    }
+
+    /* Responsive */
+    @media (max-width: 1400px) {
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+<style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-left">
+        <h1>Lytx CPQ Quote Builder</h1>
+        <p>GTM26-06 Seller Quoting Initiative — Ahead of Schedule</p>
+      </div>
+      <div class="header-right">
+        <div class="header-info">
+          <div class="header-info-item">
+            <span class="header-info-label">Quote #</span>
+            <span class="header-info-value" id="quoteNumber">LX-2026-0000</span>
+          </div>
+          <div class="header-info-item">
+            <span class="header-info-label">AE</span>
+            <span class="header-info-value" id="aeName">Your Name</span>
+          </div>
+          <div class="header-info-item">
+            <span class="header-info-label">Generated</span>
+            <span class="header-info-value" id="generatedDate">Today</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <div class="tabs-nav">
+      <button class="tab-button active" data-tab="build-quote">🛠️ Build Quote</button>
+      <button class="tab-button" data-tab="scenario-comparison">⚖️ Scenario Comparison</button>
+      <button class="tab-button" data-tab="quote-output">📋 Quote Output</button>
+      <button class="tab-button" data-tab="approval-guide">📚 Approval Guide</button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content">
+      <!-- Build Quote Tab -->
+      <div class="tab-content active" id="build-quote-tab">
+        <div class="build-quote-container">
+          <!-- Left Panel: Configurator -->
+          <div class="left-panel">
+            <!-- Customer Details Section -->
+            <div class="section">
+              <h2 class="section-title">👤 Customer Details</h2>
+
+              <div class="form-group">
+                <label class="form-label">Account Name</label>
+                <input type="text" class="form-input" id="accountName" placeholder="e.g., Pinnacle Freight Solutions">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Fleet Size (vehicles)</label>
+                <input type="number" class="form-input" id="fleetSize" placeholder="800" min="10" value="100">
+                <div id="icpBadge"></div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Industry</label>
+                <select class="form-select" id="industry">
+                  <option value="">Select industry...</option>
+                  <option value="transportation">Transportation & Logistics</option>
+                  <option value="manufacturing">Manufacturing</option>
+                  <option value="construction">Construction</option>
+                  <option value="waste">Waste Management</option>
+                  <option value="utilities">Utilities</option>
+                  <option value="government">Government/Transit</option>
+                  <option value="healthcare">Healthcare</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Current Vendor</label>
+                <select class="form-select" id="currentVendor">
+                  <option value="">Select current vendor...</option>
+                  <option value="greenfield">Greenfield (no solution)</option>
+                  <option value="samsara">Samsara</option>
+                  <option value="motive">Motive</option>
+                  <option value="netradyne">Netradyne</option>
+                  <option value="geotab">Geotab</option>
+                  <option value="legacy">Legacy solution</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Opportunity Type</label>
+                <select class="form-select" id="opportunityType">
+                  <option value="">Select type...</option>
+                  <option value="new-logo">New Logo</option>
+                  <option value="upsell">Upsell</option>
+                  <option value="cross-sell">Cross-Sell</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Product Selection -->
+            <div class="section">
+              <h2 class="section-title">📦 Product Selection</h2>
+
+              <div class="product-grid" id="productGrid">
+                <!-- Products will be rendered here -->
+              </div>
+            </div>
+
+            <!-- Configuration Options -->
+            <div class="section">
+              <h2 class="section-title">⚙️ Configuration</h2>
+
+              <div class="config-section">
+                <label class="form-label">Hardware Deployment</label>
+                <div class="toggle-group">
+                  <button class="toggle-btn hardware-toggle active" data-value="yes">With Cameras</button>
+                  <button class="toggle-btn hardware-toggle" data-value="no">Software Only</button>
+                </div>
+              </div>
+
+              <div class="config-section">
+                <label class="form-label">Installation Method</label>
+                <div class="toggle-group">
+                  <button class="toggle-btn install-toggle active" data-value="self">Self-Install</button>
+                  <button class="toggle-btn install-toggle" data-value="pro">Professional (+$85/unit)</button>
+                </div>
+              </div>
+
+              <div class="config-section">
+                <label class="form-label">Contract Term</label>
+                <div class="toggle-group">
+                  <button class="toggle-btn term-toggle" data-value="1yr">1-Year</button>
+                  <button class="toggle-btn term-toggle active" data-value="2yr">2-Year (5% off)</button>
+                  <button class="toggle-btn term-toggle" data-value="3yr">3-Year (8% off)</button>
+                </div>
+              </div>
+
+              <div class="config-section">
+                <label class="form-label">Additional Discount</label>
+                <div class="discount-slider-container">
+                  <div class="slider-label-row">
+                    <span class="form-label">0%</span>
+                    <span class="discount-value" id="discountValue">0%</span>
+                  </div>
+                  <input type="range" id="discountSlider" min="0" max="30" value="0" step="0.5">
+                  <div style="font-size: 0.8rem; color: var(--dim); margin-top: 0.5rem;" id="approvalHint"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Intelligence Strip -->
+            <div class="intelligence-strip" id="intelligenceStrip">
+              <div style="font-size: 0.9rem; font-weight: 600; color: var(--blue); margin-bottom: 0.5rem;">💡 Sales Intelligence</div>
+              <div id="intelligenceList" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <div class="intelligence-item">
+                  <span class="intelligence-icon">💭</span>
+                  <span class="intelligence-text">Configure a quote to see real-time competitive intelligence, benchmarks, and deal desk guidance.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Panel: Quote Summary -->
+          <div class="right-panel">
+            <div class="summary-card">
+              <div class="summary-header">
+                <div class="summary-customer-name" id="summaryAccountName">Account Name</div>
+                <div class="summary-customer-meta">
+                  <span id="summaryFleet">0 vehicles</span>
+                  <span id="summaryTier">—</span>
+                  <span id="summaryPriority">—</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="summary-row">
+                  <span class="summary-label">Product</span>
+                  <span class="summary-value" id="summaryProduct">—</span>
+                </div>
+                <div class="summary-row">
+                  <span class="summary-label">Unit Price (mo)</span>
+                  <span class="summary-value" id="summaryUnitPrice">$0.00</span>
+                </div>
+                <div class="summary-row">
+                  <span class="summary-label">Term Discount</span>
+                  <span class="summary-value summary-discount" id="summaryTermDiscount">—</span>
+                </div>
+                <div class="summary-row">
+                  <span class="summary-label">Additional Disc</span>
+                  <span class="summary-value summary-discount" id="summaryAddlDiscount">—</span>
+                </div>
+                <div class="summary-row" style="border-top: 1px solid var(--border); margin-top: 0.5rem; padding-top: 0.75rem;">
+                  <span class="summary-label">Net Unit Price</span>
+                  <span class="summary-value" id="summaryNetPrice" style="color: var(--green); font-size: 1.1rem;">$0.00</span>
+                </div>
+              </div>
+
+              <div class="summary-section">
+                <div class="summary-arr">SOFTWARE ARR</div>
+                <div class="summary-arr-value" id="summaryARR">$0</div>
+                <div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem;">
+                  <span id="summaryMRR">$0</span> MRR
+                </div>
+              </div>
+
+              <div class="summary-section">
+                <div class="summary-tcv">TOTAL CONTRACT VALUE</div>
+                <div class="summary-tcv-value" id="summaryTCV">$0</div>
+              </div>
+
+              <div class="summary-section">
+                <div class="summary-arr">HARDWARE (one-time)</div>
+                <div class="summary-arr-value" id="summaryHardwareTotal" style="color: var(--yellow);">$0</div>
+              </div>
+
+              <div id="approvalStatusContainer"></div>
+
+              <div class="summary-actions">
+                <button class="btn" id="viewQuoteBtn">📋 View Quote</button>
+                <button class="btn btn-secondary" id="exportQuoteBtn">📤 Export</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scenario Comparison Tab -->
+      <div class="tab-content" id="scenario-comparison-tab">
+        <div class="comparison-container">
+          <div>
+            <h2 class="section-title">Scenario Comparison</h2>
+            <p style="color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem;">Select 3 products to compare side-by-side recommendations and pricing scenarios.</p>
+          </div>
+
+          <div class="comparison-grid" id="comparisonGrid">
+            <!-- Comparison cards rendered here -->
+          </div>
+
+          <div class="section" id="upgradePathSection" style="display: none;">
+            <h2 class="section-title">Upgrade Path Analysis</h2>
+            <div id="upgradePathContent"></div>
+          </div>
+
+          <div class="section">
+            <h2 class="section-title">Competitive Positioning</h2>
+            <div id="competitivePositioning"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quote Output Tab -->
+      <div class="tab-content" id="quote-output-tab">
+        <div class="quote-output-container">
+          <div class="quote-document" id="quoteDocument">
+            <div class="quote-doc-header">
+              <div class="quote-doc-title">LYTX COMMERCIAL QUOTE</div>
+              <div class="quote-doc-meta">
+                <div>
+                  <div style="color: var(--muted); font-size: 0.75rem;">PREPARED FOR</div>
+                  <div id="quotePreparedFor" style="color: var(--text); font-weight: 600;">Account Name</div>
+                </div>
+                <div>
+                  <div style="color: var(--muted); font-size: 0.75rem;">QUOTE NUMBER</div>
+                  <div id="quoteDocNumber" style="color: var(--text); font-weight: 600;">LX-2026-0000</div>
+                </div>
+                <div>
+                  <div style="color: var(--muted); font-size: 0.75rem;">DATE</div>
+                  <div id="quoteDocDate" style="color: var(--text); font-weight: 600;">Today</div>
+                </div>
+                <div>
+                  <div style="color: var(--muted); font-size: 0.75rem;">VALID THROUGH</div>
+                  <div id="quoteValidThrough" style="color: var(--text); font-weight: 600;">30 Days</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="quote-doc-section">
+              <div class="quote-doc-section-title">Overview</div>
+              <div id="quoteOverview" style="color: var(--text); line-height: 1.8; margin-bottom: 1rem;">
+                Solution overview paragraph will appear here.
+              </div>
+            </div>
+
+            <div class="quote-doc-section">
+              <div class="quote-doc-section-title">Pricing</div>
+              <table class="quote-doc-table">
+                <thead>
+                  <tr>
+                    <th>Description</th>
+                    <th style="text-align: right;">Qty</th>
+                    <th style="text-align: right;">Unit Price</th>
+                    <th style="text-align: right;">Monthly</th>
+                    <th style="text-align: right;">Annual</th>
+                  </tr>
+                </thead>
+                <tbody id="quotePricingTable">
+                  <tr>
+                    <td>—</td>
+                    <td style="text-align: right;">—</td>
+                    <td style="text-align: right;">—</td>
+                    <td style="text-align: right;">—</td>
+                    <td style="text-align: right;">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="quote-doc-section">
+              <div class="quote-doc-section-title">Summary</div>
+              <div class="quote-doc-total">
+                <span>Software ARR</span>
+                <span id="quoteSummaryARR">$0</span>
+              </div>
+              <div class="quote-doc-total">
+                <span>Hardware (one-time)</span>
+                <span id="quoteSummaryHardware">$0</span>
+              </div>
+              <div class="quote-doc-total" style="border-top: 3px double var(--border); margin-top: 1rem; padding-top: 1rem;">
+                <span style="font-size: 1.1rem;">Year 1 Total Investment</span>
+                <span id="quoteSummaryYear1" style="font-size: 1.1rem;">$0</span>
+              </div>
+            </div>
+
+            <div class="quote-doc-section">
+              <div class="quote-doc-section-title">Contract Terms</div>
+              <div style="color: var(--text); line-height: 1.8;">
+                <div style="margin-bottom: 0.5rem;"><strong>Term:</strong> <span id="quoteTermDetails">—</span></div>
+                <div style="margin-bottom: 0.5rem;"><strong>Discounts Applied:</strong> <span id="quoteDiscountDetails">—</span></div>
+                <div style="margin-bottom: 1rem;"><strong>Payment Schedule:</strong> Monthly invoicing at net 30</div>
+                <div style="color: var(--muted); font-size: 0.85rem; font-style: italic;">This quote is subject to final Deal Desk approval and execution of MSPSA/SOW. Pricing valid for 30 days from issue date.</div>
+              </div>
+            </div>
+
+            <div class="quote-doc-section">
+              <div class="quote-doc-section-title">Next Steps</div>
+              <div style="color: var(--text); line-height: 1.8;">
+                <div style="margin-bottom: 0.5rem;">1. Review quote with stakeholders</div>
+                <div style="margin-bottom: 0.5rem;">2. Confirm deployment timeline and hardware options</div>
+                <div style="margin-bottom: 0.5rem;">3. Submit for approval (if discount >5%)</div>
+                <div style="margin-bottom: 0.5rem;">4. Execute MSA and Statement of Work</div>
+                <div>5. Coordinate deployment and training</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="quote-output-actions">
+            <button class="btn" id="copyQuoteBtn">📋 Copy to Clipboard</button>
+            <button class="btn btn-secondary" id="downloadQuoteBtn">📥 Download as Text</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Approval Guide Tab -->
+      <div class="tab-content" id="approval-guide-tab">
+        <div class="approval-guide-container">
+          <div>
+            <h2 class="section-title">Approval Matrix</h2>
+            <p style="color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem;">Discount approval levels and SLA timelines from GTM26-06 Seller Quoting Initiative.</p>
+          </div>
+
+          <div class="approval-matrix-visual" id="approvalMatrixVisual">
+            <!-- Approval tiers rendered here -->
+          </div>
+
+          <div class="info-card">
+            <div class="info-card-title">Deal Desk Review Required (Regardless of Discount)</div>
+            <div class="info-card-content">
+              <div class="info-card-item">
+                <span class="info-card-bullet">▪</span>
+                <span class="info-card-text"><strong>Fleet >1,000 vehicles:</strong> AE self-approval limits at 1,000 unit scale — always escalate</span>
+              </div>
+              <div class="info-card-item">
+                <span class="info-card-bullet">▪</span>
+                <span class="info-card-text"><strong>LytxOne AI >$500K ARR:</strong> High-value deals require Deal Desk touch for execution planning</span>
+              </div>
+              <div class="info-card-item">
+                <span class="info-card-bullet">▪</span>
+                <span class="info-card-text"><strong>Lytx+ / Geotab deals:</strong> Channel coordination required — route through Deal Desk</span>
+              </div>
+              <div class="info-card-item">
+                <span class="info-card-bullet">▪</span>
+                <span class="info-card-text"><strong>Custom SOW requirements:</strong> Non-standard terms always require Deal Desk review</span>
+              </div>
+              <div class="info-card-item">
+                <span class="info-card-bullet">▪</span>
+                <span class="info-card-text"><strong>Multi-entity contracts:</strong> Complex account structures need Deal Desk support</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-card-title">Mid-Contract Reduction Policy (GTM26-09)</div>
+            <div class="info-card-content">
+              <div class="info-card-item">
+                <span class="info-card-bullet">▪</span>
+                <span class="info-card-text"><strong>All mid-contract reductions require Sales approval</strong> — no exceptions</span>
+              </div>
+              <div class="info-card-item">
+                <span class="info-card-bullet">▪</span>
+                <span class="info-card-text"><strong>AE Self-Approve:</strong> Reductions <$10K ARR impact (instant)</span>
+              </div>
+              <div class="info-card-item">
+                <span class="info-card-bullet">▪</span>
+                <span class="info-card-text"><strong>Manager Approval:</strong> $10K-$50K ARR impact (24 hrs)</span>
+              </div>
+              <div class="info-card-item">
+                <span class="info-card-bullet">▪</span>
+                <span class="info-card-text"><strong>VP Sales:</strong> $50K+ ARR impact (48-72 hrs)</span>
+              </div>
+              <div class="info-card-item">
+                <span class="info-card-bullet">▪</span>
+                <span class="info-card-text"><strong>ETF by exception only</strong> — contracts are silent on ETF by default</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-card-title">GTM26-06 Context</div>
+            <div class="info-card-content">
+              <div style="color: var(--text); line-height: 1.8;">
+                <p style="margin-bottom: 1rem;">This quoting tool supports the <strong>GTM26-06 Seller Quoting Initiative</strong> — currently <strong>ahead of schedule</strong>. The Approval Matrix has been formalized and this Quoting UI is in production.</p>
+                <p style="margin-bottom: 1rem;"><strong>Full CPQ integration in Salesforce launches June 2026.</strong> Until then, this tool enables AEs to move fast on DriveCam Good/Better/Best and LytxOne deal configurations, with real-time deal desk guidance and approval workflows.</p>
+                <p><strong>Key capabilities:</strong> Product configuration with ICP tier validation, dynamic approval matrix, competitive benchmarking, scenario comparison, and formatted quote output ready to email or PDF.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Product catalog
+    const PRODUCTS = {
+      drivecam_good: {
+        name: 'DriveCam Good',
+        category: 'DriveCam',
+        price: 28,
+        hardware: 395,
+        desc: 'Video safety essentials — event recording, driver coaching basics',
+        features: ['Event-triggered video recording','Basic coaching alerts','Crash documentation','Driver score dashboard'],
+        minFleet: 10,
+        color: '#009CDE',
+      },
+      drivecam_better: {
+        name: 'DriveCam Better',
+        category: 'DriveCam',
+        price: 35,
+        hardware: 450,
+        desc: 'Video safety + AI alerts — distraction, seatbelt, following distance',
+        features: ['Everything in Good','AI-powered distraction detection','Seatbelt & phone use alerts','Following distance warnings','Customizable alert thresholds'],
+        minFleet: 10,
+        color: '#009CDE',
+      },
+      drivecam_best: {
+        name: 'DriveCam Best',
+        category: 'DriveCam',
+        price: 42,
+        hardware: 495,
+        desc: 'Full DriveCam suite — fatigue detection, Coach Assist AI, full compliance',
+        features: ['Everything in Better','Fatigue & drowsiness detection','Coach Assist AI recommendations','Compliance & HOS integration','Multi-camera support','Insurance ROI reporting'],
+        minFleet: 10,
+        color: '#009CDE',
+      },
+      lytxone_base: {
+        name: 'LytxOne',
+        category: 'LytxOne',
+        price: 48,
+        hardware: 550,
+        desc: 'Integrated fleet management + video safety in one platform',
+        features: ['Full DriveCam Best capabilities','GPS tracking & fleet visibility','ELD/HOS compliance','Fuel & route optimization','Maintenance alerts','Single unified dashboard'],
+        minFleet: 25,
+        color: '#4BBEE3',
+      },
+      lytxone_ai: {
+        name: 'LytxOne AI',
+        category: 'LytxOne',
+        price: 58,
+        hardware: 595,
+        desc: 'LytxOne + advanced AI — behavior prediction, proactive coaching',
+        features: ['Everything in LytxOne','Predictive driver risk scoring','AI-driven coaching automation','Pattern recognition across fleet','Executive ROI dashboard','API access for custom integrations'],
+        minFleet: 25,
+        color: '#4BBEE3',
+      },
+      lytxplus: {
+        name: 'Lytx+ / Geotab',
+        category: 'Lytx+',
+        price: 55,
+        hardware: 550,
+        desc: 'LytxOne AI + native Geotab integration — for fleets already on Geotab',
+        features: ['Everything in LytxOne AI','Native Geotab SDK integration','MyGeotab dashboard sync','Geotab Add-In available','Shared reporting across platforms','Single contract via Geotab channel'],
+        minFleet: 50,
+        requiresGeotab: true,
+        color: '#34d399',
+      },
+    };
+
+    const CONTRACT_TERMS = [
+      {id:'1yr', label:'1-Year',  discount:0,    desc:'Standard annual contract'},
+      {id:'2yr', label:'2-Year',  discount:0.05, desc:'5% software discount — multi-year commitment'},
+      {id:'3yr', label:'3-Year',  discount:0.08, desc:'8% software discount — best unit economics'},
+    ];
+
+    const APPROVAL_MATRIX = [
+      {min:0,   max:5,  approver:'AE Self-Approve',  sla:'Instant',  color:'#34d399', icon:'✓'},
+      {min:5,   max:10, approver:'Manager Approval',  sla:'24 hrs',   color:'#4BBEE3', icon:'👤'},
+      {min:10,  max:20, approver:'Deal Desk',          sla:'48 hrs',   color:'#f59e0b', icon:'🏢'},
+      {min:20,  max:30, approver:'VP Sales',           sla:'72 hrs',   color:'#f87171', icon:'⚡'},
+      {min:30,  max:100,approver:'CRO Approval',       sla:'72 hrs',   color:'#7C9FD4', icon:'🔴'},
+    ];
+
+    const ICP_TIERS = {
+      A: {min:750, label:'A-Tier Strategic', winRate:18, suggestedProduct:'lytxone_ai', priority:'P1'},
+      B: {min:200, label:'B-Tier Core Growth', winRate:15, suggestedProduct:'lytxone_base', priority:'P1/P2'},
+      C: {min:50,  label:'C-Tier Regional', winRate:13, suggestedProduct:'drivecam_best', priority:'P2/P3'},
+      D: {min:0,   label:'D-Tier Long-Tail', winRate:4,  suggestedProduct:'drivecam_good', priority:'P3'},
+    };
+
+    const BENCHMARKS = [
+      {fleet:800, product:'lytxone_ai', discount:4, term:'3yr', industry:'Manufacturing', note:'A-tier — closed at standard discount, 3yr term'},
+      {fleet:400, product:'lytxone_base', discount:7, term:'2yr', industry:'Freight', note:'B-tier — manager approval, 2yr term common'},
+      {fleet:250, product:'drivecam_best', discount:6, term:'2yr', industry:'Construction', note:'B-tier — 6% typical at this fleet size'},
+      {fleet:120, product:'drivecam_better', discount:9, term:'1yr', industry:'Trucking', note:'C-tier — higher discount to win at smaller fleet'},
+      {fleet:75,  product:'drivecam_good', discount:12, term:'1yr', industry:'Waste Management', note:'C-tier — deal desk involved, still won'},
+    ];
+
+    // State management
+    let state = {
+      accountName: '',
+      fleetSize: 100,
+      industry: '',
+      currentVendor: '',
+      opportunityType: '',
+      selectedProduct: 'drivecam_good',
+      hardwareIncluded: true,
+      installationType: 'self',
+      contractTerm: '2yr',
+      additionalDiscount: 0,
+    };
+
+    // Initialize
+    function init() {
+      renderProductGrid();
+      renderApprovalMatrix();
+      renderComparisonGrid();
+      setupEventListeners();
+      updateQuoteSummary();
+      setQuoteNumber();
+      setGeneratedDate();
+    }
+
+    function setQuoteNumber() {
+      const randomNum = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+      document.getElementById('quoteNumber').textContent = `LX-2026-${randomNum}`;
+      document.getElementById('quoteDocNumber').textContent = `LX-2026-${randomNum}`;
+    }
+
+    function setGeneratedDate() {
+      const today = new Date();
+      const formatted = today.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('generatedDate').textContent = formatted;
+      document.getElementById('quoteDocDate').textContent = formatted;
+
+      const validDate = new Date(today);
+      validDate.setDate(validDate.getDate() + 30);
+      const validFormatted = validDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('quoteValidThrough').textContent = validFormatted;
+    }
+
+    function getIcpTier(fleetSize) {
+      if (fleetSize >= ICP_TIERS.A.min) return {key:'A', ...ICP_TIERS.A};
+      if (fleetSize >= ICP_TIERS.B.min) return {key:'B', ...ICP_TIERS.B};
+      if (fleetSize >= ICP_TIERS.C.min) return {key:'C', ...ICP_TIERS.C};
+      return {key:'D', ...ICP_TIERS.D};
+    }
+
+    function getApprovalLevel(discountPercent) {
+      for (let tier of APPROVAL_MATRIX) {
+        if (discountPercent >= tier.min && discountPercent < tier.max) {
+          return tier;
+        }
+      }
+      return APPROVAL_MATRIX[APPROVAL_MATRIX.length - 1];
+    }
+
+    function getBenchmarkForConfig() {
+      const fleetSize = parseFloat(state.fleetSize) || 0;
+      const relevant = BENCHMARKS.filter(b => Math.abs(b.fleet - fleetSize) <= 300 && b.product === state.selectedProduct);
+      if (relevant.length > 0) {
+        return relevant[0];
+      }
+      return BENCHMARKS.filter(b => b.product === state.selectedProduct)[0] || BENCHMARKS[0];
+    }
+
+    function renderProductGrid() {
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = '';
+
+      for (let [key, product] of Object.entries(PRODUCTS)) {
+        const card = document.createElement('div');
+        card.className = `product-card ${state.selectedProduct === key ? 'selected' : ''}`;
+
+        const minFleetWarning = state.fleetSize < product.minFleet ?
+          `<div style="color: var(--orange); font-size: 0.75rem; margin-top: 0.5rem;">⚠ Min ${product.minFleet} vehicles</div>` : '';
+
+        const geotabBadge = product.requiresGeotab ?
+          `<div class="product-badge">Requires Geotab</div>` : '';
+
+        card.innerHTML = `
+          <div class="product-card-header">
+            <div style="flex: 1;">
+              <div class="product-name">${product.name}</div>
+              <div class="product-price">$${product.price}/mo</div>
+            </div>
+          </div>
+          <div class="product-desc">${product.desc}</div>
+          <ul class="product-features">
+            ${product.features.slice(0, 3).map(f => `<li>${f}</li>`).join('')}
+          </ul>
+          ${geotabBadge}
+          ${minFleetWarning}
+        `;
+
+        card.addEventListener('click', () => {
+          state.selectedProduct = key;
+          renderProductGrid();
+          updateQuoteSummary();
+          updateIntelligence();
+        });
+
+        grid.appendChild(card);
+      }
+    }
+
+    function renderComparisonGrid() {
+      const grid = document.getElementById('comparisonGrid');
+      grid.innerHTML = '';
+
+      const productKeys = Object.keys(PRODUCTS).slice(0, 3);
+
+      for (let key of productKeys) {
+        const product = PRODUCTS[key];
+        const card = document.createElement('div');
+        card.className = 'comparison-card';
+
+        const term = state.contractTerm;
+        const termData = CONTRACT_TERMS.find(t => t.id === term) || CONTRACT_TERMS[1];
+        const termDiscount = termData.discount * 100;
+        const netPrice = product.price * (1 - termDiscount / 100) * (1 - state.additionalDiscount / 100);
+        const fleet = parseFloat(state.fleetSize) || 100;
+        const monthlyArr = netPrice * fleet;
+        const annualArr = monthlyArr * 12;
+
+        const tcv1yr = (product.price * (1 - state.additionalDiscount / 100)) * fleet * 12;
+        const tcv2yr = tcv1yr * 2 * (1 - 0.05);
+        const tcv3yr = tcv1yr * 3 * (1 - 0.08);
+
+        card.innerHTML = `
+          <div class="comparison-product-name">${product.name}</div>
+          <div class="comparison-monthly-price">$${netPrice.toFixed(2)}/mo</div>
+          <div class="comparison-row">
+            <span class="comparison-label">Annual ARR</span>
+            <span class="comparison-value">$${(annualArr / 1000).toFixed(0)}K</span>
+          </div>
+          <div class="comparison-row">
+            <span class="comparison-label">Win Rate (${fleet} fleet)</span>
+            <span class="comparison-value">${getIcpTier(fleet).winRate}%</span>
+          </div>
+          <div style="margin-top: 1rem; font-size: 0.75rem; color: var(--muted); font-weight: 600;">TCV BY TERM</div>
+          <div class="comparison-row">
+            <span class="comparison-label">1-Year</span>
+            <span class="comparison-value">$${(tcv1yr / 1000).toFixed(0)}K</span>
+          </div>
+          <div class="comparison-row">
+            <span class="comparison-label">2-Year</span>
+            <span class="comparison-value">$${(tcv2yr / 1000).toFixed(0)}K</span>
+          </div>
+          <div class="comparison-row">
+            <span class="comparison-label">3-Year</span>
+            <span class="comparison-value">$${(tcv3yr / 1000).toFixed(0)}K</span>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      }
+    }
+
+    function renderApprovalMatrix() {
+      const container = document.getElementById('approvalMatrixVisual');
+      container.innerHTML = '';
+
+      for (let tier of APPROVAL_MATRIX) {
+        const tierDiv = document.createElement('div');
+        tierDiv.className = 'approval-tier';
+
+        tierDiv.innerHTML = `
+          <div class="approval-tier-badge" style="background: ${tier.color};">${tier.icon}</div>
+          <div class="approval-tier-content">
+            <div class="approval-tier-title">${tier.approver}</div>
+            <div class="approval-tier-range">${tier.min}% – ${tier.max}% discount</div>
+            <div class="approval-tier-details">
+              <div class="approval-tier-detail">
+                <span class="approval-tier-detail-label">SLA:</span>
+                <span class="approval-tier-detail-value">${tier.sla}</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(tierDiv);
+      }
+    }
+
+    function setupEventListeners() {
+      // Customer details inputs
+      document.getElementById('accountName').addEventListener('input', (e) => {
+        state.accountName = e.target.value;
+        updateQuoteSummary();
+        updateQuoteOutput();
+      });
+
+      document.getElementById('fleetSize').addEventListener('input', (e) => {
+        state.fleetSize = e.target.value;
+        updateIcpBadge();
+        updateQuoteSummary();
+        updateIntelligence();
+        updateQuoteOutput();
+      });
+
+      document.getElementById('industry').addEventListener('change', (e) => {
+        state.industry = e.target.value;
+        updateIntelligence();
+      });
+
+      document.getElementById('currentVendor').addEventListener('change', (e) => {
+        state.currentVendor = e.target.value;
+        updateIntelligence();
+      });
+
+      document.getElementById('opportunityType').addEventListener('change', (e) => {
+        state.opportunityType = e.target.value;
+      });
+
+      // Hardware toggle
+      document.querySelectorAll('.hardware-toggle').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          document.querySelectorAll('.hardware-toggle').forEach(b => b.classList.remove('active'));
+          e.target.classList.add('active');
+          state.hardwareIncluded = e.target.dataset.value === 'yes';
+          updateQuoteSummary();
+          updateQuoteOutput();
+        });
+      });
+
+      // Install type toggle
+      document.querySelectorAll('.install-toggle').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          document.querySelectorAll('.install-toggle').forEach(b => b.classList.remove('active'));
+          e.target.classList.add('active');
+          state.installationType = e.target.dataset.value;
+          updateQuoteSummary();
+          updateQuoteOutput();
+        });
+      });
+
+      // Term toggle
+      document.querySelectorAll('.term-toggle').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          document.querySelectorAll('.term-toggle').forEach(b => b.classList.remove('active'));
+          e.target.classList.add('active');
+          state.contractTerm = e.target.dataset.value;
+          updateQuoteSummary();
+          updateIntelligence();
+          updateQuoteOutput();
+          renderComparisonGrid();
+        });
+      });
+
+      // Discount slider
+      document.getElementById('discountSlider').addEventListener('input', (e) => {
+        state.additionalDiscount = parseFloat(e.target.value);
+        document.getElementById('discountValue').textContent = state.additionalDiscount.toFixed(1) + '%';
+        updateApprovalHint();
+        updateQuoteSummary();
+        updateIntelligence();
+        updateQuoteOutput();
+        renderComparisonGrid();
+      });
+
+      // Tab navigation
+      document.querySelectorAll('.tab-button').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const tabId = e.target.dataset.tab + '-tab';
+          document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+          document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+          document.getElementById(tabId).classList.add('active');
+          e.target.classList.add('active');
+        });
+      });
+
+      // Action buttons
+      document.getElementById('viewQuoteBtn').addEventListener('click', () => {
+        document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelector('[data-tab="quote-output"]').classList.add('active');
+        document.getElementById('quote-output-tab').classList.add('active');
+      });
+
+      document.getElementById('exportQuoteBtn').addEventListener('click', () => {
+        exportQuoteAsText();
+      });
+
+      document.getElementById('copyQuoteBtn').addEventListener('click', () => {
+        copyQuoteToClipboard();
+      });
+
+      document.getElementById('downloadQuoteBtn').addEventListener('click', () => {
+        downloadQuoteAsText();
+      });
+    }
+
+    function updateIcpBadge() {
+      const tier = getIcpTier(parseFloat(state.fleetSize) || 0);
+      const badge = document.getElementById('icpBadge');
+      badge.innerHTML = `<div class="icp-badge">${tier.label} · ${tier.priority}</div>`;
+    }
+
+    function updateApprovalHint() {
+      const approval = getApprovalLevel(state.additionalDiscount);
+      const hint = document.getElementById('approvalHint');
+      hint.textContent = `${approval.approver} — ${approval.sla}`;
+    }
+
+    function updateQuoteSummary() {
+      const product = PRODUCTS[state.selectedProduct];
+      const fleet = parseFloat(state.fleetSize) || 0;
+      const tier = getIcpTier(fleet);
+      const termData = CONTRACT_TERMS.find(t => t.id === state.contractTerm) || CONTRACT_TERMS[1];
+      const termDiscount = termData.discount * 100;
+      const totalDiscount = termDiscount + state.additionalDiscount;
+
+      const netUnitPrice = product.price * (1 - totalDiscount / 100);
+      const softwareArr = netUnitPrice * fleet * 12;
+      const softwareMrr = softwareArr / 12;
+
+      const termMultiplier = state.contractTerm === '1yr' ? 1 : state.contractTerm === '2yr' ? 2 : 3;
+      const tcv = softwareArr * termMultiplier;
+
+      const installCost = state.installationType === 'pro' ? 85 : 0;
+      const hardwareTotal = state.hardwareIncluded ? (product.hardware + installCost) * fleet : 0;
+
+      // Update summary card
+      document.getElementById('summaryAccountName').textContent = state.accountName || 'Account Name';
+      document.getElementById('summaryFleet').textContent = `${fleet.toLocaleString()} vehicles`;
+      document.getElementById('summaryTier').textContent = tier.label;
+      document.getElementById('summaryPriority').textContent = tier.priority;
+      document.getElementById('summaryProduct').textContent = product.name;
+      document.getElementById('summaryUnitPrice').textContent = `$${product.price.toFixed(2)}`;
+      document.getElementById('summaryTermDiscount').textContent = termDiscount > 0 ? `-${termDiscount}%` : '—';
+      document.getElementById('summaryAddlDiscount').textContent = state.additionalDiscount > 0 ? `-${state.additionalDiscount.toFixed(1)}%` : '—';
+      document.getElementById('summaryNetPrice').textContent = `$${netUnitPrice.toFixed(2)}`;
+
+      document.getElementById('summaryARR').textContent = `$${(softwareArr / 1000).toFixed(0)}K`;
+      document.getElementById('summaryMRR').textContent = `$${(softwareMrr / 1000).toFixed(1)}K`;
+      document.getElementById('summaryTCV').textContent = `$${(tcv / 1000000).toFixed(2)}M`;
+      document.getElementById('summaryHardwareTotal').textContent = `$${(hardwareTotal / 1000).toFixed(0)}K`;
+
+      // Update approval status
+      const approval = getApprovalLevel(state.additionalDiscount);
+      const approvalContainer = document.getElementById('approvalStatusContainer');
+      approvalContainer.innerHTML = `
+        <div class="approval-badge ${state.additionalDiscount > 20 ? 'critical' : state.additionalDiscount > 10 ? 'warning' : ''}">
+          <span>${approval.icon}</span>
+          <span>${approval.approver} (${approval.sla})</span>
+        </div>
+      `;
+
+      updateApprovalHint();
+    }
+
+    function updateQuoteOutput() {
+      const product = PRODUCTS[state.selectedProduct];
+      const fleet = parseFloat(state.fleetSize) || 0;
+      const termData = CONTRACT_TERMS.find(t => t.id === state.contractTerm) || CONTRACT_TERMS[1];
+      const termDiscount = termData.discount * 100;
+      const totalDiscount = termDiscount + state.additionalDiscount;
+
+      const netUnitPrice = product.price * (1 - totalDiscount / 100);
+      const softwareArr = netUnitPrice * fleet * 12;
+      const softwareMrr = softwareArr / 12;
+
+      const termMultiplier = state.contractTerm === '1yr' ? 1 : state.contractTerm === '2yr' ? 2 : 3;
+      const tcv = softwareArr * termMultiplier;
+
+      const installCost = state.installationType === 'pro' ? 85 : 0;
+      const hardwareTotal = state.hardwareIncluded ? (product.hardware + installCost) * fleet : 0;
+
+      // Overview paragraph
+      const overviewText = `${state.accountName || 'Your organization'} will deploy ${product.name} across ${fleet} vehicles to enhance fleet safety, compliance, and operational efficiency. This solution includes ${product.name.includes('DriveCam') ? 'video-based safety monitoring with AI-powered alerts' : 'integrated fleet management and video safety'}. Professional deployment assistance will be provided to ensure rapid implementation and team adoption.`;
+
+      document.getElementById('quoteOverview').textContent = overviewText;
+
+      // Pricing table
+      let pricingHtml = '';
+
+      pricingHtml += `
+        <tr>
+          <td>${product.name} (software)</td>
+          <td style="text-align: right;">${fleet}</td>
+          <td style="text-align: right;">$${product.price.toFixed(2)}/mo</td>
+          <td style="text-align: right;">$${(softwareMrr / 1000).toFixed(1)}K</td>
+          <td style="text-align: right;">$${(softwareArr / 1000).toFixed(0)}K</td>
+        </tr>
+      `;
+
+      if (state.hardwareIncluded) {
+        pricingHtml += `
+          <tr>
+            <td>${product.name} Camera Hardware</td>
+            <td style="text-align: right;">${fleet}</td>
+            <td style="text-align: right;">$${product.hardware.toFixed(2)}</td>
+            <td style="text-align: right;">—</td>
+            <td style="text-align: right;">$${(product.hardware * fleet / 1000).toFixed(0)}K</td>
+          </tr>
+        `;
+
+        if (state.installationType === 'pro') {
+          pricingHtml += `
+            <tr>
+              <td>Professional Installation</td>
+              <td style="text-align: right;">${fleet}</td>
+              <td style="text-align: right;">$85.00</td>
+              <td style="text-align: right;">—</td>
+              <td style="text-align: right;">$${(85 * fleet / 1000).toFixed(0)}K</td>
+            </tr>
+          `;
+        }
+      }
+
+      document.getElementById('quotePricingTable').innerHTML = pricingHtml;
+
+      // Summary section
+      document.getElementById('quoteSummaryARR').textContent = `$${(softwareArr / 1000).toFixed(0)}K`;
+      document.getElementById('quoteSummaryHardware').textContent = `$${(hardwareTotal / 1000).toFixed(0)}K`;
+      document.getElementById('quoteSummaryYear1').textContent = `$${((softwareArr + hardwareTotal) / 1000000).toFixed(2)}M`;
+
+      // Contract terms
+      const termLabel = state.contractTerm === '1yr' ? '1 Year' : state.contractTerm === '2yr' ? '2 Years' : '3 Years';
+      document.getElementById('quoteTermDetails').textContent = `${termLabel} at $${(softwareMrr / 1000).toFixed(1)}K MRR`;
+
+      const discounts = [];
+      if (termDiscount > 0) discounts.push(`Term discount: ${termDiscount}%`);
+      if (state.additionalDiscount > 0) discounts.push(`Additional discount: ${state.additionalDiscount.toFixed(1)}%`);
+      document.getElementById('quoteDiscountDetails').textContent = discounts.length > 0 ? discounts.join(', ') : 'Standard pricing';
+
+      // Prepared for
+      document.getElementById('quotePreparedFor').textContent = state.accountName || 'Account Name';
+    }
+
+    function updateIntelligence() {
+      const fleet = parseFloat(state.fleetSize) || 0;
+      const tier = getIcpTier(fleet);
+      const product = PRODUCTS[state.selectedProduct];
+      const approval = getApprovalLevel(state.additionalDiscount);
+      const benchmark = getBenchmarkForConfig();
+
+      const insights = [];
+
+      // Discount intelligence
+      if (state.additionalDiscount > 10) {
+        const benchmarkDiscount = benchmark.discount;
+        const savingsDays = Math.ceil((state.additionalDiscount - benchmarkDiscount) / 2);
+        insights.push({
+          type: 'warn',
+          icon: '⚠️',
+          text: `At ${state.additionalDiscount.toFixed(1)}% discount, comparable ${tier.label} wins closed at ${benchmarkDiscount}% avg. Consider reducing to ${benchmarkDiscount}% — saves Deal Desk review cycle and closes ~${savingsDays} days faster.`
+        });
+      }
+
+      // Term intelligence
+      if (state.contractTerm === '1yr' && fleet > 200) {
+        insights.push({
+          type: 'tip',
+          icon: '💡',
+          text: `B/A-tier accounts close 3yr contracts 62% of the time. Anchoring at 3yr adds $${((parseFloat(state.fleetSize) * PRODUCTS[state.selectedProduct].price * 24) / 1000).toFixed(0)}K TCV and improves retention odds. Consider proposing 3yr with hardware financing.`
+        });
+      }
+
+      // Competitor intelligence
+      if (state.currentVendor === 'samsara') {
+        insights.push({
+          type: 'comp',
+          icon: '⚔️',
+          text: `vs Samsara: Win rate is 30% on DriveCam, 34% on LytxOne, 41% on LytxOne AI. Lead with 27-year behavioral dataset + Coach Assist AI. Avoid competing on price — anchor ROI first.`
+        });
+      } else if (state.currentVendor === 'motive') {
+        insights.push({
+          type: 'comp',
+          icon: '⚔️',
+          text: `vs Motive: Lytx wins 36% of competitive evaluations. Differentiate on AI coaching quality, compliance features, and executive dashboard. Price is not the lever.`
+        });
+      }
+
+      // Product recommendation
+      if (fleet >= 750 && state.selectedProduct !== 'lytxone_ai') {
+        insights.push({
+          type: 'upgrade',
+          icon: '📈',
+          text: `A-tier fleet (${fleet} vehicles). LytxOne AI wins 44% of head-to-head evaluations vs any competitor at this scale — 9pts higher than DriveCam Best. Recommend upgrading.`
+        });
+      }
+
+      // ICP guidance
+      insights.push({
+        type: 'icp',
+        icon: '📊',
+        text: `${tier.label} account. Allocate ${tier.label === 'A-Tier Strategic' ? '70%' : tier.label === 'B-Tier Core Growth' ? '50%' : '30%'} time, maintain <30 day touchpoint SLA.`
+      });
+
+      // Render insights
+      const list = document.getElementById('intelligenceList');
+      if (insights.length === 0) {
+        list.innerHTML = '<div class="intelligence-item"><span class="intelligence-icon">💭</span><span class="intelligence-text">Configure a quote to see real-time competitive intelligence, benchmarks, and deal desk guidance.</span></div>';
+      } else {
+        list.innerHTML = insights.map(insight => `
+          <div class="intelligence-item">
+            <span class="intelligence-icon">${insight.icon}</span>
+            <span class="intelligence-text">${insight.text}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function copyQuoteToClipboard() {
+      const quoteText = document.getElementById('quoteDocument').innerText;
+      navigator.clipboard.writeText(quoteText).then(() => {
+        const btn = document.getElementById('copyQuoteBtn');
+        const originalText = btn.textContent;
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => {
+          btn.textContent = originalText;
+        }, 2000);
+      });
+    }
+
+    function exportQuoteAsText() {
+      const quoteText = document.getElementById('quoteDocument').innerText;
+      const element = document.createElement('a');
+      element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(quoteText));
+      element.setAttribute('download', `Lytx-Quote-${state.accountName || 'Untitled'}.txt`);
+      element.style.display = 'none';
+      document.body.appendChild(element);
+      element.click();
+      document.body.removeChild(element);
+    }
+
+    function downloadQuoteAsText() {
+      exportQuoteAsText();
+    }
+
+    // Start
+    init();
+  </script>
+</body>
+</html>

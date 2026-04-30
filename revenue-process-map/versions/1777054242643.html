@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Revenue Process Map",
+  "schemaVersion": 1,
+  "description": "The KNOWING doc — complete revenue process from Inbound to Closed Won. Stages table with owners, tools, SF fields, XFN activities, and exit criteria per stage; RACI matrix; drop-out outcomes; 12 open unknowns. Pairs with the GTM Engineer Onboarding Playbook (the DOING doc). Consolidates the former Firstup Sales Journey."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Revenue Process Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #EEF2F7;
+  --card:     #FFFFFF;
+  --alt:      #E4EBF3;
+  --deep:     #DAE3EE;
+  --navy:     #1E3A5F;
+  --navy-h:   #264870;
+  --text:     #1A2B3C;
+  --text-2:   #4A6080;
+  --text-3:   #8AA0BA;
+  --border:   #D0D9E4;
+  --border-s: #B0C4D8;
+  --blue:     #4285F4;
+  --blue-dk:  #1557B0;
+  --blue-bg:  #E8F0FE;
+  --blue-bd:  #C5D9FA;
+  --green:    #34A853;
+  --green-bg: #E6F4EA;
+  --green-bd: #B7DEC3;
+  --red:      #EA4335;
+  --red-bg:   #FCE8E6;
+  --red-bd:   #F5C4C0;
+  --amber:    #FBBC04;
+  --shadow:   0 1px 3px rgba(30,58,95,0.10), 0 0 0 1px rgba(30,58,95,0.05);
+  --shadow-md:0 4px 16px rgba(30,58,95,0.14), 0 0 0 1px rgba(30,58,95,0.06);
+  --shadow-lg:0 8px 32px rgba(30,58,95,0.18);
+  --r:        6px; --r-sm: 4px;
+
+  /* Role colours */
+  --mktg:    #be185d; --revops:  #475569; --sdr:     #c2410c;
+  --ae:      #1d4ed8; --se:      #7e22ce; --dd:      #0f766e;
+  --legal:   #4338ca; --infosec: #6d28d9; --csm:     #047857;
+  --finance: #b45309;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;}
+
+/* ── Shell ───────────────────────────── */
+#deck{width:100vw;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── Chrome ──────────────────────────── */
+#chrome{height:52px;flex-shrink:0;background:var(--navy);display:flex;align-items:center;padding:0 24px;gap:16px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.chrome-logo{font-family:'Space Grotesk',system-ui;font-size:13px;font-weight:600;color:rgba(255,255,255,0.9);display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.chrome-dot{width:7px;height:7px;border-radius:2px;background:var(--blue);}
+.chrome-title{font-size:12px;color:rgba(255,255,255,0.45);flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chrome-nav{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.nav-btn{width:30px;height:30px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:var(--r-sm);color:rgba(255,255,255,0.7);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;}
+.nav-btn:hover{background:rgba(255,255,255,0.16);color:#fff;}
+.nav-btn:disabled{opacity:.25;cursor:default;}
+.slide-ctr{font-size:12px;color:rgba(255,255,255,0.45);font-variant-numeric:tabular-nums;min-width:48px;text-align:center;}
+
+/* ── Dot nav ─────────────────────────── */
+#dots{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:20;}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(30,58,95,.20);cursor:pointer;transition:all .15s;}
+.dot.on{background:var(--blue);width:18px;border-radius:3px;}
+
+/* ── Viewport ────────────────────────── */
+#viewport{flex:1;overflow:hidden;position:relative;}
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .25s ease;overflow:hidden;display:flex;flex-direction:column;}
+.slide.on{opacity:1;pointer-events:auto;}
+.si{flex:1;overflow-y:auto;padding:32px 48px 72px;}
+.si::-webkit-scrollbar{width:4px;}
+.si::-webkit-scrollbar-thumb{background:var(--border-s);border-radius:2px;}
+
+/* ── Slide header ────────────────────── */
+.sh{margin-bottom:24px;}
+.eyebrow{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.eyebrow::before{content:'';width:16px;height:2px;background:var(--blue);border-radius:1px;}
+.st{font-family:'Space Grotesk',system-ui;font-size:26px;font-weight:500;color:var(--text);letter-spacing:-.02em;line-height:1.2;margin-bottom:8px;}
+.sd{font-size:14px;color:var(--text-2);max-width:640px;line-height:1.7;}
+
+/* ── Cover ───────────────────────────── */
+#slide-0{background:linear-gradient(135deg,#EEF2F7 0%,#E0EAF5 100%);}
+.cov{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 60px;}
+.cov-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:var(--navy);color:rgba(255,255,255,.8);font-size:11px;font-weight:600;letter-spacing:.10em;text-transform:uppercase;margin-bottom:20px;}
+.cov-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);box-shadow:0 0 6px rgba(66,133,244,.8);}
+.cov-title{font-family:'Space Grotesk',system-ui;font-size:44px;font-weight:500;color:var(--text);letter-spacing:-.03em;line-height:1.1;margin-bottom:14px;max-width:700px;}
+.cov-sub{font-size:15px;color:var(--text-2);max-width:520px;line-height:1.7;margin-bottom:36px;}
+.cov-stats{display:flex;gap:2px;border-radius:var(--r);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-md);}
+.cov-stat{background:var(--card);padding:16px 28px;text-align:center;border-right:1px solid var(--border);}
+.cov-stat:last-child{border-right:none;}
+.cov-stat .n{font-family:'Space Grotesk',system-ui;font-size:26px;font-weight:500;color:var(--text);letter-spacing:-.02em;line-height:1;margin-bottom:3px;}
+.cov-stat .n.blue{color:var(--blue);}
+.cov-stat .n.green{color:var(--green);}
+.cov-stat .n.navy{color:var(--navy);}
+.cov-stat .l{font-size:10px;color:var(--text-3);letter-spacing:.04em;text-transform:uppercase;}
+
+/* ── Journey flow (slide 2) ──────────── */
+.flow-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:20px 20px 16px;margin-bottom:16px;}
+.flow{display:flex;gap:3px;align-items:stretch;margin-bottom:14px;}
+.f-node{flex:1;background:var(--alt);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 8px;text-align:center;cursor:default;}
+.f-node.active{background:var(--blue-bg);border-color:var(--blue-bd);}
+.f-node.won{background:var(--green-bg);border-color:var(--green-bd);}
+.f-node.handoff{background:#FEF7E0;border-color:#F8E4A0;}
+.f-arr{display:flex;align-items:center;padding:0 2px;color:var(--text-3);font-size:14px;flex-shrink:0;}
+.f-num{display:block;font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);margin-bottom:2px;}
+.f-name{display:block;font-size:11px;font-weight:600;color:var(--text);}
+.f-own{display:block;font-size:9.5px;color:var(--text-2);margin-top:2px;}
+.flow-divider{height:1px;background:var(--border);margin:10px 0 8px;}
+.safety-lbl{font-size:10px;font-weight:600;letter-spacing:.10em;text-transform:uppercase;color:var(--text-3);margin-bottom:8px;}
+.safety-row{display:flex;gap:6px;flex-wrap:wrap;}
+.safety{background:var(--alt);border:1px dashed var(--border-s);color:var(--text-2);border-radius:var(--r-sm);padding:3px 10px;font-size:11.5px;font-weight:500;}
+
+/* ── Stage cards ─────────────────────── */
+.stage-grid{display:grid;gap:12px;}
+.sg-2{grid-template-columns:1fr 1fr;}
+.sg-3{grid-template-columns:1fr 1fr 1fr;}
+.stage-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);cursor:pointer;overflow:hidden;transition:all .15s;}
+.stage-card:hover{border-color:var(--blue-bd);box-shadow:var(--shadow-md);transform:translateY(-1px);}
+.sc-top{padding:14px 16px 12px;border-bottom:1px solid var(--border);}
+.sc-stage-num{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);margin-bottom:4px;}
+.sc-name{font-size:15px;font-weight:600;color:var(--text);margin-bottom:2px;line-height:1.3;}
+.sc-sub{font-size:12px;color:var(--text-2);}
+.sc-owners{padding:10px 16px 8px;display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--border);}
+.ow{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 6px;border-radius:999px;font-size:11px;font-weight:500;background:var(--alt);border:1px solid var(--border);color:var(--text-2);white-space:nowrap;}
+.ow.lead{background:var(--navy);color:#fff;border-color:var(--navy);}
+.ow .od{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.sc-body{padding:12px 16px;}
+.sc-lbl{font-size:9.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--text-3);margin-bottom:4px;}
+.sc-list{font-size:12px;color:var(--text-2);line-height:1.6;padding-left:14px;}
+.sc-list li{padding:1px 0;}
+.sc-slip{margin-top:8px;padding:7px 10px;background:var(--red-bg);border:1px solid var(--red-bd);border-radius:var(--r-sm);font-size:11px;color:var(--red);line-height:1.5;}
+
+/* ── Role filter chips ───────────────── */
+.role-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+.rchip{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text-2);transition:all .12s;}
+.rchip:hover{background:var(--alt);}
+.rchip.active{background:var(--text);color:var(--bg);border-color:var(--text);}
+.rchip .od{width:7px;height:7px;border-radius:50%;}
+
+/* ── RACI ────────────────────────────── */
+.raci-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;}
+.raci-scroll{overflow-x:auto;}
+.raci{width:100%;border-collapse:collapse;font-size:12.5px;}
+.raci th,.raci td{padding:8px 12px;border-bottom:1px solid var(--border);text-align:center;white-space:nowrap;}
+.raci th{background:var(--alt);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--text-2);}
+.raci .sc{text-align:left;font-weight:500;background:var(--card);}
+.raci th.sc{background:var(--alt);font-weight:600;z-index:2;}
+.raci .cr{color:var(--sdr);font-weight:700;}
+.raci .ca{color:var(--mktg);font-weight:700;}
+.raci .cc{color:var(--blue);font-weight:600;}
+.raci .ci{color:var(--text-3);font-weight:500;}
+.raci .leg td{font-size:11.5px;color:var(--text-2);text-align:left;padding:11px 16px;background:var(--alt);border-top:1px solid var(--border);border-bottom:none;font-weight:400;}
+
+/* ── Drop-outs ───────────────────────── */
+.drop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.drop-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;}
+.drop-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.drop-from{font-size:11px;color:var(--blue);font-weight:500;margin-bottom:6px;}
+.drop-desc{font-size:12.5px;color:var(--text-2);line-height:1.55;margin-bottom:6px;}
+.drop-back{font-size:11.5px;color:var(--green);font-weight:500;}
+.drop-back.none{color:var(--red);}
+
+/* ── Questions ───────────────────────── */
+.q-list{display:flex;flex-direction:column;gap:8px;}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;display:grid;grid-template-columns:36px 100px 1fr 140px;gap:0 14px;align-items:start;}
+.q-num{font-size:11px;color:var(--text-3);font-weight:600;font-variant-numeric:tabular-nums;padding-top:1px;}
+.q-where{font-size:11px;font-weight:600;color:var(--blue);letter-spacing:.06em;text-transform:uppercase;padding-top:1px;}
+.q-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.q-sub{font-size:12px;color:var(--text-2);line-height:1.55;}
+.q-touch{font-size:11px;color:var(--text-3);padding-top:2px;}
+
+/* ── Detail modal ────────────────────── */
+.modal-overlay{position:fixed;inset:0;z-index:100;background:rgba(30,58,95,.4);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay.on{opacity:1;pointer-events:auto;}
+.modal{background:var(--card);border-radius:10px;border:1px solid var(--border-s);box-shadow:var(--shadow-lg);max-width:760px;width:100%;max-height:82vh;overflow:hidden;display:flex;flex-direction:column;transform:translateY(8px);transition:transform .2s;}
+.modal-overlay.on .modal{transform:translateY(0);}
+.mh{padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:12px;}
+.m-stage{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);margin-bottom:3px;}
+.m-name{font-size:18px;font-weight:600;color:var(--text);line-height:1.2;margin-bottom:2px;}
+.m-sub{font-size:13px;color:var(--text-2);}
+.m-owners{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
+.mclose{width:28px;height:28px;border-radius:var(--r-sm);background:var(--alt);border:1px solid var(--border);color:var(--text-2);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1;}
+.mclose:hover{background:var(--deep);}
+.mb{padding:18px 22px;overflow-y:auto;flex:1;}
+.mb::-webkit-scrollbar{width:4px;}
+.mb::-webkit-scrollbar-thumb{background:var(--border-s);border-radius:2px;}
+.m-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px 20px;margin-bottom:14px;}
+.ms h5{font-size:9.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--text-3);margin-bottom:7px;}
+.ms ul{padding-left:14px;}
+.ms li{font-size:12.5px;color:var(--text-2);line-height:1.6;padding:1px 0;}
+.chip-box{line-height:1.8;}
+.tc,.sfc{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;margin:1px 2px 1px 0;white-space:nowrap;}
+.tc{background:var(--alt);color:var(--text);border:1px solid var(--border);}
+.tc.pri{background:var(--blue-bg);color:var(--blue-dk);border-color:var(--blue-bd);}
+.sfc{background:#EEF6FF;color:#064489;border:1px solid #CDE1FA;font-family:'Courier New',monospace;font-size:10.5px;}
+.m-slip{padding:8px 12px;background:var(--red-bg);border:1px solid var(--red-bd);border-radius:var(--r-sm);font-size:12px;color:var(--red);margin-top:8px;line-height:1.55;}
+.m-exit{margin-top:14px;padding:14px;background:var(--alt);border:1px solid var(--border);border-radius:var(--r);}
+.m-exit h5{font-size:9.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--text-3);margin-bottom:7px;}
+.m-xfn{margin-top:14px;}
+.m-xfn h5{font-size:9.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--text-3);margin-bottom:7px;}
+</style>
+</head>
+<body>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mh">
+      <div style="flex:1;">
+        <div class="m-stage" id="m-stg"></div>
+        <div class="m-name" id="m-name"></div>
+        <div class="m-sub" id="m-sub"></div>
+        <div class="m-owners" id="m-owners"></div>
+      </div>
+      <button class="mclose" onclick="closeModal()">✕</button>
+    </div>
+    <div class="mb" id="m-body"></div>
+  </div>
+</div>
+
+<div id="deck">
+  <div id="chrome">
+    <div class="chrome-logo"><div class="chrome-dot"></div>RevOps AI</div>
+    <div class="chrome-title" id="chrome-title">Revenue Process Map</div>
+    <div class="chrome-nav">
+      <button class="nav-btn" id="btn-prev" onclick="go(-1)">‹</button>
+      <span class="slide-ctr" id="ctr">1 / 9</span>
+      <button class="nav-btn" id="btn-next" onclick="go(1)">›</button>
+    </div>
+  </div>
+
+  <div id="viewport">
+
+    <!-- SLIDE 1: COVER -->
+    <div class="slide on" id="slide-0" data-title="Revenue Process Map">
+      <div class="cov">
+        <div class="cov-badge"><span class="cov-dot"></span>The KNOWING doc · Inbound to Closed Won</div>
+        <div class="cov-title">The complete path,<br/>end to end.</div>
+        <div class="cov-sub">Every stage. Every owner. Every tool. Every Salesforce field. Every exit criterion. Every drop-out path back in.</div>
+        <div class="cov-stats">
+          <div class="cov-stat"><div class="n blue">11</div><div class="l">Stages · Inbound → Won</div></div>
+          <div class="cov-stat"><div class="n navy">10</div><div class="l">Roles · Mktg to Finance</div></div>
+          <div class="cov-stat"><div class="n">7</div><div class="l">Drop-out outcomes</div></div>
+          <div class="cov-stat"><div class="n green">12</div><div class="l">Open questions to resolve</div></div>
+        </div>
+        <div style="margin-top:24px;font-size:12px;color:var(--text-3);">Use ← → arrow keys to navigate · click any stage card for full detail</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: JOURNEY AT A GLANCE -->
+    <div class="slide" id="slide-1" data-title="The Complete Journey">
+      <div class="si">
+        <div class="sh">
+          <div class="eyebrow">Overview</div>
+          <div class="st">The journey, at a glance.</div>
+          <div class="sd">Happy path on top. Drop-out outcomes below — most are recoverable and re-enter upstream.</div>
+        </div>
+        <div class="flow-wrap">
+          <div class="flow">
+            <div class="f-node"><span class="f-num">Pre</span><span class="f-name">Inbound</span><span class="f-own">Marketing</span></div>
+            <div class="f-arr">›</div>
+            <div class="f-node"><span class="f-num">Pre</span><span class="f-name">Score</span><span class="f-own">Mktg · RevOps</span></div>
+            <div class="f-arr">›</div>
+            <div class="f-node"><span class="f-num">Pre</span><span class="f-name">Route</span><span class="f-own">RevOps</span></div>
+            <div class="f-arr">›</div>
+            <div class="f-node"><span class="f-num">Pre</span><span class="f-name">SDR Engaged</span><span class="f-own">SDR</span></div>
+            <div class="f-arr">›</div>
+            <div class="f-node handoff"><span class="f-num">Stage 0</span><span class="f-name">Handoff</span><span class="f-own">SDR → AE</span></div>
+            <div class="f-arr">›</div>
+            <div class="f-node"><span class="f-num">Stage 1</span><span class="f-name">Qualify</span><span class="f-own">AE</span></div>
+            <div class="f-arr">›</div>
+            <div class="f-node"><span class="f-num">Stage 2</span><span class="f-name">Business Case</span><span class="f-own">AE · SE</span></div>
+            <div class="f-arr">›</div>
+            <div class="f-node"><span class="f-num">Stage 3</span><span class="f-name">Validate</span><span class="f-own">AE · InfoSec</span></div>
+            <div class="f-arr">›</div>
+            <div class="f-node"><span class="f-num">Stage 4</span><span class="f-name">Propose</span><span class="f-own">AE · Legal</span></div>
+            <div class="f-arr">›</div>
+            <div class="f-node"><span class="f-num">Stage 5</span><span class="f-name">Close</span><span class="f-own">AE · CSM</span></div>
+            <div class="f-arr">›</div>
+            <div class="f-node won"><span class="f-num">Closed</span><span class="f-name">Won</span><span class="f-own">CSM · Finance</span></div>
+          </div>
+          <div class="flow-divider"></div>
+          <div class="safety-lbl">Safety nets &amp; drop-out outcomes</div>
+          <div class="safety-row">
+            <span class="safety">Junk / Bot</span>
+            <span class="safety">Leave Status</span>
+            <span class="safety">Out-of-ICP Queue</span>
+            <span class="safety">Nurture</span>
+            <span class="safety">Disqualified</span>
+            <span class="safety">Closed Lost</span>
+            <span class="safety">Slipped</span>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;">
+          <div style="background:var(--alt);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow);">
+            <div style="font-size:10px;font-weight:600;letter-spacing:.10em;text-transform:uppercase;color:var(--text-3);margin-bottom:4px;">Pre-pipeline</div>
+            <div style="font-size:13px;font-weight:500;color:var(--text);">4 stages</div>
+            <div style="font-size:11.5px;color:var(--text-2);margin-top:2px;">Inbound → Score → Route → SDR</div>
+          </div>
+          <div style="background:var(--alt);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow);">
+            <div style="font-size:10px;font-weight:600;letter-spacing:.10em;text-transform:uppercase;color:var(--text-3);margin-bottom:4px;">Discovery</div>
+            <div style="font-size:13px;font-weight:500;color:var(--text);">S0 + S1</div>
+            <div style="font-size:11.5px;color:var(--text-2);margin-top:2px;">Handoff · Qualify</div>
+          </div>
+          <div style="background:var(--alt);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow);">
+            <div style="font-size:10px;font-weight:600;letter-spacing:.10em;text-transform:uppercase;color:var(--text-3);margin-bottom:4px;">Validation</div>
+            <div style="font-size:13px;font-weight:500;color:var(--text);">S2 + S3</div>
+            <div style="font-size:11.5px;color:var(--text-2);margin-top:2px;">Business Case · Validate</div>
+          </div>
+          <div style="background:var(--alt);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow);">
+            <div style="font-size:10px;font-weight:600;letter-spacing:.10em;text-transform:uppercase;color:var(--text-3);margin-bottom:4px;">Close motion</div>
+            <div style="font-size:13px;font-weight:500;color:var(--text);">S4 + S5 + Won</div>
+            <div style="font-size:11.5px;color:var(--text-2);margin-top:2px;">Propose · Close · Book</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: PRE-PIPELINE -->
+    <div class="slide" id="slide-2" data-title="Pre-Pipeline — Inbound to SDR Engaged">
+      <div class="si">
+        <div class="sh">
+          <div class="eyebrow">Pre-pipeline · 4 stages</div>
+          <div class="st">Before the opportunity exists.</div>
+          <div class="sd">Marketing generates the signal, RevOps routes it, and the SDR converts it into a booked meeting. Click any card for the full detail.</div>
+        </div>
+        <div class="stage-grid sg-2" id="pre-grid"></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: S0 + S1 -->
+    <div class="slide" id="slide-3" data-title="Stage 0 · Handoff — Stage 1 · Qualify">
+      <div class="si">
+        <div class="sh">
+          <div class="eyebrow">Discovery · Stage 0 + Stage 1</div>
+          <div class="st">Handoff to qualified opportunity.</div>
+          <div class="sd">SDR creates the Opp, AE takes discovery. If Stage 1 has a parking-lot problem, see problem #09 in the Onboarding Playbook.</div>
+        </div>
+        <div class="stage-grid sg-2" id="s01-grid"></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: S2 + S3 -->
+    <div class="slide" id="slide-4" data-title="Stage 2 · Business Case — Stage 3 · Validate">
+      <div class="si">
+        <div class="sh">
+          <div class="eyebrow">Validation · Stage 2 + Stage 3</div>
+          <div class="st">Champion, MAP, and Vendor of Choice.</div>
+          <div class="sd">SE-led discovery, first quote, MNDA, InfoSec review. Earning VoC before Stage 4 is the signal that the deal is real.</div>
+        </div>
+        <div class="stage-grid sg-2" id="s23-grid"></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: S4 + S5 + WON -->
+    <div class="slide" id="slide-5" data-title="Stage 4 · Propose — Stage 5 · Close — Won">
+      <div class="si">
+        <div class="sh">
+          <div class="eyebrow">Close motion · Stage 4 + Stage 5 + Won</div>
+          <div class="st">From order form to booked revenue.</div>
+          <div class="sd">Legal, CPQ, DocuSign, Deal Perfection, CSM intro, and renewal creation at T-90. Won is the beginning, not the end.</div>
+        </div>
+        <div class="stage-grid sg-3" id="s45w-grid"></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: RACI -->
+    <div class="slide" id="slide-6" data-title="RACI Matrix">
+      <div class="si">
+        <div class="sh">
+          <div class="eyebrow">Accountability</div>
+          <div class="st">The full RACI.</div>
+          <div class="sd">Responsible · Accountable · Consulted · Informed — per stage, per role. If a cell is blank, that role has no formal touch at that stage.</div>
+        </div>
+        <div class="raci-wrap">
+          <div class="raci-scroll">
+            <table class="raci">
+              <thead>
+                <tr><th class="sc">Stage</th><th>Mktg</th><th>RevOps</th><th>SDR</th><th>AE</th><th>SE</th><th>Deal Desk</th><th>Legal</th><th>InfoSec</th><th>CSM</th><th>Finance</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="sc">Inbound</td><td class="ca">A</td><td class="cc">C</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                <tr><td class="sc">Score / MQL</td><td class="ca">A</td><td class="cr">R</td><td class="ci">I</td><td class="ci">I</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                <tr><td class="sc">Route</td><td class="cc">C</td><td class="ca">A</td><td class="ci">I</td><td class="ci">I</td><td></td><td></td><td></td><td></td><td class="ci">I</td><td></td></tr>
+                <tr><td class="sc">SDR Engaged</td><td class="ci">I</td><td class="ci">I</td><td class="ca">A</td><td class="cc">C</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                <tr><td class="sc">Stage 0 · Handoff</td><td></td><td class="ci">I</td><td class="cr">R</td><td class="ca">A</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                <tr><td class="sc">Stage 1 · Qualify</td><td></td><td></td><td class="cc">C</td><td class="ca">A</td><td class="cc">C</td><td></td><td></td><td></td><td></td><td></td></tr>
+                <tr><td class="sc">Stage 2 · Business Case</td><td></td><td class="ci">I</td><td></td><td class="ca">A</td><td class="cr">R</td><td class="cc">C</td><td class="cc">C</td><td></td><td></td><td class="ci">I</td></tr>
+                <tr><td class="sc">Stage 3 · Validate</td><td></td><td></td><td></td><td class="ca">A</td><td class="cr">R</td><td class="cc">C</td><td class="cc">C</td><td class="cr">R</td><td class="ci">I</td><td></td></tr>
+                <tr><td class="sc">Stage 4 · Propose</td><td></td><td></td><td></td><td class="ca">A</td><td class="ci">I</td><td class="cr">R</td><td class="cr">R</td><td class="ci">I</td><td class="ci">I</td><td class="cc">C</td></tr>
+                <tr><td class="sc">Stage 5 · Close</td><td></td><td></td><td></td><td class="ca">A</td><td></td><td class="cr">R</td><td class="ci">I</td><td></td><td class="cr">R</td><td class="cc">C</td></tr>
+                <tr><td class="sc">Closed Won</td><td class="ci">I</td><td class="ci">I</td><td></td><td class="ci">I</td><td></td><td class="ci">I</td><td></td><td></td><td class="ca">A</td><td class="cr">R</td></tr>
+                <tr class="leg"><td colspan="11"><strong>R</strong> · does the work &nbsp;·&nbsp; <strong>A</strong> · owns the outcome &nbsp;·&nbsp; <strong>C</strong> · consulted before the move &nbsp;·&nbsp; <strong>I</strong> · informed after</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: DROP-OUTS -->
+    <div class="slide" id="slide-7" data-title="7 Drop-out Outcomes">
+      <div class="si">
+        <div class="sh">
+          <div class="eyebrow">Drop-out outcomes</div>
+          <div class="st">Seven exit paths. Most have a return ticket.</div>
+          <div class="sd">Only Closed Lost and hard Junk require starting fresh. Every other drop-out has a re-entry point — keep that path clean.</div>
+        </div>
+        <div class="drop-grid">
+          <div class="drop-card">
+            <div class="drop-name">Junk / Bot</div>
+            <div class="drop-from">From: Inbound</div>
+            <div class="drop-desc">Fake email, honeypot, obvious spam. Hard-deleted or archived.</div>
+            <div class="drop-back none">No return path.</div>
+          </div>
+          <div class="drop-card">
+            <div class="drop-name">Leave Status</div>
+            <div class="drop-from">From: Score</div>
+            <div class="drop-desc">Below threshold — stays in Marketo for future engagement. No SF footprint beyond the Lead.</div>
+            <div class="drop-back">↩ Re-enters at Score when threshold crossed.</div>
+          </div>
+          <div class="drop-card">
+            <div class="drop-name">Out-of-ICP Queue</div>
+            <div class="drop-from">From: Score · Route</div>
+            <div class="drop-desc">Non-ICP account needing manager + RevOps approval before discovery time is spent.</div>
+            <div class="drop-back">↩ Approved → re-enters at Route. Rejected → deleted after X weeks.</div>
+          </div>
+          <div class="drop-card">
+            <div class="drop-name">Nurture</div>
+            <div class="drop-from">From: SDR · Stages 0–2</div>
+            <div class="drop-desc">ICP fit but not ready — no timing, no budget, no champion yet. Marketing drips, SDR re-engages on signal.</div>
+            <div class="drop-back">↩ Re-enters at SDR on 6Sense surge or content re-engagement.</div>
+          </div>
+          <div class="drop-card">
+            <div class="drop-name">Disqualified</div>
+            <div class="drop-from">From: SDR · Stage 1</div>
+            <div class="drop-desc">Not ICP on deeper look, wrong persona, no real pain, or no authority. Removed from active motion.</div>
+            <div class="drop-back">↩ If the person moves companies, re-enters at Inbound.</div>
+          </div>
+          <div class="drop-card">
+            <div class="drop-name">Closed Lost</div>
+            <div class="drop-from">From: Stages 1–5</div>
+            <div class="drop-desc">Deal ran its course. Requires Loss Reason + Primary Competitor. Slipped Deal record if CloseDate also shifted.</div>
+            <div class="drop-back">↩ Re-enters as a new Opp at Stage 0 on re-engagement trigger.</div>
+          </div>
+          <div class="drop-card">
+            <div class="drop-name">Slipped</div>
+            <div class="drop-from">From: Stages 2–5</div>
+            <div class="drop-desc">Deal didn't close in quarter. Slipped Reason required; field lock prevents quiet quarter pushes.</div>
+            <div class="drop-back">↩ Stays in pipeline at current stage — forecast moves quarters, not stages.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: OPEN QUESTIONS -->
+    <div class="slide" id="slide-8" data-title="12 Open Questions">
+      <div class="si">
+        <div class="sh">
+          <div class="eyebrow">Unknowns</div>
+          <div class="st">Twelve open questions in the path.</div>
+          <div class="sd">What the flow describes, and what the source files don't answer. Each one is a conversation before the next Flow or VR goes live.</div>
+        </div>
+        <div class="q-list">
+          <div class="q-card"><div class="q-num">01</div><div class="q-where">Score</div><div><div class="q-title">The MQL threshold itself.</div><div class="q-sub">Every dashboard filters on "MQL." The score + 6Sense tier cutoff that promotes a Lead from MEL to MQL isn't written in any file — only rendered after the fact.</div></div><div class="q-touch">Score → Route</div></div>
+          <div class="q-card"><div class="q-num">02</div><div class="q-where">Route</div><div><div class="q-title">MQL → SDR response SLA.</div><div class="q-sub">Route creates a 24-hour handoff task. How fast must an SDR actually touch it? What escalates when the clock runs out?</div></div><div class="q-touch">Route → SDR Engaged</div></div>
+          <div class="q-card"><div class="q-num">03</div><div class="q-where">Route</div><div><div class="q-title">Lead-to-Account match rules.</div><div class="q-sub">LeanData is named; its graph logic (exact domain, fuzzy, parent/child, ambiguous name) isn't. Every edge case today is a manual RevOps reroute.</div></div><div class="q-touch">Route</div></div>
+          <div class="q-card"><div class="q-num">04</div><div class="q-where">S1 → S2</div><div><div class="q-title">The "real champion" test.</div><div class="q-sub">Champion__c is a required Stage 2 field. What makes a champion "real" — title, meeting attendance, exec intro, internal advocacy — isn't written down.</div></div><div class="q-touch">Stage 1 exit · Stage 2 entry</div></div>
+          <div class="q-card"><div class="q-num">05</div><div class="q-where">S2 · S3</div><div><div class="q-title">Deal Desk intake trigger.</div><div class="q-sub">When does Deal Desk get pulled in? Deal size? Non-standard terms? Discount threshold? AE escalation? The criteria aren't in the source.</div></div><div class="q-touch">Stage 2 · Stage 3</div></div>
+          <div class="q-card"><div class="q-num">06</div><div class="q-where">S3</div><div><div class="q-title">InfoSec questionnaire path.</div><div class="q-sub">Loopio handles the artifact. The routing — who drafts, who reviews, what's the SLA, what happens on a fail — isn't mapped.</div></div><div class="q-touch">Stage 3</div></div>
+          <div class="q-card"><div class="q-num">07</div><div class="q-where">S4</div><div><div class="q-title">Legal redline routing.</div><div class="q-sub">Evisort holds the contracts. First-redline SLA, fallback positions on common sticking points, and counsel-of-record chain aren't documented.</div></div><div class="q-touch">Stage 4</div></div>
+          <div class="q-card"><div class="q-num">08</div><div class="q-where">S4</div><div><div class="q-title">Discount approval matrix.</div><div class="q-sub">CPQ issues quotes. The approval tiers by discount %, ARR band, term length, and payment schedule aren't in the files.</div></div><div class="q-touch">Stage 4</div></div>
+          <div class="q-card"><div class="q-num">09</div><div class="q-where">Won</div><div><div class="q-title">Renewal auto-create rules.</div><div class="q-sub">T-90 is implied. The exact trigger, owner (CSM vs AM vs Renewal Rep), and starting uplift all need confirmation.</div></div><div class="q-touch">Closed Won → Renewal</div></div>
+          <div class="q-card"><div class="q-num">10</div><div class="q-where">Post-Won</div><div><div class="q-title">Expansion trigger.</div><div class="q-sub">Upsell Record Type exists. What spawns an expansion opp — usage signal, CSM-flagged moment, AE prospecting, product launch — isn't in the map.</div></div><div class="q-touch">Post-Won motion</div></div>
+          <div class="q-card"><div class="q-num">11</div><div class="q-where">Cross-stage</div><div><div class="q-title">Partner / referral flow.</div><div class="q-sub">"Customer Referral" is an attribution bucket. Deal registration, split credit, MDF, partner portal — none of it appears in the documented path.</div></div><div class="q-touch">Inbound · Route · every stage</div></div>
+          <div class="q-card"><div class="q-num">12</div><div class="q-where">Cross-stage</div><div><div class="q-title">Product-led (PQL) signals.</div><div class="q-sub">No product telemetry connects to the journey. No PQL threshold, no trial motion, no usage-triggered re-engagement path — a full lane is missing from the map.</div></div><div class="q-touch">Inbound · SDR · Expansion</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /viewport -->
+  <div id="dots"></div>
+</div>
+
+<script>
+const ROLES = {
+  mktg:{label:'Marketing',color:'var(--mktg)'},revops:{label:'RevOps',color:'var(--revops)'},
+  sdr:{label:'SDR',color:'var(--sdr)'},ae:{label:'AE',color:'var(--ae)'},
+  se:{label:'SE',color:'var(--se)'},dd:{label:'Deal Desk',color:'var(--dd)'},
+  legal:{label:'Legal',color:'var(--legal)'},infosec:{label:'InfoSec',color:'var(--infosec)'},
+  csm:{label:'CSM',color:'var(--csm)'},finance:{label:'Finance',color:'var(--finance)'}
+};
+
+const STAGES = [
+  { id:'inbound', stg:'Pre · Inbound', name:'Inbound', sub:'First touch · hand raised',
+    roles:[{r:'mktg',lead:true}],
+    slip:'Junk / Bot · Duplicate (merged, no human review)',
+    what:['Capture form fills, webinar attendance, content downloads, intent surges.','Enrich anonymous visitors via 6Sense.','Build outbound lists from ZoomInfo + LinkedIn Sales Nav.','Run Reachdesk gifting campaigns into target accounts.','Dedupe and standardize on write via RingLead.'],
+    tools:[{n:'Marketo',p:true},{n:'6Sense',p:true},{n:'HockeyStack'},{n:'ON24'},{n:'GoldCast'},{n:'ZoomInfo'},{n:'LinkedIn Sales Nav'},{n:'Reachdesk'},{n:'RingLead'}],
+    sf:['Lead (record)','Lead Source','UTM fields','6Sense Intent','Campaign Member'],
+    xfn:[], exit:[]
+  },
+  { id:'score', stg:'Pre · Score', name:'Score', sub:'Fit × intent × ICP → MQL',
+    roles:[{r:'mktg',lead:true},{r:'revops'}],
+    slip:'Leave Status · Out-of-ICP Queue',
+    what:['Apply Marketo demographic + behavioral score.','Layer 6Sense account-fit and intent tier.','Salesforce ICP formula: segment × employee count × tech-stack signals.','Promote Lead Status: New → MEL → MQL when threshold crossed.'],
+    tools:[{n:'Marketo (scoring)',p:true},{n:'6Sense',p:true},{n:'Salesforce (ICP formula)'},{n:'HockeyStack'}],
+    sf:['Lead Score','Lead Status','ICP_Fit__c','6Sense Tier','MQL Date'],
+    xfn:[], exit:[]
+  },
+  { id:'route', stg:'Pre · Route', name:'Route', sub:'Lead → Account → queue, 24h SLA',
+    roles:[{r:'revops',lead:true},{r:'mktg'}],
+    slip:'Unassigned queue · Out-of-ICP Queue',
+    what:['Match Lead → existing Account via the LeanData graph.','Assign territory from Account (GTM Segment, Sales Territory, Renewal Territory).','Route High-Intent + ICP + No-SDR → AE direct; else → SDR queue.','Customer-account leads → CSM queue (not SDR).','Create Handoff Task with a 24h SLA.'],
+    tools:[{n:'LeanData',p:true},{n:'RingLead',p:true},{n:'Salesforce (territory backfill)'}],
+    sf:['OwnerId','Sales_Territory__c','GTM_Segment__c','Handoff Task','Lead-to-Account link'],
+    xfn:[], exit:[]
+  },
+  { id:'sdr', stg:'Pre · SDR Engaged', name:'SDR Engaged', sub:'Cadence to meeting on AE calendar',
+    roles:[{r:'sdr',lead:true},{r:'ae'}],
+    slip:'Nurture · Disqualified · Returned to Marketing',
+    what:['Personalize first touch using 6Sense intent + account context.','Run Clari Groove cadence: Email × Call × LinkedIn × (optional) Reachdesk gift.','Pre-qualify basics: pain, persona, authority, timing.','Book 30-minute discovery on AE calendar.'],
+    tools:[{n:'Clari Groove',p:true},{n:'Clari Copilot (Gong)',p:true},{n:'LinkedIn Sales Nav'},{n:'ZoomInfo'},{n:'Reachdesk'}],
+    sf:['Lead Status (Working)','Last_SDR_Touch__c','Last_Call/Email/LinkedIn__c','Activity Count'],
+    xfn:[], exit:[]
+  },
+  { id:'s0', stg:'Stage 0', name:'Handoff', sub:'30-day clock · SDR → AE',
+    roles:[{r:'sdr'},{r:'ae',lead:true}],
+    slip:'No-show → SDR nurture · 30d expired → SDR queue · DQ on first call',
+    what:['SDR creates the Opportunity, links Primary Contact Role.','Meeting booked on AE calendar (Gong recording enabled).','AE preps from SDR notes + Gong recordings of SDR calls.','Meeting held within 30 days → advance to Stage 1.'],
+    tools:[{n:'Salesforce',p:true},{n:'Clari Groove'},{n:'Clari Copilot (Gong)'},{n:'GCal'}],
+    sf:['Close_Date','Meeting_Booked__c','Sales_Notes__c'],
+    xfn:[],
+    exit:['Customer & AE have a confirmed meeting booked.','Meeting is scheduled within the next 30 days.']
+  },
+  { id:'s1', stg:'Stage 1', name:'Qualify', sub:'Pain, why-now, why-change, next step',
+    roles:[{r:'ae',lead:true},{r:'sdr'}],
+    slip:'Disqualified · Nurture · (rare) Closed Lost',
+    what:['Discovery call — confirm pain, personas, current-state process.','Draft ROI hypothesis and success metrics.','Stand up Account Plan (priorities, exec map, competitive angle).','Commit Next Step + due date with champion candidate.'],
+    tools:[{n:'Salesforce',p:true},{n:'Clari Copilot / Gong',p:true},{n:'Seismic'},{n:'LinkedIn Sales Nav'}],
+    sf:['Identify_Pain__c','Why_Now__c','Why_Change__c','Meeting_Held__c','Next_Step__c','Account_Plan_Doc__c','Sales_Notes__c','Close_Date'],
+    xfn:['SC coordinates with AE to schedule the Solution Discovery call to gather requirements for the initial demo.'],
+    exit:['Initial meeting held with customer & AE.','Customer articulated current-state pain.','AE & customer defined and committed to a next step (e.g. Solution Discovery call).','AE documented a solution hypothesis.']
+  },
+  { id:'s2', stg:'Stage 2', name:'Business Case', sub:'Champion, MAP, first quote, MNDA',
+    roles:[{r:'ae',lead:true},{r:'se'},{r:'legal'}],
+    slip:'No Champion → Nurture / DQ · No budget → DQ · Competitor locked → Closed Lost · Slipped',
+    what:['Confirm Champion — meets with your exec, positions internally.','Draft Mutual Action Plan (MAP) with champion.','SE-led discovery / demo tailored to champion\'s After Scenario.','First quote modeled in CPQ; MNDA signed.','Budget verified; exec-to-exec intros for deals >$100k.'],
+    tools:[{n:'Salesforce CPQ',p:true},{n:'Seismic',p:true},{n:'Clari Copilot / Gong'},{n:'Evisort (MNDA)'},{n:'Loopio (discovery decks)'}],
+    sf:['Why_Firstup__c','Champion__c','Primary_Competitor__c','Secondary_Competitor__c','Economic_Buyer__c','After_Scenario__c'],
+    xfn:['SC holds Solution Discovery call to map functional requirements and design the first demo.','SC delivers first demo per learnings from the SD Call.','If needed, Deal Desk approves initial quote (outside typical pricing parameters).','If a workshop is requested, BVC is introduced.'],
+    exit:['Champion introduced >1 stakeholder.','Champion identified Economic Buyer and their value drivers.','Customer shared an estimated timeline.','Customer articulated Positive Business Outcomes (After Scenario).','Customer participated in the Solution Discovery call.','Customer participated in First Demo call.','Customer executed MNDA.','If >$100K ARR: customer & Firstup executives introduced and engaged.']
+  },
+  { id:'s3', stg:'Stage 3', name:'Validate', sub:'Criteria, metrics, InfoSec, Vendor of Choice',
+    roles:[{r:'ae',lead:true},{r:'se'},{r:'infosec'},{r:'dd'}],
+    slip:'Failed InfoSec → Closed Lost · Not VoC → Closed Lost · Procurement → Slipped',
+    what:['Confirm and document Decision Criteria + Decision Process with champion.','Agree Success Metrics (the post-go-live scoreboard).','Kick off Security / Privacy review (questionnaires via Loopio).','Run Solution Validation call with the full buying committee.','Earn the "Vendor of Choice" signal before Stage 4.'],
+    tools:[{n:'Loopio (RFP / security)',p:true},{n:'Salesforce CPQ',p:true},{n:'Evisort (early redlines)'},{n:'Clari Copilot'}],
+    sf:['Decision_Criteria__c','Decision_Process__c','Paper_Process__c','Economic_Buyer__c','Champion_Score__c','Metrics__c','IT_Security_Contact__c'],
+    xfn:['SC supports heavily: technical/functional requirements, completes infosec requests, and finalises the Solution Design & Handoff Document.','Deal Desk supports custom commercial terms as needed.','Strategic/optional intro to Service Delivery or CS if post-sale support is a selling point.'],
+    exit:['Customer articulated Decision Criteria and quantified Success Metrics.','Customer outlined Decision Process step-by-step (names, functions, dated timeline).','Economic Buyer is engaged directly.','Customer outlined procurement mechanics (MSA, legal redline timeline, signature authority).','Customer\'s infosec contacts are engaged directly.','Customer indicated Firstup as Vendor of Choice.','Customer participated in final Solution Validation call confirming scope with SC.']
+  },
+  { id:'s4', stg:'Stage 4', name:'Propose', sub:'Final quote, MSA + DPA, procurement',
+    roles:[{r:'ae',lead:true},{r:'dd'},{r:'legal'},{r:'finance'}],
+    slip:'Legal impasse → Closed Lost · Budget pulled → Closed Lost · Procurement → Slipped',
+    what:['Deliver final quote via CPQ; generate order form via Conga.','Legal redlines on MSA + DPA (Evisort).','Procurement approval motion (Tropic if customer uses it).','Confirm billing schedule, payment terms, auto-renew.','Execute via DocuSign.'],
+    tools:[{n:'Salesforce CPQ',p:true},{n:'Conga',p:true},{n:'Evisort',p:true},{n:'DocuSign'},{n:'Tropic'}],
+    sf:['Accounting_Contact__c','Accounts_Payable_Contact__c','Auto_Renew__c','Payment_Terms__c','Billing_Schedule__c','Primary_Quote__c','Primary_Time_Zone__c'],
+    xfn:['Deal Desk supports commercial strategy, custom terms, and non-standard approvals.','Legal is engaged with the customer\'s legal team on MSA and DPA.'],
+    exit:['Customer and Firstup execute Order Form and MSA.']
+  },
+  { id:'s5', stg:'Stage 5', name:'Close', sub:'CSM intro, Deal Perfection, QBR, SD&HD',
+    roles:[{r:'ae',lead:true},{r:'csm'},{r:'dd'}],
+    slip:'Budget pull → Closed Lost · Fiscal cut → Slipped Deal',
+    what:['Warm CSM intro on final call(s).','Deal Desk Deal-Perfection review (fields, quote, terms).','Book first QBR and onboarding kickoff.','SD&HD (Sales-to-Delivery & Handoff) reviewed with CSM + Implementation.','Mark Won → Flow auto-sets Forecast to Commit.'],
+    tools:[{n:'Salesforce (Deal Perfection)',p:true},{n:'Planhat',p:true},{n:'Rocketlane',p:true},{n:'DocuSign'}],
+    sf:['All prior fields verified','CSM__c','SD_HD_Doc__c','First_QBR_Date__c','Forecast = Commit'],
+    xfn:['Deal Desk / Finance complete the "Deal Perfection" review and book the deal.','CS begins the customer relationship and coordinates the first QBR.','SD team reviews the SD&H document with SC and coordinates implementation.'],
+    exit:['Signed Order Form and MSA on file.','Deal Perfection review completed by Deal Desk/Finance.','CSM introduced to customer.','CS kickoff and first QBR scheduled.']
+  },
+  { id:'won', stg:'Closed Won', name:'Closed Won', sub:'Booking, implementation, renewal @ T-90',
+    roles:[{r:'csm',lead:true},{r:'finance'},{r:'ae'}],
+    slip:'The beginning, not the end — retention is the next forecast line.',
+    what:['Booking flows from CPQ → Netsuite via Boomi.','Implementation kickoff in Rocketlane; CSM engaged in Planhat.','Baseline success metrics captured; QBR cadence scheduled.','Renewal Opp auto-created at T-90 days from contract end.'],
+    tools:[{n:'Netsuite',p:true},{n:'Boomi',p:true},{n:'Rocketlane',p:true},{n:'Planhat',p:true},{n:'Zendesk'}],
+    sf:['Forecast = Commit (enforced)','CSM__c','Contract_Start_Date__c','Renewal_Opp (auto)','ARR__c'],
+    xfn:[], exit:[]
+  },
+];
+
+const SLIDE_TITLES = [
+  'Revenue Process Map','The Complete Journey',
+  'Pre-Pipeline — Inbound to SDR Engaged','Stage 0 · Handoff — Stage 1 · Qualify',
+  'Stage 2 · Business Case — Stage 3 · Validate','Stage 4 · Propose — Stage 5 · Close — Won',
+  'RACI Matrix','7 Drop-out Outcomes','12 Open Questions'
+];
+const TOTAL = 9;
+let current = 0;
+
+function owHTML(r, lead) {
+  const role = ROLES[r];
+  return `<span class="ow${lead?' lead':''}"><span class="od" style="background:${lead?'rgba(255,255,255,0.6)':role.color}"></span>${role.label}</span>`;
+}
+function toolHTML(t) { return `<span class="tc${t.p?' pri':''}">${t.n}</span>`; }
+function sfHTML(f) { return `<span class="sfc">${f}</span>`; }
+
+function buildCard(s) {
+  const owners = s.roles.map(r=>owHTML(r.r, r.lead)).join('');
+  return `<div class="stage-card" onclick="openModal('${s.id}')">
+    <div class="sc-top">
+      <div class="sc-stage-num">${s.stg}</div>
+      <div class="sc-name">${s.name}</div>
+      <div class="sc-sub">${s.sub}</div>
+    </div>
+    <div class="sc-owners">${owners}</div>
+    <div class="sc-body">
+      <div class="sc-lbl">What happens here</div>
+      <ul class="sc-list">${s.what.slice(0,3).map(w=>`<li>${w}</li>`).join('')}${s.what.length>3?`<li>+${s.what.length-3} more…</li>`:''}</ul>
+      ${s.slip?`<div class="sc-slip">If it slips: ${s.slip}</div>`:''}
+    </div>
+  </div>`;
+}
+
+function buildGrid(containerId, ids) {
+  const el = document.getElementById(containerId);
+  if(!el) return;
+  el.innerHTML = STAGES.filter(s=>ids.includes(s.id)).map(s=>buildCard(s)).join('');
+}
+
+function openModal(id) {
+  const s = STAGES.find(x=>x.id===id);
+  if(!s) return;
+  document.getElementById('m-stg').textContent = s.stg;
+  document.getElementById('m-name').textContent = s.name;
+  document.getElementById('m-sub').textContent = s.sub;
+  document.getElementById('m-owners').innerHTML = s.roles.map(r=>owHTML(r.r,r.lead)).join('');
+  let html = `<div class="m-grid">
+    <div class="ms"><h5>What happens here</h5><ul>${s.what.map(w=>`<li>${w}</li>`).join('')}</ul></div>
+    <div class="ms"><h5>Tools</h5><div class="chip-box">${s.tools.map(t=>toolHTML(t)).join('')}</div></div>
+    <div class="ms"><h5>Salesforce fields</h5><div class="chip-box">${s.sf.map(f=>sfHTML(f)).join('')}</div></div>
+  </div>`;
+  if(s.slip) html += `<div class="m-slip"><strong>If it slips:</strong> ${s.slip}</div>`;
+  if(s.xfn && s.xfn.length) html += `<div class="m-xfn"><h5 style="font-size:9.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--text-3);margin-bottom:7px;">Cross-functional activities</h5><ul style="padding-left:14px;">${s.xfn.map(x=>`<li style="font-size:12.5px;color:var(--text-2);line-height:1.6;padding:1px 0;">${x}</li>`).join('')}</ul></div>`;
+  if(s.exit && s.exit.length) html += `<div class="m-exit"><h5>Exit criteria</h5><ul style="padding-left:14px;">${s.exit.map(e=>`<li style="font-size:12.5px;color:var(--text-2);line-height:1.6;padding:1px 0;">${e}</li>`).join('')}</ul></div>`;
+  document.getElementById('m-body').innerHTML = html;
+  document.getElementById('modal').classList.add('on');
+}
+function closeModal(e) {
+  if(e && e.target!==document.getElementById('modal')) return;
+  document.getElementById('modal').classList.remove('on');
+}
+
+function go(d){ const n=current+d; if(n>=0&&n<TOTAL){current=n;update();} }
+function goTo(i){ current=i; update(); }
+
+function update(){
+  document.querySelectorAll('.slide').forEach((s,i)=>s.classList.toggle('on',i===current));
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===current));
+  document.getElementById('ctr').textContent=(current+1)+' / '+TOTAL;
+  document.getElementById('chrome-title').textContent=SLIDE_TITLES[current];
+  document.getElementById('btn-prev').disabled=current===0;
+  document.getElementById('btn-next').disabled=current===TOTAL-1;
+}
+
+function init(){
+  const d=document.getElementById('dots');
+  d.innerHTML=Array.from({length:TOTAL},(_,i)=>`<div class="dot${i===0?' on':''}" onclick="goTo(${i})"></div>`).join('');
+  buildGrid('pre-grid',['inbound','score','route','sdr']);
+  buildGrid('s01-grid',['s0','s1']);
+  buildGrid('s23-grid',['s2','s3']);
+  buildGrid('s45w-grid',['s4','s5','won']);
+  update();
+}
+
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('modal').classList.contains('on')){if(e.key==='Escape')closeModal();return;}
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') go(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') go(-1);
+});
+
+init();
+</script>
+</body>
+</html>

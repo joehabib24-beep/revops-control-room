@@ -1,0 +1,346 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Qbr Prep Workbook",
+  "schemaVersion": 1,
+  "description": "07 · Insights · QBR Prep Workbook — quarterly business review prep with revenue snapshot, team attainment, win/loss themes, pipeline outlook, and editable next-quarter plan."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>QBR Prep Workbook</title>
+<style>
+:root{color-scheme:light;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;line-height:1.5;}
+.top{background:#0D1E5C;color:#fff;padding:12px 16px;}
+.top-row{display:flex;align-items:center;gap:10px;margin-bottom:3px;}
+.top-title{font-size:14px;font-weight:700;}
+.lytx-dot{width:8px;height:8px;border-radius:50%;background:#009FD9;flex-shrink:0;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.45);}
+.new-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#009FD9;color:#fff;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;}
+.qtr-bar{background:#1a3070;padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.qtr-label{font-size:11px;color:rgba(255,255,255,.6);font-weight:600;}
+.qtr-btn{font-size:10px;font-weight:700;padding:4px 12px;border-radius:99px;border:none;cursor:pointer;background:rgba(255,255,255,.15);color:#fff;transition:background .15s;}
+.qtr-btn.active{background:#009FD9;}
+.content{padding:14px 16px;max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:12px;}
+
+/* QoQ strip */
+.qoq-strip{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;padding:12px 14px;}
+.qoq-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;margin-bottom:10px;}
+.qoq-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.qoq-cell{background:#f8fafc;border:0.5px solid #e2e8f0;border-radius:8px;padding:9px 10px;text-align:center;}
+.qoq-emoji{font-size:18px;line-height:1;margin-bottom:3px;}
+.qoq-lbl{font-size:10px;color:#64748b;margin-bottom:4px;}
+.qoq-flow{font-size:10px;color:#94a3b8;margin-bottom:4px;}
+.qoq-curr{font-weight:700;color:#1e293b;}
+.qoq-prev{color:#94a3b8;}
+
+/* Sections */
+.section{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;overflow:hidden;}
+.sec-hdr{padding:10px 14px;background:#f8fafc;border-bottom:0.5px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+.sec-title{font-size:12px;font-weight:700;color:#0D1E5C;display:flex;align-items:center;gap:7px;}
+.sec-icon{font-size:14px;}
+.sec-chev{font-size:11px;color:#94a3b8;transition:transform .2s;}
+.sec-chev.open{transform:rotate(180deg);}
+.sec-body{padding:14px;display:none;}
+.sec-body.open{display:block;}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+.kpi{background:#f8fafc;border:0.5px solid #e2e8f0;border-radius:8px;padding:10px 12px;text-align:center;}
+.kpi-val{font-size:20px;font-weight:800;}
+.kpi-lbl{font-size:10px;color:#94a3b8;margin-top:2px;}
+.kpi-delta{font-size:10px;margin-top:5px;}
+
+/* Delta badges */
+.d-up{display:inline-block;background:#dcfce7;color:#15803d;font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;}
+.d-down{display:inline-block;background:#fee2e2;color:#dc2626;font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;}
+.d-neu{display:inline-block;background:#f1f5f9;color:#64748b;font-size:9px;font-weight:600;padding:1px 6px;border-radius:4px;}
+.d-na{display:inline-block;color:#94a3b8;font-size:9px;}
+.ip{color:#94a3b8;font-style:italic;font-size:11px;}
+
+/* Attainment bars */
+.attain-section{margin-bottom:14px;}
+.attain-hdr{display:flex;justify-content:space-between;font-size:11px;font-weight:600;margin-bottom:8px;}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.bar-row-label{font-size:10px;font-weight:600;min-width:70px;color:#64748b;}
+.bar-track{flex:1;height:16px;background:#f1f5f9;border-radius:5px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:5px;display:flex;align-items:center;padding:0 8px;font-size:9px;font-weight:800;color:#fff;white-space:nowrap;transition:width .3s;}
+.bar-val{min-width:36px;text-align:right;font-size:11px;font-weight:700;}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;}
+thead th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;padding:7px 10px;background:#f8fafc;border-bottom:0.5px solid #e2e8f0;text-align:left;}
+tbody tr{border-bottom:0.5px solid #f1f5f9;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover td{background:#fafbff;}
+td{padding:8px 10px;font-size:11px;color:#334155;vertical-align:middle;}
+.rep-name{font-size:12px;font-weight:600;color:#1e293b;}
+.pill{font-size:9px;font-weight:700;padding:2px 7px;border-radius:5px;}
+.p-g{background:#dcfce7;color:#15803d;}
+.p-y{background:#fef9c3;color:#92400e;}
+.p-r{background:#fee2e2;color:#dc2626;}
+.mini-bar{height:4px;background:#f1f5f9;border-radius:2px;margin-top:3px;overflow:hidden;}
+.mini-fill{height:100%;border-radius:2px;}
+
+/* Win/loss */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.wl-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;}
+.wl-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:4px 9px;border-radius:6px;margin:3px;}
+.wl-win{background:#dcfce7;color:#15803d;}
+.wl-loss{background:#fee2e2;color:#dc2626;}
+.new-chip{font-size:8px;font-weight:700;background:#fef9c3;color:#92400e;padding:1px 4px;border-radius:3px;margin-left:2px;}
+.notes-area{width:100%;border:0.5px solid #e2e8f0;border-radius:7px;padding:10px;font-size:11px;font-family:inherit;resize:vertical;color:#334155;background:#fff;min-height:70px;outline:none;}
+.notes-area:focus{border-color:#009FD9;}
+.notes-lbl{font-size:10px;font-weight:600;color:#64748b;margin-bottom:5px;display:block;margin-top:10px;}
+
+/* Pipeline */
+.pipe-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.pipe-lbl{font-size:11px;font-weight:600;color:#334155;min-width:130px;}
+.pipe-bars{flex:1;display:flex;flex-direction:column;gap:3px;}
+.pipe-track{height:13px;background:#f1f5f9;border-radius:3px;overflow:hidden;}
+.pipe-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding-left:6px;font-size:8px;font-weight:700;color:#fff;transition:width .3s;}
+.pipe-prev-track{height:5px;background:#f1f5f9;border-radius:2px;overflow:hidden;}
+.pipe-prev-fill{height:100%;border-radius:2px;opacity:.5;}
+.pipe-vals{min-width:110px;text-align:right;}
+.pipe-curr{font-size:11px;font-weight:700;color:#1e293b;}
+.pipe-delta{font-size:10px;margin-top:1px;}
+
+/* Accountability */
+.ac-box{background:#eff6ff;border:0.5px solid #bfdbfe;border-radius:8px;padding:10px 13px;margin-bottom:12px;}
+.ac-title{font-size:10px;font-weight:700;color:#1e40af;margin-bottom:7px;text-transform:uppercase;letter-spacing:.06em;}
+.ac-row{display:flex;align-items:flex-start;gap:8px;font-size:11px;margin-bottom:5px;color:#1e40af;}
+.ac-row:last-child{margin-bottom:0;}
+
+/* Next Q */
+.init-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;}
+.init-num{min-width:22px;height:22px;border-radius:50%;background:#0D1E5C;color:#fff;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex-shrink:0;margin-top:2px;}
+.edit-badge{font-size:9px;font-weight:600;color:#009FD9;margin-left:6px;}
+.pipe-legend{display:flex;gap:14px;font-size:10px;color:#64748b;margin-bottom:10px;}
+.legend-swatch{display:inline-block;width:14px;height:8px;border-radius:2px;vertical-align:middle;margin-right:4px;}
+</style></head><body>
+
+<div class="top">
+  <div class="top-row">
+    <div class="lytx-dot"></div>
+    <div class="top-title">QBR Prep Workbook <span class="new-tag">Gap 6</span></div>
+  </div>
+  <div class="top-sub">Quarterly business review — revenue, team performance, win/loss, pipeline, and next-quarter plan with quarter-over-quarter comparison.</div>
+</div>
+<div class="qtr-bar">
+  <span class="qtr-label">Quarter:</span>
+  <button class="qtr-btn" onclick="setQtr('Q3 2025',this)">Q3 2025</button>
+  <button class="qtr-btn" onclick="setQtr('Q4 2025',this)">Q4 2025</button>
+  <button class="qtr-btn active" onclick="setQtr('Q1 2026',this)">Q1 2026</button>
+  <button class="qtr-btn" onclick="setQtr('Q2 2026',this)">Q2 2026 ↗</button>
+</div>
+<div class="content" id="content"></div>
+
+<script>
+const QTRS=['Q3 2025','Q4 2025','Q1 2026','Q2 2026'];
+const DATA={
+  'Q3 2025':{closed:1650000,quota:2200000,deals:5,winRate:54,
+    reps:[{rep:'M. Rivera',quota:600000,closed:582000,deals:2,pipe:920000},{rep:'D. Park',quota:520000,closed:468000,deals:1,pipe:680000},{rep:'S. Chen',quota:580000,closed:420000,deals:1,pipe:560000},{rep:'T. Walsh',quota:500000,closed:180000,deals:1,pipe:380000}],
+    pipe:{Prospect:3800000,Discovery:2800000,'Solution / Demo':1900000,'Proposal / Eval':1100000,'Commit / Close':650000},
+    pipeColors:{Prospect:'#94a3b8',Discovery:'#009FD9','Solution / Demo':'#5b21b6','Proposal / Eval':'#d97706','Commit / Close':'#15803d'},
+    nextQuota:2300000,
+    winThemes:['DOT compliance ROI','Fleet safety outcomes','Executive champion'],
+    lossThemes:['No executive sponsor','Lost to Samsara pricing','Budget freeze'],
+    priorities:['Expand refrigerated segment','Multi-thread enterprise deals','Build SDR motion for P2 accounts']},
+  'Q4 2025':{closed:1780000,quota:2300000,deals:6,winRate:58,
+    reps:[{rep:'M. Rivera',quota:640000,closed:650000,deals:3,pipe:1050000},{rep:'D. Park',quota:560000,closed:490000,deals:2,pipe:760000},{rep:'S. Chen',quota:600000,closed:420000,deals:1,pipe:620000},{rep:'T. Walsh',quota:500000,closed:220000,deals:0,pipe:380000}],
+    pipe:{Prospect:4200000,Discovery:3100000,'Solution / Demo':2100000,'Proposal / Eval':1300000,'Commit / Close':720000},
+    pipeColors:{Prospect:'#94a3b8',Discovery:'#009FD9','Solution / Demo':'#5b21b6','Proposal / Eval':'#d97706','Commit / Close':'#15803d'},
+    nextQuota:2500000,
+    winThemes:['DOT compliance ROI','Fleet safety outcomes','Competitive pricing vs Samsara'],
+    lossThemes:['No executive sponsor','Integration complexity','Budget freeze mid-cycle'],
+    priorities:['Close Werner and Old Dominion before EOQ','Fix T. Walsh pipeline — needs coaching plan','Push refrigerated segment (KLLM + Marten)']},
+  'Q1 2026':{closed:2100000,quota:2500000,deals:7,winRate:62,
+    reps:[{rep:'M. Rivera',quota:700000,closed:720000,deals:3,pipe:1200000},{rep:'D. Park',quota:600000,closed:540000,deals:2,pipe:880000},{rep:'S. Chen',quota:650000,closed:520000,deals:2,pipe:740000},{rep:'T. Walsh',quota:550000,closed:320000,deals:1,pipe:420000}],
+    pipe:{Prospect:4800000,Discovery:3600000,'Solution / Demo':2400000,'Proposal / Eval':1450000,'Commit / Close':880000},
+    pipeColors:{Prospect:'#94a3b8',Discovery:'#009FD9','Solution / Demo':'#5b21b6','Proposal / Eval':'#d97706','Commit / Close':'#15803d'},
+    nextQuota:2600000,
+    winThemes:['DOT compliance ROI','Fleet safety outcomes','Competitive pricing vs Samsara','Strong champion at VP level','Fast implementation story'],
+    lossThemes:['No executive sponsor','Integration complexity','Lost to incumbent (Samsara)','Budget freeze mid-cycle'],
+    priorities:['Re-engage Heartland Express and Cargo Transporters — multi-thread to VP Safety before budget season','T. Walsh coaching plan — needs exec escalation support by Week 3','Refrigerated segment push — KLLM and Marten in late stages, close before Q2 end','Clean up SF campaign attribution — blocking reliable SDR pipeline reporting']},
+  'Q2 2026':{closed:null,quota:2600000,deals:null,winRate:null,
+    reps:[{rep:'M. Rivera',quota:730000,closed:null,deals:null,pipe:1100000},{rep:'D. Park',quota:630000,closed:null,deals:null,pipe:920000},{rep:'S. Chen',quota:680000,closed:null,deals:null,pipe:780000},{rep:'T. Walsh',quota:560000,closed:null,deals:null,pipe:440000}],
+    pipe:{Prospect:5100000,Discovery:3900000,'Solution / Demo':2600000,'Proposal / Eval':1600000,'Commit / Close':980000},
+    pipeColors:{Prospect:'#94a3b8',Discovery:'#009FD9','Solution / Demo':'#5b21b6','Proposal / Eval':'#d97706','Commit / Close':'#15803d'},
+    nextQuota:null,
+    winThemes:[],lossThemes:[],
+    priorities:['Close refrigerated segment — KLLM + Marten both active','Drive T. Walsh to first 100% attainment quarter','Launch BDR motion for P2 accounts once SF attribution is clean']}
+};
+
+let currentQtr='Q1 2026';
+
+function prevQ(q){const i=QTRS.indexOf(q);return i>0?QTRS[i-1]:null;}
+function fmt$(v){if(v==null)return null;if(v>=1000000)return '$'+(v/1000000).toFixed(1).replace(/\.0$/,'')+'M';return '$'+Math.round(v/1000)+'K';}
+function att(closed,quota){if(closed==null||quota==null)return null;return Math.round(closed/quota*100);}
+function pillC(p){return p>=100?'p-g':p>=75?'p-y':'p-r';}
+function deltaSign(d,higher=true){if(d==null)return '<span class="d-na">—</span>';const good=higher?(d>=0):(d<=0);const sign=d>0?'+':'';return `<span class="${good?'d-up':'d-down'}">${sign}${d}</span>`;}
+function deltaFull(curr,prev,fmt,higher=true){
+  if(curr==null||prev==null)return '<span class="d-na">No prior data</span>';
+  const d=curr-prev;if(d===0)return '<span class="d-neu">No change</span>';
+  const good=higher?(d>0):(d<0);
+  const label=typeof fmt==='function'?fmt(d):(d>0?'+'+d:d);
+  return `<span class="${good?'d-up':'d-down'}">${label}</span>`;}
+function fmtDelta$(d){const s=d>=0?'+':'-';const a=Math.abs(d);return s+(a>=1000000?'$'+(a/1000000).toFixed(1)+'M':'$'+Math.round(a/1000)+'K');}
+
+function render(){
+  const d=DATA[currentQtr];
+  const pq=prevQ(currentQtr);
+  const p=pq?DATA[pq]:null;
+  const inProg=d.closed==null;
+  const cAtt=att(d.closed,d.quota);
+  const pAtt=p?att(p.closed,p.quota):null;
+  const pipeKeys=Object.keys(d.pipe);
+  const pipeMax=Math.max(...Object.values(d.pipe));
+  const allPipeMax=p?Math.max(pipeMax,...Object.values(p.pipe)):pipeMax;
+
+  // ── QoQ Strip ─────────────────────────────────────────────
+  const cells=[
+    {emoji:inProg?'⏳':(d.closed>=(p?p.closed:0)?'📈':'📉'),lbl:'Closed Won',curr:fmt$(d.closed)||'In Progress',prev:p?fmt$(p.closed):null,delta:p?deltaFull(d.closed,p.closed,fmtDelta$):null},
+    {emoji:cAtt==null?'⏳':(cAtt>=(pAtt||0)?'📈':'📉'),lbl:'Quota Attainment',curr:cAtt!=null?cAtt+'%':'In Progress',prev:pAtt!=null?pAtt+'%':null,delta:p&&cAtt!=null?deltaFull(cAtt,pAtt,d=>(d>=0?'+':'')+d+'pts'):null},
+    {emoji:d.deals==null?'⏳':(d.deals>=(p?p.deals:0)?'📈':'📉'),lbl:'Deals Closed',curr:d.deals!=null?d.deals+' deals':'In Progress',prev:p?p.deals+' deals':null,delta:p&&d.deals!=null?deltaFull(d.deals,p.deals,d=>(d>=0?'+':'')+d+' deals'):null},
+    {emoji:d.winRate==null?'⏳':(d.winRate>=(p?p.winRate:0)?'📈':'📉'),lbl:'Win Rate',curr:d.winRate!=null?d.winRate+'%':'In Progress',prev:p?p.winRate+'%':null,delta:p&&d.winRate!=null?deltaFull(d.winRate,p.winRate,d=>(d>=0?'+':'')+d+'pts'):null}
+  ];
+  const stripHtml=`<div class="qoq-strip">
+    <div class="qoq-title">${p?`Quarter-over-Quarter — ${currentQtr} vs ${pq}`:'Quarter Snapshot — No Prior Quarter Available'}</div>
+    <div class="qoq-grid">${cells.map(c=>`<div class="qoq-cell">
+      <div class="qoq-emoji">${c.emoji}</div>
+      <div class="qoq-lbl">${c.lbl}</div>
+      ${c.prev?`<div class="qoq-flow"><span class="qoq-prev">${c.prev}</span> → <span class="qoq-curr">${c.curr}</span></div>`:`<div class="qoq-curr" style="margin-bottom:4px;">${c.curr}</div>`}
+      <div>${c.delta||'<span class="d-na">No prior data</span>'}</div>
+    </div>`).join('')}</div>
+  </div>`;
+
+  // ── Revenue Section ────────────────────────────────────────
+  const kpiHtml=`<div class="kpi-grid">
+    <div class="kpi"><div class="kpi-val" style="color:#0D1E5C;">${inProg?'<span class="ip">In Progress</span>':fmt$(d.closed)}</div><div class="kpi-lbl">Closed Won</div><div class="kpi-delta">${p?deltaFull(d.closed,p.closed,fmtDelta$):'<span class="d-na">—</span>'}</div></div>
+    <div class="kpi"><div class="kpi-val" style="color:#009FD9;">${cAtt!=null?cAtt+'%':'<span class="ip">—</span>'}</div><div class="kpi-lbl">Quota Attainment</div><div class="kpi-delta">${p&&cAtt!=null?deltaFull(cAtt,pAtt,d=>(d>=0?'+':'')+d+'pts'):'<span class="d-na">—</span>'}</div></div>
+    <div class="kpi"><div class="kpi-val" style="color:#5b21b6;">${d.deals!=null?d.deals:'<span class="ip">—</span>'}</div><div class="kpi-lbl">Deals Closed</div><div class="kpi-delta">${p&&d.deals!=null?deltaFull(d.deals,p.deals,d=>(d>=0?'+':'')+d+' deals'):'<span class="d-na">—</span>'}</div></div>
+    <div class="kpi"><div class="kpi-val" style="color:#d97706;">${d.winRate!=null?d.winRate+'%':'<span class="ip">—</span>'}</div><div class="kpi-lbl">Win Rate</div><div class="kpi-delta">${p&&d.winRate!=null?deltaFull(d.winRate,p.winRate,d=>(d>=0?'+':'')+d+'pts'):'<span class="d-na">—</span>'}</div></div>
+  </div>`;
+
+  const attainHtml=`<div class="attain-section">
+    <div class="attain-hdr"><span>Quota Attainment${p?' — '+currentQtr+' vs '+pq:''}</span><span style="color:#64748b;">${fmt$(d.closed)||'—'} / ${fmt$(d.quota)}</span></div>
+    ${p&&pAtt!=null?`<div class="bar-row"><div class="bar-row-label" style="color:#94a3b8;">${pq}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,pAtt)}%;background:#cbd5e1;">${pAtt}%</div></div><div class="bar-val" style="color:#94a3b8;">${pAtt}%</div></div>`:''}
+    <div class="bar-row"><div class="bar-row-label" style="color:#0D1E5C;">${currentQtr}</div><div class="bar-track"><div class="bar-fill" style="width:${cAtt!=null?Math.min(100,cAtt):0}%;background:linear-gradient(90deg,#009FD9,#0D1E5C);">${cAtt!=null?cAtt+'%':inProg?'In Progress':''}</div></div><div class="bar-val">${cAtt!=null?cAtt+'%':'—'}</div></div>
+    <div style="font-size:10px;color:#94a3b8;margin-top:6px;">Quota: ${fmt$(d.quota)} · Gap: ${d.closed!=null&&d.closed<d.quota?fmt$(d.quota-d.closed)+' remaining':'—'}</div>
+  </div>`;
+
+  // ── Team Section ────────────────────────────────────────────
+  const teamRows=d.reps.map(r=>{
+    const pr=p?p.reps.find(x=>x.rep===r.rep):null;
+    const cA=att(r.closed,r.quota);const pA=pr?att(pr.closed,pr.quota):null;
+    const barC=cA!=null?(cA>=100?'#15803d':cA>=75?'#d97706':'#dc2626'):'#e2e8f0';
+    return `<tr>
+      <td><div class="rep-name">${r.rep}</div></td>
+      <td>${fmt$(r.quota)}</td>
+      <td>${r.closed!=null?fmt$(r.closed):'<span class="ip">In Progress</span>'}</td>
+      <td>${cA!=null?`<span class="pill ${pillC(cA)}">${cA}%</span><div class="mini-bar"><div class="mini-fill" style="width:${Math.min(100,cA)}%;background:${barC};"></div></div>`:'<span class="ip">—</span>'}</td>
+      <td style="text-align:center;color:#94a3b8;font-size:11px;">${pA!=null?pA+'%':'—'}</td>
+      <td style="text-align:center;">${cA!=null&&pA!=null?deltaFull(cA,pA,d=>(d>=0?'+':'')+d+'pts'):'<span class="d-na">—</span>'}</td>
+      <td style="font-weight:600;">${r.deals!=null?r.deals:'<span class="ip">—</span>'}</td>
+      <td>${fmt$(r.pipe)}</td>
+    </tr>`;
+  }).join('');
+  const totQ=d.reps.reduce((s,r)=>s+r.quota,0);
+  const totC=inProg?null:d.reps.reduce((s,r)=>s+(r.closed||0),0);
+  const totP=d.reps.reduce((s,r)=>s+r.pipe,0);
+  const totD=inProg?null:d.reps.reduce((s,r)=>s+(r.deals||0),0);
+  const totA=att(totC,totQ);
+  const prevTotC=p?p.reps.reduce((s,r)=>s+r.closed,0):null;
+  const prevTotQ=p?p.reps.reduce((s,r)=>s+r.quota,0):null;
+  const prevTotA=att(prevTotC,prevTotQ);
+  const teamHtml=`<div style="overflow-x:auto;"><table>
+    <thead><tr><th>Rep</th><th>Quota</th><th>Closed</th><th>Attainment</th><th style="text-align:center;">${pq||'Prev Qtr'}</th><th style="text-align:center;">QoQ Δ</th><th>Deals</th><th>Pipeline</th></tr></thead>
+    <tbody>${teamRows}
+    <tr style="background:#f8fafc;font-weight:700;">
+      <td>Team Total</td><td>${fmt$(totQ)}</td>
+      <td>${totC!=null?fmt$(totC):'<span class="ip">—</span>'}</td>
+      <td>${totA!=null?`<span class="pill ${pillC(totA)}">${totA}%</span>`:'<span class="ip">—</span>'}</td>
+      <td style="text-align:center;color:#94a3b8;font-size:11px;">${prevTotA!=null?prevTotA+'%':'—'}</td>
+      <td style="text-align:center;">${totA!=null&&prevTotA!=null?deltaFull(totA,prevTotA,d=>(d>=0?'+':'')+d+'pts'):'<span class="d-na">—</span>'}</td>
+      <td>${totD!=null?totD:'<span class="ip">—</span>'}</td>
+      <td>${fmt$(totP)}</td>
+    </tr></tbody>
+  </table></div>`;
+
+  // ── Win/Loss ────────────────────────────────────────────────
+  const prevWin=p?p.winThemes:[];const prevLoss=p?p.lossThemes:[];
+  const winTags=d.winThemes.length?d.winThemes.map(t=>`<span class="wl-tag wl-win">✓ ${t}${p&&!prevWin.includes(t)?'<span class="new-chip">NEW</span>':''}</span>`).join(''):'<span class="d-na">No data this quarter.</span>';
+  const lossTags=d.lossThemes.length?d.lossThemes.map(t=>`<span class="wl-tag wl-loss">✗ ${t}${p&&!prevLoss.includes(t)?'<span class="new-chip">NEW</span>':''}</span>`).join(''):'<span class="d-na">No data this quarter.</span>';
+  const wlHtml=`<div class="two-col">
+    <div><div class="wl-title" style="color:#15803d;">🟢 Win Themes</div>${winTags}${p?'<div style="font-size:9px;color:#94a3b8;margin-top:6px;">NEW = appeared this quarter for first time vs '+pq+'</div>':''}
+      <label class="notes-lbl">Win notes</label><textarea class="notes-area" placeholder="Add themes, quotes, deal names…"></textarea></div>
+    <div><div class="wl-title" style="color:#dc2626;">🔴 Loss Themes</div>${lossTags}${p?'<div style="font-size:9px;color:#94a3b8;margin-top:6px;">NEW = appeared this quarter for first time vs '+pq+'</div>':''}
+      <label class="notes-lbl">Loss notes</label><textarea class="notes-area" placeholder="Add themes, competitor intel…"></textarea></div>
+  </div>`;
+
+  // ── Pipeline ────────────────────────────────────────────────
+  const legendHtml=p?`<div class="pipe-legend"><span><span class="legend-swatch" style="background:#0D1E5C;"></span>${currentQtr}</span><span><span class="legend-swatch" style="background:#cbd5e1;"></span>${pq} (comparison)</span></div>`:'';
+  const pipeRowsHtml=pipeKeys.map(k=>{
+    const curr=d.pipe[k];const prev=p?p.pipe[k]:null;
+    const color=d.pipeColors[k];
+    const pct=Math.round(curr/allPipeMax*100);
+    const prevPct=prev?Math.round(prev/allPipeMax*100):0;
+    const delta=prev!=null?curr-prev:null;
+    return `<div class="pipe-row">
+      <div class="pipe-lbl">${k}</div>
+      <div class="pipe-bars">
+        <div class="pipe-track"><div class="pipe-fill" style="width:${pct}%;background:${color};">${fmt$(curr)}</div></div>
+        ${prev!=null?`<div class="pipe-prev-track"><div class="pipe-prev-fill" style="width:${prevPct}%;background:${color};"></div></div>`:''}
+      </div>
+      <div class="pipe-vals">
+        <div class="pipe-curr">${fmt$(curr)}</div>
+        <div class="pipe-delta">${delta!=null?deltaFull(curr,prev,fmtDelta$):'<span class="d-na">—</span>'}</div>
+      </div>
+    </div>`;
+  }).join('');
+  const commitCov=d.nextQuota?Math.round(d.pipe['Commit / Close']/d.nextQuota*100):null;
+  const pipeHtml=`${legendHtml}${pipeRowsHtml}
+  <div style="font-size:11px;color:#64748b;padding-top:10px;border-top:0.5px solid #f1f5f9;margin-top:4px;">
+    ${d.nextQuota?`Next Quarter Quota: <strong style="color:#1e293b;">${fmt$(d.nextQuota)}</strong> · Commit coverage: <strong style="color:${commitCov>=40?'#15803d':'#dc2626'};">${commitCov}%</strong> · Needs <strong style="color:#dc2626;">${fmt$(d.nextQuota-d.pipe['Commit / Close'])}</strong> more in commit.`:'Next quarter quota not yet set.'}
+  </div>`;
+
+  // ── Next Quarter ────────────────────────────────────────────
+  const acHtml=p&&p.priorities?.length?`<div class="ac-box">
+    <div class="ac-title">📋 Last Quarter's Priorities (${pq}) — Did We Deliver?</div>
+    ${p.priorities.map(pr=>`<div class="ac-row"><span style="flex-shrink:0;">▸</span><span>${pr}</span></div>`).join('')}
+  </div>`:'';
+  const initHtml=d.priorities.map((pr,i)=>`<div class="init-row"><div class="init-num">${i+1}</div><div style="flex:1;"><input style="width:100%;border:0.5px solid #e2e8f0;border-radius:6px;padding:6px 10px;font-size:11px;font-family:inherit;color:#1e293b;outline:none;" value="${pr.replace(/"/g,'&quot;')}"></div></div>`).join('');
+
+  document.getElementById('content').innerHTML=`
+    ${stripHtml}
+    <div class="section">
+      <div class="sec-hdr" onclick="toggle(this)"><div class="sec-title"><span class="sec-icon">📊</span> Revenue Snapshot</div><div class="sec-chev open">▾</div></div>
+      <div class="sec-body open">${kpiHtml}${attainHtml}</div>
+    </div>
+    <div class="section">
+      <div class="sec-hdr" onclick="toggle(this)"><div class="sec-title"><span class="sec-icon">👥</span> Team Performance</div><div class="sec-chev open">▾</div></div>
+      <div class="sec-body open">${teamHtml}</div>
+    </div>
+    <div class="section">
+      <div class="sec-hdr" onclick="toggle(this)"><div class="sec-title"><span class="sec-icon">🏆</span> Win / Loss Analysis <span class="edit-badge">editable</span></div><div class="sec-chev open">▾</div></div>
+      <div class="sec-body open">${wlHtml}</div>
+    </div>
+    <div class="section">
+      <div class="sec-hdr" onclick="toggle(this)"><div class="sec-title"><span class="sec-icon">🔭</span> Pipeline by Stage${p?' — vs '+pq:''}</div><div class="sec-chev open">▾</div></div>
+      <div class="sec-body open">${pipeHtml}</div>
+    </div>
+    <div class="section">
+      <div class="sec-hdr" onclick="toggle(this)"><div class="sec-title"><span class="sec-icon">🎯</span> Next Quarter Priorities <span class="edit-badge">editable</span></div><div class="sec-chev open">▾</div></div>
+      <div class="sec-body open">
+        ${acHtml}
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#64748b;margin-bottom:8px;">Priorities Going Into Next Quarter</div>
+        <div id="initiatives">${initHtml}</div>
+        <button onclick="addInit()" style="font-size:10px;font-weight:600;padding:5px 12px;border-radius:99px;border:0.5px dashed #009FD9;color:#009FD9;background:transparent;cursor:pointer;margin-top:4px;">+ Add Priority</button>
+      </div>
+    </div>`;
+}
+
+function setQtr(q,el){currentQtr=q;document.querySelectorAll('.qtr-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');render();}
+function toggle(hdr){const b=hdr.nextElementSibling,c=hdr.querySelector('.sec-chev');b.classList.toggle('open');c.classList.toggle('open');}
+function addInit(){const w=document.getElementById('initiatives');const n=w.querySelectorAll('.init-row').length+1;const r=document.createElement('div');r.className='init-row';r.innerHTML=`<div class="init-num">${n}</div><div style="flex:1;"><input style="width:100%;border:0.5px solid #e2e8f0;border-radius:6px;padding:6px 10px;font-size:11px;font-family:inherit;color:#1e293b;outline:none;" placeholder="Add a priority…"></div>`;w.appendChild(r);r.querySelector('input').focus();}
+render();
+</script>
+</body></html>

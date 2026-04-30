@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Gtm Engineer Dashboard",
+  "schemaVersion": 1,
+  "description": "Daily command center for GTM Engineer role at Lytx, built from the JD and FY26 GTM Operating Playbook. Shows dynamic daily priorities, weekly cadence, role pillar maturity, active roadmap, recommended data exports, and 1:1 prep agenda. Uses dummy data throughout."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GTM Command Center</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{color-scheme:light;--ink:#0f172a;--ink2:#1e293b;--ink3:#475569;--ink4:#94a3b8;--bg:#f1f5f9;--card:#fff;--bd:#e2e8f0;--p:#2563eb;--a:#0ea5e9;--g:#10b981;--y:#f59e0b;--r:#ef4444;--pu:#8b5cf6;--pk:#ec4899;--s1:0 1px 3px rgba(0,0,0,.07);--s2:0 4px 12px rgba(0,0,0,.08);--r1:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink)}
+.hdr{background:linear-gradient(135deg,#020817,#0f2a5e,#0c3d6b);padding:16px 22px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+.hdr::before{content:'';position:absolute;top:-60px;right:180px;width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,rgba(14,165,233,.1) 0%,transparent 70%)}
+.hdr-l{z-index:1}.hdr-eye{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:4px}
+.hdr-title{font-size:20px;font-weight:900;color:#fff;letter-spacing:-.4px}.hdr-sub{font-size:12px;color:rgba(255,255,255,.5);margin-top:2px}
+.hdr-c{z-index:1;text-align:center}.hdr-date{font-size:13px;font-weight:700;color:rgba(255,255,255,.65)}.hdr-wk{font-size:11px;color:rgba(255,255,255,.4)}
+.hdr-r{z-index:1;display:flex;align-items:center;gap:16px}
+.hdr-stats{display:flex;flex-direction:column;gap:5px}
+.hs{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:5px 11px}
+.hs-v{font-size:15px;font-weight:800;color:#fff}.hs-l{font-size:10px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.5px}
+.hr{width:82px;height:82px;border-radius:50%;padding:7px;background:conic-gradient(#10b981 0deg 266deg,rgba(255,255,255,.1) 266deg 360deg);box-shadow:0 0 20px rgba(16,185,129,.2)}
+.hri{width:100%;height:100%;border-radius:50%;background:#071224;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hrn{font-size:22px;font-weight:900;color:#10b981;line-height:1}.hrd{font-size:10px;color:rgba(255,255,255,.35);font-weight:600}
+.health-lbl{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.4);text-align:center;margin-top:4px}
+.ks{display:flex;gap:9px;padding:13px 22px;overflow-x:auto}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:var(--r1);padding:13px 15px;min-width:148px;flex:1;box-shadow:var(--s1);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;cursor:default}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--s2)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r1) var(--r1) 0 0}
+.kpi.bl::before{background:linear-gradient(90deg,#2563eb,#0ea5e9)}.kpi.gn::before{background:linear-gradient(90deg,#10b981,#34d399)}.kpi.yw::before{background:linear-gradient(90deg,#f59e0b,#fcd34d)}.kpi.pu::before{background:linear-gradient(90deg,#8b5cf6,#a78bfa)}
+.kt{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:7px}
+.kl{font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;max-width:85px;line-height:1.3}
+.kv{font-size:26px;font-weight:900;color:var(--ink);line-height:1;letter-spacing:-1px}
+.kv sup{font-size:14px;letter-spacing:0;font-weight:700}
+.kb{display:flex;align-items:center;justify-content:space-between;margin-top:5px}
+.ks2{font-size:10px;color:var(--ink4)}
+.dl{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px}
+.up{background:#d1fae5;color:#065f46}.dn{background:#fee2e2;color:#991b1b}.nt{background:#e0e7ff;color:#3730a3}
+.az{padding:0 22px 9px}
+.alrt{padding:9px 13px;border-radius:9px;font-size:12px;display:flex;align-items:center;gap:8px;font-weight:500}
+.alrt.inf{background:linear-gradient(135deg,#e0f2fe,#f0f9ff);border:1px solid #bae6fd;color:#0369a1}
+.alrt.wrn{background:linear-gradient(135deg,#fef3c7,#fffbeb);border:1px solid #fde68a;color:#92400e}
+.tbar{display:flex;padding:0 22px;background:var(--card);border-bottom:1px solid var(--bd);overflow-x:auto}
+.tab{padding:11px 14px;font-size:11px;font-weight:600;color:var(--ink3);background:none;border:none;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color .15s,border-color .15s}
+.tab:hover{color:var(--p)}.tab.on{color:var(--p);border-bottom-color:var(--p)}
+.pane{display:none;padding:18px 22px}.pane.on{display:block;animation:fu .2s ease}
+@keyframes fu{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r1);padding:16px 18px;box-shadow:var(--s1)}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ct{font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
+.ic{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.bdg{font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px}
+.bb{background:#eff6ff;color:#1d4ed8}.bg{background:#d1fae5;color:#065f46}.by{background:#fef3c7;color:#92400e}.br{background:#fee2e2;color:#991b1b}.bpu{background:#ede9fe;color:#5b21b6}.bgr{background:#f1f5f9;color:#475569}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.fi{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid #f8fafc}
+.fi:last-child{border-bottom:none}
+.fn{width:21px;height:21px;border-radius:50%;background:var(--p);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fb{flex:1}.ft{font-size:12px;font-weight:700}.fs{font-size:11px;color:var(--ink3);margin-top:1px;line-height:1.4}
+.sr{display:flex;align-items:center;gap:8px;font-size:12px;padding:6px 0;border-bottom:1px solid #f8fafc}
+.sr:last-child{border-bottom:none}
+.sd{width:7px;height:7px;border-radius:50%;flex-shrink:0}.sn{font-weight:700;width:88px;flex-shrink:0}.ss{color:var(--ink3);flex:1;font-size:11px}
+.tr{display:flex;align-items:center;gap:7px;padding:6px 9px;background:#f8fafc;border-radius:8px;margin-bottom:4px;transition:background .15s}
+.tr:hover{background:#f1f5f9}.tr:last-child{margin-bottom:0}
+.sc-g{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.sc{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px 18px;box-shadow:var(--s1);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--s2)}
+.sc-glow{position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;opacity:.06}
+.sc-eye{font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:4px}
+.sc-t{font-size:13px;font-weight:800;margin-bottom:4px}
+.sc-jd{font-size:10px;color:var(--ink4);font-style:italic;margin-bottom:11px;line-height:1.5;padding-left:7px;border-left:2px solid var(--bd)}
+.sc-ns{display:flex;gap:7px;margin-bottom:11px}
+.sc-n{background:#f8fafc;border-radius:8px;padding:7px 9px;text-align:center;flex:1}
+.snv{font-size:16px;font-weight:900;line-height:1}.snl{font-size:9px;color:var(--ink4);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.sc-bar{background:#e2e8f0;border-radius:4px;height:5px;margin-bottom:5px;overflow:hidden}
+.sc-fill{height:100%;border-radius:4px;transition:width .9s cubic-bezier(.4,0,.2,1) .2s}
+.sc-ft{display:flex;align-items:center;justify-content:space-between;font-size:10px}
+.cadwk{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:14px}
+.dc{background:var(--card);border:1px solid var(--bd);border-radius:9px;overflow:hidden;box-shadow:var(--s1)}
+.dh{padding:7px;font-size:10px;font-weight:800;text-align:center;color:var(--ink3);background:#f8fafc;border-bottom:1px solid var(--bd);letter-spacing:1px;text-transform:uppercase}
+.dh.td{background:linear-gradient(135deg,var(--p),var(--a));color:#fff}
+.devs{padding:6px;display:flex;flex-direction:column;gap:4px;min-height:75px}
+.ep{font-size:10px;font-weight:600;padding:3px 6px;border-radius:5px;line-height:1.3}
+.e1{background:#dbeafe;color:#1e40af}.e2{background:#ede9fe;color:#5b21b6}.e3{background:#d1fae5;color:#065f46}.e4{background:#fee2e2;color:#991b1b}.e5{background:#fef3c7;color:#92400e}
+.mr{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid #f8fafc}
+.mr:last-child{border-bottom:none}
+.md{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0}.mn{font-size:12px;font-weight:700}.mm{font-size:11px;color:var(--ink3);margin-top:2px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.pc{background:var(--card);border:1px solid var(--bd);border-radius:var(--r1);padding:14px 16px;box-shadow:var(--s1);border-left:4px solid var(--p);transition:transform .2s,box-shadow .2s}
+.pc:hover{transform:translateY(-2px);box-shadow:var(--s2)}
+.pc.tl{border-left-color:var(--a)}.pc.gn{border-left-color:var(--g)}.pc.yw{border-left-color:var(--y)}.pc.pu{border-left-color:var(--pu)}.pc.pk{border-left-color:var(--pk)}
+.pn{font-size:12px;font-weight:800;margin-bottom:3px}.pd{font-size:11px;color:var(--ink3);margin-bottom:9px;line-height:1.4}
+.pb{background:#e2e8f0;border-radius:4px;height:5px;margin-bottom:4px;overflow:hidden}
+.pf{height:100%;border-radius:4px;width:0;transition:width .9s cubic-bezier(.4,0,.2,1) .15s}
+.pl2{font-size:10px;color:var(--ink4);display:flex;justify-content:space-between}
+.ptags{display:flex;flex-wrap:wrap;gap:3px;margin-top:7px}
+.ptag{font-size:9px;padding:2px 6px;border-radius:7px;background:#f1f5f9;color:var(--ink3)}
+.pnote{margin-top:7px;font-size:10px;color:var(--ink4);line-height:1.4;padding-top:7px;border-top:1px dashed var(--bd)}
+.cw{position:relative;height:200px}
+.tl{position:relative;padding-left:28px}
+.tl::before{content:'';position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--p),var(--a),var(--g));border-radius:2px}
+.tlp{margin-bottom:22px;position:relative}
+.tld{position:absolute;left:-23px;top:6px;width:14px;height:14px;border-radius:50%;border:3px solid var(--bg);z-index:1}
+.tlh{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.tlb{font-size:11px;font-weight:800;padding:3px 11px;border-radius:20px;white-space:nowrap;margin-top:2px}
+.tlt{font-size:14px;font-weight:800}.tls{font-size:11px;color:var(--ink3);margin-top:2px}
+.tlg{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tli{background:var(--card);border:1px solid var(--bd);border-radius:9px;padding:10px 12px;box-shadow:var(--s1)}
+.tlin{font-size:11px;font-weight:700;margin-bottom:3px}.tlid{font-size:11px;color:var(--ink3);line-height:1.4}
+.tlit{display:inline-block;font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;margin-top:5px}
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.kc{background:#f8fafc;border:1px solid var(--bd);border-radius:11px;padding:10px}
+.kct{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.kcnt{background:var(--bd);color:var(--ink3);font-size:9px;padding:1px 6px;border-radius:9px}
+.pc2{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:9px 11px;margin-bottom:6px;box-shadow:var(--s1)}
+.pc2:last-child{margin-bottom:0}
+.pcn{font-size:11px;font-weight:700;margin-bottom:3px}.pcs{font-size:10px;color:var(--ink4);margin-bottom:4px}
+.ptg{display:flex;gap:3px;flex-wrap:wrap}
+.tg{font-size:9px;padding:2px 5px;border-radius:5px;font-weight:600}
+.tsf{background:#dbeafe;color:#1e40af}.tgo{background:#f3e8ff;color:#6d28d9}.tld2{background:#d1fae5;color:#065f46}.txc{background:#fef3c7;color:#92400e}.tpr{background:#fee2e2;color:#991b1b}.tar{background:#e0e7ff;color:#3730a3}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:2px}
+.dh2{background:#ef4444}.dm{background:#f59e0b}.dl{background:#94a3b8}
+.oo{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;margin-bottom:13px;box-shadow:var(--s2)}
+.ooh{background:linear-gradient(135deg,#020817,#0f2a5e,#0c3d6b);padding:14px 18px;color:#fff}
+.oot{font-size:14px;font-weight:800}.oos{font-size:11px;opacity:.5;margin-top:2px}
+.oob{padding:13px 18px}
+.ai{display:flex;gap:9px;padding:9px 0;border-bottom:1px solid #f8fafc}.ai:last-child{border-bottom:none}
+.an{font-size:11px;font-weight:800;color:var(--p);width:18px;flex-shrink:0;margin-top:1px}
+.at{font-size:12px;font-weight:700}.ad{font-size:11px;color:var(--ink3);margin-top:2px;line-height:1.4}
+.acs{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.ac{font-size:10px;padding:2px 7px;border-radius:7px;background:#f1f5f9;color:var(--ink3)}
+
+/* ── TECH STACK ── */
+.int-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;margin-bottom:14px}
+.int-c{background:var(--card);border:1px solid var(--bd);border-radius:var(--r1);padding:13px 15px;box-shadow:var(--s1)}
+.int-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.int-ico{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.int-nm{font-size:12px;font-weight:700}.int-dir{font-size:10px;color:var(--ink4)}
+.int-st{display:flex;align-items:center;gap:6px;font-size:11px;margin-bottom:7px}
+.int-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.int-note{font-size:10px;padding:5px 8px;border-radius:6px;line-height:1.4}
+.in-ok{background:#f0fdf4;color:#065f46}.in-w{background:#fef3c7;color:#92400e}.in-e{background:#fee2e2;color:#991b1b}
+.int-meta{display:flex;justify-content:space-between;font-size:10px;color:var(--ink4);margin-top:6px}
+.stk-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.stk-tbl th{background:#f8fafc;padding:7px 10px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--ink4);border-bottom:1px solid var(--bd)}
+.stk-tbl td{padding:7px 10px;border-bottom:1px solid #f8fafc;color:var(--ink2);vertical-align:middle}
+.stk-tbl tr:hover td{background:#fafafa}
+.bp-g{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.bp-c{background:var(--card);border:1px solid var(--bd);border-radius:var(--r1);padding:13px 15px;box-shadow:var(--s1)}
+.bp-hd{font-size:12px;font-weight:800;margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.bp-row{display:flex;gap:7px;padding:6px 0;border-bottom:1px solid #f8fafc;font-size:11px}
+.bp-row:last-child{border-bottom:none}
+.bp-ck{color:var(--p);font-weight:800;flex-shrink:0}
+.bp-tx{color:var(--ink2);line-height:1.4}.bp-src{font-size:9px;color:var(--ink4);margin-top:2px}
+
+/* ── BOTTLENECKS ── */
+.funnel-row{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid #f8fafc}
+.funnel-row:last-child{border-bottom:none}
+.f-stg{font-size:11px;font-weight:700;width:155px;flex-shrink:0}
+.f-bw{flex:1;background:#f1f5f9;border-radius:6px;height:22px;overflow:hidden}
+.f-bf{height:100%;border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:10px;font-weight:700;color:#fff;transition:width .8s ease}
+.f-st{width:110px;flex-shrink:0;font-size:10px;color:var(--ink3);text-align:right}
+.f-flag{font-size:9px;font-weight:700;padding:2px 6px;border-radius:8px;margin-left:6px}
+.fr-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.fr-tbl th{background:#f8fafc;padding:7px 10px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--ink4);border-bottom:1px solid var(--bd)}
+.fr-tbl td{padding:8px 10px;border-bottom:1px solid #f8fafc;vertical-align:top;color:var(--ink2)}
+.fr-tbl tr:hover td{background:#fafafa}
+.imp-h{color:#991b1b;font-weight:700}.imp-m{color:#92400e;font-weight:700}.imp-l{color:#065f46;font-weight:700}
+::-webkit-scrollbar{height:4px;width:4px}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:4px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-l">
+    <div class="hdr-eye">Lytx Revenue Operations</div>
+    <div class="hdr-title">GTM Engineer Command Center</div>
+    <div class="hdr-sub">VP Revenue Operations · FY26</div>
+  </div>
+  <div class="hdr-c"><div class="hdr-date" id="hDate"></div><div class="hdr-wk" id="hWeek"></div></div>
+  <div class="hdr-r">
+    <div class="hdr-stats">
+      <div class="hs"><div><div class="hs-v" id="hWk">—</div><div class="hs-l">Week of Qtr</div></div></div>
+      <div class="hs"><div><div class="hs-v">9</div><div class="hs-l">Active Projects</div></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+      <div class="hr"><div class="hri"><div class="hrn">74</div><div class="hrd">/100</div></div></div>
+      <div class="health-lbl">GTM Engine Health</div>
+    </div>
+  </div>
+</div>
+
+<div class="ks" id="kpiStrip"></div>
+<div class="az" id="alertZone"></div>
+
+<div class="tbar">
+  <button class="tab on" onclick="sw('brief',this)">📋 Daily Brief</button>
+  <button class="tab" onclick="sw('scorecard',this)">🎯 Success Scorecard</button>
+  <button class="tab" onclick="sw('cadence',this)">📅 Cadence</button>
+  <button class="tab" onclick="sw('pillars',this)">🏛️ Role Pillars</button>
+  <button class="tab" onclick="sw('plan',this)">🚀 90-Day Plan</button>
+  <button class="tab" onclick="sw('roadmap',this)">🗺️ Roadmap</button>
+  <button class="tab" onclick="sw('tech',this)">🔧 Tech Stack</button>
+  <button class="tab" onclick="sw('bottlenecks',this)">⚡ Bottlenecks</button>
+  <button class="tab" onclick="sw('oneonone',this)">🤝 1:1 Prep</button>
+</div>
+
+<!-- DAILY BRIEF -->
+<div class="pane on" id="pane-brief">
+  <div class="g2" style="margin-bottom:13px">
+    <div class="card"><div class="ch"><div class="ct"><span class="ic" style="background:#eff6ff">📌</span>Today's Priorities</div><span class="bdg bb" id="dayLbl"></span></div><div id="todayPri"></div></div>
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="ic" style="background:#fffbeb">⚠️</span>Active Blockers</div><span class="bdg by">3 open</span></div>
+      <div class="fi"><div class="fn" style="background:#ef4444">1</div><div class="fb"><div class="ft">LeanData MM routing misfiring</div><div class="fs">Mid-market segment criteria wrong — leads going to wrong queue</div></div><span class="bdg br" style="margin-left:auto;flex-shrink:0">P0</span></div>
+      <div class="fi"><div class="fn" style="background:#f59e0b">2</div><div class="fb"><div class="ft">MEDDPICC validation rules not live</div><div class="fs">Waiting on EBS to configure SF staging — UAT pending</div></div><span class="bdg by" style="margin-left:auto;flex-shrink:0">EBS</span></div>
+      <div class="fi"><div class="fn" style="background:#8b5cf6">3</div><div class="fb"><div class="ft">Xactly comp audit needs VP sign-off</div><div class="fs">Deck ready, waiting on calendar availability</div></div><span class="bdg bpu" style="margin-left:auto;flex-shrink:0">Pending</span></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div class="ct"><span class="ic" style="background:#f0f9ff">🖥️</span>System Health</div><span class="bdg bg">3/5 Healthy</span></div><div id="sysHealth"></div></div>
+    <div class="card"><div class="ch"><div class="ct"><span class="ic" style="background:#fdf4ff">👤</span>Systems Admin</div><span class="bdg bb">Gong · LeanData · Xactly</span></div><div id="adminTasks"></div></div>
+  </div>
+</div>
+
+<!-- SUCCESS SCORECARD -->
+<div class="pane" id="pane-scorecard">
+  <div style="margin-bottom:13px"><div style="font-size:15px;font-weight:900;margin-bottom:4px">🎯 "What Success Looks Like" — From Your Job Description</div><div style="font-size:12px;color:var(--ink3)">Six verbatim JD criteria mapped to measurable outcomes. This is how your manager will evaluate you.</div></div>
+  <div class="sc-g" id="scorecardGrid"></div>
+</div>
+
+<!-- CADENCE -->
+<div class="pane" id="pane-cadence">
+  <div style="margin-bottom:10px;font-size:12px;color:var(--ink3)" id="wkSummary"></div>
+  <div class="cadwk">
+    <div class="dc"><div class="dh" id="d-mon">MON</div><div class="devs"><div class="ep e2">SF Field Hygiene</div><div class="ep e3">6sense Intent Audit</div></div></div>
+    <div class="dc"><div class="dh" id="d-tue">TUE</div><div class="devs"><div class="ep e1">Renewal Forecast</div><div class="ep e1">Booked ARR Forecast</div><div class="ep e2">Stage Audit</div></div></div>
+    <div class="dc"><div class="dh" id="d-wed">WED</div><div class="devs"><div class="ep e1">Pipeline Pulse</div><div class="ep e2">EBS Sync</div></div></div>
+    <div class="dc"><div class="dh" id="d-thu">THU</div><div class="devs"><div class="ep e4" id="wrPill">War Room</div><div class="ep e5">Xactly Due</div><div class="ep e4">Admin 1:1</div></div></div>
+    <div class="dc"><div class="dh" id="d-fri">FRI</div><div class="devs"><div class="ep e5">Mgr Forecast Due</div><div class="ep e2">Roadmap Update</div></div></div>
+  </div>
+  <div class="card"><div class="ch"><div class="ct"><span class="ic" style="background:#eff6ff">🔁</span>Recurring Meeting Ownership</div></div><div id="meetingRows"></div></div>
+</div>
+
+<!-- PILLARS -->
+<div class="pane" id="pane-pillars">
+  <div style="font-size:11px;color:var(--ink3);margin-bottom:11px">6 JD pillars × FY26 playbook. Progress = infrastructure maturity (dummy — update as you build).</div>
+  <div class="pgrid" id="pillarGrid" style="margin-bottom:13px"></div>
+  <div class="card"><div class="ch"><div class="ct"><span class="ic" style="background:#eff6ff">📈</span>Maturity Radar — Current vs. FY26 Target</div><span class="bdg bgr">Dummy</span></div><div class="cw"><canvas id="radarChart"></canvas></div></div>
+</div>
+
+<!-- 90-DAY PLAN -->
+<div class="pane" id="pane-plan">
+  <div style="margin-bottom:15px"><div style="font-size:15px;font-weight:900;margin-bottom:4px">🚀 90-Day GTM Infrastructure Acceleration Plan</div><div style="font-size:12px;color:var(--ink3)">Audit → Fix & Stabilize → Build & Scale. Each phase tagged to JD success criteria.</div></div>
+  <div class="tl" id="tlContainer"></div>
+</div>
+
+<!-- ROADMAP -->
+<div class="pane" id="pane-roadmap">
+  <div style="margin-bottom:9px;display:flex;align-items:center;justify-content:space-between"><div style="font-size:11px;color:var(--ink3)">Active projects across all 6 pillars</div><div style="display:flex;gap:8px;font-size:11px"><span><span class="dot dh2"></span>High</span><span><span class="dot dm"></span>Med</span><span><span class="dot dl"></span>Low</span></div></div>
+  <div class="kanban" id="kanbanBoard"></div>
+</div>
+
+<!-- ═══ TECH STACK ═══ -->
+<div class="pane" id="pane-tech">
+  <div style="margin-bottom:13px"><div style="font-size:15px;font-weight:900;margin-bottom:4px">🔧 GTM Tech Stack — Integration Health & Architecture</div><div style="font-size:12px;color:var(--ink3)">Live health of every integration, stack rationalization scores, and tool-level best practices.</div></div>
+
+  <div style="font-size:12px;font-weight:800;margin-bottom:9px;color:var(--ink)">Integration Health Matrix</div>
+  <div class="int-g">
+    <div class="int-c">
+      <div class="int-hd"><div class="int-ico" style="background:#dbeafe">☁️</div><div><div class="int-nm">Salesforce ↔ LeanData</div><div class="int-dir">Bi-directional · Lead/Contact routing</div></div></div>
+      <div class="int-st"><div class="int-dot" style="background:#ef4444"></div><span style="font-weight:700;color:#991b1b">Degraded</span></div>
+      <div class="int-note in-e">⚠️ MM segment criteria misconfigured — leads routing to wrong queue. P0. ETA: EBS review this week.</div>
+      <div class="int-meta"><span>Last sync: 4 min ago</span><span>Error rate: 14%</span></div>
+    </div>
+    <div class="int-c">
+      <div class="int-hd"><div class="int-ico" style="background:#f3e8ff">🎙️</div><div><div class="int-nm">Salesforce ↔ Gong</div><div class="int-dir">Bi-directional · Activity & deal sync</div></div></div>
+      <div class="int-st"><div class="int-dot" style="background:#10b981"></div><span style="font-weight:700;color:#065f46">Healthy</span></div>
+      <div class="int-note in-ok">✓ Call capture at 98%. Deal activity syncing correctly. Scorecard fields live in SF.</div>
+      <div class="int-meta"><span>Last sync: 2 min ago</span><span>Error rate: 0.3%</span></div>
+    </div>
+    <div class="int-c">
+      <div class="int-hd"><div class="int-ico" style="background:#fef3c7">💰</div><div><div class="int-nm">Salesforce → Xactly</div><div class="int-dir">One-way · Opportunity & booking data</div></div></div>
+      <div class="int-st"><div class="int-dot" style="background:#10b981"></div><span style="font-weight:700;color:#065f46">Healthy</span></div>
+      <div class="int-note in-ok">✓ Booking data flowing accurately. Forecast submissions on schedule. Comp audit in progress.</div>
+      <div class="int-meta"><span>Last sync: 6 min ago</span><span>Error rate: 0.1%</span></div>
+    </div>
+    <div class="int-c">
+      <div class="int-hd"><div class="int-ico" style="background:#ffe4e6">🔮</div><div><div class="int-nm">6sense → Salesforce</div><div class="int-dir">One-way · Intent signals & account scores</div></div></div>
+      <div class="int-st"><div class="int-dot" style="background:#10b981"></div><span style="font-weight:700;color:#065f46">Healthy</span></div>
+      <div class="int-note in-ok">✓ P1/P2/P3 intent alerts flowing. P3 spike escalation to BDR queue working correctly.</div>
+      <div class="int-meta"><span>Last sync: 15 min ago</span><span>Error rate: 0.5%</span></div>
+    </div>
+    <div class="int-c">
+      <div class="int-hd"><div class="int-ico" style="background:#e0f2fe">📋</div><div><div class="int-nm">ZoomInfo → Salesforce</div><div class="int-dir">One-way · Account & contact enrichment</div></div></div>
+      <div class="int-st"><div class="int-dot" style="background:#f59e0b"></div><span style="font-weight:700;color:#92400e">Review</span></div>
+      <div class="int-note in-w">⚡ Fleet size validation rule due for annual review. 38 accounts showing >50% ZI vs. Lytx variance.</div>
+      <div class="int-meta"><span>Last sync: Daily (2am)</span><span>Variance flags: 38</span></div>
+    </div>
+    <div class="int-c">
+      <div class="int-hd"><div class="int-ico" style="background:#e0e7ff">🔗</div><div><div class="int-nm">6sense ↔ LinkedIn Sales Nav</div><div class="int-dir">Bi-directional · Persona & contact data</div></div></div>
+      <div class="int-st"><div class="int-dot" style="background:#f59e0b"></div><span style="font-weight:700;color:#92400e">Review</span></div>
+      <div class="int-note in-w">⚡ OAuth token expires in 12 days. Re-auth needed to maintain persona signal continuity for P1 accounts.</div>
+      <div class="int-meta"><span>Last sync: 22 min ago</span><span>Auth expires: 12d</span></div>
+    </div>
+  </div>
+
+  <div style="font-size:12px;font-weight:800;margin-bottom:9px;color:var(--ink)">Stack Rationalization Assessment</div>
+  <div class="card" style="margin-bottom:14px;padding:0;overflow:hidden">
+    <table class="stk-tbl">
+      <thead><tr><th>Tool</th><th>Category</th><th>Status</th><th>Rationalization</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:700">Salesforce</td><td>CRM / Core</td><td><span class="bdg bg">Keep</span></td><td>Core system of record — irreplaceable</td><td style="color:var(--ink3)">Invest: MEDDPICC automation, stage governance</td></tr>
+        <tr><td style="font-weight:700">LeanData</td><td>Routing / Attribution</td><td><span class="bdg by">Review</span></td><td>Only routing tool — but config complexity high</td><td style="color:#92400e">Fix MM rules; document all flows; reduce rule count</td></tr>
+        <tr><td style="font-weight:700">Gong</td><td>Conversational Intel</td><td><span class="bdg bg">Keep</span></td><td>High adoption (98%); scorecard framework value</td><td style="color:var(--ink3)">Extend: Expand scorecards to CS; add SF deal alerts</td></tr>
+        <tr><td style="font-weight:700">Xactly</td><td>Comp / Forecasting</td><td><span class="bdg by">Review</span></td><td>Audit in progress; plan complexity may need simplification</td><td style="color:#92400e">Audit: Simplify plan structure; enforce Thursday SLA</td></tr>
+        <tr><td style="font-weight:700">6sense</td><td>Intent / ABM</td><td><span class="bdg bg">Keep</span></td><td>P1/P2/P3 tier routing depends on intent signals</td><td style="color:var(--ink3)">Extend: Wire P3 escalation auto-task in SF for BDRs</td></tr>
+        <tr><td style="font-weight:700">ZoomInfo</td><td>Data Enrichment</td><td><span class="bdg bg">Keep</span></td><td>System of record for account/contact data per playbook</td><td style="color:var(--ink3)">Maintain: Annual fleet size validation refresh</td></tr>
+        <tr><td style="font-weight:700">LinkedIn Sales Nav</td><td>Prospecting</td><td><span class="bdg by">Review</span></td><td>P1/P2 BDR tool per playbook — but overlap with 6sense</td><td style="color:#92400e">Assess: Define clear use case split vs. 6sense personas</td></tr>
+        <tr><td style="font-weight:700">Outreach / Sequencer</td><td>BDR Sequencing</td><td><span class="bdg br">Rationalize</span></td><td>BDR tool fragmentation root cause — 5 tools in flow</td><td style="color:#991b1b">Consolidate: Target ≤2 tools in BDR outbound motion</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="font-size:12px;font-weight:800;margin-bottom:9px;color:var(--ink)">Tool-Level Best Practices</div>
+  <div class="bp-g">
+    <div class="bp-c">
+      <div class="bp-hd"><span style="background:#dbeafe;border-radius:6px;padding:3px 6px;font-size:12px">☁️</span>Salesforce Governance</div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Never create a required field without a default or picklist — blank required fields become data entry blockers that reduce adoption</div><div class="bp-src">Source: SF Admin best practices · See: Opp Mgmt (playbook p.10)</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Stages should have exit criteria, not just names. Document: what must be true to advance, what triggers a stall alert</div><div class="bp-src">Source: FY26 Sales Stages (p.14–15)</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Run a weekly "stage staleness" report: opps in same stage >21 days with no activity = auto-flag to manager</div><div class="bp-src">Source: Closed Lost policy (playbook p.11) — 60-day rule starts here</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Validation rules before workflow rules. Validate data on save; automate only after the data model is clean</div><div class="bp-src">Source: GTM Engineering best practice</div></div></div>
+    </div>
+    <div class="bp-c">
+      <div class="bp-hd"><span style="background:#d1fae5;border-radius:6px;padding:3px 6px;font-size:12px">🔀</span>LeanData Routing Standards</div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Every routing rule must have a plaintext description, owner, and last-tested date. Rules without docs get deleted in quarterly cleanup</div><div class="bp-src">Source: RevOps change management standard</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Use priority tiers (P1/P2/P3) as the primary routing branch. Route all other logic downstream — never at the top of the tree</div><div class="bp-src">Source: Territory Mgmt (playbook p.8–9)</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Set SLA timers on every queue. If lead is unworked >2hrs, escalate to manager. Never route to a black hole queue</div><div class="bp-src">Source: BDR→AE handoff SLA (target &lt;2hr)</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Test routing changes in sandbox with 10 representative records before deploying — cover every segment, source, and territory edge case</div><div class="bp-src">Source: Change management standard</div></div></div>
+    </div>
+    <div class="bp-c">
+      <div class="bp-hd"><span style="background:#f3e8ff;border-radius:6px;padding:3px 6px;font-size:12px">🎙️</span>Gong Integration Standards</div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Scorecard criteria must map to SF fields — if a rep says "budget confirmed" on a call, it should auto-populate Economic Buyer fields</div><div class="bp-src">Source: MEDDPICC alignment</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Call capture below 95% for any rep = coaching conversation, not admin ticket. Make capture a performance metric, not a checkbox</div><div class="bp-src">Source: System adoption best practice</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Use Gong "next step" tracker to validate SF Next Steps field — if Gong shows no next step, SF field should trigger a stale deal flag</div><div class="bp-src">Source: Opp Mgmt required fields (playbook p.10)</div></div></div>
+    </div>
+    <div class="bp-c">
+      <div class="bp-hd"><span style="background:#fef3c7;border-radius:6px;padding:3px 6px;font-size:12px">💰</span>Xactly & Forecasting Standards</div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Forecast submissions must happen even when unchanged — re-submit confirms intentional hold, not forgotten entry. Enforce with manager report</div><div class="bp-src">Source: ARR Forecasting Cadence (playbook p.6)</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Track Wk2 submission vs. final close for every rep. Reps who miss +/-10% twice in a row need forecast coaching, not system fixes</div><div class="bp-src">Source: Forecast accuracy SLA (playbook p.6)</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Comp plan changes must go through a change log in Xactly — no verbal agreements, no email-only approvals. Document everything</div><div class="bp-src">Source: Comp governance best practice</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BOTTLENECKS ═══ -->
+<div class="pane" id="pane-bottlenecks">
+  <div style="margin-bottom:13px"><div style="font-size:15px;font-weight:900;margin-bottom:4px">⚡ Process Bottleneck Analysis</div><div style="font-size:12px;color:var(--ink3)">Stage funnel, time-in-stage, and a friction register with root causes and fixes tied to the playbook.</div></div>
+
+  <div class="g2" style="margin-bottom:13px">
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="ic" style="background:#eff6ff">🔽</span>Pipeline Funnel by Stage</div><span class="bdg bgr">Dummy data</span></div>
+      <div id="funnelViz"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="ic" style="background:#fffbeb">⏱️</span>Avg Days in Stage</div><span class="bdg by">2 bottlenecks flagged</span></div>
+      <div style="position:relative;height:195px"><canvas id="stageTimeChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:13px">
+    <div class="ch"><div class="ct"><span class="ic" style="background:#fee2e2">🚨</span>Friction Register — Top Process Bottlenecks</div><span class="bdg br">5 active</span></div>
+    <div style="overflow-x:auto">
+      <table class="fr-tbl">
+        <thead><tr><th>#</th><th>Friction Point</th><th>Root Cause</th><th>Impact</th><th>Playbook Fix</th><th>Owner</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:800;color:var(--r)">01</td>
+            <td><strong>Business Alignment stage avg 24 days</strong><br><span style="color:var(--ink3);font-size:10px">Target: &lt;14 days · 71% over benchmark</span></td>
+            <td>Economic Buyer (EB) not engaged. Reps stuck in champion-only conversations without exec-to-exec intro</td>
+            <td class="imp-h">High · Delays forecast, inflates pipeline age, reduces win rate</td>
+            <td>Stage exit criteria: EB meeting must be completed before advance. Enforce via SF validation rule. (p.14–15)</td>
+            <td>GTM Engineer + AE Leaders</td>
+            <td><span class="bdg by">Planning</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:800;color:var(--r)">02</td>
+            <td><strong>MEDDPICC &lt;40% complete on $100K+ opps</strong><br><span style="color:var(--ink3);font-size:10px">Playbook mandates full completion (p.10)</span></td>
+            <td>No validation rules enforcing completion. Reps advance stages without populating required MEDDPICC fields</td>
+            <td class="imp-h">High · Corrupts forecast, poor pipeline inspection, deal reviews lack substance</td>
+            <td>Deploy SF validation rules blocking stage advance if MEDDPICC fields &lt;80% on $100K+ opps. (p.10)</td>
+            <td>GTM Engineer + EBS</td>
+            <td><span class="bdg br">Blocked</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:800;color:var(--y)">03</td>
+            <td><strong>BDR→AE handoff avg 4.2 hrs</strong><br><span style="color:var(--ink3);font-size:10px">Target: &lt;2 hrs · 2.1× over SLA</span></td>
+            <td>No SLA enforcement in LeanData. AEs not notified on assignment. No escalation path when handoff is missed</td>
+            <td class="imp-m">Medium · BDR-qualified leads go cold, reducing meeting show rates</td>
+            <td>Configure LeanData SLA timers: 2hr AE response, escalate to manager at 4hr. Auto-create SF task on assign. (p.9)</td>
+            <td>Systems Admin (LeanData)</td>
+            <td><span class="bdg by">Planning</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:800;color:var(--y)">04</td>
+            <td><strong>6% of active opps missing Next Steps</strong><br><span style="color:var(--ink3);font-size:10px">Required field on all active opps (p.10)</span></td>
+            <td>No automated flag when Next Steps field is blank >7 days. Managers catch it ad hoc in pipeline calls</td>
+            <td class="imp-m">Medium · Opps drift toward Closed Lost 60-day rule without proactive intervention</td>
+            <td>SF automation: if Next Steps blank >7 days on open opp → create Task for owner + alert manager. (p.11)</td>
+            <td>GTM Engineer</td>
+            <td><span class="bdg by">In Progress</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:800;color:var(--ink3)">05</td>
+            <td><strong>P3 accounts with intent spikes not promoted to P2</strong><br><span style="color:var(--ink3);font-size:10px">Manual process, happening slowly</span></td>
+            <td>No automated trigger when 6sense intent crosses threshold for P3 accounts. Relies on BDR checking dashboards daily</td>
+            <td class="imp-l">Low-Med · Missed timing on high-propensity accounts; P3 volume plays under-perform</td>
+            <td>6sense → SF workflow: intent spike + multiple personas active = auto-update Sales Priority to P2 + notify BDR. (p.9)</td>
+            <td>Systems Admin (6sense)</td>
+            <td><span class="bdg bgr">Backlog</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="font-size:12px;font-weight:800;margin-bottom:9px;color:var(--ink)">Process Best Practices</div>
+  <div class="bp-g">
+    <div class="bp-c">
+      <div class="bp-hd"><span>🏗️</span>Stage Design Principles</div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Stages should reflect buyer actions, not seller tasks. "Demo Delivered" is a seller task. "Buyer confirmed problem" is a stage</div><div class="bp-src">Source: FY26 Sales Stages — buyer behavior column (p.14)</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Every stage needs: entry criteria, exit criteria, and a stall alert threshold. Without all three, the stage is decorative</div><div class="bp-src">Source: GTM process architecture best practice</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">The Mutual Action Plan (MAP) should be a living SF field, not a static attachment. Link version to stage milestone</div><div class="bp-src">Source: FY26 Sales Stages (p.15)</div></div></div>
+    </div>
+    <div class="bp-c">
+      <div class="bp-hd"><span>🔀</span>Handoff & Routing Standards</div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Every handoff needs a timestamp, an owner, and an SLA. If you can't measure it, you can't improve it</div><div class="bp-src">Source: BDR→AE→CS handoff (playbook p.9)</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Design routing for the exception, not the rule. Your rules cover 80% of records — the other 20% need a fallback owner, not an error</div><div class="bp-src">Source: LeanData architecture best practice</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">KAM hierarchy ownership must be enforced in LeanData — if any child account is a customer, all prospects in hierarchy route to KAM</div><div class="bp-src">Source: Account Rules of Engagement (playbook p.20)</div></div></div>
+    </div>
+    <div class="bp-c">
+      <div class="bp-hd"><span>📊</span>Data Quality Governance</div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Data quality is a process problem disguised as a technical problem. Fix the workflow first, then validate on save</div><div class="bp-src">Source: GTM Engineering principle</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Run a weekly "data health score" report across all required fields. Trend it over time — improvement is the goal, not perfection on day 1</div><div class="bp-src">Source: Field hygiene tracking best practice</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Fleet size must be validated within 12 months per playbook. Build a ZI variance report that flags accounts overdue for review</div><div class="bp-src">Source: Account Data Definitions (playbook p.18)</div></div></div>
+    </div>
+    <div class="bp-c">
+      <div class="bp-hd"><span>📅</span>Forecast Hygiene</div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Forecast category must match deal confidence, not rep optimism. Review Forecast Category vs. Stage mismatch weekly — it reveals coaching needs</div><div class="bp-src">Source: Booked ARR Forecast cadence (playbook p.6)</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">A "Commit" without a next step date is not a Commit. Enforce Next Steps field completion as a prerequisite for Commit forecast category</div><div class="bp-src">Source: Opp Mgmt required fields (playbook p.10)</div></div></div>
+      <div class="bp-row"><span class="bp-ck">→</span><div><div class="bp-tx">Track Wk2 forecast vs. final close every quarter. Share the delta report with CRO — it builds trust in RevOps as a source of truth</div><div class="bp-src">Source: +/-10% SLA (playbook p.6)</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 1:1 PREP -->
+<div class="pane" id="pane-oneonone">
+  <div class="oo">
+    <div class="ooh"><div class="oot">🤝 Standing 1:1 Agenda — VP Revenue Operations</div><div class="oos">Update weekly. Come with insights, not just updates.</div></div>
+    <div class="oob" id="agendaRows"></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="ic" style="background:#f0fdf4">🎯</span>Priority Alignment Matrix</div><span class="bdg bgr">Update weekly</span></div>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:4px;font-size:10px;font-weight:800;color:var(--ink4);text-transform:uppercase;padding:0 3px;margin-bottom:5px"><span>Initiative</span><span style="text-align:center">Priority</span><span style="text-align:center">VP ✓?</span></div>
+      <div id="alignMatrix"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="ic" style="background:#fff7ed">📝</span>Quick Notes</div><span class="bdg bgr">Editable</span></div>
+      <textarea style="width:100%;height:195px;border:1px solid var(--bd);border-radius:9px;padding:9px;font-size:12px;color:var(--ink);line-height:1.6;resize:none;font-family:inherit;background:#fafafa;outline:none" onfocus="this.style.borderColor='var(--p)'" onblur="this.style.borderColor='var(--bd)'" placeholder="Talking points...&#10;&#10;• &#10;• &#10;• "></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Date & Quarter ──
+const T=new Date(),DOW=T.getDay();
+const MOS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+document.getElementById('hDate').textContent=`${DYS[DOW]}, ${MOS[T.getMonth()]} ${T.getDate()}`;
+const qS=new Date('2026-04-13'),wk=Math.max(1,Math.min(13,Math.floor((T-qS)/(7*24*60*60*1000))+1));
+document.getElementById('hWeek').textContent=`FY26 Q3 · Week ${wk} of 13`;
+document.getElementById('hWk').textContent=wk;
+const isWar=[1,2,10,11,12,13].includes(wk);
+document.getElementById('wkSummary').textContent=`FY26 Q3 · Week ${wk} of 13.  ${isWar&&wk<=11?'War Room active this week (Thursday).':wk>=12?'⚠️ War Room DAILY — end-of-quarter crunch.':'Standard weekly cadence.'}`;
+const dm={1:'mon',2:'tue',3:'wed',4:'thu',5:'fri'};
+if(dm[DOW]){const e=document.getElementById('d-'+dm[DOW]);if(e)e.classList.add('td');}
+if(!isWar){const w=document.getElementById('wrPill');if(w)w.style.display='none';}
+if(wk>=12){const w=document.getElementById('wrPill');if(w)w.textContent='War Room (Daily)';}
+let alrt='';
+if(isWar&&DOW===4)alrt=`<div class="alrt wrn">⚔️ <strong>War Room today (Thu, Week ${wk})</strong> — Ensure SF pipeline data is current before the session.</div>`;
+else if(DOW===2)alrt=`<div class="alrt inf">📊 <strong>Forecast Tuesday:</strong> Renewal & Booked ARR Forecast today — verify SF field completeness first.</div>`;
+else if(DOW===4)alrt=`<div class="alrt inf">📅 <strong>Thursday:</strong> Xactly submissions due from AEs/KAMs today. Manager deadline tomorrow EOD.</div>`;
+document.getElementById('alertZone').innerHTML=alrt;
+
+// KPI Cards
+const KPIS=[
+  {c:'bl',l:'Pipeline Attainment',v:'87',u:'%',pts:'0,17 9,14 18,15 28,11 37,9 47,6 58,4',pc:'#2563eb',sub:'Target 95%',d:'dn',dt:'▼ –8 pts'},
+  {c:'bl',l:'Rolling 4Q Coverage',v:'3.2',u:'x',pts:'0,15 9,16 18,14 28,13 37,12 47,11 58,10',pc:'#0ea5e9',sub:'Target 4.0x',d:'dn',dt:'▼ Gap'},
+  {c:'gn',l:'Win Rate',v:'22',u:'%',pts:'0,16 9,15 18,14 28,14 37,11 47,8 58,6',pc:'#10b981',sub:'+2 pts QoQ',d:'up',dt:'▲ Improving'},
+  {c:'yw',l:'In-Qtr Conversion',v:'18',u:'%',pts:'0,12 9,13 18,11 28,12 37,11 47,10 58,10',pc:'#f59e0b',sub:'On target',d:'nt',dt:'↔ Stable'},
+  {c:'pu',l:'MOJO Net Pipe',v:'+$2.1',u:'M',pts:'0,16 9,14 18,15 28,12 37,9 47,7 58,5',pc:'#8b5cf6',sub:'vs $1.8M last wk',d:'up',dt:'▲ +$300K'},
+  {c:'gn',l:'Sales Efficiency',v:'$342',u:'K',pts:'0,14 9,13 18,12 28,10 37,9 47,7 58,5',pc:'#10b981',sub:'ARR / active seller',d:'up',dt:'▲ Trending up'},
+];
+document.getElementById('kpiStrip').innerHTML=KPIS.map(k=>`<div class="kpi ${k.c}"><div class="kt"><div class="kl">${k.l}</div><svg viewBox="0 0 58 20" width="56" height="18" style="flex-shrink:0"><polyline points="${k.pts}" fill="none" stroke="${k.pc}" stroke-width="1.8" stroke-linejoin="round" opacity=".7"/><circle cx="58" cy="${k.pts.split(' ').pop().split(',')[1]}" r="3" fill="${k.pc}"/></svg></div><div class="kv">${k.v}<sup>${k.u}</sup></div><div class="kb"><span class="ks2">${k.sub}</span><span class="dl ${k.d}">${k.dt}</span></div></div>`).join('');
+
+// System health
+const SYS=[{c:'#10b981',n:'Salesforce',s:'94% field hygiene · stages current',b:'bg',bl:'Healthy'},{c:'#ef4444',n:'LeanData',s:'MM routing issue — in remediation',b:'br',bl:'Degraded'},{c:'#10b981',n:'Gong',s:'98% call capture · scorecards live',b:'bg',bl:'Healthy'},{c:'#f59e0b',n:'Xactly',s:'Audit in progress · submits on-time',b:'by',bl:'Review'},{c:'#10b981',n:'6sense',s:'Intent signals live · P1 alerts active',b:'bg',bl:'Healthy'}];
+document.getElementById('sysHealth').innerHTML=SYS.map(s=>`<div class="sr"><div class="sd" style="background:${s.c}"></div><div class="sn">${s.n}</div><div class="ss">${s.s}</div><span class="bdg ${s.b}">${s.bl}</span></div>`).join('');
+const AT=[{c:'#10b981',n:'Gong Scorecard Rollout',b:'bg',bl:'On Track'},{c:'#ef4444',n:'LeanData MM Fix',b:'br',bl:'Blocked'},{c:'#f59e0b',n:'Xactly Plan Audit',b:'by',bl:'In Review'},{c:'#10b981',n:'Weekly 1:1 Scheduled',b:'bg',bl:'Confirmed'}];
+document.getElementById('adminTasks').innerHTML=AT.map(a=>`<div class="tr"><div style="width:7px;height:7px;border-radius:50%;background:${a.c};flex-shrink:0"></div><div style="font-weight:700;flex:1;font-size:12px">${a.n}</div><span class="bdg ${a.b}">${a.bl}</span></div>`).join('');
+
+// Today's priorities
+const PRI={1:[{t:'SF field hygiene sweep',s:'Run completeness report before Tuesday forecast calls',l:'Salesforce'},{t:'LeanData routing log review',s:'Check MM error count — confirm remediation status',l:'LeanData'},{t:'6sense P3 intent audit',s:'Flag accounts with intent spikes as P2 promotion candidates',l:'6sense'}],2:[{t:'Renewal & ARR Forecast calls',s:'Validate SF data clean before meetings',l:'RevOps'},{t:'Stage hygiene audit',s:'Flag opps stuck >30 days with no Next Step',l:'Process'},{t:'Xactly deadline reminder',s:'Remind reps: Thursday submission deadline',l:'Xactly'}],3:[{t:'Pipeline Pulse meeting',s:'Review pipeline by channel — Marketing, BDR, Sales, Partner',l:'RevOps'},{t:'EBS sync',s:'Align on MEDDPICC validation rule UAT plan',l:'EBS'},{t:'Roadmap update',s:'Update project statuses before Friday refresh',l:'Roadmap'}],4:[{t:'War Room readiness',s:'Slipped deal list + open deal tracker ready',l:'RevOps'},{t:'Xactly submissions due EOD',s:'Flag non-submitters to managers',l:'Xactly'},{t:'Systems Admin 1:1',s:'Gong, LeanData, Xactly status check',l:'Leadership'}],5:[{t:'Manager Xactly due EOD',s:'Confirm all manager forecasts submitted',l:'Xactly'},{t:'Weekly roadmap refresh',s:'Update all project statuses',l:'Roadmap'},{t:'Weekly KPI capture',s:'Log pipeline, MOJO, win rate for tracking',l:'Metrics'}]};
+const FB=[{t:'Review active roadmap items',s:'Check statuses across all 6 pillars',l:'Roadmap'},{t:'System health check',s:'Verify LeanData, SF hygiene, Gong capture',l:'Systems'},{t:'Stakeholder check-in',s:'Connect with Sales/CS/Marketing on open items',l:'Partnership'}];
+const TC={RevOps:'bb',Salesforce:'bb',LeanData:'bg','6sense':'bpu',Process:'br',Xactly:'by',EBS:'bgr',Roadmap:'bpu',Leadership:'br',Metrics:'bb',Systems:'bb',Partnership:'bg'};
+document.getElementById('dayLbl').textContent=DYS[DOW];
+document.getElementById('todayPri').innerHTML=(PRI[DOW]||FB).map((p,i)=>`<div class="fi"><div class="fn">${i+1}</div><div class="fb"><div class="ft">${p.t}</div><div class="fs">${p.s}</div></div><span class="bdg ${TC[p.l]||'bgr'}" style="margin-left:auto;flex-shrink:0">${p.l}</span></div>`).join('');
+
+// Scorecard
+const SC=[
+  {eye:'01',t:'Sales Stages Mirror Enterprise Reality',jd:'"Sales stages accurately mirror the real enterprise sales cycle and improve forecast accuracy."',ns:[{v:'94%',l:'Field Hygiene'},{v:'+2pts',l:'Forecast Acc.'},{v:'7',l:'Stages Defined'}],w:65,bg:'#2563eb',st:'In Progress',sb:'by'},
+  {eye:'02',t:'BDRs Execute with Fewer Tool Pivots',jd:'"BDRs execute outbound motions with fewer tool pivots and higher activity efficiency."',ns:[{v:'5→2',l:'Tools in Flow'},{v:'+12%',l:'Activity Eff.'},{v:'Q3',l:'Target'}],w:35,bg:'#10b981',st:'Planning',sb:'by'},
+  {eye:'03',t:'Standardized Handoffs BDR→AE→CS',jd:'"Clear, standardized handoffs across the customer lifecycle."',ns:[{v:'78%',l:'SLA Comply'},{v:'4.2h',l:'Avg Handoff'},{v:'<2h',l:'Target SLA'}],w:50,bg:'#8b5cf6',st:'Planning',sb:'by'},
+  {eye:'04',t:'High Adoption via Process Discipline',jd:'"High system adoption because workflows make sense and reinforce process discipline."',ns:[{v:'94%',l:'SF Adoption'},{v:'98%',l:'Gong Cover.'},{v:'87%',l:'Xactly'}],w:80,bg:'#f59e0b',st:'Healthy',sb:'bg'},
+  {eye:'05',t:'Clean, Trusted Data for Exec Decisions',jd:'"Clean, trusted GTM data that enables confident executive decision-making."',ns:[{v:'82',l:'Data Quality'},{v:'↓40%',l:'Disputes'},{v:'3',l:'Exec Dashboards'}],w:70,bg:'#0ea5e9',st:'In Progress',sb:'bb'},
+  {eye:'06',t:'Documented Forward-Looking GTM Roadmap',jd:'"A documented, forward-looking GTM systems and process roadmap aligned to company growth targets."',ns:[{v:'60%',l:'Complete'},{v:'9',l:'Projects'},{v:'Q3',l:'VP Review'}],w:60,bg:'#ec4899',st:'In Progress',sb:'by'},
+];
+document.getElementById('scorecardGrid').innerHTML=SC.map(s=>`<div class="sc"><div class="sc-glow" style="background:${s.bg}"></div><div class="sc-eye">Success Criterion ${s.eye}</div><div class="sc-t">${s.t}</div><div class="sc-jd">${s.jd}</div><div class="sc-ns">${s.ns.map(n=>`<div class="sc-n"><div class="snv" style="color:${s.bg}">${n.v}</div><div class="snl">${n.l}</div></div>`).join('')}</div><div class="sc-bar"><div class="sc-fill" style="width:0;background:${s.bg}" data-w="${s.w}"></div></div><div class="sc-ft"><span style="font-size:10px;font-weight:800;color:${s.bg}">${s.w}% built</span><span class="bdg ${s.sb}">${s.st}</span></div></div>`).join('');
+
+// Meeting rows
+const MR=[{c:'#2563eb',n:'Booked ARR Forecast',m:'Weekly – Tue · RevOps, AE/KAM Leaders, CRO, CFO',r:'Validate SF opp fields before call — Close Date, ARR, Stage, Next Steps',rc:'#0ea5e9',b:'bb',bl:'Weekly'},{c:'#2563eb',n:'Renewal Forecast',m:'Weekly – Tue · RevOps, CSM Leaders, CRO, CFO',r:'GRR/Churn data integrity; CS system reporting accuracy',rc:'#0ea5e9',b:'bb',bl:'Weekly'},{c:'#8b5cf6',n:'Pipeline Pulse',m:'Weekly – Rotating team · RevOps, AE/KAM Teams',r:'Pipeline data quality; P1/P2/P3 tier accuracy; source attribution',rc:'#8b5cf6',b:'bpu',bl:'Weekly'},{c:'#10b981',n:'Top Opps Review',m:'Monthly · Rolling 90-day top ARR · RevOps, Leaders, CRO, CFO',r:'MEDDPICC completeness on $100K+ opps; stage accuracy; Next Steps populated',rc:'#10b981',b:'bg',bl:'Monthly'},{c:'#ef4444',n:'War Room',m:'Wk 1,2,10,11: Thu · Wk 12–13: Daily',r:'Slipped deal list; real-time SF data; deal desk/routing support',rc:'#ef4444',b:'br',bl:'Situational'},{c:'#f59e0b',n:'QBR – Q3 FY26',m:'July 14–15, 2026 · Virtual',r:'GTM systems & process report-out; roadmap review; success scorecard',rc:'#f59e0b',b:'by',bl:'Quarterly'}];
+document.getElementById('meetingRows').innerHTML=MR.map(m=>`<div class="mr"><div class="md" style="background:${m.c}"></div><div style="flex:1"><div class="mn">${m.n}</div><div class="mm">${m.m}</div><div class="mm" style="color:${m.rc};margin-top:3px">${m.r}</div></div><span class="bdg ${m.b}">${m.bl}</span></div>`).join('');
+
+// Pillars
+const PL=[{cl:'',n:'🏗️ Process Architecture & Optimization',d:'Own SF stage integrity, exit criteria, MEDDPICC enforcement, and handoff quality BDR→AE→CS.',c:'var(--p)',w:65,wt:'Q3',tags:['SF Stage Redesign','BDR Workflows','MEDDPICC Rules'],note:'Playbook: Sales Stages (p.14–15) · Opp Mgmt (p.10) · Pipeline KPIs (p.21)'},{cl:'tl',n:'🔭 GTM Systems Strategy & Architecture',d:'Define long-term tech stack with EBS. Evaluate & rationalize tools. Eliminate redundancy.',c:'var(--a)',w:40,wt:'Tech audit Q2',tags:['Stack Rationalization','EBS Partnership','Tool Eval'],note:'Playbook: Operating Cadence (p.3) · QBR deliverables'},{cl:'gn',n:'⚙️ Integration & Workflow Automation',d:'Own integration architecture: CRM, marketing automation, forecasting, comp, conv. intelligence.',c:'var(--g)',w:55,wt:'LeanData fix in flight',tags:['LeanData Routing','SF Automation','Gong Integration'],note:'Playbook: Territory Mgmt (p.8–9) · Account Data (p.18–19)'},{cl:'yw',n:'🤝 Business Partnership & Enablement',d:'Regular cadences with Sales, Marketing, CS. Translate initiatives into system requirements.',c:'var(--y)',w:80,wt:'Cadences live',tags:['Sales Partnership','CS Alignment','Initiative Intake'],note:'Playbook: Operating Cadence (p.3) · ICP (p.12) · Territory (p.20)'},{cl:'pu',n:'🗺️ Operational Roadmap & Execution',d:'Own GTM systems & process roadmap. Partner with EBS on config & releases. Define SLAs.',c:'var(--pu)',w:50,wt:'Draft needs VP',tags:['Systems Roadmap','SLA Definition','Release Cadence'],note:'Playbook: ARR Forecast (p.6) · Pipeline KPIs (p.21) · QBR (p.23)'},{cl:'pk',n:'👥 Team Leadership',d:'Manage Systems Admin (Gong, LeanData, Xactly). Set config, doc, and change mgmt standards.',c:'var(--pk)',w:90,wt:'Admin onboarded',tags:['Systems Admin','Change Mgmt','Doc Standards'],note:'Ongoing: Support all cadence, forecasting, and routing operations'}];
+document.getElementById('pillarGrid').innerHTML=PL.map(p=>`<div class="pc ${p.cl}"><div class="pn">${p.n}</div><div class="pd">${p.d}</div><div class="pb"><div class="pf" data-w="${p.w}" style="background:${p.c}"></div></div><div class="pl2"><span style="color:${p.c};font-weight:700">${p.w}% built</span><span>${p.wt}</span></div><div class="ptags">${p.tags.map(t=>`<span class="ptag">${t}</span>`).join('')}</div><div class="pnote">${p.note}</div></div>`).join('');
+
+// 90-day plan
+const PH=[
+  {dot:'#2563eb',badge:'Days 1–30',bs:'background:#eff6ff;color:#1d4ed8',t:'Phase 1 — Audit & Map',s:'Apr 13–May 12 · Understand full current state before changing anything',items:[{n:'Map all 6 GTM systems',d:'SF config, LeanData rules, Gong setup, Xactly plans, 6sense & ZI integrations',tg:'Systems',tc:'#eff6ff',tx:'#1d4ed8'},{n:'Shadow every recurring meeting',d:'Attend all playbook cadences as observer. Map data friction in each session',tg:'Cadence',tc:'#d1fae5',tx:'#065f46'},{n:'Conduct process interviews',d:'Meet Sales, CS, Marketing leaders 1:1. Top 3 pain points each',tg:'Partnership',tc:'#ede9fe',tx:'#5b21b6'},{n:'SF health baseline report',d:'Field hygiene %, stage distribution, MEDDPICC completeness — benchmark',tg:'Salesforce',tc:'#dbeafe',tx:'#1e40af'},{n:'Systems Admin ownership model',d:'Define clear admin vs. architect boundaries for each tool',tg:'Leadership',tc:'#fce7f3',tx:'#9d174d'},{n:'GTM Roadmap v0 draft',d:'Initial prioritized improvement list from audit. Present to VP end of month',tg:'Strategy',tc:'#e0e7ff',tx:'#3730a3'}]},
+  {dot:'#f59e0b',badge:'Days 31–60',bs:'background:#fef3c7;color:#92400e',t:'Phase 2 — Fix & Stabilize',s:'May 13–Jun 11 · Resolve P0 blockers, ship first wave of infrastructure',items:[{n:'LeanData MM routing fix → live',d:'Resolve P0 mis-routing. Add monitoring alerts. Document new logic',tg:'LeanData',tc:'#d1fae5',tx:'#065f46'},{n:'SF opportunity stage redesign',d:'7 stages live with exit criteria, required fields, automation. Train reps',tg:'Salesforce',tc:'#dbeafe',tx:'#1e40af'},{n:'MEDDPICC validation rules deployed',d:'SF validation rules enforce MEDDPICC on $100K+ opps. EBS UAT signed off',tg:'Salesforce',tc:'#dbeafe',tx:'#1e40af'},{n:'BDR workflow consolidation v1',d:'Reduce BDR tool switches 5→3. Single source of truth for outbound sequence',tg:'Process',tc:'#fee2e2',tx:'#991b1b'},{n:'Xactly comp audit complete',d:'Present findings to VP RevOps. Implement approved plan adjustments',tg:'Xactly',tc:'#fef3c7',tx:'#92400e'},{n:'BDR→AE handoff SLA defined',d:'Target <2hr. Configure LeanData alerts. Baseline current vs. target',tg:'Process',tc:'#fee2e2',tx:'#991b1b'}]},
+  {dot:'#10b981',badge:'Days 61–90',bs:'background:#d1fae5;color:#065f46',t:'Phase 3 — Build & Scale',s:'Jun 12–Jul 11 · Scale infrastructure, present roadmap, prepare Q3 QBR',items:[{n:'Tech stack rationalization audit',d:'All tools: keep / consolidate / replace recommendation deck for VP',tg:'Strategy',tc:'#e0e7ff',tx:'#3730a3'},{n:'GTM Systems Roadmap v1 → VP',d:'Formal roadmap aligned to FY26 growth targets. Present Q3 QBR Jul 14–15',tg:'Roadmap',tc:'#e0e7ff',tx:'#3730a3'},{n:'BDR workflow consolidation v2',d:'Hit ≤2 tools in BDR outbound motion. Measure activity efficiency lift',tg:'Process',tc:'#fee2e2',tx:'#991b1b'},{n:'Forecast accuracy framework live',d:'Wk2 vs. actual automated. +/-10% and +/-5% SLA reporting in SF',tg:'Salesforce',tc:'#dbeafe',tx:'#1e40af'},{n:'Q3 QBR — GTM Engine report-out',d:'Health score, all 6 success criteria progress, Q4 roadmap priorities',tg:'QBR',tc:'#ede9fe',tx:'#5b21b6'},{n:'Live data infrastructure',d:'Scheduled SF exports feeding this dashboard. Real data replaces dummy metrics',tg:'Infrastructure',tc:'#d1fae5',tx:'#065f46'}]}
+];
+document.getElementById('tlContainer').innerHTML=PH.map(p=>`<div class="tlp"><div class="tld" style="background:${p.dot}"></div><div class="tlh"><span class="tlb" style="${p.bs}">${p.badge}</span><div><div class="tlt">${p.t}</div><div class="tls">${p.s}</div></div></div><div class="tlg">${p.items.map(i=>`<div class="tli"><div class="tlin">${i.n}</div><div class="tlid">${i.d}</div><span class="tlit" style="background:${i.tc};color:${i.tx}">${i.tg}</span></div>`).join('')}</div></div>`).join('');
+
+// Kanban
+const KB=[
+  {t:'🔴 Blocked',n:2,cards:[{p:'dh2',n:'MEDDPICC Validation Rules',s:'Salesforce · Pillar 1 · Phase 2',tags:['tsf','tpr'],tl:['SF','Process']},{p:'dh2',n:'LeanData MM Routing Fix',s:'LeanData · Pillar 3 · Phase 2',tags:['tld2'],tl:['LeanData']}]},
+  {t:'🟡 In Progress',n:4,cards:[{p:'dh2',n:'SF Opportunity Stage Redesign',s:'SF · Pillar 1 · Phase 2',tags:['tsf','tpr'],tl:['SF','Process']},{p:'dh2',n:'BDR Outbound Workflow Consolidation',s:'Multi-system · Pillars 1&3',tags:['tsf','tld2'],tl:['SF','LeanData']},{p:'dm',n:'Gong Scorecard Framework',s:'Gong · Pillar 3 · Phase 1',tags:['tgo'],tl:['Gong']},{p:'dm',n:'GTM Systems Roadmap Doc',s:'Cross-system · Pillar 5 · Phase 3',tags:['tar'],tl:['Architecture']}]},
+  {t:'🔵 Planning',n:3,cards:[{p:'dh2',n:'Tech Stack Rationalization Audit',s:'All systems · Pillar 2 · Phase 3',tags:['tar'],tl:['Strategy']},{p:'dm',n:'Xactly Comp Plan Audit',s:'Xactly · Pillars 3&5 · Phase 2',tags:['txc'],tl:['Xactly']},{p:'dm',n:'BDR→AE Handoff SLA',s:'Process + SF · Pillar 1 · Phase 2',tags:['tpr','tsf'],tl:['Process','SF']}]},
+  {t:'✅ Done',n:3,cards:[{p:'dh2',n:'P1/P2/P3 Tier Field Rollout',s:'Salesforce · Pillars 1&3',tags:['tsf'],tl:['SF']},{p:'dm',n:'ICP Segment Definitions A–D',s:'SF + ZoomInfo · Pillar 2',tags:['tsf','tpr'],tl:['SF','Process']},{p:'dl',n:'Systems Admin Onboarding',s:'All tools · Pillar 6',tags:['tgo','tld2','txc'],tl:['Gong','LeanData','Xactly']}]},
+];
+document.getElementById('kanbanBoard').innerHTML=KB.map(col=>`<div class="kc"><div class="kct">${col.t}<span class="kcnt">${col.n}</span></div>${col.cards.map(c=>`<div class="pc2"><div class="pcn"><span class="dot ${c.p}"></span>${c.n}</div><div class="pcs">${c.s}</div><div class="ptg">${c.tags.map((t,i)=>`<span class="tg ${t}">${c.tl[i]}</span>`).join('')}</div></div>`).join('')}</div>`).join('');
+
+// Funnel visualization
+const FUNNEL=[
+  {n:'Nurture',cnt:312,conv:null,days:18,c:'#2563eb',flag:null},
+  {n:'Stage 1: IM/Qualify',cnt:178,conv:57,days:7,c:'#0ea5e9',flag:null},
+  {n:'Stage 2: Discovery',cnt:103,conv:58,days:12,c:'#8b5cf6',flag:null},
+  {n:'Stage 3: Biz Alignment',cnt:58,conv:56,days:24,c:'#f59e0b',flag:{t:'⚠️ Bottleneck',s:'background:#fef3c7;color:#92400e'}},
+  {n:'Stage 4: Soln Validation',cnt:29,conv:50,days:19,c:'#f59e0b',flag:{t:'⚠️ Slow',s:'background:#fef3c7;color:#92400e'}},
+  {n:'Stage 5: Negotiation',cnt:21,conv:72,days:9,c:'#10b981',flag:null},
+  {n:'Stage 6: Closed Won',cnt:17,conv:81,days:null,c:'#10b981',flag:null},
+];
+const maxC=312;
+document.getElementById('funnelViz').innerHTML=FUNNEL.map(f=>`<div class="funnel-row"><div class="f-stg">${f.n}</div><div class="f-bw"><div class="f-bf" style="width:${Math.round(f.cnt/maxC*100)}%;background:${f.c}">${f.cnt}</div></div><div class="f-st">${f.conv?`Conv: ${f.conv}%`:'—'} · ${f.days?`${f.days}d avg`:''} ${f.flag?`<span class="f-flag" style="${f.flag.s}">${f.flag.t}</span>`:''}</div></div>`).join('');
+
+// 1:1 agenda
+const AG=[{n:'01',t:'GTM Metrics Snapshot (5 min)',d:'Lead with the numbers your boss cares about. For anything off-track, arrive with a proposed fix — not just the number.',cs:['Pipeline: 87%','4Q Coverage: 3.2x','Win Rate: 22%','MOJO: +$2.1M']},{n:'02',t:'Active Blockers — Decisions Needed (10 min)',d:'Escalate only VP-level items. Come with a recommended path. Respect their time.',cs:['LeanData MM — EBS ETA?','MEDDPICC rules — UAT plan','Xactly audit sign-off']},{n:'03',t:'Roadmap Priority Alignment (10 min)',d:'BDR Workflow Consolidation and Tech Stack Audit need sequencing input. Show trade-offs, not just a list.',cs:['6 active · 2 blocked · 3 planning','Phase 2 starts May 13']},{n:'04',t:'Team Update — Systems Admin (5 min)',d:'Status on all three tool areas. Surface scope or capacity concerns before they become blockers.',cs:['Gong: On Track','LeanData: Blocked','Xactly: In Review']},{n:'05',t:'Forward Look / Strategic Ask (5 min)',d:'One topic showing you\'re thinking ahead: emerging risk, a connection you need, or Q3 QBR prep.',cs:['QBR prep (Jul 14–15)','GTM Roadmap v1 — VP review ask']}];
+document.getElementById('agendaRows').innerHTML=AG.map(a=>`<div class="ai"><div class="an">${a.n}</div><div><div class="at">${a.t}</div><div class="ad">${a.d}</div><div class="acs">${a.cs.map(c=>`<span class="ac">${c}</span>`).join('')}</div></div></div>`).join('');
+const AM=[{n:'SF Stage Redesign',p:'br',pi:'High',v:'✅'},{n:'LeanData Fix',p:'br',pi:'High',v:'✅'},{n:'BDR Workflow Consolidation',p:'br',pi:'High',v:'❓'},{n:'Tech Stack Rationalization',p:'by',pi:'Med',v:'❓'},{n:'Xactly Comp Audit',p:'by',pi:'Med',v:'✅'},{n:'GTM Roadmap Document',p:'by',pi:'Med',v:'❓'}];
+document.getElementById('alignMatrix').innerHTML=AM.map((a,i)=>`<div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:4px;align-items:center;padding:5px 3px;${i%2===0?'background:#f8fafc;border-radius:6px;':''}font-size:11px"><span style="font-weight:600">${a.n}</span><span style="text-align:center"><span class="bdg ${a.p}">${a.pi}</span></span><span style="text-align:center;font-size:14px">${a.v}</span></div>`).join('');
+
+// Tab switch
+function sw(id,btn){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('pane-'+id).classList.add('on');
+  btn.classList.add('on');
+  if(id==='pillars')initPillars();
+  if(id==='bottlenecks')initBottleneckChart();
+}
+
+// Animate fills
+let pInited=false;
+function initPillars(){
+  if(pInited)return;pInited=true;
+  document.querySelectorAll('.pf[data-w]').forEach(el=>{setTimeout(()=>{el.style.width=el.dataset.w+'%';},50);});
+  document.querySelectorAll('.sc-fill[data-w]').forEach(el=>{setTimeout(()=>{el.style.width=el.dataset.w+'%';},100);});
+  setTimeout(()=>{
+    new Chart(document.getElementById('radarChart').getContext('2d'),{type:'radar',data:{labels:['Process Arch.','Systems Strategy','Integration','Partnership','Roadmap','Leadership'],datasets:[{label:'Current',data:[65,40,55,80,50,90],backgroundColor:'rgba(37,99,235,.1)',borderColor:'rgba(37,99,235,.85)',pointBackgroundColor:'#2563eb',pointRadius:4,borderWidth:2},{label:'FY26 Target',data:[90,85,85,90,85,95],backgroundColor:'rgba(14,165,233,.05)',borderColor:'rgba(14,165,233,.5)',pointBackgroundColor:'#0ea5e9',pointRadius:3,borderWidth:1.5,borderDash:[5,5]}]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:100,ticks:{stepSize:25,font:{size:9}},pointLabels:{font:{size:10},color:'#475569'},grid:{color:'#e2e8f0'}}},plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12}}}}});
+  },100);
+}
+
+// Bottleneck chart (time-in-stage)
+let bInited=false;
+function initBottleneckChart(){
+  if(bInited)return;bInited=true;
+  document.querySelectorAll('.sc-fill[data-w]').forEach(el=>{setTimeout(()=>{el.style.width=el.dataset.w+'%';},100);});
+  new Chart(document.getElementById('stageTimeChart').getContext('2d'),{
+    type:'bar',
+    data:{labels:['Nurture','S1: Qualify','S2: Discovery','S3: Biz Align','S4: Soln Val','S5: Negotiate'],datasets:[{label:'Avg Days in Stage',data:[18,7,12,24,19,9],backgroundColor:['#dbeafe','#dbeafe','#dbeafe','#fef3c7','#fef3c7','#d1fae5'],borderColor:['#2563eb','#2563eb','#2563eb','#f59e0b','#f59e0b','#10b981'],borderWidth:1.5}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},annotation:{}},scales:{x:{grid:{color:'#e2e8f0'},ticks:{font:{size:10}},title:{display:true,text:'Days',font:{size:10}}},y:{ticks:{font:{size:10}},grid:{display:false}}}}
+  });
+}
+
+// Animate scorecard fills on load
+setTimeout(()=>{document.querySelectorAll('.sc-fill[data-w]').forEach(el=>{const w=el.getAttribute('data-w');el.style.width='0';setTimeout(()=>{el.style.width=w+'%';},200);});},300);
+</script>
+</body>
+</html>

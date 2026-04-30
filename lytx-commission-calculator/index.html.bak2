@@ -1,0 +1,252 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "04 · Sales Execution · Commission Calculator",
+  "schemaVersion": 1,
+  "description": "Rep-facing real-time commission and payout modeler. Add deals, see payout vs quota attainment, gap to next accelerator tier, and what-if scenario modeling. Booking-type multipliers, Xactly cadence (Thu AE / Fri Manager), and ICP tier mechanics from FY26 GTM Playbook. Dark Lytx theme."
+}
+</script>
+<html lang="en" class="lytx-fleet">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rep Commission Calculator — Lytx</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css"><style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#080f1e;--surface:#102035;--card:#172840;--border:#1e3558;--blue:#009CDE;--teal:#4BBEE3;--purple:#7C9FD4;--orange:#f59e0b;--green:#34d399;--red:#f87171;--text:#f0f6ff;--muted:#8aaccc;--dim:#4f728a;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.5;padding:1.25rem;}
+.topbar{background:rgba(8,15,30,.97);border-bottom:1px solid var(--border);padding:0 1.25rem;display:flex;align-items:center;gap:.75rem;height:50px;position:sticky;top:0;z-index:200;margin:-1.25rem -1.25rem 1.25rem;}
+.logo{font-weight:800;font-size:.9rem;color:var(--blue);}
+.logo span{color:var(--muted);font-weight:400;}
+.tabs{display:flex;}
+.tb{padding:0 .9rem;height:50px;display:flex;align-items:center;font-size:.78rem;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;}
+.tb.active{color:var(--blue);border-bottom-color:var(--blue);}
+.page{display:none;max-width:1400px;margin:0 auto;}
+.page.active{display:block;}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.875rem;margin-bottom:1.25rem;}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.875rem 1rem;}
+.kpi-l{font-size:.67rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem;}
+.kpi-v{font-size:1.5rem;font-weight:800;}
+.kpi-s{font-size:.7rem;color:var(--dim);margin-top:.15rem;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.ch{padding:.875rem 1.1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.ct{font-weight:600;font-size:.88rem;}
+.cb{padding:1rem 1.1rem;}
+.g2{display:grid;grid-template-columns:2fr 1fr;gap:1.1rem;margin-bottom:1.25rem;}
+@media(max-width:900px){.g2{grid-template-columns:1fr;}}
+.fg{display:flex;flex-direction:column;gap:.3rem;margin-bottom:.75rem;}
+.fl{font-size:.67rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
+.fi,.fs{background:var(--card);border:1px solid var(--border);color:var(--text);padding:.45rem .75rem;border-radius:6px;font-size:.82rem;font-family:inherit;}
+.fi:focus,.fs:focus{outline:none;border-color:var(--blue);}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.75rem;}
+.btn{padding:.45rem .875rem;border-radius:6px;font-size:.8rem;font-weight:600;cursor:pointer;border:none;font-family:inherit;}
+.btn-p{background:var(--blue);color:#0f172a;}
+.btn-d{background:var(--red);color:rgba(12,22,40,.92);padding:.3rem .6rem;font-size:.72rem;}
+.deal{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:.75rem;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;margin-bottom:.5rem;}
+.dtag{display:inline-block;padding:.15rem .5rem;border-radius:4px;font-size:.68rem;font-weight:600;}
+.dstat{padding:.15rem .5rem;border-radius:3px;font-size:.68rem;font-weight:500;}
+.dstat.committed{background:rgba(52,211,153,.1);color:var(--green);}
+.dstat.upside{background:rgba(245,158,11,.1);color:var(--orange);}
+.dstat.pipeline{background:rgba(59,130,246,.1);color:#60a5fa;}
+.srow{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:.875rem;padding-top:.875rem;border-top:1px solid var(--border);font-size:.8rem;}
+.sl{color:var(--muted);margin-bottom:.25rem;}
+.sv{font-size:1.1rem;font-weight:700;}
+.qline{display:flex;justify-content:space-between;padding:.625rem .875rem;background:var(--card);border:1px dashed var(--border);border-radius:6px;margin-top:.75rem;font-size:.82rem;}
+.tier-tbl{width:100%;border-collapse:collapse;font-size:.78rem;margin-top:.875rem;}
+.tier-tbl th{background:var(--card);color:var(--dim);padding:.5rem .625rem;text-align:left;border-bottom:1px solid var(--border);font-size:.67rem;text-transform:uppercase;letter-spacing:.06em;}
+.tier-tbl td{padding:.5rem .625rem;border-bottom:1px solid rgba(30,53,88,.5);}
+.tier-tbl tr:last-child td{border-bottom:none;}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:.4rem;}
+.sc3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-bottom:1.25rem;}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;}
+.sc-title{font-size:.85rem;font-weight:600;margin-bottom:.875rem;}
+.slbl{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-bottom:.5rem;}
+input[type=range]{width:100%;height:5px;border-radius:3px;background:var(--border);outline:none;-webkit-appearance:none;appearance:none;margin-bottom:.875rem;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--blue);cursor:pointer;}
+.sr{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:.75rem;font-size:.8rem;}
+.ri{display:flex;justify-content:space-between;margin-bottom:.5rem;}
+.ri:last-child{margin-bottom:0;}
+.rl{color:var(--muted);}
+.rv{font-weight:600;}
+.coaching{background:rgba(0,156,222,.05);border:1px solid rgba(0,156,222,.2);border-radius:10px;padding:1rem 1.25rem;margin-top:1.25rem;}
+.ch2{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin-bottom:.5rem;}
+.lb-tbl{width:100%;border-collapse:collapse;font-size:.82rem;}
+.lb-tbl th{background:var(--card);color:var(--dim);padding:.625rem .875rem;text-align:left;border-bottom:1px solid var(--border);font-size:.67rem;text-transform:uppercase;letter-spacing:.06em;}
+.lb-tbl td{padding:.625rem .875rem;border-bottom:1px solid rgba(30,53,88,.5);}
+.lb-tbl tr.hl td{background:rgba(0,156,222,.05);}
+.ab{display:flex;align-items:center;gap:.5rem;}
+.abt{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.abf{height:100%;background:var(--green);border-radius:3px;}
+.tbadge{display:inline-block;padding:.2rem .5rem;border-radius:4px;font-size:.7rem;font-weight:600;}
+.tbadge.below{background:rgba(248,113,113,.15);color:var(--red);}
+.tbadge.std{background:rgba(245,158,11,.15);color:var(--orange);}
+.tbadge.a120{background:rgba(52,211,153,.15);color:var(--green);}
+.tbadge.a140{background:rgba(75,190,227,.15);color:var(--teal);}
+.tbadge.a160{background:rgba(124,159,212,.15);color:var(--purple);}
+.tgr{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;}
+.tgb{padding:.35rem .75rem;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;border-radius:4px;font-size:.75rem;}
+.tgb.active{background:var(--blue);color:#0f172a;border-color:var(--blue);}
+.gauge-wrap{display:flex;justify-content:center;margin-bottom:1.25rem;}
+</style>
+<style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">lytx. <span>Commission Calculator</span></div>
+  <div class="tabs">
+    <div class="tb active" data-p="payout">💰 My Payout</div>
+    <div class="tb" data-p="scenarios">📈 Scenarios</div>
+    <div class="tb" data-p="tracker">📅 Quarter Tracker</div>
+    <div class="tb" data-p="lb">🏆 Leaderboard</div>
+  </div>
+</div>
+
+<div class="page active" id="page-payout">
+  <div class="gauge-wrap"><svg id="gauge" width="280" height="140"></svg></div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-l">Attainment</div><div class="kpi-v" id="kA">—</div><div class="kpi-s" id="kTier">—</div></div>
+    <div class="kpi"><div class="kpi-l">Current Payout</div><div class="kpi-v" id="kP">—</div><div class="kpi-s">Committed deals</div></div>
+    <div class="kpi"><div class="kpi-l">Projected Payout</div><div class="kpi-v" id="kPr">—</div><div class="kpi-s">If upside closes</div></div>
+    <div class="kpi"><div class="kpi-l">Gap to Next Tier</div><div class="kpi-v" id="kG">—</div><div class="kpi-s" id="kGt">—</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><span class="ct">📋 Deal Ledger</span><span style="font-size:.72rem;color:var(--dim)">Quota: <strong style="color:var(--blue)">$550K</strong></span></div>
+      <div class="cb">
+        <div class="frow">
+          <div class="fg"><label class="fl">Account Name</label><input type="text" id="dn" class="fi" placeholder="Account name"></div>
+          <div class="fg"><label class="fl">Product</label><select id="dp" class="fs"><option value="drivecam">DriveCam</option><option value="lytxone">LytxOne</option><option value="lytxone_ai">LytxOne AI</option><option value="lytxplus">Lytx+ / Geotab</option><option value="dsp">DSP</option><option value="surfsight">Surfsight</option></select></div>
+          <div class="fg"><label class="fl">ARR ($K)</label><input type="number" id="da" class="fi" placeholder="e.g., 150" min="0"></div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label class="fl">Booking Type</label><select id="dt" class="fs"><option value="new_logo">New Logo (1.0x)</option><option value="expand_up">Upsell (1.0x)</option><option value="expand_cross">Cross-Sell (0.75x)</option><option value="renewal">Renewal (0.5x)</option></select></div>
+          <div class="fg"><label class="fl">Stage</label><select id="ds" class="fs"><option value="1">Stage 1 · IM/Qualify</option><option value="2">Stage 2 · Discovery</option><option value="3">Stage 3 · Alignment</option><option value="4">Stage 4 · Validation</option><option value="5">Stage 5 · Negotiation</option></select></div>
+          <div class="fg"><label class="fl">Status</label><select id="dstat" class="fs"><option value="committed">Committed</option><option value="upside">Upside</option><option value="pipeline">Pipeline</option></select></div>
+        </div>
+        <button class="btn btn-p" onclick="addDeal()">+ Add Deal</button>
+        <div id="dealList" style="margin-top:.875rem;"></div>
+        <div class="srow">
+          <div><div class="sl">Committed ARR</div><div class="sv" id="sCom">—</div></div>
+          <div><div class="sl">Quota Credit</div><div class="sv" id="sCred">—</div></div>
+          <div><div class="sl">Total Pipeline</div><div class="sv" id="sAll">—</div></div>
+        </div>
+        <div class="qline"><span style="color:var(--muted)">📊 Quarterly Quota</span><strong style="color:var(--blue)">$550K</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ct">📈 Accelerator Curve</span></div>
+      <div class="cb">
+        <svg id="curve" width="100%" height="260" style="margin-bottom:.875rem;"></svg>
+        <table class="tier-tbl"><thead><tr><th>Tier</th><th>Range</th><th>Rate</th><th>~Payout</th></tr></thead><tbody id="tierRows"></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div class="coaching" id="coach1"><div class="ch2">💡 AI Coaching</div><div id="cMsg1"></div></div>
+</div>
+
+<div class="page" id="page-scenarios">
+  <div class="sc3">
+    <div class="sc"><div class="sc-title">🎯 Close More Upside Deals</div><div class="slbl"><span>Upside deals to close</span><span id="sAv">0 of 0</span></div><input type="range" id="sA" min="0" max="0" value="0"><div class="sr" id="sAr"></div></div>
+    <div class="sc"><div class="sc-title">📊 Change a Deal Size</div><div class="fg" style="margin-bottom:.5rem;"><label class="fl">Select Deal</label><select id="sBd" class="fs"></select></div><div class="slbl"><span>ARR Multiplier</span><span id="sBv">1.0x</span></div><input type="range" id="sB" min="0.5" max="1.5" step="0.1" value="1.0"><div class="sr" id="sBr"></div></div>
+    <div class="sc"><div class="sc-title">✅ Gap to 100% Quota</div><div class="sr" id="sCr"></div></div>
+  </div>
+  <div class="coaching" id="coach2"><div class="ch2">💡 AI Coaching</div><div id="cMsg2"></div></div>
+</div>
+
+<div class="page" id="page-tracker">
+  <div class="card" style="margin-bottom:1.25rem;">
+    <div class="ch"><span class="ct">📅 13-Week Quarter Timeline — Q2 2026</span></div>
+    <div class="cb">
+      <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.5rem;"><span>Week 1</span><span style="color:var(--blue);font-weight:600;">Week 5 of 13</span><span>Week 13</span></div>
+      <div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin-bottom:1.25rem;"><div style="height:100%;width:38%;background:var(--blue);border-radius:4px;"></div></div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="kpi-l">ARR/Week Needed</div><div class="kpi-v" id="tNeed">$42K</div><div class="kpi-s">to hit 100% quota</div></div>
+        <div class="kpi"><div class="kpi-l">Your Current Pace</div><div class="kpi-v" id="tPace">—</div><div class="kpi-s">Committed ÷ 5 weeks</div></div>
+        <div class="kpi"><div class="kpi-l">Xactly Submission</div><div class="kpi-v" style="font-size:1.1rem;">Thursday</div><div class="kpi-s">AE weekly · Mgr Friday</div></div>
+        <div class="kpi"><div class="kpi-l">Forecast Accuracy</div><div class="kpi-v" style="font-size:1rem;">±10% / ±5%</div><div class="kpi-s">Wk 2 target / Wk 10 target</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:1.25rem;">
+    <div class="ch"><span class="ct">📚 FY26 Bookings Taxonomy — Quota Credit Multipliers</span></div>
+    <div class="cb">
+      <table class="tier-tbl"><thead><tr><th>Booking Type</th><th>Definition</th><th>Quota Credit</th></tr></thead><tbody>
+        <tr><td><strong>New Logo ARR</strong></td><td>Net new customer — greenfield or displacement</td><td><strong style="color:var(--green)">1.00x</strong></td></tr>
+        <tr><td><strong>Expand — Upsell</strong></td><td>More units of same product, existing customer</td><td><strong style="color:var(--green)">1.00x</strong></td></tr>
+        <tr><td><strong>Expand — Cross-Sell</strong></td><td>New product/SKU to existing customer</td><td><strong style="color:var(--orange)">0.75x</strong></td></tr>
+        <tr><td><strong>Renewal ARR</strong></td><td>Contract term extension (extends existing ARR)</td><td><strong style="color:var(--red)">0.50x</strong></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><span class="ct">👥 P1/P2 Credit Windows — AE vs KAM (FY26 Playbook)</span></div>
+    <div class="cb">
+      <table class="tier-tbl"><thead><tr><th>Priority Tier</th><th>AE Time to Close</th><th>KAM Time to Close</th><th>AE Time Allocation</th></tr></thead><tbody>
+        <tr><td><strong>P1</strong> (8–10 accounts)</td><td>Up to 12 months</td><td>Up to 6 months</td><td><strong style="color:var(--blue)">70%</strong> of selling time</td></tr>
+        <tr><td><strong>P2</strong> (11–50 accounts)</td><td>Up to 24 months</td><td>Up to 12 months</td><td><strong style="color:var(--teal)">25%</strong> of selling time</td></tr>
+        <tr><td><strong>P3</strong> (all remaining)</td><td>24+ months</td><td>—</td><td><strong style="color:var(--dim)">5%</strong> of selling time</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <div class="coaching" id="coach3"><div class="ch2">💡 AI Coaching</div><div id="cMsg3"></div></div>
+</div>
+
+<div class="page" id="page-lb">
+  <div class="tgr" id="repBtns"></div>
+  <div class="card" style="margin-bottom:1.25rem;">
+    <div class="ch"><span class="ct">Team Leaderboard — Q2 2026</span></div>
+    <div class="cb" style="padding:.5rem 0;">
+      <table class="lb-tbl"><thead><tr><th>Rep</th><th>Territory</th><th>Attainment</th><th>Payout</th><th>Tier</th><th>Trend</th></tr></thead><tbody id="lbBody"></tbody></table>
+    </div>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-l">Team Total ARR</div><div class="kpi-v" id="lbTARR">—</div></div>
+    <div class="kpi"><div class="kpi-l">Team Avg Attainment</div><div class="kpi-v" id="lbAvg">—</div></div>
+    <div class="kpi"><div class="kpi-l">Team Total Payout</div><div class="kpi-v" id="lbTPay">—</div></div>
+  </div>
+  <div class="coaching" id="coach4"><div class="ch2">💡 AI Coaching</div><div id="cMsg4"></div></div>
+</div>
+
+<script>
+const TIERS=[{min:0,max:80,rate:.7,label:'Below 80%',c:'#f87171'},{min:80,max:100,rate:1.0,label:'80–99%',c:'#f59e0b'},{min:100,max:110,rate:1.2,label:'100–109%',c:'#34d399'},{min:110,max:120,rate:1.4,label:'110–119%',c:'#4BBEE3'},{min:120,max:999,rate:1.6,label:'120%+',c:'#7C9FD4'}];
+const BR=0.1164,QUOTA=550;
+const BT=[{id:'new_logo',mult:1.0},{id:'expand_up',mult:1.0},{id:'expand_cross',mult:.75},{id:'renewal',mult:.5}];
+const PD=[{id:'drivecam',l:'DriveCam',c:'#009CDE'},{id:'lytxone',l:'LytxOne',c:'#4BBEE3'},{id:'lytxone_ai',l:'LytxOne AI',c:'#7C9FD4'},{id:'lytxplus',l:'Lytx+',c:'#34d399'},{id:'dsp',l:'DSP',c:'#f59e0b'},{id:'surfsight',l:'Surfsight',c:'#f87171'}];
+const LBD=[{id:'sam',name:'Sam C.',terr:'West Strategic',arr:396,pay:47352,tr:'up'},{id:'marcus',name:'Marcus R.',terr:'NE Enterprise',arr:495,pay:58500,tr:'up'},{id:'tanya',name:'Tanya L.',terr:'SE Mid-Atl',arr:660,pay:93478,tr:'dn'},{id:'jake',name:'Jake W.',terr:'Central Freight',arr:418,pay:50200,tr:'up'},{id:'anika',name:'Anika K.',terr:'SW Growth',arr:722,pay:114400,tr:'up'}];
+let st={deals:[{name:'Pinnacle Freight Solutions',product:'lytxone_ai',arr:285,type:'new_logo',stage:5,status:'committed'},{name:'Valley Metro Transit',product:'lytxone',arr:148,type:'new_logo',stage:4,status:'committed'},{name:'Cascade Logistics Group',product:'drivecam',arr:72,type:'new_logo',stage:3,status:'upside'},{name:'Meridian Food — Expand',product:'lytxplus',arr:45,type:'expand_up',stage:4,status:'committed'},{name:'Blue Ridge Construction',product:'drivecam',arr:31,type:'new_logo',stage:2,status:'pipeline'}]};
+const gp=id=>PD.find(p=>p.id===id)||PD[0];
+const gbt=id=>BT.find(b=>b.id===id)||BT[0];
+const gt=pct=>TIERS.find(t=>pct>=t.min&&pct<t.max)||TIERS[TIERS.length-1];
+const qc=d=>d.arr*gbt(d.type).mult;
+const pay=(c,q)=>c*BR*gt((c/q)*100).rate;
+const fmtD=v=>`$${v.toLocaleString('en-US',{maximumFractionDigits:0})}`;
+function tots(){let co=0,up=0,pp=0,cc=0,uc=0;st.deals.forEach(d=>{const c=qc(d);if(d.status==='committed'){co+=d.arr;cc+=c;}else if(d.status==='upside'){up+=d.arr;uc+=c;}else pp+=d.arr;});return{co,up,pp,cc,uc,tot:co+up+pp,tc:cc+uc};}
+function render(){const t=tots();rDeals(t);rKPIs(t);rGauge(t);rCurve(t);rTiers();rScenarios(t);rCoach(t);rTracker(t);rLB();}
+function rDeals(t){const el=document.getElementById('dealList');el.innerHTML=!st.deals.length?'<div style="text-align:center;color:var(--muted);padding:1rem">No deals yet</div>':st.deals.map((d,i)=>{const p=gp(d.product);const c=qc(d);return`<div class="deal"><div style="display:flex;gap:.625rem;align-items:center;flex-wrap:wrap;flex:1"><span style="font-weight:500;min-width:130px">${d.name}</span><span class="dtag" style="background:${p.c}22;color:${p.c};border:1px solid ${p.c}44">${p.l}</span><span style="color:var(--muted)">$${d.arr}K</span><span class="dstat ${d.status}">${d.status}</span><span style="color:var(--green);font-weight:600">$${c.toFixed(0)}K credit</span></div><button class="btn btn-d" onclick="remDeal(${i})">×</button></div>`;}).join('');document.getElementById('sCom').textContent=`$${t.co}K`;document.getElementById('sCred').textContent=`$${t.cc.toFixed(0)}K`;document.getElementById('sAll').textContent=`$${t.tot}K`;}
+function rKPIs(t){const pct=(t.cc/QUOTA)*100;const tier=gt(pct);const cp=pay(t.cc,QUOTA);const pp2=pay(t.tc,QUOTA);let nt=100;for(const tx of TIERS)if(pct<tx.min){nt=tx.min;break;}const g=Math.max(0,(QUOTA*nt/100)-t.cc);document.getElementById('kA').textContent=`${Math.round(pct)}%`;document.getElementById('kTier').textContent=tier.label;document.getElementById('kP').textContent=fmtD(cp);document.getElementById('kPr').textContent=fmtD(pp2);document.getElementById('kG').textContent=`$${g.toFixed(0)}K`;document.getElementById('kGt').textContent=`to reach ${nt}%`;}
+function rGauge(t){const svg=document.getElementById('gauge');const pct=Math.min(130,(t.cc/QUOTA)*100);const r=120,cx=140,cy=130;const a=Math.PI*(pct/130);const ex=cx-r*Math.cos(a),ey=cy-r*Math.sin(a);const la=pct>65?1:0;svg.innerHTML=`<path d="M20 130 A120 120 0 0 1 260 130" fill="none" stroke="#1e3558" stroke-width="20" stroke-linecap="round"/><path d="M20 130 A120 120 0 ${la} 1 ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="#009CDE" stroke-width="20" stroke-linecap="round"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="8" fill="#009CDE"/><text x="140" y="112" text-anchor="middle" font-size="42" font-weight="700" fill="#f0f6ff">${Math.round(pct)}%</text><text x="140" y="132" text-anchor="middle" font-size="13" fill="#8aaccc">of $${QUOTA}K quota</text>`;}
+function rCurve(t){const svg=document.getElementById('curve');const w=svg.clientWidth||280,h=260,pl=45,pr=12,pt=12,pb=30;const cw=w-pl-pr,ch=h-pt-pb;const pct=Math.min(130,(t.cc/QUOTA)*100);const pts=[];for(let p=0;p<=130;p+=5)pts.push({p,v:pay((p/100)*QUOTA,QUOTA)});const maxV=Math.max(...pts.map(x=>x.v));const path=pts.map((x,i)=>`${i===0?'M':'L'} ${(pl+(x.p/130)*cw).toFixed(1)} ${(pt+ch-(x.v/maxV)*ch).toFixed(1)}`).join(' ');const cx=pl+(pct/130)*cw;const cy=pt+ch-(pay((pct/100)*QUOTA,QUOTA)/maxV)*ch;const bands=TIERS.map(ti=>`<rect x="${(pl+(ti.min/130)*cw).toFixed(1)}" y="${pt}" width="${((Math.min(ti.max,130)-ti.min)/130*cw).toFixed(1)}" height="${ch}" fill="${ti.c}" opacity="0.07"/>`).join('');svg.innerHTML=`${bands}<path d="${path}" fill="none" stroke="#009CDE" stroke-width="2"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="#009CDE"/><line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${pt+ch}" stroke="#009CDE" stroke-width="1" stroke-dasharray="3"/><line x1="${pl}" y1="${pt+ch}" x2="${w-pr}" y2="${pt+ch}" stroke="#4f728a" stroke-width="1"/><text x="${pl}" y="${pt+ch+16}" font-size="10" fill="#8aaccc">0%</text><text x="${w-pr}" y="${pt+ch+16}" text-anchor="end" font-size="10" fill="#8aaccc">130%</text>`;}
+function rTiers(){const tb=document.getElementById('tierRows');tb.innerHTML=TIERS.map(ti=>{const mid=pay((ti.min+(Math.min(ti.max,130)-ti.min)/2)/100*QUOTA,QUOTA);return`<tr><td><span class="dot" style="background:${ti.c}"></span>${ti.label}</td><td>${ti.min}–${Math.min(ti.max,130)}%</td><td><strong>${(ti.rate*100).toFixed(0)}%</strong></td><td>~${fmtD(mid)}</td></tr>`;}).join('');}
+function rScenarios(t){const up=st.deals.filter(d=>d.status==='upside');document.getElementById('sA').max=up.length;document.getElementById('sA').value=0;updA();const opts=st.deals.map((d,i)=>`<option value="${i}">${d.name} ($${d.arr}K)</option>`).join('');document.getElementById('sBd').innerHTML=opts;updB();updC();}
+function updA(){const up=st.deals.filter(d=>d.status==='upside');const n=parseInt(document.getElementById('sA').value)||0;document.getElementById('sAv').textContent=`${n} of ${up.length}`;const t=tots();let nc=t.cc;for(let i=0;i<n&&i<up.length;i++)nc+=qc(up[i]);const np=Math.round((nc/QUOTA)*100);const npay=pay(nc,QUOTA);const cpay=pay(t.cc,QUOTA);const nt=gt(np);const ct=gt((t.cc/QUOTA)*100);const tc=nt.label!==ct.label?`<div style="color:var(--green);margin-top:.5rem">✅ Tier upgrade → ${nt.label}</div>`:'';document.getElementById('sAr').innerHTML=`<div class="ri"><span class="rl">New Attainment</span><span class="rv">${np}%</span></div><div class="ri"><span class="rl">New Payout</span><span class="rv">${fmtD(npay)}</span></div><div class="ri"><span class="rl">Payout Change</span><span class="rv" style="color:var(--green)">+${fmtD(npay-cpay)}</span></div>${tc}`;}
+function updB(){const idx=parseInt(document.getElementById('sBd').value)||0;const d=st.deals[idx];if(!d)return;const m=parseFloat(document.getElementById('sB').value)||1;document.getElementById('sBv').textContent=`${m.toFixed(1)}x`;const t=tots();const oc=qc(d),nc=d.arr*m*gbt(d.type).mult;let ncc=t.cc;if(d.status==='committed')ncc=t.cc-oc+nc;const cp=pay(t.cc,QUOTA),np=pay(ncc,QUOTA);document.getElementById('sBr').innerHTML=`<div class="ri"><span class="rl">${d.name}</span><span class="rv">$${(d.arr*m).toFixed(0)}K ARR</span></div><div class="ri"><span class="rl">Payout Impact</span><span class="rv" style="color:${np>=cp?'var(--green)':'var(--red)'};">${np>=cp?'+':''}${fmtD(np-cp)}</span></div>`;}
+function updC(){const t=tots();const g=Math.max(0,QUOTA-t.cc);const v=pay(QUOTA,QUOTA)-pay(t.cc,QUOTA);let txt='';let rc=t.cc;for(const d of [...st.deals].filter(d=>d.status!=='committed').sort((a,b)=>qc(b)-qc(a))){rc+=qc(d);if((rc/QUOTA)*100>=100){txt=`<div style="color:var(--green);margin-top:.5rem">If <strong>${d.name}</strong> closes (Stage ${d.stage}), you'd reach <strong>${Math.round((rc/QUOTA)*100)}%</strong>.</div>`;break;}}document.getElementById('sCr').innerHTML=`<div class="ri"><span class="rl">Gap to 100%</span><span class="rv">$${g.toFixed(0)}K ARR</span></div><div class="ri"><span class="rl">Tier jump value</span><span class="rv" style="color:var(--green)">+${fmtD(v)}</span></div>${txt}`;}
+function rCoach(t){const pct=(t.cc/QUOTA)*100;let msg='';if(pct<80){const u=st.deals.find(d=>d.status==='upside');msg=`⚠️ <strong>Below threshold — 70 cents per dollar</strong>. ${u?`Close <strong>${u.name}</strong> ($${u.arr}K) to move toward the standard rate.`:''}`;}else if(pct>=95&&pct<100){const g=(QUOTA-t.cc).toFixed(0);msg=`🎯 <strong>$${g}K from the 100% accelerator</strong>. Tier jump is worth +${fmtD(pay(QUOTA,QUOTA)-pay(t.cc,QUOTA))} on everything already booked.`;}else if(pct>=100&&pct<110){msg=`✅ <strong>120% accelerator active.</strong> The 110% threshold is $${(QUOTA*1.1-t.cc).toFixed(0)}K away — another 20 pts per dollar.`;}else if(pct>=110){msg=`🚀 <strong>140%+ accelerator</strong>. Push Stage 4–5 deals to drive toward President's Club (120%+).`;}else{msg=`Solid pace — close upside deals to committed to lock in attainment.`;}const h=`<div style="font-size:.82rem;color:var(--text)">${msg}</div>`;['cMsg1','cMsg2','cMsg3','cMsg4'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=h;});}
+function rTracker(t){document.getElementById('tPace').textContent=`$${(t.co/5).toFixed(1)}K`;}
+function rLB(){const btns=document.getElementById('repBtns');btns.innerHTML=LBD.map(r=>`<button class="tgb ${r.id==='sam'?'active':''}" data-rep="${r.id}" onclick="hlRep(this)">${r.name}</button>`).join('');const tb=document.getElementById('lbBody');let tt=0,tp=0;tb.innerHTML=LBD.map(r=>{const pct=(r.arr/QUOTA)*100;const tier=gt(pct);const tcls={'Below 80%':'below','80–99%':'std','100–109%':'a120','110–119%':'a140','120%+':'a160'}[tier.label]||'below';tt+=r.arr;tp+=r.pay;return`<tr class="lb-row ${r.id==='sam'?'hl':''}" data-rep="${r.id}"><td style="font-weight:500">${r.name}</td><td style="color:var(--dim);font-size:.75rem">${r.terr}</td><td><div class="ab"><div class="abt"><div class="abf" style="width:${Math.min(100,pct)}%"></div></div><span style="font-weight:600;min-width:40px">${Math.round(pct)}%</span></div></td><td>${fmtD(r.pay)}</td><td><span class="tbadge ${tcls}">${tier.label}</span></td><td style="color:${r.tr==='up'?'var(--green)':'var(--red)'}">${r.tr==='up'?'↑':'↓'}</td></tr>`;}).join('');document.getElementById('lbTARR').textContent=`$${(tt/1000).toFixed(1)}M`;document.getElementById('lbTPay').textContent=fmtD(tp);document.getElementById('lbAvg').textContent=`${Math.round((tt/(QUOTA*5))*100)}%`;}
+function hlRep(btn){document.querySelectorAll('.tgb').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const id=btn.dataset.rep;document.querySelectorAll('.lb-row').forEach(r=>r.classList.toggle('hl',r.dataset.rep===id));}
+function addDeal(){const name=document.getElementById('dn').value.trim();const arr=parseFloat(document.getElementById('da').value)||0;if(!name||arr<=0){alert('Enter an account name and ARR.');return;}st.deals.push({name,product:document.getElementById('dp').value,arr,type:document.getElementById('dt').value,stage:parseInt(document.getElementById('ds').value)||1,status:document.getElementById('dstat').value});document.getElementById('dn').value='';document.getElementById('da').value='';render();}
+function remDeal(i){st.deals.splice(i,1);render();}
+document.querySelectorAll('.tb').forEach(t=>{t.addEventListener('click',()=>{const p=t.dataset.p;document.querySelectorAll('.tb').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));t.classList.add('active');document.getElementById('page-'+p).classList.add('active');});});
+document.getElementById('sA').addEventListener('input',updA);
+document.getElementById('sB').addEventListener('input',updB);
+document.getElementById('sBd').addEventListener('change',updB);
+render();
+</script>
+</body>
+</html>

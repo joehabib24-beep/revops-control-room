@@ -1,0 +1,288 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "06 · Performance · Execution Coaching Bridge",
+  "schemaVersion": 1,
+  "description": "Gap 9 Fix — surfaces execution quality signals from Discovery Framework (MEDDPICC completeness), Outreach Sequencer (sequence conversion), and Close Plan Builder (milestone health) into the Coaching Action Loop. Tabs: Rep Overview · Deal Signals · Coaching Queue."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>Execution Coaching Bridge</title>
+<style>
+:root{color-scheme:light;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;line-height:1.5;}
+.top{background:#1e293b;color:#fff;padding:10px 16px 0;}
+.top-row{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;flex-wrap:wrap;gap:8px;}
+.top-title{font-size:13px;font-weight:700;}.top-sub{font-size:10px;color:rgba(255,255,255,.4);margin-top:1px;}
+.gap-tag{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:2px 8px;border-radius:99px;background:rgba(234,179,8,.18);color:#fde047;border:1px solid rgba(234,179,8,.3);}
+.tab-bar{display:flex;border-top:1px solid rgba(255,255,255,.1);overflow-x:auto;}
+.tab{font-size:11px;font-weight:500;padding:7px 13px;cursor:pointer;color:rgba(255,255,255,.5);border-bottom:2px solid transparent;white-space:nowrap;}
+.tab:hover{color:rgba(255,255,255,.8);}.tab.active{color:#fff;border-bottom-color:#d97706;}
+.view{display:none;}.view.active{display:block;}
+.pg{padding:14px 16px;max-width:900px;margin:0 auto;}
+/* stats */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.stat{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:10px 12px;text-align:center;}
+.sv{font-size:20px;font-weight:800;}.sl{font-size:10px;color:#94a3b8;margin-top:1px;}
+.sec{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.sec::after{content:'';flex:1;height:0.5px;background:#e2e8f0;}
+/* rep grid */
+.rep-grid{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.rep-row{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;padding:12px 14px;cursor:pointer;transition:border-color .12s;}
+.rep-row:hover{border-color:#d97706;}
+.rep-row.active{border-color:#d97706;border-width:1.5px;}
+.rep-top{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.rep-name{font-size:13px;font-weight:700;color:#1e293b;flex:1;}
+.rep-focus{font-size:10px;font-weight:700;padding:3px 9px;border-radius:99px;}
+.rf-exec{background:#fee2e2;color:#991b1b;}.rf-seq{background:#fef3c7;color:#92400e;}.rf-medd{background:#dbeafe;color:#1e40af;}.rf-ok{background:#dcfce7;color:#166634;}
+.signal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.signal-card{border-radius:8px;padding:10px 12px;border:0.5px solid;}
+.sc-medd{background:#eff6ff;border-color:#bfdbfe;}.sc-seq{background:#fefce8;border-color:#fde68a;}.sc-close{background:#f0fdf4;border-color:#bbf7d0;}
+.sig-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;margin-bottom:4px;}
+.sig-val{font-size:22px;font-weight:800;}
+.sig-sub{font-size:10px;color:#64748b;margin-top:2px;}
+.sig-bar{height:6px;border-radius:99px;background:#e2e8f0;margin-top:6px;overflow:hidden;}
+.sig-fill{height:100%;border-radius:99px;}
+.sig-alert{font-size:10px;font-weight:600;color:#dc2626;margin-top:5px;}
+/* deal signals table */
+.tbl-wrap{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;overflow:hidden;margin-bottom:12px;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;min-width:780px;}
+thead th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;padding:8px 10px;background:#f8fafc;border-bottom:0.5px solid #e2e8f0;text-align:left;white-space:nowrap;}
+tbody tr{border-bottom:0.5px solid #f1f5f9;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover td{background:#fafafa;}
+td{padding:7px 10px;font-size:11px;color:#334155;vertical-align:top;}
+.score-pill{font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap;}
+.sp-g{background:#dcfce7;color:#166634;}.sp-y{background:#fef3c7;color:#92400e;}.sp-r{background:#fee2e2;color:#991b1b;}
+.miss-tag{font-size:9px;color:#dc2626;font-weight:600;}
+/* coaching queue */
+.cq-card{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;overflow:hidden;margin-bottom:8px;}
+.cq-hd{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border-bottom:0.5px solid #f1f5f9;}
+.cq-rep{font-size:13px;font-weight:700;color:#1e293b;flex:1;}
+.cq-pri{font-size:9px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap;}
+.cq-1{background:#fee2e2;color:#991b1b;}.cq-2{background:#fef3c7;color:#92400e;}.cq-3{background:#dbeafe;color:#1e40af;}
+.cq-body{padding:11px 13px;}
+.cq-focus{font-size:11px;font-weight:700;color:#1e293b;margin-bottom:6px;}
+.cq-signals{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+.cq-sig{display:flex;gap:7px;font-size:11px;color:#475569;line-height:1.5;}
+.cq-dot{width:5px;height:5px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.cq-talking{background:#fffbeb;border:0.5px solid #fde68a;border-radius:8px;padding:10px 12px;}
+.cq-talking-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#92400e;margin-bottom:6px;}
+.cq-talking-pts{display:flex;flex-direction:column;gap:4px;}
+.cq-tp{font-size:11px;color:#78350f;line-height:1.5;display:flex;gap:7px;}
+.cq-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.action-btn{font-size:10px;font-weight:600;padding:5px 11px;border-radius:6px;border:0.5px solid;cursor:pointer;font-family:inherit;transition:all .12s;}
+.btn-primary{background:#1e293b;color:#fff;border-color:#1e293b;}.btn-primary:hover{background:#0f172a;}
+.btn-secondary{background:#fff;color:#64748b;border-color:#e2e8f0;}.btn-secondary:hover{border-color:#94a3b8;color:#1e293b;}
+.layer-note{font-size:10px;color:#94a3b8;font-style:italic;text-align:center;margin:6px 0 12px;padding:6px;background:#f8fafc;border-radius:6px;}
+</style></head><body>
+<div class="top">
+  <div class="top-row">
+    <div><div class="top-title">Execution Coaching Bridge <span class="gap-tag">Gap 9 Fix · 04→06</span></div><div class="top-sub">Surfaces execution quality signals from Layer 04 into coaching-ready format for the Coaching Action Loop</div></div>
+  </div>
+  <div class="tab-bar">
+    <div class="tab active" onclick="sw('ro',this)">Rep Overview</div>
+    <div class="tab" onclick="sw('ds',this)">Deal Signals</div>
+    <div class="tab" onclick="sw('cq',this)">Coaching Queue</div>
+  </div>
+</div>
+
+<!-- REP OVERVIEW -->
+<div class="view active" id="view-ro"><div class="pg">
+<div class="stat-row" style="margin-top:14px;">
+  <div class="stat"><div class="sv">4</div><div class="sl">Reps Tracked</div></div>
+  <div class="stat"><div class="sv" style="color:#dc2626;">2</div><div class="sl">Need Coaching Focus</div></div>
+  <div class="stat"><div class="sv" style="color:#d97706;">61%</div><div class="sl">Avg MEDDPICC Score</div></div>
+  <div class="stat"><div class="sv" style="color:#2563eb;">38%</div><div class="sl">Avg Sequence Conv.</div></div>
+</div>
+<div class="layer-note">Signals pulled from Discovery Framework (MEDDPICC) · Outreach Sequencer (conversion) · Close Plan Builder (milestones) → Layer 04</div>
+<div class="sec">Rep Execution Quality Signals</div>
+<div class="rep-grid">
+  <div class="rep-row">
+    <div class="rep-top"><div class="rep-name">Alex Rivera</div><span class="rep-focus rf-exec">Focus: Economic Buyer access</span></div>
+    <div class="signal-grid">
+      <div class="signal-card sc-medd">
+        <div class="sig-lbl">MEDDPICC Score</div>
+        <div class="sig-val" style="color:#d97706;">58%</div>
+        <div class="sig-bar"><div class="sig-fill" style="width:58%;background:#d97706;"></div></div>
+        <div class="sig-alert">Economic Buyer missing on 3/4 active deals</div>
+      </div>
+      <div class="signal-card sc-seq">
+        <div class="sig-lbl">Sequence Conv. Rate</div>
+        <div class="sig-val" style="color:#16a34a;">44%</div>
+        <div class="sig-bar"><div class="sig-fill" style="width:44%;background:#16a34a;"></div></div>
+        <div class="sig-sub">Above team avg (38%)</div>
+      </div>
+      <div class="signal-card sc-close">
+        <div class="sig-lbl">Close Plan Completion</div>
+        <div class="sig-val" style="color:#d97706;">62%</div>
+        <div class="sig-bar"><div class="sig-fill" style="width:62%;background:#d97706;"></div></div>
+        <div class="sig-sub">2 milestones overdue</div>
+      </div>
+    </div>
+  </div>
+  <div class="rep-row">
+    <div class="rep-top"><div class="rep-name">Morgan Lee</div><span class="rep-focus rf-medd">Focus: MEDDPICC discipline</span></div>
+    <div class="signal-grid">
+      <div class="signal-card sc-medd">
+        <div class="sig-lbl">MEDDPICC Score</div>
+        <div class="sig-val" style="color:#dc2626;">41%</div>
+        <div class="sig-bar"><div class="sig-fill" style="width:41%;background:#dc2626;"></div></div>
+        <div class="sig-alert">Missing: EB, Champion, Metrics on top deal</div>
+      </div>
+      <div class="signal-card sc-seq">
+        <div class="sig-lbl">Sequence Conv. Rate</div>
+        <div class="sig-val" style="color:#d97706;">31%</div>
+        <div class="sig-bar"><div class="sig-fill" style="width:31%;background:#d97706;"></div></div>
+        <div class="sig-sub">Below team avg — step 3 drop-off</div>
+      </div>
+      <div class="signal-card sc-close">
+        <div class="sig-lbl">Close Plan Completion</div>
+        <div class="sig-val" style="color:#dc2626;">38%</div>
+        <div class="sig-bar"><div class="sig-fill" style="width:38%;background:#dc2626;"></div></div>
+        <div class="sig-alert">4 milestones overdue on $78K deal</div>
+      </div>
+    </div>
+  </div>
+  <div class="rep-row">
+    <div class="rep-top"><div class="rep-name">Jordan Chen</div><span class="rep-focus rf-ok">No urgent focus area</span></div>
+    <div class="signal-grid">
+      <div class="signal-card sc-medd">
+        <div class="sig-lbl">MEDDPICC Score</div>
+        <div class="sig-val" style="color:#16a34a;">81%</div>
+        <div class="sig-bar"><div class="sig-fill" style="width:81%;background:#16a34a;"></div></div>
+        <div class="sig-sub">Strongest on team</div>
+      </div>
+      <div class="signal-card sc-seq">
+        <div class="sig-lbl">Sequence Conv. Rate</div>
+        <div class="sig-val" style="color:#16a34a;">47%</div>
+        <div class="sig-bar"><div class="sig-fill" style="width:47%;background:#16a34a;"></div></div>
+        <div class="sig-sub">Best on team</div>
+      </div>
+      <div class="signal-card sc-close">
+        <div class="sig-lbl">Close Plan Completion</div>
+        <div class="sig-val" style="color:#16a34a;">88%</div>
+        <div class="sig-bar"><div class="sig-fill" style="width:88%;background:#16a34a;"></div></div>
+        <div class="sig-sub">All milestones current</div>
+      </div>
+    </div>
+  </div>
+  <div class="rep-row">
+    <div class="rep-top"><div class="rep-name">Taylor Kim</div><span class="rep-focus rf-seq">Focus: Sequence step 3 drop-off</span></div>
+    <div class="signal-grid">
+      <div class="signal-card sc-medd">
+        <div class="sig-lbl">MEDDPICC Score</div>
+        <div class="sig-val" style="color:#16a34a;">72%</div>
+        <div class="sig-bar"><div class="sig-fill" style="width:72%;background:#16a34a;"></div></div>
+        <div class="sig-sub">Above avg, Decision Criteria gap</div>
+      </div>
+      <div class="signal-card sc-seq">
+        <div class="sig-lbl">Sequence Conv. Rate</div>
+        <div class="sig-val" style="color:#dc2626;">28%</div>
+        <div class="sig-bar"><div class="sig-fill" style="width:28%;background:#dc2626;"></div></div>
+        <div class="sig-alert">Step 3 (demo ask) converting at 11%</div>
+      </div>
+      <div class="signal-card sc-close">
+        <div class="sig-lbl">Close Plan Completion</div>
+        <div class="sig-val" style="color:#d97706;">65%</div>
+        <div class="sig-bar"><div class="sig-fill" style="width:65%;background:#d97706;"></div></div>
+        <div class="sig-sub">1 milestone overdue</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div></div>
+
+<!-- DEAL SIGNALS -->
+<div class="view" id="view-ds"><div class="pg" style="padding-top:14px;">
+<div class="sec">Active Deal Execution Quality — Flagged Signals</div>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Deal</th><th>Rep</th><th>ARR</th><th>Stage</th><th>MEDDPICC</th><th>Missing Dimensions</th><th>Sequence Conv.</th><th>Close Plan</th><th>Priority Signal</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Pacific Freight Expansion</strong></td><td>Alex Rivera</td><td>$94K</td><td>Proposal</td><td><span class="score-pill sp-y">58%</span></td><td class="miss-tag">Economic Buyer, Paper Process</td><td><span class="score-pill sp-g">44%</span></td><td><span class="score-pill sp-y">62%</span></td><td><span class="score-pill sp-y">MEDDPICC gap at Proposal</span></td></tr>
+    <tr><td><strong>Heartland — Fleet Module</strong></td><td>Morgan Lee</td><td>$78K</td><td>Negotiation</td><td><span class="score-pill sp-r">41%</span></td><td class="miss-tag">EB, Champion, Metrics, Decision Criteria</td><td><span class="score-pill sp-y">31%</span></td><td><span class="score-pill sp-r">38%</span></td><td><span class="score-pill sp-r">Critical — 4 MEDDPICC gaps at Negotiation</span></td></tr>
+    <tr><td><strong>Gulf Coast Enterprise</strong></td><td>Jordan Chen</td><td>$142K</td><td>Qualification</td><td><span class="score-pill sp-g">81%</span></td><td>—</td><td><span class="score-pill sp-g">47%</span></td><td><span class="score-pill sp-g">88%</span></td><td><span class="score-pill sp-g">On track</span></td></tr>
+    <tr><td><strong>Lone Star Safety AI</strong></td><td>Jordan Chen</td><td>$108K</td><td>Proposal</td><td><span class="score-pill sp-g">79%</span></td><td>Paper Process</td><td><span class="score-pill sp-g">47%</span></td><td><span class="score-pill sp-g">82%</span></td><td><span class="score-pill sp-g">Minor gap only</span></td></tr>
+    <tr><td><strong>Atlantic Delivery Starter</strong></td><td>Taylor Kim</td><td>$24K</td><td>Discovery</td><td><span class="score-pill sp-y">72%</span></td><td>Decision Criteria</td><td><span class="score-pill sp-r">28%</span></td><td><span class="score-pill sp-y">65%</span></td><td><span class="score-pill sp-r">Sequence conv. at 28% — step 3 dropping</span></td></tr>
+    <tr><td><strong>Northeast Courier Compliance</strong></td><td>Taylor Kim</td><td>$19K</td><td>Discovery</td><td><span class="score-pill sp-y">68%</span></td><td>Economic Buyer</td><td><span class="score-pill sp-r">28%</span></td><td><span class="score-pill sp-y">70%</span></td><td><span class="score-pill sp-y">EB missing early — sequence underperforming</span></td></tr>
+    <tr><td><strong>Great Plains Safety Suite</strong></td><td>Morgan Lee</td><td>$52K</td><td>Proposal</td><td><span class="score-pill sp-r">45%</span></td><td class="miss-tag">Champion, Metrics, Paper Process</td><td><span class="score-pill sp-r">31%</span></td><td><span class="score-pill sp-r">42%</span></td><td><span class="score-pill sp-r">Multiple gaps at Proposal stage</span></td></tr>
+    <tr><td><strong>Summit Hauling Platform</strong></td><td>Alex Rivera</td><td>$61K</td><td>Discovery</td><td><span class="score-pill sp-y">55%</span></td><td class="miss-tag">Champion dark, EB not identified</td><td><span class="score-pill sp-g">44%</span></td><td><span class="score-pill sp-y">60%</span></td><td><span class="score-pill sp-y">Champion dark — MEDDPICC stalling</span></td></tr>
+  </tbody>
+</table></div>
+</div></div>
+
+<!-- COACHING QUEUE -->
+<div class="view" id="view-cq"><div class="pg" style="padding-top:14px;">
+<div class="sec">Pre-Built Coaching Agenda Items → Ready for Coaching Action Loop</div>
+<div class="cq-card">
+  <div class="cq-hd"><div class="cq-rep">Morgan Lee</div><span class="cq-pri cq-1">Priority 1</span></div>
+  <div class="cq-body">
+    <div class="cq-focus">Focus: MEDDPICC execution — 41% avg score across 2 active deals at Proposal and Negotiation</div>
+    <div class="cq-signals">
+      <div class="cq-sig"><div class="cq-dot" style="background:#dc2626;"></div>Heartland ($78K, Negotiation): Economic Buyer, Champion, Metrics, and Decision Criteria all missing — 4 of 8 MEDDPICC dimensions at Negotiation stage is a critical flag</div>
+      <div class="cq-sig"><div class="cq-dot" style="background:#dc2626;"></div>Great Plains ($52K, Proposal): Champion unconfirmed, no success metrics defined, Paper Process unknown</div>
+      <div class="cq-sig"><div class="cq-dot" style="background:#d97706;"></div>Sequence converting at 31% with step 3 drop-off — possible discovery messaging mismatch</div>
+      <div class="cq-sig"><div class="cq-dot" style="background:#dc2626;"></div>Close Plan at 38% on $78K deal — 4 milestones overdue</div>
+    </div>
+    <div class="cq-talking">
+      <div class="cq-talking-lbl">Coaching Talking Points</div>
+      <div class="cq-talking-pts">
+        <div class="cq-tp"><span>1.</span><span>"Walk me through who at Heartland can actually sign the contract. Have you met the Economic Buyer yet?"</span></div>
+        <div class="cq-tp"><span>2.</span><span>"What metric is the Safety Director at Heartland trying to move? If you can't name it, we can't build a business case."</span></div>
+        <div class="cq-tp"><span>3.</span><span>"The close plan shows 4 overdue milestones on a $78K deal. What's the blocker — is the deal real?"</span></div>
+        <div class="cq-tp"><span>4.</span><span>"Your outreach step 3 is dropping off — let's look at your demo ask language together."</span></div>
+      </div>
+    </div>
+    <div class="cq-actions"><button class="action-btn btn-primary" onclick="this.textContent='Added to Coaching Loop ✓';">Add to Coaching Action Loop</button><button class="action-btn btn-secondary">Copy Agenda</button></div>
+  </div>
+</div>
+<div class="cq-card">
+  <div class="cq-hd"><div class="cq-rep">Taylor Kim</div><span class="cq-pri cq-2">Priority 2</span></div>
+  <div class="cq-body">
+    <div class="cq-focus">Focus: Sequence step 3 conversion — demo ask converting at 11%, dragging overall conv. to 28%</div>
+    <div class="cq-signals">
+      <div class="cq-sig"><div class="cq-dot" style="background:#dc2626;"></div>Step 3 (demo ask) converting at 11% vs. team avg of 34% — specific to Taylor's accounts only</div>
+      <div class="cq-sig"><div class="cq-dot" style="background:#d97706;"></div>Atlantic ($24K) and Northeast ($19K) both below 30% sequence conversion — both in Discovery</div>
+      <div class="cq-sig"><div class="cq-dot" style="background:#d97706;"></div>Decision Criteria missing on both active deals — may be surfacing wrong value props in outreach</div>
+    </div>
+    <div class="cq-talking">
+      <div class="cq-talking-lbl">Coaching Talking Points</div>
+      <div class="cq-talking-pts">
+        <div class="cq-tp"><span>1.</span><span>"Let's pull up your step 3 outreach for Atlantic — what are you asking for, and how are you framing it?"</span></div>
+        <div class="cq-tp"><span>2.</span><span>"Before we fix the sequence, what do you think these prospects actually care about? What's their fleet pain?"</span></div>
+        <div class="cq-tp"><span>3.</span><span>"Your MEDDPICC is strong (72%) — but Decision Criteria is blank. What criteria are these accounts using to evaluate?"</span></div>
+      </div>
+    </div>
+    <div class="cq-actions"><button class="action-btn btn-primary" onclick="this.textContent='Added to Coaching Loop ✓';">Add to Coaching Action Loop</button><button class="action-btn btn-secondary">Copy Agenda</button></div>
+  </div>
+</div>
+<div class="cq-card">
+  <div class="cq-hd"><div class="cq-rep">Alex Rivera</div><span class="cq-pri cq-3">Priority 3</span></div>
+  <div class="cq-body">
+    <div class="cq-focus">Focus: Economic Buyer access — missing on 3 of 4 active deals despite strong sequence conversion</div>
+    <div class="cq-signals">
+      <div class="cq-sig"><div class="cq-dot" style="background:#d97706;"></div>Pacific Freight ($94K, Proposal): Economic Buyer not identified — deal at Proposal without EB is a stall risk</div>
+      <div class="cq-sig"><div class="cq-dot" style="background:#d97706;"></div>Summit ($61K): Champion dark after intro — 3 follow-ups unanswered</div>
+      <div class="cq-sig"><div class="cq-dot" style="background:#16a34a;"></div>Sequence conversion strong (44%) — outreach quality is good, EB access is the gap</div>
+    </div>
+    <div class="cq-talking">
+      <div class="cq-talking-lbl">Coaching Talking Points</div>
+      <div class="cq-talking-pts">
+        <div class="cq-tp"><span>1.</span><span>"At Pacific Freight — who's the VP who actually owns the safety budget? Have you met them?"</span></div>
+        <div class="cq-tp"><span>2.</span><span>"Summit's champion is dark. What's your strategy for the next 5 days — let it sit or try a different door?"</span></div>
+        <div class="cq-tp"><span>3.</span><span>"Your sequences are working — you're getting meetings. What's your multi-threading play once you're in the door?"</span></div>
+      </div>
+    </div>
+    <div class="cq-actions"><button class="action-btn btn-primary" onclick="this.textContent='Added to Coaching Loop ✓';">Add to Coaching Action Loop</button><button class="action-btn btn-secondary">Copy Agenda</button></div>
+  </div>
+</div>
+<div style="height:20px;"></div>
+</div></div>
+
+<script>
+function sw(id,tab){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  tab.classList.add('active');
+}
+</script>
+</body></html>

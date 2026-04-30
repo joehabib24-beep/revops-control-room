@@ -1,0 +1,680 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "01 · Foundation · GTM Onboarding Playbook",
+  "schemaVersion": 1,
+  "description": "GTM Engineer onboarding playbook for Lytx FY26. Covers role definition, the 9 live GTM strategic initiatives with current statuses (GTM25-03 through GTM26-09), tech stack (Salesforce, LeanData, Gong Engage, Xactly, Totango, ZI, Clay, Nooks, NeuraFlash), 30/60/90-day plan, and what success looks like per the JD."
+}
+</script>
+<html lang="en" class="lytx-fleet">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Lytx GTM Engineer Onboarding Playbook</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --navy:#0D1B3E;--navy-mid:#1E3063;--navy-lt:#2B4A8A;
+  --blue:#29ABE2;--blue-dk:#1B75BC;--blue-lt:#7DD4F0;--blue-xlt:#D6EEF8;--blue-bg:#EBF3F9;
+  --bg:#F4F7FB;--card:rgba(12,22,40,.92);--alt:#EBF3F9;
+  --text:#0D1B3E;--text-2:#3D5A7A;--text-3:#7A96B0;
+  --border:#C8DCE9;--border-s:#A8C4D8;
+  --amber:#F7941D;--amber-bg:#FEF3E2;--amber-bd:#FDD18A;
+  --green:#34A853;--green-bg:#E6F4EA;--green-bd:#A8D5B5;
+  --red:#D42B2B;--red-bg:#FDEAEA;--red-bd:#FFCDD2;
+  --purple:#6B46C1;--purple-bg:#F3F0FF;--purple-bd:#C4B5FD;
+  --hold:#7A7A9A;--hold-bg:#F0F0F5;--hold-bd:#CFCFE0;
+  --r:4px;--r-sm:3px;--r-lg:8px;
+  --shadow:0 1px 4px rgba(13,27,62,.09),0 0 0 1px rgba(13,27,62,.05);
+  --shadow-md:0 4px 16px rgba(13,27,62,.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;}
+#deck{width:100vw;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+#chrome{height:52px;flex-shrink:0;background:var(--navy);display:flex;align-items:center;padding:0 20px;gap:14px;border-bottom:3px solid var(--blue);}
+.lytx-logo{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.lytx-mark{width:20px;height:26px;background:var(--blue);clip-path:polygon(20% 0%,100% 0%,80% 100%,0% 100%);flex-shrink:0;}
+.lytx-wordmark{font-family:'Space Grotesk';font-size:17px;font-weight:700;color:rgba(12,22,40,.92);letter-spacing:-.01em;}
+.lytx-tagline{font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);border-left:1px solid rgba(255,255,255,.2);padding-left:10px;white-space:nowrap;}
+.chrome-title{font-size:11px;color:rgba(255,255,255,.45);flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chrome-nav{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.nav-btn{width:28px;height:28px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:var(--r-sm);color:rgba(255,255,255,.7);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;}
+.nav-btn:hover{background:rgba(41,171,226,.25);color:rgba(12,22,40,.92);border-color:var(--blue);}
+.slide-ctr{font-size:11px;color:rgba(255,255,255,.4);font-variant-numeric:tabular-nums;min-width:44px;text-align:center;}
+
+#dots{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:20;}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(13,27,62,.18);cursor:pointer;transition:all .15s;}
+.dot.on{background:var(--blue);width:20px;border-radius:2px;}
+
+#slides{flex:1;position:relative;overflow:hidden;}
+.slide{position:absolute;width:100%;height:100%;top:0;left:0;opacity:0;transform:translateX(60px);transition:opacity .35s,transform .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;padding:28px 32px 48px;overflow-y:auto;}
+.slide.on{opacity:1;transform:translateX(0);}
+.slide.prev{opacity:0;transform:translateX(-60px);}
+.slide::-webkit-scrollbar{width:4px;}
+.slide::-webkit-scrollbar-thumb{background:var(--border-s);border-radius:2px;}
+
+/* Title */
+#slide-0{background:linear-gradient(140deg,var(--navy-lt) 0%,var(--navy) 100%);}
+#slide-0 .eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue-lt);margin-bottom:12px;}
+#slide-0 h1{font-family:'Space Grotesk';font-size:44px;font-weight:700;color:rgba(12,22,40,.92);line-height:1.15;letter-spacing:-.02em;margin-bottom:20px;}
+#slide-0 .sub{font-size:15px;color:rgba(255,255,255,.75);max-width:580px;line-height:1.6;margin-bottom:32px;}
+.title-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:800px;}
+.chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:var(--r);padding:14px 16px;}
+.chip-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.45);margin-bottom:5px;}
+.chip-value{font-size:13px;font-weight:600;color:rgba(12,22,40,.92);line-height:1.4;}
+.chip-sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px;}
+
+/* Slide headers */
+.sh{margin-bottom:18px;}
+.sh h2{font-family:'Space Grotesk';font-size:25px;font-weight:700;color:var(--text);letter-spacing:-.01em;}
+.sh p{font-size:13px;color:var(--text-3);margin-top:4px;}
+
+/* ── ROLE SLIDE ── */
+.role-top{background:linear-gradient(135deg,var(--navy-lt),var(--navy-mid));border-radius:var(--r);padding:20px 24px;margin-bottom:16px;position:relative;overflow:hidden;}
+.role-top::after{content:'';position:absolute;top:0;right:0;width:200px;height:100%;background:linear-gradient(90deg,transparent,rgba(41,171,226,.08));pointer-events:none;}
+.role-top p{font-size:13.5px;line-height:1.75;color:rgba(255,255,255,.85);}
+.role-top strong{color:var(--blue-lt);}
+.role-top .sfdc-note{display:inline-flex;align-items:center;gap:6px;background:rgba(247,148,29,.15);border:1px solid rgba(247,148,29,.35);border-radius:var(--r-sm);padding:6px 12px;margin-top:12px;font-size:12px;font-weight:600;color:#FFBA68;}
+.role-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.rc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);}
+.rc-icon{font-size:20px;margin-bottom:8px;}
+.rc-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px;}
+.rc ul{list-style:none;font-size:12px;color:var(--text-2);line-height:1.7;}
+.rc ul li{padding:2px 0;display:flex;gap:7px;}
+.rc ul li::before{content:'→';color:var(--blue);font-weight:700;flex-shrink:0;}
+
+/* ── SCORECARD ── */
+.scorecard-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);font-size:12.5px;}
+.scorecard-table thead{background:var(--navy);}
+.scorecard-table thead th{padding:9px 12px;text-align:left;color:rgba(255,255,255,.7);font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;}
+.scorecard-table tbody tr{border-bottom:1px solid var(--border);}
+.scorecard-table tbody tr:last-child{border-bottom:none;}
+.scorecard-table tbody tr:hover{background:var(--blue-bg);}
+.scorecard-table td{padding:9px 12px;vertical-align:middle;}
+.init-id{font-weight:700;color:var(--blue-dk);white-space:nowrap;font-family:monospace;font-size:12px;}
+.init-name{font-weight:600;color:var(--text);font-size:12.5px;}
+.init-desc{font-size:11px;color:var(--text-3);margin-top:1px;}
+.sb{display:inline-block;padding:2px 7px;border-radius:2px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;}
+.sb-rtb{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd);}
+.sb-impl{background:var(--blue-xlt);color:var(--blue-dk);border:1px solid var(--blue-lt);}
+.sb-design{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd);}
+.sb-assess{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd);}
+.sb-hold{background:var(--hold-bg);color:var(--hold);border:1px solid var(--hold-bd);}
+.sd{width:9px;height:9px;border-radius:50%;display:inline-block;}
+.sd-g{background:var(--green);}
+.sd-y{background:#F7C948;}
+.sd-r{background:var(--red);}
+.sd-grey{background:#AAAAAA;}
+.custom-pill{display:inline-flex;align-items:center;gap:4px;background:var(--purple-bg);border:1px solid var(--purple-bd);border-radius:2px;padding:2px 7px;font-size:10px;font-weight:700;color:var(--purple);white-space:nowrap;}
+.ticket{font-family:monospace;font-size:11px;color:var(--text-3);}
+
+/* ── HOT ZONE ── */
+.hz-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.hz{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.hz::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.hz-red::before{background:var(--red);}
+.hz-amber::before{background:var(--amber);}
+.hz-green::before{background:var(--green);}
+.hz-purple::before{background:var(--purple);}
+.hz-eyebrow{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.hz-id{font-family:monospace;font-size:11px;background:var(--alt);padding:2px 6px;border-radius:2px;color:var(--blue-dk);}
+.hz-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:5px;}
+.hz-status{font-size:12px;color:var(--text-2);margin-bottom:10px;}
+.hz-bullets{list-style:none;font-size:12px;color:var(--text-2);}
+.hz-bullets li{padding:3px 0;display:flex;gap:8px;}
+.hz-bullets li::before{content:'·';color:var(--blue);font-weight:900;font-size:16px;line-height:1;flex-shrink:0;}
+.hz-footer{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--text-3);}
+.hz-footer strong{color:var(--text-2);}
+.covered-banner{display:flex;align-items:center;gap:6px;background:var(--purple-bg);border:1px solid var(--purple-bd);border-radius:var(--r-sm);padding:7px 10px;margin-top:10px;font-size:11.5px;font-weight:600;color:var(--purple);}
+
+/* ── TECH STACK ── */
+.stack-tier{margin-bottom:20px;}
+.tier-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.tier-badge{padding:4px 12px;border-radius:2px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;}
+.tier-1{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd);}
+.tier-2{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd);}
+.tier-3{background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-bd);}
+.tier-desc{font-size:12px;color:var(--text-3);}
+.stack-row{display:grid;gap:12px;}
+.stack-row-4{grid-template-columns:repeat(4,1fr);}
+.stack-row-3{grid-template-columns:repeat(3,1fr);}
+.stack-row-2{grid-template-columns:repeat(2,1fr);}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);}
+.sc-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.sc-icon{width:30px;height:30px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:rgba(12,22,40,.92);flex-shrink:0;}
+.sc-name{font-size:13px;font-weight:700;color:var(--text);}
+.sc-role{font-size:10.5px;color:var(--text-3);margin-top:1px;}
+.sc-body{font-size:11.5px;color:var(--text-2);line-height:1.55;}
+.sc-tags{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;}
+.tag{display:inline-block;padding:2px 7px;border-radius:2px;font-size:10px;font-weight:700;}
+.tag-own{background:var(--navy);color:var(--blue-lt);}
+.tag-admin{background:var(--green-bg);color:var(--green);}
+.tag-amber{background:var(--amber-bg);color:var(--amber);}
+.tag-purple{background:var(--purple-bg);color:var(--purple);}
+.tag-blue{background:var(--blue-xlt);color:var(--blue-dk);}
+.tag-grey{background:var(--hold-bg);color:var(--hold);}
+
+/* ── 30/60/90 ── */
+.plan-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.plan-col{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
+.plan-head{padding:13px 16px;color:rgba(12,22,40,.92);}
+.plan-head .pl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;opacity:.7;margin-bottom:2px;}
+.plan-head .pt{font-size:14px;font-weight:700;}
+.p30 .plan-head{background:var(--blue-dk);}
+.p60 .plan-head{background:var(--navy-mid);}
+.p90 .plan-head{background:var(--navy);}
+.plan-body{padding:0;}
+.plan-track{padding:8px 14px 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;border-bottom:1px solid var(--border);}
+.track-ext{color:var(--purple);background:var(--purple-bg);}
+.track-sfdc{color:var(--amber);background:var(--amber-bg);}
+.plan-item{padding:8px 14px;border-bottom:1px solid var(--border);font-size:12px;color:var(--text-2);}
+.plan-item:last-child{border-bottom:none;}
+.plan-item strong{display:block;color:var(--text);font-size:12px;font-weight:600;margin-bottom:1px;}
+
+/* ── SUCCESS ── */
+.success-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.succ{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);}
+.succ-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.succ-num{width:26px;height:26px;background:var(--navy);color:var(--blue-lt);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.succ-title{font-size:13.5px;font-weight:700;color:var(--text);}
+.succ-body{font-size:12px;color:var(--text-2);line-height:1.6;}
+.succ-tags{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;}
+
+/* ── STAKEHOLDERS ── */
+.s-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.sc2{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);}
+.sc2-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.sc2-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:rgba(12,22,40,.92);flex-shrink:0;}
+.sc2-name{font-size:13px;font-weight:700;color:var(--text);}
+.sc2-title{font-size:11px;color:var(--text-3);}
+.sc2-body{font-size:12px;color:var(--text-2);line-height:1.55;}
+</style>
+<style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head>
+<body>
+<div id="deck">
+  <div id="chrome">
+    <div class="lytx-logo"><div class="lytx-mark"></div><div class="lytx-wordmark">Lytx</div><div class="lytx-tagline">RevOps</div></div>
+    <div class="chrome-title" id="slide-title">GTM Engineer Onboarding Playbook</div>
+    <div class="chrome-nav">
+      <button class="nav-btn" id="nav-prev">‹</button>
+      <button class="nav-btn" id="nav-next">›</button>
+      <div class="slide-ctr"><span id="slide-num">1</span> / <span id="slide-total">8</span></div>
+    </div>
+  </div>
+
+  <div id="slides">
+
+    <!-- SLIDE 0: Title -->
+    <div class="slide on" id="slide-0">
+      <div class="eyebrow">Lytx Revenue Operations · FY26</div>
+      <h1>GTM Engineer<br/>Onboarding Playbook</h1>
+      <p class="sub">You're a process architect with a non-standard constraint: IT owns Salesforce. Your leverage is the tools you <em>fully control</em> — and the custom solutions you build on top of them. This playbook reflects that reality.</p>
+      <div class="title-chips">
+        <div class="chip"><div class="chip-label">Reports To</div><div class="chip-value">VP, Revenue Operations</div></div>
+        <div class="chip"><div class="chip-label">Direct Report</div><div class="chip-value">1 Systems Admin</div><div class="chip-sub">Gong · LeanData · Xactly</div></div>
+        <div class="chip"><div class="chip-label">Active Initiatives</div><div class="chip-value">9 GTM Initiatives</div><div class="chip-sub">1 on hold · 2 at RTB</div></div>
+        <div class="chip"><div class="chip-label">Custom Solutions Built</div><div class="chip-value">10+ Artifacts Live</div><div class="chip-sub">CPQ · Territory · Win/Loss · more</div></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 1: Role -->
+    <div class="slide" id="slide-1">
+      <div class="sh"><h2>Your Role & Operating Model</h2><p>What the GTM Engineer mandate is — and the constraint that shapes how you execute it.</p></div>
+      <div class="role-top">
+        <p>"This is <strong>not a ticket-taking admin role</strong>. This is a process architect role. If sales stages don't reflect how deals move — <strong>you fix it.</strong> If BDRs are toggling between five tools — <strong>you streamline it.</strong> If reporting is messy because processes are inconsistent — <strong>you redesign the underlying motion, not just the dashboard.</strong>"</p>
+        <div class="sfdc-note">⚠️ Key constraint: Salesforce is IT-owned. You influence SFDC through ES and NeuraFlash — you don't configure it directly. Design your architecture accordingly: build external tools more robustly, anchor processes to the systems you fully own.</div>
+      </div>
+      <div class="role-grid">
+        <div class="rc">
+          <div class="rc-icon">⚙️</div>
+          <div class="rc-title">GTM Process Architecture</div>
+          <ul>
+            <li>Design processes across Sales, Marketing & CS</li>
+            <li>Align SFDC stages to real deal motion (via ES/NF)</li>
+            <li>Standardize BDR outbound workflows</li>
+            <li>Simplify BDR → AE → CS handoffs</li>
+          </ul>
+        </div>
+        <div class="rc">
+          <div class="rc-icon">🏗️</div>
+          <div class="rc-title">External Tools & Custom Solutions</div>
+          <ul>
+            <li>Own LeanData, Gong Engage, Xactly, Totango directly</li>
+            <li>Build custom artifacts where SFDC access is a bottleneck</li>
+            <li>Integrate tools via APIs where SFDC doesn't connect natively</li>
+            <li>Custom solutions as the RevOps engagement layer</li>
+          </ul>
+        </div>
+        <div class="rc">
+          <div class="rc-icon">🗺️</div>
+          <div class="rc-title">Roadmap & SFDC Influence</div>
+          <ul>
+            <li>Own the GTM systems roadmap</li>
+            <li>Translate requirements into ES/NF tickets (don't wait)</li>
+            <li>Define SLAs for ES delivery aligned to revenue priorities</li>
+            <li>Surface blockers before they become missed dates</li>
+          </ul>
+        </div>
+        <div class="rc">
+          <div class="rc-icon">👥</div>
+          <div class="rc-title">Team & Cross-Functional Leadership</div>
+          <ul>
+            <li>Manage 1 Systems Admin (Gong, LeanData, Xactly)</li>
+            <li>Set config, documentation & change mgmt standards</li>
+            <li>Regular cadences with Sales, Marketing, CS leadership</li>
+            <li>Partner closely with ES and manage NF relationship</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: Scorecard -->
+    <div class="slide" id="slide-2">
+      <div class="sh"><h2>FY26 GTM Initiative Scorecard</h2><p>Your inherited backlog as of April 2026. Purple pills = custom solution already live, reducing urgency of SFDC dependency.</p></div>
+      <table class="scorecard-table">
+        <thead>
+          <tr>
+            <th>Initiative</th>
+            <th>Stage</th>
+            <th style="width:30px;">●</th>
+            <th>Progress / Next Steps</th>
+            <th>Custom Solution</th>
+            <th>Ticket</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="init-id">GTM25-03</div><div class="init-name">Competitive Reporting</div></td>
+            <td><span class="sb sb-rtb">4 – RTB</span></td>
+            <td><span class="sd sd-g"></span></td>
+            <td style="font-size:12px;color:var(--text-2);">Fields launched. Rep/RevOps layout access pending NF.</td>
+            <td><span class="custom-pill">⬡ Win/Loss Intelligence</span></td>
+            <td class="ticket">BT-563</td>
+          </tr>
+          <tr>
+            <td><div class="init-id">GTM26-01</div><div class="init-name">Selling Process</div><div class="init-desc">Stage gates, handoffs, buying groups, activity tracking</div></td>
+            <td><span class="sb sb-assess">1 – Assess</span></td>
+            <td><span class="sd sd-r"></span></td>
+            <td style="font-size:12px;color:var(--text-2);">Transitioning to NF. High risk. Discovery not started.</td>
+            <td><span class="custom-pill">⬡ Sales Process Map</span></td>
+            <td class="ticket">BT-600</td>
+          </tr>
+          <tr>
+            <td><div class="init-id">GTM26-02</div><div class="init-name">Routing</div><div class="init-desc">MQL triggers, LeanData rebuild, direct/indirect flows</div></td>
+            <td><span class="sb sb-design">2 – Design</span></td>
+            <td><span class="sd sd-y"></span></td>
+            <td style="font-size:12px;color:var(--text-2);">LeanData build in progress. Significant tech debt. NF pending.</td>
+            <td><span style="font-size:11px;color:var(--text-3);">—</span></td>
+            <td class="ticket">BT-601</td>
+          </tr>
+          <tr>
+            <td><div class="init-id">GTM26-03</div><div class="init-name">Renewal Reporting + Forecasting</div><div class="init-desc">NRR/GRR, Xactly renewal tool, CSM enablement</div></td>
+            <td><span class="sb sb-design">2 – Design</span></td>
+            <td><span class="sd sd-r"></span></td>
+            <td style="font-size:12px;color:var(--text-2);">Phase 1 scoped. Contracting with Chassi. First call scheduled.</td>
+            <td><span class="custom-pill">⬡ Revenue Command Center</span></td>
+            <td class="ticket">BT-602</td>
+          </tr>
+          <tr>
+            <td><div class="init-id">GTM26-04</div><div class="init-name">Upgrade Reporting + Forecasting</div></td>
+            <td><span class="sb sb-hold">On Hold</span></td>
+            <td><span class="sd sd-grey"></span></td>
+            <td style="font-size:12px;color:var(--text-2);">On hold. Risk: loss of key employee on data aggregation.</td>
+            <td><span style="font-size:11px;color:var(--text-3);">—</span></td>
+            <td class="ticket">BT-603</td>
+          </tr>
+          <tr>
+            <td><div class="init-id">GTM26-05</div><div class="init-name">Data Hygiene</div><div class="init-desc">Contact/account cleanup, page layouts, Totango ↔ SFDC API</div></td>
+            <td><span class="sb sb-design">2 – Design</span></td>
+            <td><span class="sd sd-g"></span></td>
+            <td style="font-size:12px;color:var(--text-2);">Cleanup underway. Clay for speed. NF on layouts. Totango API TBD.</td>
+            <td><span class="custom-pill">⬡ Account Scoring Matrix</span></td>
+            <td class="ticket">BT-604</td>
+          </tr>
+          <tr>
+            <td><div class="init-id">GTM26-06</div><div class="init-name">Seller Quoting (CPQ)</div><div class="init-desc">Approval matrix, AE/KAM quoting, DocuSign, auto-approvals</div></td>
+            <td><span class="sb sb-design">2 – Design</span></td>
+            <td><span class="sd sd-g"></span></td>
+            <td style="font-size:12px;color:var(--text-2);">Ahead of schedule. Approval matrix finalizing. GBB launch May.</td>
+            <td><span class="custom-pill">⬡ CPQ Quote Builder</span></td>
+            <td class="ticket">BT-605</td>
+          </tr>
+          <tr>
+            <td><div class="init-id">GTM26-07</div><div class="init-name">Sales Engagement Platform</div><div class="init-desc">Gong Engage, Clay AI, Nooks, BDR cadences</div></td>
+            <td><span class="sb sb-impl">3 – Implement</span></td>
+            <td><span class="sd sd-g"></span></td>
+            <td style="font-size:12px;color:var(--text-2);">Gong Engage purchased, kicking off. Nooks live. Clay in negotiation.</td>
+            <td><span class="custom-pill">⬡ GTM Engineer Dashboard</span></td>
+            <td class="ticket">BT-606</td>
+          </tr>
+          <tr>
+            <td><div class="init-id">GTM26-08</div><div class="init-name">Partner Forecasting</div><div class="init-desc">GPA in Xactly, DriveCam resell, GPA opps in SFDC</div></td>
+            <td><span class="sb sb-impl">3 – Implement</span></td>
+            <td><span class="sd sd-y"></span></td>
+            <td style="font-size:12px;color:var(--text-2);">GPA leaders in Xactly. Opps not yet in system. DC resell scoping needed.</td>
+            <td><span class="custom-pill">⬡ Commission Calculator</span></td>
+            <td class="ticket">BT-607</td>
+          </tr>
+          <tr>
+            <td><div class="init-id">GTM26-09</div><div class="init-name">Mid-Contract Reductions</div><div class="init-desc">Sales approvals, ETF contracts, bookings alignment</div></td>
+            <td><span class="sb sb-rtb">4 – RTB</span></td>
+            <td><span class="sd sd-g"></span></td>
+            <td style="font-size:12px;color:var(--text-2);">Launched April. Monitoring and reporting ongoing.</td>
+            <td><span style="font-size:11px;color:var(--text-3);">—</span></td>
+            <td class="ticket">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SLIDE 3: Hot Zone -->
+    <div class="slide" id="slide-3">
+      <div class="sh"><h2>Your Hot Zone</h2><p>Four priorities for your first 60 days. Note where custom solutions already provide coverage — that changes the urgency calculus on ES dependencies.</p></div>
+      <div class="hz-grid">
+        <div class="hz hz-red">
+          <div class="hz-eyebrow"><span class="hz-id">GTM26-01</span> <span style="color:var(--red);font-weight:700;">🔴 HIGHEST RISK</span></div>
+          <div class="hz-title">Selling Process Redesign</div>
+          <div class="hz-status">Stage 1 – Assess · NF discovery not started · ES-heavy</div>
+          <ul class="hz-bullets">
+            <li>Stage gates must come down before Xactly editing unlocks</li>
+            <li>Handoff workflow (BDR→AE→CS) is greenfield — no design yet</li>
+            <li>Buying groups, activity tracking automation all pending NF</li>
+            <li>Your job: get NF unblocked and into SFDC discovery immediately</li>
+          </ul>
+          <div class="covered-banner">⬡ Sales Process Map artifact provides a working visual reference while SFDC catches up</div>
+          <div class="hz-footer"><strong>Target:</strong> Stage gates Mar 2026 (overdue) · Handoffs Apr · Activity May</div>
+        </div>
+        <div class="hz hz-amber">
+          <div class="hz-eyebrow"><span class="hz-id">GTM26-02</span> <span style="color:var(--amber);font-weight:700;">🟡 TECH DEBT</span></div>
+          <div class="hz-title">LeanData Routing Rebuild</div>
+          <div class="hz-status">Stage 2 – Design · You own LeanData directly · No ES gate</div>
+          <ul class="hz-bullets">
+            <li>Unlike SFDC — LeanData is fully yours to configure. Move fast here.</li>
+            <li>Existing rules are tech debt: document before touching anything</li>
+            <li>MQL trigger rebuild may overlap with Marketing Ops — sync week 1</li>
+            <li>Direct ↔ Indirect SFDC gates still need ES, but routing logic is yours</li>
+          </ul>
+          <div class="hz-footer"><strong>Advantage:</strong> This is a Tier 1 system — no ES ticket needed for routing logic changes</div>
+        </div>
+        <div class="hz hz-purple">
+          <div class="hz-eyebrow"><span class="hz-id">GTM26-06</span> <span style="color:var(--purple);font-weight:700;">⬡ CUSTOM SOLUTION LIVE</span></div>
+          <div class="hz-title">Seller Quoting (CPQ)</div>
+          <div class="hz-status">Stage 2 – Design · Ahead of schedule · GBB launch gate May</div>
+          <ul class="hz-bullets">
+            <li>CPQ Quote Builder artifact is live — AEs can quote today without SFDC CPQ</li>
+            <li>Full product catalog, approval tiers, discount logic, DocuSign-ready output</li>
+            <li>Custom solution buys runway while GBB + CPQ licenses are procured from ES</li>
+            <li>Approval matrix alignment still needed regardless of SFDC vs. custom tool</li>
+          </ul>
+          <div class="covered-banner">⬡ CPQ Quote Builder covers immediate quoting need — SFDC CPQ becomes the long-term native build</div>
+          <div class="hz-footer"><strong>Target:</strong> Approval matrix now · Native SFDC CPQ Jun–Jul 2026</div>
+        </div>
+        <div class="hz hz-green">
+          <div class="hz-eyebrow"><span class="hz-id">GTM26-07</span> <span style="color:var(--green);font-weight:700;">🟢 IN FLIGHT — YOU OWN IT</span></div>
+          <div class="hz-title">Sales Engagement Platform</div>
+          <div class="hz-status">Stage 3 – Implement · Gong Engage + Nooks purchased · Direct control</div>
+          <ul class="hz-bullets">
+            <li>Gong Engage and Nooks are fully yours — no ES dependency for implementation</li>
+            <li>Your Admin handles day-to-day Gong config; you own the architecture</li>
+            <li>Clay negotiation ongoing — define top 3 use cases before the deal closes</li>
+            <li>BDR cadence templates and manager dashboards are external builds — you ship these</li>
+          </ul>
+          <div class="hz-footer"><strong>Advantage:</strong> This entire initiative runs without a single ES ticket</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: Tech Stack (tiered) -->
+    <div class="slide" id="slide-4">
+      <div class="sh"><h2>Your Tech Stack — Tiered by Control</h2><p>Not all systems are equal. The most important thing to internalize on day one.</p></div>
+
+      <div class="stack-tier">
+        <div class="tier-header">
+          <span class="tier-badge tier-1">Tier 1 — Direct Control</span>
+          <span class="tier-desc">You configure these without ES. Move fast. Your primary leverage.</span>
+        </div>
+        <div class="stack-row stack-row-4">
+          <div class="sc">
+            <div class="sc-top"><div class="sc-icon" style="background:#F7941D;">LD</div><div><div class="sc-name">LeanData</div><div class="sc-role">Lead Routing Engine</div></div></div>
+            <div class="sc-body">Lead-to-account matching, routing rules, MQL assignment. Tech debt exists. Admin reports to you — architectural decisions are yours to make directly.</div>
+            <div class="sc-tags"><span class="tag tag-admin">Admin Reports to You</span><span class="tag tag-amber">Tech Debt</span></div>
+          </div>
+          <div class="sc">
+            <div class="sc-top"><div class="sc-icon" style="background:#7B2FBE;">G</div><div><div class="sc-name">Gong / Gong Engage</div><div class="sc-role">Conv. Intelligence · SEP</div></div></div>
+            <div class="sc-body">Conversation intelligence + Engage (just purchased) becoming the single Sales Engagement Platform for BDRs, AEs, and KAMs. Implementation kicking off now.</div>
+            <div class="sc-tags"><span class="tag tag-admin">Admin Reports to You</span><span class="tag tag-amber">Impl. Starting</span></div>
+          </div>
+          <div class="sc">
+            <div class="sc-top"><div class="sc-icon" style="background:#E63946;">X</div><div><div class="sc-name">Xactly</div><div class="sc-role">Forecasting · Compensation</div></div></div>
+            <div class="sc-body">Forecast submission for AEs, KAMs, and GPA. Opportunity editing unlocks once SFDC stage gates are removed. Admin configures; you own the methodology.</div>
+            <div class="sc-tags"><span class="tag tag-admin">Admin Reports to You</span></div>
+          </div>
+          <div class="sc">
+            <div class="sc-top"><div class="sc-icon" style="background:#0070C0;">TT</div><div><div class="sc-name">Totango</div><div class="sc-role">Customer Success Platform</div></div></div>
+            <div class="sc-body">Customer health. API to SFDC not built yet (GTM26-05). Until that exists, you can build a custom data bridge externally and push data via flat file or connector.</div>
+            <div class="sc-tags"><span class="tag tag-amber">API to SFDC Pending</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack-tier">
+        <div class="tier-header">
+          <span class="tier-badge tier-2">Tier 2 — Influence via ES / NF</span>
+          <span class="tier-desc">IT-owned. You write the requirements and manage the relationship — ES and NeuraFlash execute the configuration.</span>
+        </div>
+        <div class="stack-row stack-row-3">
+          <div class="sc">
+            <div class="sc-top"><div class="sc-icon" style="background:#00A1E0;">SF</div><div><div class="sc-name">Salesforce (SFDC)</div><div class="sc-role">CRM · IT-Owned</div></div></div>
+            <div class="sc-body">System of record — but IT (ES) holds the keys. You define the process and data model requirements; ES configures; NF augments ES capacity. Design for this constraint.</div>
+            <div class="sc-tags"><span class="tag tag-grey">ES Configures</span><span class="tag tag-grey">NF SI Partner</span><span class="tag tag-own">You Define Requirements</span></div>
+          </div>
+          <div class="sc">
+            <div class="sc-top"><div class="sc-icon" style="background:#0B2D78;">ZI</div><div><div class="sc-name">ZoomInfo</div><div class="sc-role">Data · Account Intelligence</div></div></div>
+            <div class="sc-body">TAM definition, parent-child account hierarchy enforcement, new account creation matching logic. Data enrichment that informs both SFDC cleanup and custom solutions.</div>
+            <div class="sc-tags"><span class="tag tag-blue">Data Source</span></div>
+          </div>
+          <div class="sc">
+            <div class="sc-top"><div class="sc-icon" style="background:#1B1F3B;">NF</div><div><div class="sc-name">NeuraFlash</div><div class="sc-role">Salesforce SI Partner</div></div></div>
+            <div class="sc-body">External SI augmenting ES capacity on GTM26-01 (Selling Process), 26-02 (Routing), and 26-05 (layouts). You manage scope and requirements. Discovery hasn't started yet.</div>
+            <div class="sc-tags"><span class="tag tag-grey">External SI</span><span class="tag tag-amber">Discovery Pending</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack-tier" style="margin-bottom:0;">
+        <div class="tier-header">
+          <span class="tier-badge tier-3">Tier 3 — Custom Solutions Layer</span>
+          <span class="tier-desc">Built externally to fill gaps where SFDC access is blocked or too slow. These aren't workarounds — they're your competitive advantage.</span>
+        </div>
+        <div class="stack-row stack-row-3">
+          <div class="sc">
+            <div class="sc-top"><div class="sc-icon" style="background:#6B46C1;">⬡</div><div><div class="sc-name">CPQ Quote Builder + Commission Calculator</div><div class="sc-role">Live now · GTM26-06 / 26-08</div></div></div>
+            <div class="sc-body">Full product catalog quoting (GBB → LytxOne AI), approval tier logic, deal ledger with Xactly accelerator modeling. AEs can quote and calculate comp today without native SFDC CPQ.</div>
+            <div class="sc-tags"><span class="tag tag-purple">Covers SFDC CPQ Gap</span></div>
+          </div>
+          <div class="sc">
+            <div class="sc-top"><div class="sc-icon" style="background:#6B46C1;">⬡</div><div><div class="sc-name">Win/Loss Intelligence + Territory Planner</div><div class="sc-role">Live now · GTM25-03 / Data Hygiene</div></div></div>
+            <div class="sc-body">Competitive win rate by tier, MEDDPICC completion correlation, rep performance. Territory coverage modeling with whitespace. Both reduce dependence on SFDC reporting.</div>
+            <div class="sc-tags"><span class="tag tag-purple">Covers SFDC Reporting Gap</span></div>
+          </div>
+          <div class="sc">
+            <div class="sc-top"><div class="sc-icon" style="background:#3DDC97;color:#111;">CL</div><div><div class="sc-name">Clay + Nooks</div><div class="sc-role">AI Enrichment · BDR Dialer · In-flight</div></div></div>
+            <div class="sc-body">Clay in commercial negotiation — for account cleanup (GTM26-05) and agentic outbound (GTM26-07). Nooks purchased. These tools operate entirely outside SFDC's constraints.</div>
+            <div class="sc-tags"><span class="tag tag-amber">Clay: In Negotiation</span><span class="tag tag-amber">Nooks: Purchased</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: 30/60/90 -->
+    <div class="slide" id="slide-5">
+      <div class="sh"><h2>Your 30/60/90-Day Plan</h2><p>Two parallel tracks: build external solutions now, work ES/NF for structural SFDC changes. Don't let SFDC timelines block everything else.</p></div>
+      <div class="plan-cols">
+        <div class="plan-col p30">
+          <div class="plan-head"><div class="pl">Days 1–30</div><div class="pt">Learn & Triage</div></div>
+          <div class="plan-body">
+            <div class="plan-track track-ext">⬡ External / Direct Control Track</div>
+            <div class="plan-item"><strong>Audit LeanData routing rules</strong>Document everything before touching it. Map tech debt, identify what's actively breaking attribution.</div>
+            <div class="plan-item"><strong>Onboard your Systems Admin</strong>Set ownership boundaries: they run Gong/LeanData/Xactly day-to-day; you own architecture and cross-system design.</div>
+            <div class="plan-item"><strong>Define Clay use cases</strong>Before the commercial deal closes, lock in 3 concrete use cases: account enrichment, cleanup acceleration, outbound sequences.</div>
+            <div class="plan-track track-sfdc">⏳ SFDC Influence Track</div>
+            <div class="plan-item"><strong>Audit the SFDC data model</strong>Understand current state — stages, field governance, routing gates — before writing any requirements for ES or NF.</div>
+            <div class="plan-item"><strong>Get NF unblocked on GTM26-01</strong>Highest risk initiative. Get NF in discovery. Don't let the ES-dependency conversation stall for another month.</div>
+          </div>
+        </div>
+        <div class="plan-col p60">
+          <div class="plan-head"><div class="pl">Days 31–60</div><div class="pt">Design & Build</div></div>
+          <div class="plan-body">
+            <div class="plan-track track-ext">⬡ External / Direct Control Track</div>
+            <div class="plan-item"><strong>Launch Gong Engage for BDRs</strong>Own the implementation plan. Define cadence templates, sequence structure, and manager dashboards externally before SFDC activity logging is rebuilt.</div>
+            <div class="plan-item"><strong>Rebuild LeanData routing engine</strong>You own this directly — no ES ticket needed. Scope the rebuild with NF, execute the new routing logic, kill the tech debt.</div>
+            <div class="plan-item"><strong>Expand custom solutions coverage</strong>Identify 2–3 additional gaps where custom artifacts can fill SFDC reporting or workflow voids while ES queues are long.</div>
+            <div class="plan-track track-sfdc">⏳ SFDC Influence Track</div>
+            <div class="plan-item"><strong>Deliver SFDC stage redesign requirements</strong>Complete requirements doc for GTM26-01. Hand to NF for SFDC build. Don't wait for NF to write the requirements.</div>
+            <div class="plan-item"><strong>GTM systems roadmap v1</strong>Sequenced view of all 9 initiatives with revised dates, ES bandwidth accounted for, and custom-solution bridges called out explicitly.</div>
+          </div>
+        </div>
+        <div class="plan-col p90">
+          <div class="plan-head"><div class="pl">Days 61–90</div><div class="pt">Execute & Prove</div></div>
+          <div class="plan-body">
+            <div class="plan-track track-ext">⬡ External / Direct Control Track</div>
+            <div class="plan-item"><strong>BDRs on single platform (GTM26-07)</strong>Gong Engage live as primary SEP. Nooks integrated. Activity benchmarks set. No more 5-tool context switching.</div>
+            <div class="plan-item"><strong>LeanData routing in production (GTM26-02)</strong>Clean routing engine live. Direct/indirect flows working (once SFDC gate removed by ES). Attribution trustworthy.</div>
+            <div class="plan-item"><strong>Renewal forecast cadence running (GTM26-03)</strong>First recurring call underway. Custom reporting layer bridging the gap until Xactly renewal tool is fully live.</div>
+            <div class="plan-track track-sfdc">⏳ SFDC Influence Track</div>
+            <div class="plan-item"><strong>New SFDC stages live (GTM26-01)</strong>Stage gates removed by ES/NF. Xactly editing enabled. This unlocks a cascade of downstream improvements.</div>
+            <div class="plan-item"><strong>Governance model documented</strong>Field ownership, change management, and ES collaboration SLA — written down, agreed on, and in use.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: Stakeholders -->
+    <div class="slide" id="slide-6">
+      <div class="sh"><h2>Key Stakeholders & Partners</h2><p>Who you need to align with fast — and what each relationship is really about.</p></div>
+      <div class="s-grid">
+        <div class="sc2">
+          <div class="sc2-top"><div class="sc2-av" style="background:var(--navy-mid);">VP</div><div><div class="sc2-name">VP, Revenue Operations</div><div class="sc2-title">Your Manager</div></div></div>
+          <div class="sc2-body">Sets the GTM vision. You own execution. Align on the systems roadmap and the SFDC constraint strategy in your first 30 days. Surface ES bandwidth issues early — don't absorb them silently.</div>
+          <div style="margin-top:8px;"><span class="tag tag-own">Reports To</span></div>
+        </div>
+        <div class="sc2">
+          <div class="sc2-top"><div class="sc2-av" style="background:var(--blue-dk);">SA</div><div><div class="sc2-name">Systems Administrator</div><div class="sc2-title">Direct Report · Gong / LeanData / Xactly</div></div></div>
+          <div class="sc2-body">Manages day-to-day Tier 1 system configuration. You own architectural decisions; they execute. In an IT-owns-SFDC world, this person's bandwidth is even more valuable — protect it.</div>
+          <div style="margin-top:8px;"><span class="tag tag-admin">Your Direct Report</span></div>
+        </div>
+        <div class="sc2">
+          <div class="sc2-top"><div class="sc2-av" style="background:#1B5E20;">ES</div><div><div class="sc2-name">Enterprise Business Systems (ES)</div><div class="sc2-title">IT · SFDC Config Owner</div></div></div>
+          <div class="sc2-body">The bottleneck on every SFDC change. Only team with access rights to make edits. GTM26-01, 02, and 05 all have heavy ES dependencies. Proactively manage their queue — don't just submit tickets and wait.</div>
+          <div style="margin-top:8px;"><span class="tag tag-amber">Critical Constraint</span></div>
+        </div>
+        <div class="sc2">
+          <div class="sc2-top"><div class="sc2-av" style="background:#1B1F3B;">NF</div><div><div class="sc2-name">NeuraFlash</div><div class="sc2-title">Salesforce SI · External</div></div></div>
+          <div class="sc2-body">Staff augmentation for ES on SFDC builds. Taking GTM26-01, 26-02, and 26-05 layouts. Discovery hasn't started on most. Getting them unblocked is your #1 day-one priority for the SFDC track.</div>
+          <div style="margin-top:8px;"><span class="tag tag-grey">External SI</span><span class="tag tag-amber">Discovery Pending</span></div>
+        </div>
+        <div class="sc2">
+          <div class="sc2-top"><div class="sc2-av" style="background:#5C6BC0;">MO</div><div><div class="sc2-name">Marketing Ops</div><div class="sc2-title">MQL & Lead Routing</div></div></div>
+          <div class="sc2-body">MQL trigger rebuild (GTM26-02) may already be in motion on their side. Critical sync in week 1 to avoid duplicated or conflicting LeanData rules — a problem you can fix entirely in Tier 1.</div>
+          <div style="margin-top:8px;"><span class="tag tag-blue">Sync Week 1</span></div>
+        </div>
+        <div class="sc2">
+          <div class="sc2-top"><div class="sc2-av" style="background:#00796B;">CH</div><div><div class="sc2-name">Chassi</div><div class="sc2-title">Renewal Data Vendor · GTM26-03</div></div></div>
+          <div class="sc2-body">Being contracted to build the initial renewal data set. You'll need to define the schema requirements. Until their data set and Xactly tooling are live, the Revenue Command Center artifact provides interim visibility.</div>
+          <div style="margin-top:8px;"><span class="tag tag-grey">External Vendor</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: What Success Looks Like -->
+    <div class="slide" id="slide-7">
+      <div class="sh"><h2>What Success Looks Like</h2><p>The six outcomes from the JD — with an honest view of which are native-SFDC-dependent vs. achievable through your external toolset.</p></div>
+      <div class="success-grid">
+        <div class="succ">
+          <div class="succ-top"><div class="succ-num">1</div><div class="succ-title">Stages mirror real deal motion</div></div>
+          <div class="succ-body">SFDC opportunity stages accurately reflect how enterprise deals move. Forecast accuracy improves. Depends on ES/NF for the SFDC changes — but you define the model and own the process design now.</div>
+          <div class="succ-tags"><span class="tag tag-amber">ES/NF Dependency</span><span class="tag tag-blue">GTM26-01</span></div>
+        </div>
+        <div class="succ">
+          <div class="succ-top"><div class="succ-num">2</div><div class="succ-title">BDRs execute with fewer tool pivots</div></div>
+          <div class="succ-body">Single platform (Gong Engage + Nooks). No SFDC permission needed — you ship this entirely in Tier 1. This is one of the fastest wins available to you.</div>
+          <div class="succ-tags"><span class="tag tag-admin">You Ship This Directly</span><span class="tag tag-blue">GTM26-07</span></div>
+        </div>
+        <div class="succ">
+          <div class="succ-top"><div class="succ-num">3</div><div class="succ-title">Clear, standardized handoffs</div></div>
+          <div class="succ-body">BDR → AE → CS flows through a single documented workflow. The LeanData routing logic (Tier 1, yours) enables accurate ownership. The SFDC workflow layer (GTM26-01) adds the automation layer later.</div>
+          <div class="succ-tags"><span class="tag tag-admin">LeanData: You Own</span><span class="tag tag-amber">SFDC workflow: ES</span></div>
+        </div>
+        <div class="succ">
+          <div class="succ-top"><div class="succ-num">4</div><div class="succ-title">Sellers quote and close without friction</div></div>
+          <div class="succ-body">AEs can generate quotes, route for approval, and close deals in SFDC. CPQ Quote Builder covers this today while native SFDC CPQ is built out. Zero SFDC access required for the interim solution.</div>
+          <div class="succ-tags"><span class="tag tag-purple">⬡ Custom Solution Live</span><span class="tag tag-blue">GTM26-06</span></div>
+        </div>
+        <div class="succ">
+          <div class="succ-top"><div class="succ-num">5</div><div class="succ-title">Clean, trusted GTM data</div></div>
+          <div class="succ-body">Executives make decisions without cross-referencing spreadsheets. Account hierarchies, ARR fields, and contact records are reliable. Clay accelerates the cleanup; SFDC governance is the long-term lock.</div>
+          <div class="succ-tags"><span class="tag tag-admin">Clay: Direct</span><span class="tag tag-amber">SFDC governance: ES</span><span class="tag tag-blue">GTM26-05</span></div>
+        </div>
+        <div class="succ">
+          <div class="succ-top"><div class="succ-num">6</div><div class="succ-title">A documented, forward-looking roadmap</div></div>
+          <div class="succ-body">A sequenced GTM systems roadmap exists, maintained, and aligned to revenue priorities. Critically: it explicitly maps which deliverables are blocked by ES and which you can ship independently — so both tracks move in parallel.</div>
+          <div class="succ-tags"><span class="tag tag-admin">You Ship This</span><span class="tag tag-blue">90-Day Deliverable</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div id="dots"></div>
+</div>
+
+<script>
+const SLIDES = document.querySelectorAll('.slide');
+const TITLES = ['GTM Engineer Onboarding Playbook','Your Role & Operating Model','FY26 GTM Initiative Scorecard','Your Hot Zone','Tech Stack — Tiered by Control','30/60/90-Day Plan','Key Stakeholders & Partners','What Success Looks Like'];
+const total = SLIDES.length;
+let cur = 0;
+document.getElementById('slide-total').textContent = total;
+
+function goTo(n) {
+  if (n < 0) n = total - 1;
+  if (n >= total) n = 0;
+  SLIDES[cur].classList.remove('on');
+  SLIDES[cur].classList.add('prev');
+  const old = cur;
+  setTimeout(() => SLIDES[old].classList.remove('prev'), 400);
+  cur = n;
+  SLIDES[cur].classList.add('on');
+  document.getElementById('slide-num').textContent = cur + 1;
+  document.getElementById('slide-title').textContent = TITLES[cur] || '';
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === cur));
+}
+
+document.getElementById('nav-prev').addEventListener('click', () => goTo(cur - 1));
+document.getElementById('nav-next').addEventListener('click', () => goTo(cur + 1));
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(cur + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(cur - 1);
+});
+
+const dotsEl = document.getElementById('dots');
+for (let i = 0; i < total; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' on' : '');
+  d.addEventListener('click', () => goTo(i));
+  dotsEl.appendChild(d);
+}
+goTo(0);
+</script>
+</body>
+</html>

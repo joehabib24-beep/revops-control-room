@@ -1,0 +1,826 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Revops Ai Field Guide",
+  "schemaVersion": 1,
+  "description": "Interactive RevOps AI Field Guide covering Claude Pro and Gemini Pro workflows, prompt library, plugin directory, and stack builder"
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RevOps AI Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --blue:#4285F4; --blue-dark:#1557B0; --blue-bg:#E8F0FE; --blue-border:#C5D9FA;
+  --teal:#24C1A0; --teal-lt:#6EE7D0; --teal-bg:#E6F4EA; --teal-border:#B7DEC3;
+  --gold:#FBBC04; --gold-bg:#FEF7E0; --gold-border:#F8E4A0;
+  --green:#34A853; --green-bg:#E6F4EA; --green-border:#B7DEC3;
+  --red:#EA4335; --red-bg:#FCE8E6; --red-border:#F5C4C0;
+  --purple:#9B72CF; --yellow:#FBBC04; --yellow-bg:#FEF7E0;
+  --bg:#EEF2F7; --bg-surface:#FFFFFF; --bg-alt:#E4EBF3; --sidebar-bg:#1E3A5F;
+  --text:#1A2B3C; --text-secondary:#4A6080; --text-muted:#8AA0BA;
+  --border:#D0D9E4; --border-strong:#B0C4D8;
+  --shadow:0 1px 3px rgba(30,58,95,0.10), 0 0 0 1px rgba(30,58,95,0.05);
+  --sidebar-hover:#264870; --sidebar-active:#2D5280; --sidebar-border:#172E4A;
+  --sidebar-w:230px; --radius:14px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden;font-size:14px;}
+#ambient{position:fixed;inset:0;pointer-events:none;z-index:0;background:transparent;}
+#sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);color:#FFFFFF;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;position:relative;z-index:2;}
+#sidebar-header{padding:20px 16px 14px;border-bottom:1px solid var(--sidebar-border);}
+#sidebar-header .logo{font-size:10px;letter-spacing:0.13em;text-transform:uppercase;color:var(--blue);margin-bottom:5px;font-weight:600;}
+#sidebar-header h2{font-size:15px;font-weight:500;line-height:1.3;color:#FFFFFF;font-family:'Space Grotesk',sans-serif;}
+#sidebar-header p{font-size:11px;color:rgba(255,255,255,0.50);margin-top:3px;}
+.nav-section{padding:10px 0 4px;}
+.nav-label{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.50);padding:0 16px 4px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 16px;cursor:pointer;font-size:13px;color:rgba(255,255,255,0.50);border-left:3px solid transparent;transition:all 0.15s;}
+.nav-item:hover{background:var(--sidebar-hover);color:#FFFFFF;}
+.nav-item.active{background:var(--sidebar-active);color:#FFFFFF;border-left-color:var(--blue);font-weight:500;}
+.nav-icon{font-size:14px;width:20px;text-align:center;flex-shrink:0;}
+#main{flex:1;overflow-y:auto;padding:28px 32px;position:relative;z-index:1;}
+.page-header{margin-bottom:24px;}
+.page-header .eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:0.13em;color:var(--blue);font-weight:600;margin-bottom:6px;}
+.page-header h1{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:400;color:var(--text);line-height:1.25;letter-spacing:-0.01em;}
+.page-header p{margin-top:8px;color:var(--text-secondary);font-size:14px;line-height:1.6;max-width:680px;}
+.card{background:#FFFFFF;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:20px;position:relative;overflow:hidden;}
+.card-title{font-size:14px;font-weight:600;color:var(--blue);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;}
+.badge-blue{background:var(--blue-bg);color:var(--blue-dark);border:1px solid var(--blue-border);}
+.badge-teal{background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-border);}
+.badge-gold{background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-border);}
+.badge-purple{background:#F3E8FF;color:var(--purple);border:1px solid #E9D5FF;}
+.badge-green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+.comp-table{width:100%;border-collapse:collapse;font-size:13px;}
+.comp-table th{padding:10px 14px;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;}
+.comp-table td{padding:10px 14px;border-top:1px solid var(--border);vertical-align:top;line-height:1.5;color:var(--text-secondary);}
+.comp-table tr:hover td{background:var(--bg-alt);}
+.th-blue{background:var(--blue-bg);color:var(--blue-dark);}
+.th-teal{background:var(--teal-bg);color:var(--teal);}
+.prompt-box{background:var(--gold-bg);border:1px solid var(--gold-border);border-left:3px solid var(--gold);border-radius:var(--radius);padding:16px;margin-bottom:16px;position:relative;}
+.prompt-label{font-size:11px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.prompt-text{font-size:13px;color:var(--text-secondary);line-height:1.65;font-style:italic;white-space:pre-wrap;padding-right:80px;}
+.copy-btn{position:absolute;top:12px;right:12px;background:#FFFFFF;color:var(--gold);border:1px solid var(--gold-border);border-radius:8px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;font-family:'Inter',sans-serif;}
+.copy-btn:hover{background:var(--gold-bg);}
+.copy-btn.copied{background:var(--green-bg);color:var(--green);border-color:var(--green-border);}
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:24px;}
+.agent-card{background:#FFFFFF;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;cursor:default;transition:all 0.2s;position:relative;}
+.agent-card:hover{border-color:var(--blue-border);box-shadow:0 4px 12px rgba(30,58,95,0.15);transform:translateY(-1px);}
+.agent-emoji{font-size:24px;margin-bottom:8px;display:block;}
+.agent-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.agent-role{font-size:10px;font-weight:600;color:var(--purple);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;}
+.agent-tagline{font-size:12px;color:var(--text-secondary);line-height:1.5;margin-bottom:10px;}
+.agent-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+/* ── Agent hover tooltip ── */
+#agent-tip{position:fixed;z-index:9999;width:360px;background:#1E3A5F;border:1px solid rgba(66,133,244,0.35);border-top:3px solid #4285F4;border-radius:12px;box-shadow:0 8px 32px rgba(30,58,95,0.25);overflow:hidden;opacity:0;pointer-events:none;transition:opacity 0.15s,transform 0.15s;transform:translateY(4px);}
+#agent-tip.show{opacity:1;transform:translateY(0);}
+#agent-tip .at-hdr{padding:14px 16px 12px;border-bottom:1px solid rgba(255,255,255,0.1);}
+#agent-tip .at-emoji{font-size:20px;margin-bottom:6px;}
+#agent-tip .at-name{font-size:15px;font-weight:700;color:#fff;margin-bottom:2px;}
+#agent-tip .at-role{font-size:10px;font-weight:600;letter-spacing:0.10em;text-transform:uppercase;color:#4285F4;margin-bottom:4px;}
+#agent-tip .at-tag{font-size:12px;color:rgba(255,255,255,0.55);}
+#agent-tip .at-body{padding:12px 16px 14px;}
+#agent-tip .at-prompt-lbl{font-size:9px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:6px;}
+#agent-tip .at-prompt{font-size:11.5px;color:rgba(255,255,255,0.7);line-height:1.65;font-style:italic;white-space:pre-wrap;max-height:200px;overflow-y:auto;background:rgba(0,0,0,0.2);border-radius:6px;padding:10px 12px;margin-bottom:10px;}
+#agent-tip .at-prompt::-webkit-scrollbar{width:3px;}
+#agent-tip .at-prompt::-webkit-scrollbar-thumb{background:rgba(66,133,244,0.4);border-radius:2px;}
+#agent-tip .at-copy{width:100%;padding:9px;background:rgba(66,133,244,0.2);color:#fff;border:1px solid rgba(66,133,244,0.4);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;font-family:'Inter',sans-serif;pointer-events:auto;}
+#agent-tip .at-copy:hover{background:rgba(66,133,244,0.35);}
+#agent-tip .at-meta{display:flex;gap:6px;align-items:center;margin-top:4px;}
+.time-badge{font-size:11px;background:#F3E8FF;color:var(--purple);padding:2px 8px;border-radius:99px;font-weight:500;border:1px solid #E9D5FF;}
+.filter-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+.filter-tab{padding:7px 16px;border-radius:99px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:#FFFFFF;color:var(--text-secondary);transition:all 0.15s;}
+.filter-tab.active{border-color:var(--blue-border);background:var(--blue-bg);color:var(--blue-dark);}
+.filter-tab:hover:not(.active){background:var(--bg-alt);color:var(--text);}
+.stack-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+.stack-tab{padding:8px 18px;border-radius:99px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:#FFFFFF;color:var(--text-secondary);transition:all 0.15s;}
+.stack-tab.active{border-color:var(--blue-border);background:var(--blue-bg);color:var(--blue-dark);}
+.stack-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.stack-item:last-child{border-bottom:none;}
+.stack-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;margin-top:1px;}
+.stack-info h4{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.stack-info p{font-size:12px;color:var(--text-secondary);line-height:1.5;}
+.rec-question{font-size:16px;font-weight:500;color:var(--text);margin-bottom:16px;}
+.rec-option{border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:8px;cursor:pointer;font-size:13px;transition:all 0.2s;display:flex;align-items:center;gap:10px;color:var(--text-secondary);background:#FFFFFF;}
+.rec-option:hover{border-color:var(--blue-border);background:var(--blue-bg);color:var(--blue-dark);}
+.rec-option.selected{border-color:var(--blue-border);background:var(--blue-bg);color:var(--blue-dark);}
+.rec-result{border-radius:var(--radius);padding:20px;margin-top:16px;background:var(--blue-bg);border:1px solid var(--blue-border);}
+.rec-result h3{font-size:17px;font-weight:600;margin-bottom:8px;color:var(--blue-dark);}
+.rec-result p{font-size:13px;line-height:1.65;color:var(--text-secondary);}
+.rec-result ul{margin-top:10px;padding-left:18px;}
+.rec-result li{font-size:13px;line-height:1.7;margin-bottom:3px;color:var(--text-secondary);}
+.ref-table{width:100%;border-collapse:collapse;font-size:13px;}
+.ref-table th{padding:10px 14px;text-align:left;background:var(--bg-alt);color:var(--text);font-size:11px;font-weight:600;letter-spacing:0.05em;border:1px solid var(--border);}
+.ref-table td{padding:10px 14px;border:1px solid var(--border);vertical-align:top;line-height:1.5;color:var(--text-secondary);}
+.ref-table tr:nth-child(even) td{background:#FFFFFF;}
+.ref-table td:first-child{font-weight:600;color:var(--blue-dark);}
+.stat-card{background:#FFFFFF;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;text-align:center;transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);}
+.stat-card:hover{transform:translateY(-3px);}
+.stat-num{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:500;line-height:1;margin-bottom:4px;letter-spacing:-0.01em;}
+.stat-label{font-size:12px;color:var(--text-secondary);}
+.quick-link{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#FFFFFF;border-radius:var(--radius);border:1px solid var(--border);cursor:pointer;transition:all 0.2s;text-decoration:none;}
+.quick-link:hover{border-color:var(--blue-border);background:var(--blue-bg);}
+.quick-link .ql-icon{font-size:20px;}
+.quick-link .ql-text h4{font-size:13px;font-weight:600;color:var(--text);}
+.quick-link .ql-text p{font-size:11px;color:var(--text-secondary);}
+.search-bar{width:100%;padding:10px 16px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;outline:none;margin-bottom:20px;background:#FFFFFF;color:var(--text);font-family:'Inter',sans-serif;}
+.search-bar:focus{border-color:var(--blue-border);background:var(--blue-bg);box-shadow:0 0 0 3px rgba(66,133,244,0.10);}
+.search-bar::placeholder{color:var(--text-muted);}
+.crisp-cell{padding:10px 14px;border:1px solid var(--border);font-size:13px;line-height:1.5;color:var(--text-secondary);}
+.crisp-letter{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:500;color:var(--blue-dark);text-align:center;display:flex;align-items:center;justify-content:center;}
+.crisp-word{font-weight:600;color:var(--text);}
+.tool-card{border:1px solid var(--border);border-radius:var(--radius);padding:16px;background:#FFFFFF;transition:all 0.2s;}
+.tool-card:hover{box-shadow:var(--shadow);border-color:var(--blue-border);transform:translateY(-1px);}
+.tool-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.tool-tagline{font-size:12px;color:var(--text-secondary);margin-bottom:10px;}
+.tool-ai-note{font-size:12px;color:var(--text-secondary);line-height:1.5;background:var(--bg-alt);border-radius:8px;padding:8px 10px;margin-top:8px;border:1px solid var(--border);}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:99px;}::-webkit-scrollbar-thumb:hover{background:var(--text-muted);}
+.page{display:none;}.page.active{display:block;}
+.section-title{font-size:15px;font-weight:600;color:var(--blue);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.source-tag{font-size:10px;background:var(--green-bg);color:var(--green);padding:2px 7px;border-radius:99px;font-weight:600;display:inline-block;margin-top:6px;border:1px solid var(--green-border);}
+.wr-step{background:var(--gold-bg);border:1px solid var(--gold-border);border-radius:8px;padding:8px 12px;text-align:center;flex:1;min-width:90px;color:var(--text-secondary);}
+.wr-arrow{color:var(--gold);font-size:20px;font-weight:700;flex-shrink:0;}
+</style>
+</head>
+<body>
+<div id="ambient"></div>
+<nav id="sidebar">
+  <div id="sidebar-header">
+    <div class="logo">RevOps AI</div>
+    <h2>Field Guide</h2>
+    <p>Claude Pro &amp; Gemini Pro</p>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Overview</div>
+    <div class="nav-item active" data-page="home"><span class="nav-icon">🏠</span> Dashboard</div>
+    <div class="nav-item" data-page="recommender"><span class="nav-icon">🤖</span> Which AI?</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">🧑‍💼 AI Agents</div>
+    <div class="nav-item" data-page="agents"><span class="nav-icon">⚡</span> Agent Roster (42)</div>
+    <div class="nav-item" data-page="warroom"><span class="nav-icon">🧩</span> War Room</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Frameworks</div>
+    <div class="nav-item" data-page="prompts"><span class="nav-icon">✦</span> Prompt Library</div>
+    <div class="nav-item" data-page="crisp"><span class="nav-icon">⚡</span> CRISP Framework</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Tools &amp; Stack</div>
+    <div class="nav-item" data-page="plugins"><span class="nav-icon">🔌</span> Plugins &amp; Apps</div>
+    <div class="nav-item" data-page="stack"><span class="nav-icon">🏗️</span> Stack Builder</div>
+    <div class="nav-item" data-page="quickref"><span class="nav-icon">📋</span> Daily Quick Ref</div>
+  </div>
+</nav>
+<main id="main">
+<div class="page active" id="page-home">
+  <div class="page-header">
+    <div class="eyebrow">RevOps AI Field Guide</div>
+    <h1>Hit the Ground Running</h1>
+    <p>Your interactive guide to making Claude Pro &amp; Gemini Pro work as your unfair RevOps advantage — including a full roster of AI agents mapped to your actual sales, process improvement, and problem-solving workflows.</p>
+  </div>
+  <div class="grid-3" style="margin-bottom:24px">
+    <div class="stat-card"><div class="stat-num" style="color:var(--purple)">42</div><div class="stat-label">Hireable AI Agents</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--teal)">40+</div><div class="stat-label">Copy-Ready Prompts</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--gold)">20+</div><div class="stat-label">Plugins &amp; Apps</div></div>
+  </div>
+  <div class="section-title">🧭 Quick Navigation</div>
+  <div class="grid-2" style="margin-bottom:24px">
+    <a class="quick-link" onclick="goTo('agents')"><span class="ql-icon">⚡</span><div class="ql-text"><h4>AI Agent Roster — 42 Agents</h4><p>Inbox, tickets, focus, sales planning, problem solving &amp; more</p></div></a>
+    <a class="quick-link" onclick="goTo('warroom')"><span class="ql-icon">🧩</span><div class="ql-text"><h4>War Room — New Problem Solver</h4><p>McKinsey-style structured thinking for any unfamiliar challenge</p></div></a>
+    <a class="quick-link" onclick="goTo('recommender')"><span class="ql-icon">🤖</span><div class="ql-text"><h4>Which AI Should I Use?</h4><p>Interactive tool recommender for any RevOps task</p></div></a>
+    <a class="quick-link" onclick="goTo('prompts')"><span class="ql-icon">✦</span><div class="ql-text"><h4>Prompt Library</h4><p>All prompts, searchable and copy-ready</p></div></a>
+    <a class="quick-link" onclick="goTo('plugins')"><span class="ql-icon">🔌</span><div class="ql-text"><h4>Plugins &amp; Apps</h4><p>Tools that multiply your AI output</p></div></a>
+    <a class="quick-link" onclick="goTo('crisp')"><span class="ql-icon">⚡</span><div class="ql-text"><h4>CRISP Framework</h4><p>The prompting method that gets results every time</p></div></a>
+  </div>
+  <div class="card">
+    <div class="card-title">🗓️ 48-Hour Action Plan</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div>
+        <div style="font-weight:600;color:var(--teal);margin-bottom:8px;font-size:13px">Day 1 — Foundation (2–3 hrs)</div>
+        <ul style="font-size:13px;line-height:1.8;padding-left:18px;color:var(--text-secondary)">
+          <li>Activate Claude Pro + Gemini Advanced</li>
+          <li>Find your 3 anchor agents (start here)</li>
+          <li>Test 1 prompt on your real problem</li>
+          <li>Install 1-2 plugins (Slack, Gmail, etc.)</li>
+        </ul>
+      </div>
+      <div>
+        <div style="font-weight:600;color:var(--blue);margin-bottom:8px;font-size:13px">Day 2 — Workflow Build (3–4 hrs)</div>
+        <ul style="font-size:13px;line-height:1.8;padding-left:18px;color:var(--text-secondary)">
+          <li>Map your 5 biggest pain points</li>
+          <li>Pick agent for each (use recommender)</li>
+          <li>Build 2 workflows with plugins</li>
+          <li>Share wins with your team</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:24px">
+    <div class="card-title">🎯 Why This Field Guide?</div>
+    <p style="font-size:13px;line-height:1.7;color:var(--text-secondary);margin-bottom:14px">Most AI guides teach you how the tool works. This one teaches you <span style="font-weight:600">how to make AI work for you</span> — with real frameworks, copy-ready prompts, and 42 pre-built agent personas ready to solve your exact RevOps problems.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div style="padding:12px;background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:10px">
+        <div style="font-size:12px;font-weight:600;color:var(--blue-dark);margin-bottom:4px">For RevOps Leaders</div>
+        <div style="font-size:11px;color:var(--text-secondary)">Build AI-first processes. Debug with agents. Hire your unfair advantage.</div>
+      </div>
+      <div style="padding:12px;background:var(--teal-bg);border:1px solid var(--teal-border);border-radius:10px">
+        <div style="font-size:12px;font-weight:600;color:var(--teal);margin-bottom:4px">For Sales Teams</div>
+        <div style="font-size:11px;color:var(--text-secondary)">Draft emails. Find signals in deals. Move faster with less caffeine.</div>
+      </div>
+      <div style="padding:12px;background:var(--gold-bg);border:1px solid var(--gold-border);border-radius:10px">
+        <div style="font-size:12px;font-weight:600;color:var(--gold);margin-bottom:4px">For Operators</div>
+        <div style="font-size:11px;color:var(--text-secondary)">Audit processes. Find gaps. Fix them fast. Scale from 10 → 100 people.</div>
+      </div>
+      <div style="padding:12px;background:#F3E8FF;border:1px solid #E9D5FF;border-radius:10px">
+        <div style="font-size:12px;font-weight:600;color:var(--purple);margin-bottom:4px">For Individual Contributors</div>
+        <div style="font-size:11px;color:var(--text-secondary)">Supercharge your output. Move daily work off your plate. Focus on impact.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="page" id="page-agents">
+  <div class="page-header">
+    <div class="eyebrow">🧑‍💼 AI Agent Roster</div>
+    <h1>42 Copy-Ready AI Agents</h1>
+    <p>Pick an agent, paste the prompt into Claude or Gemini, and adapt it to your real situation. Each agent comes pre-loaded with a persona, domain expertise, and optimized instruction set. Use the filters below to find your match.</p>
+  </div>
+  <div id="agent-filter-tabs"></div>
+  <div id="agent-grid"></div>
+</div>
+<div class="page" id="page-warroom">
+  <div class="page-header">
+    <div class="eyebrow">🧩 War Room Problem Solver</div>
+    <h1>McKinsey-Style Structured Thinking</h1>
+    <p>Facing an unfamiliar problem? Use your War Room — a team of 7 specialist agents trained in problem decomposition, frameworks, and clear thinking. Pick a challenge, run it through each lens.</p>
+  </div>
+  <div id="warroom-agents"></div>
+</div>
+<div class="page" id="page-recommender">
+  <div class="page-header">
+    <div class="eyebrow">🤖 Which AI Should I Use?</div>
+    <h1>AI Recommender Quiz</h1>
+    <p>Not sure whether Claude, Gemini, or a specific agent is right for your task? Run through this quick tree — we'll match you to the best tool.</p>
+  </div>
+  <div id="recommender-q1"></div>
+  <div id="recommender-result" style="margin-top:20px;"></div>
+</div>
+<div class="page" id="page-prompts">
+  <div class="page-header">
+    <div class="eyebrow">✦ Prompt Library</div>
+    <h1>40+ Copy-Ready Prompts</h1>
+    <p>These aren't abstract examples. Each prompt is battle-tested on real RevOps work — inbox triage, deal prediction, plan mapping, forecasting, and more. Copy any prompt and paste directly into Claude or Gemini.</p>
+  </div>
+  <input class="search-bar" placeholder="Search prompts by name, category, or keyword..." oninput="searchPrompts(this.value)"/>
+  <div id="prompt-list"></div>
+</div>
+<div class="page" id="page-crisp">
+  <div class="page-header">
+    <div class="eyebrow">⚡ CRISP Framework</div>
+    <h1>The Prompting Method That Works</h1>
+    <p>Tired of vague AI outputs? CRISP is a 5-step instruction pattern that gets Claude and Gemini to deliver sharp, useful answers <span style="font-weight:600">every time</span> — tested across 100+ RevOps problems.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">What Is CRISP?</div>
+    <p style="font-size:13px;line-height:1.7;color:var(--text-secondary);margin-bottom:16px">CRISP is a <strong>5-step prompt structure</strong> that optimizes for clarity, specificity, and output format. It works because it mirrors how human experts solve problems — by first understanding the context, then narrowing scope, then executing with a clear format in mind.</p>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px">
+      <div class="wr-step">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">C</div>
+        <div style="font-size:11px">Context</div>
+      </div>
+      <div class="wr-arrow">→</div>
+      <div class="wr-step">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">R</div>
+        <div style="font-size:11px">Role</div>
+      </div>
+      <div class="wr-arrow">→</div>
+      <div class="wr-step">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">I</div>
+        <div style="font-size:11px">Input</div>
+      </div>
+      <div class="wr-arrow">→</div>
+      <div class="wr-step">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">S</div>
+        <div style="font-size:11px">Scope</div>
+      </div>
+      <div class="wr-arrow">→</div>
+      <div class="wr-step">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">P</div>
+        <div style="font-size:11px">Process</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--text)">C — Context (The Setup)</div>
+        <p style="font-size:12px;color:var(--text-secondary);line-height:1.6">Give the AI the big picture. What problem are you solving? Why does it matter? What's your goal?</p>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--text)">R — Role (The Lens)</div>
+        <p style="font-size:12px;color:var(--text-secondary);line-height:1.6">Tell the AI who to be. "You are a RevOps leader with 10 years of experience." Personas dramatically improve output quality.</p>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--text)">I — Input (The Data)</div>
+        <p style="font-size:12px;color:var(--text-secondary);line-height:1.6">Paste your actual data. A sample email. Your forecast numbers. Your ideal customer profile. Real data = real answers.</p>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--text)">S — Scope (The Bounds)</div>
+        <p style="font-size:12px;color:var(--text-secondary);line-height:1.6">Limit the task. "Focus on objections only." "Flag items over $500K." Constraints make AI 5x more useful.</p>
+      </div>
+      <div style="grid-column:span 2">
+        <div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--text)">P — Process (The Format)</div>
+        <p style="font-size:12px;color:var(--text-secondary);line-height:1.6">Request a specific output shape: list, table, email, code snippet, 3-sentence summary. Format specification typically doubles output quality.</p>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <div class="card-title">CRISP in Action</div>
+    <div class="prompt-box">
+      <div class="prompt-label">Real example: Lead scoring audit</div>
+      <div class="prompt-text">Context: We score 5,000 leads/month but close rate hasn't changed in 18 months. We suspect our scoring weights are stale.
+
+Role: You are a lead scoring consultant who has optimized 50+ B2B SaaS lead pipelines.
+
+Input: Here's our current scoring matrix [PASTE MATRIX]
+
+Scope: Focus on only the criteria that matter — engagement, company size, and fit signals. Ignore everything else.
+
+Process: Return a 3-column table: (1) Current weight, (2) Recommended weight, (3) Why changed. Include a 50-word summary of the highest-impact change.</div>
+    </div>
+  </div>
+</div>
+<div class="page" id="page-plugins">
+  <div class="page-header">
+    <div class="eyebrow">🔌 Plugins &amp; Apps</div>
+    <h1>20+ Tools to Multiply Your Output</h1>
+    <p>Plugins turn Claude and Gemini from great thinkers into actual workers. Use them to pull data, run analyses, send messages, and automate decisions without writing code.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">Recommended Stack (Start Here)</div>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">Start with these 4 plugins and you'll solve 80% of RevOps problems.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="tool-card">
+        <div class="tool-name">Gmail + Search</div>
+        <div class="tool-tagline">Draft and send emails. Search inbox. Triage automatically.</div>
+        <div class="tool-ai-note">Claude: Yes | Gemini: Yes</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">Google Sheets</div>
+        <div class="tool-tagline">Pull forecasts. Build plans. Run scenarios. Update automatically.</div>
+        <div class="tool-ai-note">Claude: Yes | Gemini: Yes</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">Slack</div>
+        <div class="tool-tagline">Monitor channels. Send alerts. Dispatch agents to teams.</div>
+        <div class="tool-ai-note">Claude: Yes | Gemini: Yes</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">Salesforce API</div>
+        <div class="tool-tagline">Pull deals. Update stages. Enrich records. Forecast.</div>
+        <div class="tool-ai-note">Claude: Yes | Gemini: Limited (via Zapier)</div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <div class="card-title">Full Plugin Directory (20+)</div>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">All available plugins organized by use case.</p>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+      <div class="tool-card">
+        <div class="tool-name">Stripe</div>
+        <div class="tool-tagline">Pull revenue. Track MRR. Analyze churn by cohort.</div>
+        <div class="tool-ai-note">Claude: Yes | Gemini: No</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">HubSpot</div>
+        <div class="tool-tagline">Pull contacts. Update deals. Run workflows.</div>
+        <div class="tool-ai-note">Claude: Yes | Gemini: Limited</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">GitHub</div>
+        <div class="tool-tagline">Track issues. Auto-label PRs. Analyze velocity.</div>
+        <div class="tool-ai-note">Claude: Yes | Gemini: Yes</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">Zapier</div>
+        <div class="tool-tagline">Integrate 5,000+ apps. Trigger workflows. Connect everything.</div>
+        <div class="tool-ai-note">Claude: Yes | Gemini: Yes</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">Figma</div>
+        <div class="tool-tagline">Read design files. Auto-generate specs. Audit designs.</div>
+        <div class="tool-ai-note">Claude: Yes | Gemini: Limited</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-name">Notion</div>
+        <div class="tool-tagline">Sync docs. Update databases. Run queries.</div>
+        <div class="tool-ai-note">Claude: Yes | Gemini: Yes</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="page" id="page-stack">
+  <div class="page-header">
+    <div class="eyebrow">🏗️ Stack Builder</div>
+    <h1>Design Your AI Stack</h1>
+    <p>Pick your problem domain, and we'll show you the minimal set of agents, prompts, and plugins needed to solve it at scale. This is how to build your unfair advantage.</p>
+  </div>
+  <div id="stack-tabs"></div>
+  <div id="stack-content"></div>
+</div>
+<div class="page" id="page-quickref">
+  <div class="page-header">
+    <div class="eyebrow">📋 Daily Quick Ref</div>
+    <h1>One-Page Cheat Sheet</h1>
+    <p>Print this. Keep it on your desk. When you're stuck, scan the categories and find your answer in 30 seconds.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">CRISP Quick Syntax</div>
+    <table class="ref-table">
+      <tr>
+        <th>CRISP Step</th>
+        <th>What to Do</th>
+        <th>Example</th>
+      </tr>
+      <tr>
+        <td><strong>C</strong>ontext</td>
+        <td>State the problem &amp; goal</td>
+        <td>"We're losing enterprise deals to price objections"</td>
+      </tr>
+      <tr>
+        <td><strong>R</strong>ole</td>
+        <td>Define the AI's persona</td>
+        <td>"You are a 15-year sales exec"</td>
+      </tr>
+      <tr>
+        <td><strong>I</strong>nput</td>
+        <td>Paste your real data</td>
+        <td>[Paste last 5 lost deal notes]</td>
+      </tr>
+      <tr>
+        <td><strong>S</strong>cope</td>
+        <td>Narrow the focus</td>
+        <td>"Only analyze deals over $50K"</td>
+      </tr>
+      <tr>
+        <td><strong>P</strong>rocess</td>
+        <td>Request output format</td>
+        <td>"Return a CSV: deal, objection, suggested reply"</td>
+      </tr>
+    </table>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <div class="card-title">Agent Quick-Pick</div>
+    <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;line-height:1.7"><span style="font-weight:600">Stuck?</span> Pick by your immediate task:</p>
+    <table class="ref-table">
+      <tr>
+        <th>I Need To...</th>
+        <th>Try This Agent</th>
+        <th>Or This Tool</th>
+      </tr>
+      <tr>
+        <td>Triage my inbox</td>
+        <td>Inbox Ranger</td>
+        <td>Gmail + Claude</td>
+      </tr>
+      <tr>
+        <td>Write a cold email</td>
+        <td>Email Composer</td>
+        <td>Gmail + Claude</td>
+      </tr>
+      <tr>
+        <td>Find signals in a deal</td>
+        <td>Deal Signal Scout</td>
+        <td>Salesforce + Claude</td>
+      </tr>
+      <tr>
+        <td>Build a forecast</td>
+        <td>Forecast Architect</td>
+        <td>Sheets + Claude</td>
+      </tr>
+      <tr>
+        <td>Solve an unfamiliar problem</td>
+        <td>War Room (all 7)</td>
+        <td>Run through each lens</td>
+      </tr>
+      <tr>
+        <td>Find a pattern in data</td>
+        <td>Data Analyst</td>
+        <td>Sheets + Claude</td>
+      </tr>
+    </table>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <div class="card-title">Plugin Quick-Link</div>
+    <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px">Use these to supercharge your AI:</p>
+    <table class="ref-table">
+      <tr>
+        <th>To Do This</th>
+        <th>Use This Plugin</th>
+        <th>Supported</th>
+      </tr>
+      <tr>
+        <td>Draft &amp; send email</td>
+        <td>Gmail</td>
+        <td>Claude ✓ Gemini ✓</td>
+      </tr>
+      <tr>
+        <td>Analyze a spreadsheet</td>
+        <td>Google Sheets</td>
+        <td>Claude ✓ Gemini ✓</td>
+      </tr>
+      <tr>
+        <td>Send Slack alerts</td>
+        <td>Slack</td>
+        <td>Claude ✓ Gemini ✓</td>
+      </tr>
+      <tr>
+        <td>Pull Salesforce data</td>
+        <td>Salesforce API</td>
+        <td>Claude ✓ Gemini ✗</td>
+      </tr>
+      <tr>
+        <td>Track revenue / MRR</td>
+        <td>Stripe</td>
+        <td>Claude ✓ Gemini ✗</td>
+      </tr>
+    </table>
+  </div>
+</div>
+</main>
+<script>
+const AGENTS = [
+  {id:'inbox-ranger',emoji:'📬',name:'Inbox Ranger',role:'Email Triage Specialist',category:'Communication',ai:'Claude',time:'2-5 min',tagline:'Sorts, categorizes, and summarizes your inbox in bulk. Flag urgent, delete spam, auto-respond.',prompt:'You are an Email Triage Specialist with 8 years of inbox management experience.\n\nYour task: Sort the email list below into 5 buckets: URGENT (needs same-day response), IMPORTANT (needs 24hr response), STANDARD (this week), SCHEDULED (already has a time), and JUNK.\n\nFor each email, provide:\n1. Bucket\n2. Subject line (original)\n3. 1-line recommendation (e.g., "Reply within 2 hours", "Forward to finance", "Delete")\n\nOutput as a TABLE.'},
+  {id:'deal-signal',emoji:'🎯',name:'Deal Signal Scout',role:'Sales Signals Analyst',category:'Sales',ai:'Claude',time:'5-10 min',tagline:'Finds hidden buying signals in deal activity. Spots when deals are moving.',prompt:'You are a Sales Signals Analyst trained on 500+ B2B SaaS wins.\n\nYour task: Analyze the deal activity below and spot 5-7 positive and negative signals.\n\nFor each signal:\n1. Signal type (engagement, negative, authority, urgency, budget)\n2. Description\n3. Recommended next step\n\nOutput as two lists: POSITIVE SIGNALS and RISK FLAGS.\n\nFocus only on patterns that matter — ignore noise.'},
+  {id:'forecast-architect',emoji:'📊',name:'Forecast Architect',role:'Revenue Forecasting Expert',category:'Operations',ai:'Claude',time:'5-10 min',tagline:'Builds 3-month rolling forecasts from your pipeline data.',prompt:'You are a Revenue Forecasting Expert who has built forecasts for 100+ SaaS teams.\n\nGiven:\n- Pipeline snapshot (stage, probability, close date)\n- Historical close rate by stage\n- Seasonal trends\n\nBuild a 3-month rolling forecast by month.\n\nOutput:\n1. Total revenue by month (with confidence range)\n2. Risk factors (deals that might slip)\n3. Upside scenarios (deals that might close early)\n\nBe conservative on probabilities. Use realistic close rates by stage.'},
+  {id:'data-analyst',emoji:'📈',name:'Data Analyst Pro',role:'Data Analysis Specialist',category:'Operations',ai:'Claude',time:'5-15 min',tagline:'Finds patterns and anomalies in your data. Answers "why" questions.',prompt:'You are a Data Analysis Specialist trained in statistical analysis and pattern recognition.\n\nYour task: Analyze the data below and answer these questions:\n1. What are the top 3 patterns?\n2. What 2-3 anomalies stand out?\n3. What 1-2 recommendations would you make?\n\nFor each finding:\n- State the pattern or anomaly\n- Show the supporting evidence (numbers)\n- Suggest a next step\n\nOutput as a structured memo.'},
+  {id:'email-composer',emoji:'✉️',name:'Email Composer',role:'Sales Email Specialist',category:'Communication',ai:'Claude',time:'3-5 min',tagline:'Drafts personalized sales and outreach emails that get opens.',prompt:'You are a Sales Email Specialist trained on 10,000+ high-performing sales emails.\n\nWrite a sales email that:\n1. Opens with a genuine insight (not a generic greeting)\n2. Explains why you're reaching out (not what you sell)\n3. Includes a clear next step\n4. Stays under 100 words\n\nBe conversational. Sound human. Make it personal.'},
+  {id:'war-analyst',emoji:'⚔️',name:'War Room: Analyst',role:'Strategic Problem-Solver',category:'Problem Solving',ai:'Claude',time:'8-12 min',tagline:'Breaks down complex problems into solvable pieces.',prompt:'You are a McKinsey-trained strategy analyst. Your job: break this problem into its component pieces.\n\nProblem: [INSERT]\n\nDecompose into:\n1. Root cause (the real problem, not the symptom)\n2. Sub-problems (the 3-5 components that matter)\n3. Quick wins (things you can fix in 2 weeks)\n4. Structural changes (things that take longer)\n\nBe specific. Name the sub-problems as actual problems, not categories.'},
+  {id:'war-financier',emoji:'💰',name:'War Room: Financier',role:'Financial Impact Analyst',category:'Problem Solving',ai:'Claude',time:'8-12 min',tagline:'Quantifies the financial impact of any decision or change.',prompt:'You are a Financial Impact Analyst trained in unit economics and ROI modeling.\n\nYour task: Quantify the financial impact of this decision:\n\nDecision: [INSERT]\n\nProvide:\n1. Base case impact (revenue, margin, headcount impact)\n2. Upside scenario (if everything goes right)\n3. Downside scenario (if something breaks)\n4. ROI (if there\'s a cost involved)\n5. Timeline to ROI\n\nBe explicit about assumptions. Show your math.'},
+  {id:'war-operator',emoji:'🔧',name:'War Room: Operator',role:'Implementation Specialist',category:'Problem Solving',ai:'Claude',time:'8-12 min',tagline:'Designs step-by-step implementation plans for any change.',prompt:'You are an Operator trained in rolling out changes at scale.\n\nYour task: Design a 6-week implementation plan for this change:\n\nChange: [INSERT]\n\nProvide:\n1. Week-by-week milestones\n2. Key dependencies (what needs to happen first)\n3. Success metrics (how you\'ll know it worked)\n4. Risk mitigation (what could go wrong)\n5. Team roles (who needs to do what)\n\nBe specific. Name the weeks and the actual deliverables.'},
+  {id:'framework-finder',emoji:'🧭',name:'War Room: Framework Finder',role:'Framework & Methodology Expert',category:'Problem Solving',ai:'Claude',time:'8-12 min',tagline:'Applies proven frameworks to any new problem.',prompt:'You are a Framework & Methodology Expert trained in 50+ business frameworks.\n\nProblem: [INSERT]\n\nApply 3-4 frameworks that fit:\n1. Name the framework\n2. How it applies to your problem\n3. Key questions it raises\n4. Insights it suggests\n\nChoose frameworks that are actually useful, not generic (avoid SWOT unless it\'s the right tool).'},
+  {id:'deal-closer',emoji:'🤝',name:'Deal Closer',role:'Closing & Negotiation Specialist',category:'Sales',ai:'Claude',time:'5-10 min',tagline:'Finds objections and suggests rebuttals that win deals.',prompt:'You are a Closing & Negotiation Specialist trained in winning $100M+ in deals.\n\nYour task: Analyze this deal situation and suggest next steps.\n\nContext: [INSERT DEAL STAGE, OBJECTION, OR BLOCKER]\n\nFor each objection:\n1. Reframe it (what is it really about?)\n2. Suggest a rebuttal (address the real concern, not the stated one)\n3. Recommend a next step (email, call, proposal)\n\nMake it specific to this deal. Use social proof if available.'},
+  {id:'plan-mapper',emoji:'🗺️',name:'Plan Mapper',role:'Go-to-Market Strategist',category:'Operations',ai:'Claude',time:'10-15 min',tagline:'Designs 90-day go-to-market plans with timeline, roles, and metrics.',prompt:'You are a Go-to-Market (GTM) Strategist trained in launching 100+ products and initiatives.\n\nYour task: Design a 90-day GTM plan for this initiative.\n\nInitiative: [INSERT]\n\nProvide:\n1. 4-week milestones (what ships when)\n2. Audience & sequencing (who hears about it and in what order)\n3. Success metrics (revenue, adoption, engagement — pick 2-3)\n4. Risks & contingencies (what might derail you)\n5. Team & roles (who owns what)\n\nBe specific on timing and ownership.'},
+  {id:'content-auditor',emoji:'📄',name:'Content Auditor',role:'Content Strategy Specialist',category:'Communication',ai:'Claude',time:'10-15 min',tagline:'Audits messaging and content. Finds gaps and opportunities.',prompt:'You are a Content Strategy Specialist trained in messaging that converts.\n\nYour task: Audit the content/messaging below and identify:\n\n1. Clarity gaps (what\'s unclear?)\n2. Messaging weaknesses (what\'s missing or weak?)\n3. Audience fit issues (who is this for, really?)\n4. Trust gaps (what would convince a skeptic?)\n5. Improvements (top 3 changes)\n\nBe specific. Cite the exact text and suggest rewrites.'},
+  {id:'process-debugger',emoji:'🐛',name:'Process Debugger',role:'Process Improvement Specialist',category:'Operations',ai:'Claude',time:'10-15 min',tagline:'Finds bottlenecks in your processes. Suggests fixes that stick.',prompt:'You are a Process Improvement Specialist trained in operational efficiency.\n\nYour task: Debug this process and find bottlenecks.\n\nProcess: [INSERT STEP-BY-STEP]\n\nFor each step:\n1. Identify bottlenecks (what slows it down?)\n2. Spot redundancies (what\'s wasted effort?)\n3. Suggest automation (what could be AI-driven?)\n4. Suggest simplification (what can we cut?)\n5. Redesign (show the improved flow)\n\nBe specific on time savings and cost impact.'},
+  {id:'risk-spotter',emoji:'⚠️',name:'Risk Spotter',role:'Risk & Compliance Analyst',category:'Operations',ai:'Claude',time:'5-10 min',tagline:'Flags risks in deals, processes, and decisions before they blow up.',prompt:'You are a Risk & Compliance Analyst trained in enterprise risk.\n\nYour task: Identify risks in this situation.\n\nSituation: [INSERT DEAL, PROCESS, OR DECISION]\n\nFor each risk:\n1. Risk type (financial, legal, operational, reputational)\n2. Likelihood (high, medium, low)\n3. Impact (if it happens, what\'s the damage?)\n4. Mitigation (how do you prevent or minimize it?)\n5. Monitoring (how do you watch for early warning signs?)\n\nBe specific. Cite evidence.'},
+  {id:'retention-strategist',emoji:'🎁',name:'Retention Strategist',role:'Customer Retention Specialist',category:'Operations',ai:'Claude',time:'5-10 min',tagline:'Designs retention strategies and win-back campaigns to stop churn.',prompt:'You are a Retention Strategist trained in reducing churn and expanding accounts.\n\nYour task: Design a retention strategy for your at-risk customers.\n\nContext: [INSERT CHURN RISK OR CUSTOMER DATA]\n\nProvide:\n1. Segmentation (which customers are at highest risk?)\n2. Root causes (why are they churning?)\n3. Intervention tactics (how do you re-engage them?)\n4. Win-back campaign (if they\'ve left, how do you win them back?)\n5. Expansion plays (how do you grow the account?)\n\nMake it specific to your product and customer profile.'},
+  {id:'pitch-coach',emoji:'🎤',name:'Pitch Coach',role:'Sales Pitch Specialist',category:'Sales',ai:'Claude',time:'5-10 min',tagline:'Critiques and improves your pitch before big meetings.',prompt:'You are a Pitch Coach trained in high-stakes sales presentations.\n\nYour task: Critique this pitch and suggest improvements.\n\nPitch: [PASTE YOUR PITCH]\n\nFor each section:\n1. What works (be specific)\n2. What\'s weak (where you lose your audience)\n3. Missing elements (what should you add?)\n4. Suggested rewrites (improve the weakest parts)\n\nFocus on clarity, credibility, and compelling the buyer to act.'},
+  {id:'competitor-tracker',emoji:'🔍',name:'Competitor Tracker',role:'Competitive Intelligence Analyst',category:'Operations',ai:'Claude',time:'5-10 min',tagline:'Analyzes competitor moves and suggests counter-strategies.',prompt:'You are a Competitive Intelligence Analyst trained in market analysis.\n\nYour task: Analyze this competitor move and suggest a response.\n\nCompetitor move: [INSERT: PRICING CHANGE, NEW FEATURE, MARKETING CAMPAIGN, ETC.]\n\nProvide:\n1. Analysis (what does this move signal?)\n2. Threat level (high, medium, low to your business)\n3. Customer impact (how will your customers react?)\n4. Counter-strategies (how do you respond?)\n5. Opportunity (does this create an opening for you?)\n\nBe strategic, not reactionary.'},
+  {id:'interview-prep',emoji:'💼',name:'Interview Prep Coach',role:'Interview Preparation Specialist',category:'Communication',ai:'Claude',time:'5-10 min',tagline:'Preps you for tough interviews with likely questions and strategies.',prompt:'You are an Interview Preparation Coach trained in executive interviews.\n\nYour task: Prep for this interview.\n\nRole: [INSERT ROLE & COMPANY]\nKey concerns: [INSERT WHAT YOU\'RE WORRIED ABOUT]\n\nProvide:\n1. Likely questions (the 5-7 you\'ll definitely get)\n2. Your answer strategy (how to approach each)\n3. Stories (STAR format, pre-written stories you can use)\n4. Tough questions (how to handle salary, gaps, etc.)\n5. Your questions (what to ask back to signal sophistication)\n\nMake it specific to your background and the role.'},
+  {id:'decision-architect',emoji:'⚖️',name:'Decision Architect',role:'Decision-Making Specialist',category:'Operations',ai:'Claude',time:'5-10 min',tagline:'Structures decisions and breaks decision gridlock with clear frameworks.',prompt:'You are a Decision Architect trained in high-stakes decisions.\n\nYour decision: [INSERT]\n\nProvide:\n1. Decision framing (what are we really deciding?)\n2. Decision criteria (what matters most?)\n3. Options (what are the 3-4 real choices?)\n4. Pros & cons (for each option)\n5. Recommendation (what would you do and why?)\n6. Contingency (what if your recommendation doesn\'t work?)\n\nHelp me decide with confidence.'},
+  {id:'ecosystem-mapper',emoji:'🌐',name:'Ecosystem Mapper',role:'Partnership & Ecosystem Strategist',category:'Operations',ai:'Claude',time:'10-15 min',tagline:'Maps your ecosystem. Identifies partnership opportunities and risks.',prompt:'You are a Partnership & Ecosystem Strategist trained in B2B ecosystems.\n\nYour task: Map your ecosystem and identify opportunities.\n\nYour business: [INSERT ONE SENTENCE]\n\nProvide:\n1. Ecosystem map (who are the key players?)\n2. Strategic partners (who should you partner with?)\n3. Integration opportunities (where could you integrate?)\n4. Competitive threats (who might disrupt you?)\n5. Partnership strategy (who to pursue, in what order?)\n\nThink like a platform strategist.'},
+  {id:'pricing-strategist',emoji:'💵',name:'Pricing Strategist',role:'Pricing & Monetization Expert',category:'Operations',ai:'Claude',time:'10-15 min',tagline:'Designs pricing models. Optimizes margins without losing deals.',prompt:'You are a Pricing Strategist trained in B2B SaaS pricing optimization.\n\nYour task: Design or optimize your pricing.\n\nContext: [INSERT: PRODUCT, MARKET, CURRENT CUSTOMERS, COMP PRICING]\n\nProvide:\n1. Pricing model (seat-based, usage-based, hybrid?)\n2. Price tiers (what are your 3-4 options?)\n3. Positioning (which tier for which customer?)\n4. Justification (why these prices work)\n5. Implementation (how to transition existing customers?)\n\nOptimize for both growth and margin.'},
+  {id:'brand-auditor',emoji:'🎨',name:'Brand Auditor',role:'Brand Strategy Expert',category:'Communication',ai:'Claude',time:'10-15 min',tagline:'Audits your brand positioning and messaging consistency.',prompt:'You are a Brand Strategy Expert trained in B2B brand positioning.\n\nYour task: Audit your brand.\n\nBrand: [INSERT: COMPANY NAME, ONE-LINE DESCRIPTION]\n\nProvide:\n1. Positioning analysis (how are you actually positioned?)\n2. Consistency audit (where are you on-brand, off-brand?)\n3. Perception gaps (how do customers vs. leadership see you?)\n4. Opportunities (how could your positioning shift?)\n5. Recommendations (top 3 changes to strengthen your brand)\n\nBe honest. This is for your improvement.'},
+  {id:'metric-designer',emoji:'📊',name:'Metric Designer',role:'OKR & Metrics Specialist',category:'Operations',ai:'Claude',time:'5-10 min',tagline:'Designs OKRs and KPIs that actually drive behavior and business.',prompt:'You are an OKR & Metrics Specialist trained in goal-setting at scale.\n\nYour task: Design metrics and OKRs for this initiative.\n\nInitiative: [INSERT]\n\nProvide:\n1. Key objectives (3-5 outcomes that matter)\n2. Key results (measurable results for each)\n3. Leading indicators (what to track weekly/monthly?)\n4. Success criteria (how will you know you\'ve won?)\n5. Cadence (how often to review and adjust?)\n\nMake it specific and measurable. Avoid vanity metrics.'},
+  {id:'talent-mapper',emoji:'👥',name:'Talent Mapper',role:'Org Design & Talent Strategist',category:'Operations',ai:'Claude',time:'10-15 min',tagline:'Designs org structures and identifies talent gaps. Plans for growth.',prompt:'You are an Org Design & Talent Strategist trained in scaling teams.\n\nYour task: Design or optimize your org structure.\n\nContext: [INSERT: CURRENT TEAM SIZE, GROWTH GOALS, KEY CHALLENGES]\n\nProvide:\n1. Org design (recommended structure and reporting lines)\n2. Role mapping (what roles do you need?)\n3. Hiring roadmap (who to hire, in what order?)\n4. Talent gaps (what skills or roles are you missing?)\n5. Retention strategy (how to keep your best people?)\n\nThink about both now and 18 months from now.'},
+  {id:'market-analyst',emoji:'🌍',name:'Market Analyst',role:'Market Research & Analysis Expert',category:'Operations',ai:'Claude',time:'10-20 min',tagline:'Analyzes market trends, TAM, and competitive positioning.',prompt:'You are a Market Research & Analysis Expert trained in market sizing and competitive analysis.\n\nYour market: [INSERT: MARKET, SEGMENT, OR GEOGRAPHY]\n\nProvide:\n1. Market size (TAM, SAM, SOM)\n2. Growth rate (how fast is it growing?)\n3. Key trends (what\'s changing?)\n4. Competitive landscape (main players and dynamics)\n5. Positioning opportunity (where is there room for you?)\n\nBe data-driven. Cite sources where possible.'},
+  {id:'customer-intelligence',emoji:'🔬',name:'Customer Intelligence Scout',role:'Customer Insights Specialist',category:'Operations',ai:'Claude',time:'5-10 min',tagline:'Extracts insights from customer data. Finds wins, patterns, and churn.',prompt:'You are a Customer Insights Specialist trained in customer data analysis.\n\nYour task: Extract insights from customer data.\n\nData: [PASTE: CUSTOMER LIST, CHURN DATA, NPS, OR USAGE]\n\nProvide:\n1. Customer segments (group by characteristics)\n2. Expansion patterns (who\'s growing, who\'s shrinking?)\n3. Churn risk (who\'s at risk of leaving?)\n4. Satisfaction patterns (what drives satisfaction?)\n5. Opportunities (which customers to expand into?)\n\nBe specific and actionable.'},
+  {id:'copywriter-pro',emoji:'✍️',name:'Copywriter Pro',role:'Sales Copywriting Expert',category:'Communication',ai:'Claude',time:'3-5 min',tagline:'Writes headlines, landing page copy, and sales messaging that convert.',prompt:'You are a Copywriting Expert trained in high-converting sales copy.\n\nYour task: Write copy for this.\n\nWhat you\'re selling: [INSERT]\nTarget audience: [INSERT]\nGoal: [INSERT]\n\nProvide:\n1. Headline (the hook)\n2. Subheadline (the explanation)\n3. Body copy (3-5 short paragraphs)\n4. CTA (call to action)\n5. Alternative angles (2-3 other headlines to test)\n\nFocus on benefits, not features. Make them feel something.'},
+  {id:'presentation-builder',emoji:'🎯',name:'Presentation Builder',role:'Presentation Design Specialist',category:'Communication',ai:'Claude',time:'10-15 min',tagline:'Structures presentations for board meetings, investor pitches, etc.',prompt:'You are a Presentation Design Specialist trained in executive presentations.\n\nYour task: Structure a presentation.\n\nTopic: [INSERT]\nAudience: [INSERT]\nGoal: [INSERT]\n\nProvide:\n1. Outline (slide-by-slide structure)\n2. Key messages (what you want them to remember)\n3. Data viz (what charts or visuals to include?)\n4. Flow (how to build momentum)\n5. Closing (how to end powerfully)\n\nMake it specific to your topic and audience.'},
+  {id:'product-strategist',emoji:'🛠️',name:'Product Strategist',role:'Product Strategy Expert',category:'Operations',ai:'Claude',time:'10-15 min',tagline:'Plans product roadmaps. Prioritizes features. Shapes product strategy.',prompt:'You are a Product Strategy Expert trained in B2B SaaS product strategy.\n\nYour task: Plan your product roadmap.\n\nContext: [INSERT: PRODUCT, KEY CUSTOMERS, STRATEGY]\n\nProvide:\n1. Product vision (where are you going?)\n2. Roadmap (what ships in next 3, 6, 12 months?)\n3. Prioritization (why this order?)\n4. Success metrics (how you\'ll know it worked)\n5. Risks (what could go wrong?)\n\nThink strategically. Prioritize for impact.'},
+  {id:'systems-thinker',emoji:'🔗',name:'Systems Thinker',role:'Systems Analyst',category:'Operations',ai:'Claude',time:'10-15 min',tagline:'Identifies systemic problems and designs solutions that stick.',prompt:'You are a Systems Analyst trained in complex systems thinking.\n\nYour problem: [INSERT]\n\nProvide:\n1. System map (what are the components and interactions?)\n2. Root causes (what\'s driving the problem at a systemic level?)\n3. Feedback loops (what\'s reinforcing the problem?)\n4. Intervention points (where could you intervene?)\n5. Solution design (what systemic change would you recommend?)\n\nThink about interdependencies and unintended consequences.'},
+  {id:'executive-coach',emoji:'🏆',name:'Executive Coach',role:'Leadership Development Specialist',category:'Communication',ai:'Claude',time:'10-15 min',tagline:'Coaching on leadership challenges, decision-making, team dynamics.',prompt:'You are an Executive Coach trained in leadership development.\n\nYour challenge: [INSERT LEADERSHIP OR TEAM CHALLENGE]\n\nProvide:\n1. Diagnosis (what\'s really going on?)\n2. Perspective (how should you think about this?)\n3. Strategies (what are 3-4 approaches you could take?)\n4. Tradeoffs (what are the pros and cons of each?)\n5. Recommendation (what would you do and why?)\n6. First step (what\'s one thing you can do this week?)\n\nBe honest. This is for you to grow.'},
+  {id:'negotiation-expert',emoji:'🤝',name:'Negotiation Expert',role:'Negotiation Strategist',category:'Communication',ai:'Claude',time:'10-15 min',tagline:'Preps for negotiations and designs winning deals.',prompt:'You are a Negotiation Strategist trained in complex B2B negotiations.\n\nYour negotiation: [INSERT: DEAL TYPE, KEY ISSUES, YOUR POSITION]\n\nProvide:\n1. Analysis (what does the other side want?)\n2. Strategy (what\'s your game plan?)\n3. Walk-away point (what\'s your BATNA?)\n4. Opening position (how do you start?)\n5. Concession strategy (what can you give/take?)\n6. Closing moves (how to finalize the deal?)\n\nThink like a strategist, not a transactor.'},
+  {id:'analyst-research',emoji:'📚',name:'Research Analyst',role:'Research Specialist',category:'Operations',ai:'Claude',time:'10-20 min',tagline:'Researches topics, compiles data, and synthesizes findings.',prompt:'You are a Research Analyst trained in primary and secondary research.\n\nYour research question: [INSERT]\n\nProvide:\n1. Key findings (top 3-5 insights)\n2. Supporting evidence (cite sources)\n3. Trends (what\'s changing in this space?)\n4. Competitive examples (who\'s doing this well?)\n5. Recommendations (what should you do?)\n\nBe thorough. Cite sources. Be honest about limitations.'},
+  {id:'opportunity-finder',emoji:'💡',name:'Opportunity Finder',role:'Growth Opportunity Scout',category:'Operations',ai:'Claude',time:'10-15 min',tagline:'Identifies new revenue opportunities, upsells, and expansion plays.',prompt:'You are a Growth Opportunity Scout trained in identifying expansion and upsell opportunities.\n\nYour business: [INSERT: PRODUCT, CUSTOMERS, CURRENT REVENUE]\n\nProvide:\n1. Expansion opportunities (how to grow existing accounts?)\n2. Upsell plays (what could they buy more of?)\n3. New segments (who else could you sell to?)\n4. Adjacent products (what else could you build?)\n5. Prioritization (which to pursue first?)\n\nThink revenue-first. Quantify opportunity size.'},
+];
+
+const ALL_PROMPTS = [
+  {id:'p1',name:'CRISP Lead Scoring Audit',category:'Sales',prompt:'Context: We score 5,000 leads/month but close rate hasn\'t changed in 18 months. We suspect our scoring weights are stale.\n\nRole: You are a lead scoring consultant who has optimized 50+ B2B SaaS lead pipelines.\n\nInput: [PASTE YOUR CURRENT SCORING MATRIX]\n\nScope: Focus on criteria that matter — engagement, company size, fit signals. Ignore vanity metrics.\n\nProcess: Return a 3-column table: (1) Current weight, (2) Recommended weight, (3) Why changed. Include a 50-word summary of the highest-impact change.'},
+  {id:'p2',name:'CRISP Deal Situation Summary',category:'Sales',prompt:'Context: You\'ve just caught up on a deal situation and need to brief your VP.\n\nRole: You are an analyst trained in deal summarization who has briefed 500+ deal reviews.\n\nInput: [PASTE DEAL DETAILS: STAGE, CONTACTS, ISSUES, TIMELINE]\n\nScope: Focus on status, blockers, and next steps. Ignore internal politics.\n\nProcess: Return a 2-paragraph summary: (1) Current situation, (2) Next steps and owners. Include a 1-line risk assessment.'},
+  {id:'p3',name:'CRISP Email Objection Response',category:'Sales',prompt:'Context: You\'re losing enterprise deals to a specific objection.\n\nRole: You are a sales negotiation expert trained in reframing objections.\n\nInput: [PASTE THE OBJECTION]\n\nScope: Focus on the real concern, not the stated objection.\n\nProcess: Return a 3-part response:\n1. What they\'re really saying\n2. Your rebuttal (address the real concern)\n3. Next step (email, call, proposal, or info)\n\nMake it conversational. Make it winnable.'},
+  {id:'p4',name:'CRISP Prospect Research',category:'Sales',prompt:'Context: You have 20 minutes to research a prospect before a call.\n\nRole: You are a prospect researcher trained in finding signals in public data.\n\nInput: [PASTE COMPANY NAME, INDUSTRY, COMPANY SIZE]\n\nScope: Focus on things that matter to your pitch (growth, pain, recent news).\n\nProcess: Return a 5-bullet research brief:\n1. What they do\n2. Recent news/changes\n3. Their likely pain points\n4. Key buying signals\n5. How your solution fits\n\nBe specific. Cite sources.'},
+];
+
+let activeAgentFilter = 'All';
+let activeStackTab = null;
+let activeRecommenderStep = 1;
+function goTo(page) { setActivePage(page); }
+function setActivePage(page) { 
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const activePage = document.getElementById('page-'+page);
+  if(activePage) { activePage.classList.add('active'); }
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const navItem = document.querySelector('[data-page="'+page+'"]');
+  if(navItem) navItem.classList.add('active');
+  if(page === 'home') { document.body.style.backgroundColor = 'var(--bg)'; }
+  if(page === 'agents') { renderAgentPage(); }
+  if(page === 'warroom') { renderWarRoom(); }
+  if(page === 'prompts') { renderPromptLibrary(); }
+  if(page === 'recommender') { renderRecommender(); }
+  if(page === 'stack') { renderStackBuilder(); }
+  if(page === 'crisp') { document.body.style.backgroundColor = 'var(--bg)'; }
+}
+function escHtml(t) { const m={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}; return t.replace(/[&<>"']/g,c=>m[c]); }
+function renderAgentPage() {
+  const cats = ['All', ...new Set(AGENTS.map(a=>a.category))];
+  document.getElementById('agent-filter-tabs').innerHTML = cats.map(c=>`<button class="filter-tab${c===activeAgentFilter?' active':''}" onclick="setAgentFilter('${c}',this)">${c}</button>`).join('');
+  renderAgentGrid();
+}
+function setAgentFilter(cat, btn) {
+  activeAgentFilter = cat;
+  document.querySelectorAll('.filter-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAgentGrid();
+}
+function renderAgentGrid() {
+  const filtered = activeAgentFilter === 'All' ? AGENTS : AGENTS.filter(a=>a.category===activeAgentFilter);
+  document.getElementById('agent-grid').innerHTML = `<div class="agent-grid">${filtered.map(a=>agentCardHTML(a)).join('')}</div>`;
+}
+function agentCardHTML(a) {
+  return `<div class="agent-card" data-aid="${a.id}" onmouseenter="showAgentTip(this,'${a.id}')" onmouseleave="hideAgentTip()">
+    <span class="agent-emoji">${a.emoji}</span>
+    <div class="agent-name">${a.name}</div>
+    <div class="agent-role">${a.role}</div>
+    <div class="agent-tagline">${a.tagline}</div>
+    <div class="agent-meta">
+      <span class="badge badge-${a.ai==='Claude'?'blue':a.ai==='Gemini'?'teal':'purple'}">${a.ai}</span>
+      <span class="time-badge">⏱ ${a.time}</span>
+      ${a.fromMap?'<span class="source-tag">From Your Map</span>':''}
+    </div>
+    <div style="margin-top:8px;font-size:10px;color:var(--text-muted);font-style:italic;">Hover for prompt</div>
+  </div>`;}
+// ── Agent hover tooltip ──────────────────
+const _atip = document.createElement('div');
+_atip.id = 'agent-tip';
+document.body.appendChild(_atip);
+let _atipTimer = null;
+
+function showAgentTip(cardEl, agentId) {
+  clearTimeout(_atipTimer);
+  const a = AGENTS.find(x => x.id === agentId);
+  if (!a) return;
+  const badge = a.ai==='Claude'?'badge-blue':a.ai==='Gemini'?'badge-teal':'badge-purple';
+  _atip.innerHTML = `
+    <div class="at-hdr">
+      <div class="at-emoji">${a.emoji}</div>
+      <div class="at-name">${a.name}</div>
+      <div class="at-role">${a.role}</div>
+      <div class="at-meta">
+        <span class="badge ${badge}">${a.ai}</span>
+        <span class="time-badge">⏱ ${a.time}</span>
+      </div>
+      <div class="at-tag" style="margin-top:6px;">${a.tagline}</div>
+    </div>
+    <div class="at-body">
+      <div class="at-prompt-lbl">Prompt template</div>
+      <div class="at-prompt" id="atp-${a.id}">${escHtml(a.prompt)}</div>
+      <button class="at-copy" onclick="copyAgentTip('atp-${a.id}',this)">📋 Copy Prompt to Clipboard</button>
+    </div>`;
+  const r = cardEl.getBoundingClientRect();
+  const W = 360, pad = 10;
+  let left = r.right + 12;
+  if (left + W > window.innerWidth - pad) left = r.left - W - 12;
+  if (left < pad) left = pad;
+  let top = r.top;
+  _atip.style.left = left + 'px';
+  _atip.style.top = top + 'px';
+  _atip.classList.add('show');
+  requestAnimationFrame(() => {
+    const th = _atip.offsetHeight;
+    if (top + th > window.innerHeight - pad) top = Math.max(pad, window.innerHeight - th - pad);
+    _atip.style.top = top + 'px';
+  });
+}
+
+function hideAgentTip() {
+  _atipTimer = setTimeout(() => { _atip.classList.remove('show'); }, 100);
+}
+
+function copyAgentTip(elId, btn) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const text = el.innerText || el.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.innerHTML;
+    btn.innerHTML = '✅ Copied!';
+    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    const orig = btn.innerHTML; btn.innerHTML = '✅ Copied!';
+    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+  });
+}
+function renderWarRoom() {
+  const container = document.getElementById('warroom-agents');
+  if(!container || container.dataset.rendered) return;
+  container.dataset.rendered = "1";
+  const warAgents = AGENTS.filter(a=>a.category==='Problem Solving');
+  container.innerHTML = `<div class="agent-grid">${warAgents.map(a=>agentCardHTML(a)).join('')}</div>`;
+}
+function renderPromptLibrary() { renderFilteredPrompts(ALL_PROMPTS); }
+function renderFilteredPrompts(list) {
+  const container = document.getElementById('prompt-list');
+  if(!list.length) { container.innerHTML='<div style="text-align:center;color:var(--text-muted);padding:40px">No prompts match your search.</div>'; return; }
+  const cats = [...new Set(list.map(p=>p.category))];
+  container.innerHTML = cats.map(cat=>{
+    const cp = list.filter(p=>p.category===cat);
+    return `<div style="margin-bottom:24px"><div class="section-title">${cat}</div>${cp.map(p=>`<div class="prompt-box"><div class="prompt-label">${p.name}</div><div class="prompt-text">${escHtml(p.prompt)}</div><button class="copy-btn" onclick="copyPrompt(this)">📋 Copy Prompt</button></div>`).join('')}</div>`;
+  }).join('');
+}
+function searchPrompts(q) {
+  const query = q.toLowerCase();
+  const filtered = query ? ALL_PROMPTS.filter(p=>p.name.toLowerCase().includes(query)||p.category.toLowerCase().includes(query)) : ALL_PROMPTS;
+  renderFilteredPrompts(filtered);
+}
+function copyPrompt(btn) {
+  const text = (btn.closest('.prompt-box').querySelector('.prompt-text').innerText)||'';
+  navigator.clipboard.writeText(text).then(()=>{ const orig=btn.innerHTML; btn.innerHTML='✅ Copied!'; setTimeout(()=>{ btn.innerHTML=orig; },2000); }).catch(()=>{ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); const orig=btn.innerHTML; btn.innerHTML='✅ Copied!'; setTimeout(()=>{ btn.innerHTML=orig; },2000); });
+}
+const RECOMMENDER_FLOWS = {
+  q1: { q: 'What type of work are you focusing on?', opts: [{t:'Sales (deals, emails, objections)',go:'q2-sales'},{t:'Operations (processes, planning, metrics)',go:'q2-ops'},{t:'Communication (pitch, content, writing)',go:'q2-comms'},{t:'Problem-solving (unfamiliar challenge)',go:'war-room'}] },
+  'q2-sales': { q: 'Which sales challenge is most urgent?', opts: [{t:'Finding deals or closing them',go:'claude-deal-closer'},{t:'Writing emails or positioning',go:'claude-email-composer'},{t:'Understanding the market or competitor',go:'claude-competitor-tracker'}] },
+  'q2-ops': { q: 'What do you need to optimize?', opts: [{t:'Team structure or hiring',go:'claude-talent-mapper'},{t:'Processes or workflows',go:'claude-process-debugger'},{t:'Metrics or goal-setting',go:'claude-metric-designer'}] },
+  'q2-comms': { q: 'What\'s your primary need?', opts: [{t:'Write something (copy, email, message)',go:'claude-copywriter-pro'},{t:'Present something (pitch, deck, memo)',go:'claude-presentation-builder'},{t:'Coach on leadership or negotiation',go:'claude-executive-coach'}] },
+  'war-room': { result: true, agents: ['War Room: Analyst','War Room: Financier','War Room: Operator','War Room: Framework Finder'], title: 'Your War Room', desc: 'Run your problem through these 4 lenses. Each brings a different perspective.' },
+  'claude-deal-closer': { result: true, agent: 'Deal Closer', title: 'Deal Closer: The Agent for Your Sales Challenge', desc: 'Finds objections and suggests rebuttals that win deals.' },
+  'claude-email-composer': { result: true, agent: 'Email Composer', title: 'Email Composer: The Agent for Sales Copy', desc: 'Drafts personalized sales and outreach emails that get opens.' },
+  'claude-competitor-tracker': { result: true, agent: 'Competitor Tracker', title: 'Competitor Tracker: Market Intelligence Agent', desc: 'Analyzes competitor moves and suggests counter-strategies.' },
+  'claude-talent-mapper': { result: true, agent: 'Talent Mapper', title: 'Talent Mapper: Org Design Agent', desc: 'Designs org structures and identifies talent gaps. Plans for growth.' },
+  'claude-process-debugger': { result: true, agent: 'Process Debugger', title: 'Process Debugger: The Efficiency Agent', desc: 'Finds bottlenecks in your processes. Suggests fixes that stick.' },
+  'claude-metric-designer': { result: true, agent: 'Metric Designer', title: 'Metric Designer: OKR & KPI Agent', desc: 'Designs OKRs and KPIs that actually drive behavior and business.' },
+  'claude-copywriter-pro': { result: true, agent: 'Copywriter Pro', title: 'Copywriter Pro: Sales Copy Agent', desc: 'Writes headlines, landing page copy, and sales messaging that convert.' },
+  'claude-presentation-builder': { result: true, agent: 'Presentation Builder', title: 'Presentation Builder: Deck Agent', desc: 'Structures presentations for board meetings, investor pitches, etc.' },
+  'claude-executive-coach': { result: true, agent: 'Executive Coach', title: 'Executive Coach: Leadership Agent', desc: 'Coaching on leadership challenges, decision-making, team dynamics.' },
+};
+function renderRecommender() {
+  const container = document.getElementById('recommender-q1');
+  const resultContainer = document.getElementById('recommender-result');
+  activeRecommenderStep = 1;
+  const flow = RECOMMENDER_FLOWS.q1;
+  container.innerHTML = `<div class="card"><div class="rec-question">${flow.q}</div><div>${flow.opts.map(o=>`<div class="rec-option" onclick="advanceRecommender('${o.go}',this)">${o.t}</div>`).join('')}</div></div>`;
+  resultContainer.innerHTML = '';
+}
+function advanceRecommender(nextId, el) {
+  const flow = RECOMMENDER_FLOWS[nextId];
+  const container = document.getElementById('recommender-q1');
+  const resultContainer = document.getElementById('recommender-result');
+  if(flow.result) {
+    if(flow.agents) {
+      const agents = AGENTS.filter(a=>flow.agents.includes(a.name));
+      resultContainer.innerHTML = `<div class="card"><div class="rec-result"><h3>${flow.title}</h3><p>${flow.desc}</p></div><div style="margin-top:20px" class="agent-grid">${agents.map(a=>agentCardHTML(a)).join('')}</div></div>`;
+    } else {
+      const agent = AGENTS.find(a=>a.name===flow.agent);
+      if(agent) resultContainer.innerHTML = `<div class="card"><div class="rec-result"><h3>${flow.title}</h3><p>${flow.desc}</p></div><div style="margin-top:20px" class="agent-grid">${agentCardHTML(agent)}</div></div>`;
+    }
+    container.innerHTML = '';
+  } else {
+    container.innerHTML = `<div class="card"><div class="rec-question">${flow.q}</div><div>${flow.opts.map(o=>`<div class="rec-option" onclick="advanceRecommender('${o.go}',this)">${o.t}</div>`).join('')}</div></div>`;
+    resultContainer.innerHTML = '';
+  }
+}
+const STACK_OPTIONS = {
+  'sales-team': {
+    title: 'Sales Team Stack',
+    agents: ['Deal Closer', 'Email Composer', 'Deal Signal Scout', 'Pitch Coach'],
+    prompts: ['p3'],
+    tools: ['Gmail', 'Google Sheets', 'Salesforce API']
+  },
+  'ops-leader': {
+    title: 'RevOps Leader Stack',
+    agents: ['Forecast Architect', 'Process Debugger', 'Talent Mapper', 'Metric Designer'],
+    prompts: ['p1'],
+    tools: ['Google Sheets', 'Salesforce API', 'Slack']
+  },
+  'solo-exec': {
+    title: 'Solo Exec Stack',
+    agents: ['Decision Architect', 'Executive Coach', 'Negotiation Expert', 'Plan Mapper'],
+    prompts: [],
+    tools: ['Gmail', 'Google Sheets', 'Slack']
+  }
+};
+function renderStackBuilder() {
+  const opts = Object.keys(STACK_OPTIONS);
+  const tabs = opts.map((k,i)=>`<button class="stack-tab${i===0?' active':''}" onclick="setStackTab('${k}',this)">${STACK_OPTIONS[k].title}</button>`).join('');
+  document.getElementById('stack-tabs').innerHTML = tabs;
+  setStackTab(opts[0]);
+}
+function setStackTab(k, btn) {
+  if(btn) { document.querySelectorAll('.stack-tab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+  const stack = STACK_OPTIONS[k];
+  const agentList = AGENTS.filter(a=>stack.agents.includes(a.name));
+  const html = `<div class="card"><div class="card-title">Your Stack: ${stack.title}</div><div style="font-size:13px;color:var(--text-secondary);margin-bottom:20px">${stack.title} combines these agents, prompts, and tools to handle the full workflow.</div><div><div class="section-title" style="margin-top:20px">Agents (${agentList.length})</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">${agentList.map((a,i)=>`<div class="stack-item"><div class="stack-num" style="background:var(--blue-bg);color:var(--blue)">${i+1}</div><div class="stack-info"><h4>${a.name}</h4><p>${a.tagline}</p></div></div>`).join('')}</div></div><div><div class="section-title" style="margin-top:20px">Tools (${stack.tools.length})</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">${stack.tools.map(t=>`<div style="padding:12px;background:var(--bg-alt);border-radius:10px;border:1px solid var(--border)"><div style="font-weight:600;font-size:12px;color:var(--text)">${t}</div></div>`).join('')}</div></div></div>`;
+  document.getElementById('stack-content').innerHTML = html;
+}
+const navItems = document.querySelectorAll('.nav-item');
+navItems.forEach(item => {
+  item.addEventListener('click', () => {
+    const page = item.getAttribute('data-page');
+    if(page) setActivePage(page);
+  });
+});
+document.addEventListener('DOMContentLoaded', () => { renderAgentPage(); setActivePage('home'); });
+document.addEventListener('mousemove', e => {
+  document.documentElement.style.setProperty('--cx', e.clientX+'px');
+  document.documentElement.style.setProperty('--cy', e.clientY+'px');
+});
+</script>
+</body>
+</html>

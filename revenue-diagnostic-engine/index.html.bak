@@ -1,0 +1,830 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Revenue Diagnostic Engine",
+  "schemaVersion": 1,
+  "description": "Interactive revenue diagnostic tool with a clickable problem tree (missed number → root cause → owner → action), full metric benchmark tables with world-class/good/warning/critical thresholds, and an escalation ladder showing who owns each problem and when it escalates to the next level."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revenue Diagnostic Engine</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;min-height:100vh}
+.hdr{background:linear-gradient(135deg,#1e293b 0%,#0f172a 100%);padding:18px 24px}
+.hdr h1{font-size:18px;font-weight:700;color:#fff;margin-bottom:3px}
+.hdr p{font-size:12px;color:#94a3b8}
+.tab-bar{display:flex;gap:2px;background:#fff;border-bottom:2px solid #e2e8f0;padding:0 24px;overflow-x:auto}
+.tb{padding:10px 18px;font-size:13px;font-weight:600;color:#64748b;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;flex-shrink:0;transition:all .15s}
+.tb.act{color:#1e293b;border-bottom-color:#ef4444}
+.tb:hover:not(.act){color:#334155;background:#f8fafc}
+.tab-pane{display:none;padding:20px 24px;max-width:1100px;margin:0 auto}
+.tab-pane.act{display:block}
+
+/* QUICK DIAGNOSE */
+.qd{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:16px 20px;margin-bottom:20px}
+.qd-title{font-size:12px;font-weight:700;color:#1e293b;margin-bottom:4px}
+.qd-sub{font-size:11px;color:#64748b;margin-bottom:14px}
+.qd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.qd-item{display:flex;flex-direction:column;gap:4px}
+.qd-label{font-size:11px;font-weight:600;color:#475569}
+.qd-bench{font-size:10px;color:#94a3b8;margin-bottom:2px}
+.qd-seg{display:flex;border-radius:6px;overflow:hidden;border:1px solid #e2e8f0;cursor:pointer}
+.qd-seg-btn{flex:1;padding:5px 4px;font-size:10px;font-weight:700;text-align:center;background:#f8fafc;color:#94a3b8;transition:all .15s;border:none;cursor:pointer}
+.qd-seg-btn.sel-g{background:#dcfce7;color:#15803d}
+.qd-seg-btn.sel-y{background:#fef9c3;color:#a16207}
+.qd-seg-btn.sel-r{background:#fee2e2;color:#b91c1c}
+.qd-action{margin-top:12px;display:flex;align-items:center;gap:10px}
+.qd-btn{padding:7px 18px;background:#ef4444;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s}
+.qd-btn:hover{background:#dc2626}
+.qd-hint{font-size:11px;color:#94a3b8;font-style:italic}
+
+/* TREE */
+.tree-intro{font-size:12px;color:#64748b;margin-bottom:16px;line-height:1.6;background:#fff;border:1px solid #e2e8f0;padding:12px 16px;border-radius:8px}
+.tree-intro strong{color:#1e293b}
+.tree-root-label{font-size:13px;font-weight:700;color:#1e293b;background:#fef2f2;border:2px solid #fca5a5;border-radius:8px;padding:12px 16px;margin-bottom:12px;text-align:center}
+
+.branch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:4px}
+@media(max-width:700px){.branch-grid{grid-template-columns:1fr}}
+
+.node{background:#fff;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;transition:box-shadow .15s}
+.node.highlighted{box-shadow:0 0 0 2px #ef4444;border-color:#ef4444}
+.node.highlighted-warn{box-shadow:0 0 0 2px #f59e0b;border-color:#f59e0b}
+.node-head{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;cursor:pointer;border-left:4px solid var(--nc,#e2e8f0);user-select:none}
+.node-head:hover{background:#f8fafc}
+.node-icon{font-size:15px;flex-shrink:0;line-height:1.4}
+.node-meta{flex:1}
+.node-q{font-size:12px;font-weight:700;color:#1e293b;margin-bottom:3px}
+.node-metric{font-size:10px;color:#64748b}
+.metric-pill{display:inline-block;padding:1px 7px;border-radius:8px;font-size:9px;font-weight:700;margin-left:4px}
+.mp-ok{background:#dcfce7;color:#15803d}
+.mp-warn{background:#fef9c3;color:#a16207}
+.mp-crit{background:#fee2e2;color:#b91c1c}
+.mp-bench{background:#f1f5f9;color:#475569}
+.node-expand{flex-shrink:0;font-size:12px;color:#94a3b8;margin-top:2px;transition:transform .2s}
+.node-expand.open{transform:rotate(90deg)}
+
+.node-children{display:none;padding:0 10px 10px;border-top:1px solid #f1f5f9}
+.node-children.open{display:block}
+
+/* Sub-nodes (depth 2+) */
+.sub-nodes{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.sub-node{background:#fafafa;border:1px solid #e2e8f0;border-radius:7px;overflow:hidden}
+.sub-node-head{display:flex;align-items:flex-start;gap:8px;padding:9px 12px;cursor:pointer;border-left:3px solid var(--snc,#e2e8f0)}
+.sub-node-head:hover{background:#f1f5f9}
+.sub-node-q{font-size:11px;font-weight:600;color:#1e293b;flex:1}
+.sub-node-metric{font-size:10px;color:#64748b;margin-top:2px}
+.sub-expand{flex-shrink:0;font-size:11px;color:#94a3b8;transition:transform .2s}
+.sub-expand.open{transform:rotate(90deg)}
+.sub-children{display:none;padding:0 10px 10px;border-top:1px solid #f1f5f9}
+.sub-children.open{display:block}
+
+/* Leaf node */
+.leaf{margin-top:8px}
+.leaf-card{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:7px;padding:11px 14px}
+.leaf-found{font-size:11px;font-weight:700;color:#15803d;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.leaf-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.leaf-item{display:flex;flex-direction:column;gap:3px}
+.leaf-item-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#64748b}
+.leaf-item-val{font-size:11px;color:#1e293b;line-height:1.4}
+.leaf-owner{display:inline-flex;align-items:center;gap:4px;background:#dbeafe;color:#1d4ed8;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700}
+.leaf-escalate{background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:6px 10px;margin-top:8px;font-size:10px;color:#9a3412;line-height:1.5}
+.leaf-escalate strong{color:#7c2d12}
+
+/* Benchmark tab */
+.bm-section{margin-bottom:24px}
+.bm-title{font-size:12px;font-weight:700;color:#1e293b;margin-bottom:10px;padding:7px 12px;background:#fff;border-left:4px solid #3b82f6;border-radius:0 6px 6px 0;border:1px solid #e2e8f0;border-left-width:4px}
+.bm-table{width:100%;border-collapse:collapse;font-size:11px;background:#fff;border-radius:8px;overflow:hidden;border:1px solid #e2e8f0}
+.bm-table th{padding:8px 12px;text-align:left;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;background:#f8fafc;border-bottom:1px solid #e2e8f0;border-right:1px solid #f1f5f9}
+.bm-table td{padding:7px 12px;border-bottom:1px solid #f1f5f9;border-right:1px solid #f1f5f9;vertical-align:middle;color:#334155}
+.bm-table td:first-child{font-weight:600;color:#1e293b}
+.bm-table tr:last-child td{border-bottom:none}
+.bm-table tr:hover td{background:#fafbff}
+.bm-wc{background:#dcfce7;color:#166534;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700;white-space:nowrap}
+.bm-good{background:#dbeafe;color:#1e40af;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700;white-space:nowrap}
+.bm-warn{background:#fef9c3;color:#854d0e;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700;white-space:nowrap}
+.bm-crit{background:#fee2e2;color:#991b1b;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700;white-space:nowrap}
+.bm-note{font-size:10px;color:#94a3b8;font-style:italic}
+
+/* Escalation tab */
+.esc-intro{font-size:12px;color:#475569;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:12px 16px;margin-bottom:18px;line-height:1.6}
+.esc-ladder{display:flex;gap:6px;margin-bottom:18px;overflow-x:auto;padding-bottom:4px}
+.esc-rung{flex-shrink:0;text-align:center}
+.esc-rung-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;margin-bottom:4px}
+.esc-rung-badge{padding:6px 12px;border-radius:6px;font-size:11px;font-weight:700;color:#fff}
+.esc-arrow{display:flex;align-items:center;font-size:18px;color:#cbd5e1;margin-top:24px}
+.esc-section{margin-bottom:20px}
+.esc-problem-title{font-size:12px;font-weight:700;color:#fff;padding:8px 14px;border-radius:6px 6px 0 0;margin-bottom:0}
+.esc-rows{background:#fff;border:1px solid #e2e8f0;border-radius:0 0 8px 8px;border-top:none;overflow:hidden}
+.esc-row{display:grid;grid-template-columns:140px 1fr 1fr 1fr 1fr;border-bottom:1px solid #f1f5f9;font-size:11px}
+.esc-row:last-child{border-bottom:none}
+.esc-row.header{background:#f8fafc;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8}
+.esc-cell{padding:8px 12px;border-right:1px solid #f1f5f9;color:#334155;vertical-align:top;line-height:1.4}
+.esc-cell:last-child{border-right:none}
+.esc-cell.level{font-weight:600;color:#1e293b}
+.esc-trigger{font-size:10px;color:#94a3b8;margin-top:3px}
+.esc-owner-pill{display:inline-block;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700;color:#fff;margin-bottom:3px}
+.esc-action-text{font-size:10px;color:#475569;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <h1>🔍 Revenue Diagnostic Engine</h1>
+  <p>From missed number → root cause → owner → specific action. Benchmarks and escalation thresholds for every metric.</p>
+</div>
+<div class="tab-bar">
+  <div class="tb act" onclick="switchTab('tree',this)">🔍 Problem Tree</div>
+  <div class="tb" onclick="switchTab('benchmarks',this)">📊 Metric Benchmarks</div>
+  <div class="tb" onclick="switchTab('escalation',this)">🚨 Escalation Ladder</div>
+</div>
+<div id="tab-tree" class="tab-pane act"></div>
+<div id="tab-benchmarks" class="tab-pane"></div>
+<div id="tab-escalation" class="tab-pane"></div>
+
+<script>
+function switchTab(id,el){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('act'));
+  document.querySelectorAll('.tb').forEach(t=>t.classList.remove('act'));
+  document.getElementById('tab-'+id).classList.add('act');
+  el.classList.add('act');
+}
+
+// ───────────── TREE DATA ─────────────
+const TREE_DATA = [
+  {
+    id:'pipe', icon:'🪣', color:'#3b82f6',
+    q:'Was it a Pipeline Problem?',
+    metric:'Pipeline Coverage Ratio — target ≥ 3.0x',
+    children:[
+      {
+        id:'pipe-creation', color:'#3b82f6',
+        q:'Is new opportunity creation below target?',
+        metric:'New Opps Created vs. Weekly Target — benchmark ≥ 100%',
+        children:[
+          {
+            id:'pipe-sdr-vol', color:'#3b82f6',
+            q:'Is SDR outbound activity volume below minimum?',
+            metric:'Calls per SDR per day — Enterprise: ≥ 40  |  SMB: ≥ 60',
+            children:[
+              {
+                id:'leaf-calls', leaf:true,
+                found:'Root Cause: Insufficient outbound call & email volume',
+                owner:'SDR Manager',
+                action:'Daily activity standup, time-block audit for high-volume calling hours, CRM logging compliance check. Pull activity report by rep — identify if it\'s 1 rep or a team pattern.',
+                metric_action:'If <25 calls/day average across team for 3+ days → formal coaching plan. If 1 rep: 1:1 review. If whole team: process or tool barrier.',
+                escalate:'→ VP Sales if team-wide activity <25 calls/day persists >5 business days\n→ CRO if structural barrier found (tool outage, territory problem, morale issue)'
+              }
+            ]
+          },
+          {
+            id:'pipe-connect', color:'#3b82f6',
+            q:'Is connect or reply rate below 3%?',
+            metric:'Email Reply Rate — benchmark 3–5%  |  Phone Connect — benchmark 4–8%',
+            children:[
+              {
+                id:'leaf-messaging', leaf:true,
+                found:'Root Cause: Stale messaging or wrong ICP targeting',
+                owner:'SDR Manager + RevOps',
+                action:'Kill all sequences with <1% reply rate immediately. Run A/B test on subject line and opening line. Audit account list — are reps calling T3 accounts because T1s are unresponsive?',
+                metric_action:'If reply rate <1% on primary sequence for 7+ days → full sequence rotation. If targeting issue → ICP list rebuild with RevOps.',
+                escalate:'→ Marketing if account-level intent signals are absent (demand gen problem)\n→ VP Sales if messaging refresh shows no improvement after 2 weeks'
+              }
+            ]
+          },
+          {
+            id:'pipe-mql', color:'#3b82f6',
+            q:'Is inbound MQL volume below target?',
+            metric:'MQL Volume vs. Weekly Target — benchmark ≥ 90%  |  Routing SLA <5 min — benchmark ≥ 95%',
+            children:[
+              {
+                id:'leaf-mkt-demand', leaf:true,
+                found:'Root Cause: Marketing demand gen underperforming',
+                owner:'VP Marketing',
+                action:'Audit campaign spend vs. performance — cut underperforming paid channels. Review SEO rankings for ICP search terms. Check MQL scoring thresholds — are they too high and filtering legitimate leads?',
+                metric_action:'If MQL volume <70% of target for 2+ weeks → full campaign audit. If <50% → emergency budget reallocation.',
+                escalate:'→ CMO + CRO if MQL volume <70% for 3+ weeks\n→ CEO if quarterly MQL target looks unachievable'
+              },
+              {
+                id:'leaf-routing', leaf:true,
+                found:'Root Cause: Lead routing SLA failures — MQLs going cold',
+                owner:'RevOps',
+                action:'Pull SLA compliance report — which reps and territories are missing the 5-min target? Identify routing rule failures in CRM. Immediately re-assign all MQLs >24h old that are unclaimed.',
+                metric_action:'If SLA compliance <80% → urgent routing audit. Check for Salesforce assignment rule failures, rep capacity limits, and territory gaps.',
+                escalate:'→ VP Sales if SLA <70% team-wide\n→ SDR Manager if concentrated in specific reps'
+              }
+            ]
+          },
+          {
+            id:'pipe-quality', color:'#3b82f6',
+            q:'Is pipeline entry quality poor — MEDDIC completeness below 70% at Stage 2?',
+            metric:'MEDDIC Completeness at Stage 2 — benchmark ≥ 85%',
+            children:[
+              {
+                id:'leaf-qualification', leaf:true,
+                found:'Root Cause: Opps created before proper qualification — inflating pipeline coverage',
+                owner:'Sales Manager',
+                action:'Enforce Stage 2 entry criteria — no advancement without Champion identified and Metrics defined. Run a pipeline scrub with managers to clean opps created in last 30 days against MEDDIC checklist.',
+                metric_action:'If >30% of Stage 2 opps have no champion logged → immediate 1:1 coaching. If pattern is team-wide → stage gate update in Salesforce.',
+                escalate:'→ VP Sales if pipeline coverage drops 0.5x or more after scrub (forecast recast needed)\n→ RevOps if CRM enforcement isn\'t working'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id:'pipe-coverage', color:'#3b82f6',
+        q:'Was pipeline created but coverage still below 3x at month 2 of quarter?',
+        metric:'Q pipeline / remaining target — benchmark ≥ 3.0x  |  Warning < 2.5x  |  Critical < 2.0x',
+        children:[
+          {
+            id:'leaf-coverage-late', leaf:true,
+            found:'Root Cause: Coverage gap too late in quarter to recover through creation alone',
+            owner:'CRO + VP Sales',
+            action:'Run Gap Keep or Kill on all open pipeline — force-triage every deal. Pull forward any renewals or expansion opps that can be accelerated. Executive sponsor calls on top 5 at-risk deals.',
+            metric_action:'At 2.0x coverage in Month 2: the quarter is likely a miss. Shift focus to protect forecast accuracy for board call and build Q+1 pipeline.',
+            escalate:'→ CRO owns the board call and investor communication\n→ CEO if gap is >15% of quarterly plan'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id:'winrate', icon:'🏆', color:'#8b5cf6',
+    q:'Was it a Win Rate / Conversion Problem?',
+    metric:'Overall Win Rate (Opp to Close) — benchmark ≥ 20%',
+    children:[
+      {
+        id:'wr-competitive', color:'#8b5cf6',
+        q:'Are we losing to competitors (>35% of closed-lost deals)?',
+        metric:'Competitive Loss Rate — benchmark < 30%  |  Warning 30–45%  |  Critical > 45%',
+        children:[
+          {
+            id:'leaf-competitive', leaf:true,
+            found:'Root Cause: Competitive positioning or product gap',
+            owner:'Product Marketing + Sales Enablement',
+            action:'Pull win/loss data by specific competitor. Identify which stage the loss happens — early (positioning) vs. late (product/technical). Refresh battlecards within 5 business days. Run competitive training session.',
+            metric_action:'If losing to same competitor >3 months in a row → CPO must be looped in. If loss is at Stage 3+ → technical proof point gap.',
+            escalate:'→ CPO + CRO if same competitor causes >40% of losses for 2+ quarters (product roadmap conversation)\n→ CEO if competitive threat is existential to pipeline'
+          }
+        ]
+      },
+      {
+        id:'wr-nodecision', color:'#8b5cf6',
+        q:'Are we losing to "No Decision" or "Not Now" (>30% of losses)?',
+        metric:'No-Decision Loss Rate — benchmark < 25%  |  Warning 25–40%  |  Critical > 40%',
+        children:[
+          {
+            id:'wr-urgency', color:'#8b5cf6',
+            q:'Is the loss at early stage (no urgency built in discovery)?',
+            metric:'Stage 1→2 Conversion — benchmark > 65%  |  Warning 50–65%  |  Critical < 50%',
+            children:[
+              {
+                id:'leaf-discovery', leaf:true,
+                found:'Root Cause: Discovery quality — reps aren\'t linking pain to cost and urgency',
+                owner:'Sales Manager',
+                action:'Pull last 10 "no decision" call recordings. Score on MEDDIC — specifically Metrics (cost of inaction) and Compelling Event. Run discovery coaching workshop. Build a "Why Now" framework.',
+                metric_action:'If >40% of no-decision losses have no Metrics in CRM at Stage 2 → immediate MEDDIC coaching for entire team.',
+                escalate:'→ VP Sales if no-decision rate >35% persists for 2+ quarters\n→ Enablement team for structured training program'
+              }
+            ]
+          },
+          {
+            id:'wr-buyer', color:'#8b5cf6',
+            q:'Is the loss at late stage (no economic buyer access)?',
+            metric:'Stage 3→4 Conversion — benchmark > 55%  |  Warning 40–55%  |  Critical < 40%',
+            children:[
+              {
+                id:'leaf-econ-buyer', leaf:true,
+                found:'Root Cause: Single-threaded deals — no access to economic buyer or decision maker',
+                owner:'Sales Manager',
+                action:'Audit every open Stage 3+ deal — if only one contact, intervene immediately. Coach reps on multi-threading: "Who else needs to be involved in this decision?" at Stage 2, not Stage 4.',
+                metric_action:'If >50% of Stage 3 deals have only 1 contact → require 2+ contacts as Stage 3 entry criteria.',
+                escalate:'→ CRO for executive sponsor matching on deals >$50K\n→ VP Sales for training if pattern is team-wide'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id:'wr-stage', color:'#8b5cf6',
+        q:'Is a specific stage conversion below benchmark?',
+        metric:'Review each stage: Discovery→Demo  |  Demo→Proposal  |  Proposal→Negotiation  |  Negotiation→Close',
+        children:[
+          {
+            id:'wr-s12', color:'#8b5cf6',
+            q:'Stage 1→2 (Discovery → Demo) below 55%?',
+            metric:'Benchmark > 65%  |  Warning 50–65%  |  Critical < 50%',
+            children:[
+              {
+                id:'leaf-s12', leaf:true,
+                found:'Root Cause: ICP quality issue or AE rejecting SDR-set meetings as unqualified',
+                owner:'Sales Manager + SDR Manager',
+                action:'Review discovery-to-demo conversion by rep. If AEs are rejecting SDR meetings, align on SQL criteria jointly. If AEs are not advancing from their own discovery calls, it\'s a qualification or discovery quality issue.',
+                metric_action:'Split the metric: SDR-set meetings → demo vs. AE self-sourced discovery → demo. If the gap is only in SDR-sourced, it\'s a handoff problem. If both, it\'s a qualification problem.',
+                escalate:'→ VP Sales if <50% for 2 consecutive months\n→ RevOps to update stage entry criteria in CRM if enforcement is the issue'
+              }
+            ]
+          },
+          {
+            id:'wr-s23', color:'#8b5cf6',
+            q:'Stage 2→3 (Demo → Proposal) below 40%?',
+            metric:'Benchmark > 50%  |  Warning 35–50%  |  Critical < 35%',
+            children:[
+              {
+                id:'leaf-s23', leaf:true,
+                found:'Root Cause: Champion not developed — proposals going to the wrong person',
+                owner:'Sales Manager',
+                action:'For every deal stuck at Stage 2 >30 days: require champion validation — can they sell internally on your behalf? If not, don\'t send a proposal. Run "Champion Development" coaching: what does a real champion look like vs. a coach?',
+                metric_action:'If reps are sending proposals to end users instead of economic buyers → gate proposal on "have you met the economic buyer?" checkbox.',
+                escalate:'→ VP Sales if <35% for 2 months\n→ Sales Enablement for structured champion development training'
+              }
+            ]
+          },
+          {
+            id:'wr-s4c', color:'#8b5cf6',
+            q:'Stage 4→Close (Negotiation → Won) below 55%?',
+            metric:'Benchmark > 60%  |  Warning 45–60%  |  Critical < 45%',
+            children:[
+              {
+                id:'leaf-s4c', leaf:true,
+                found:'Root Cause: Late-stage deal execution failure — procurement, legal, or commercial',
+                owner:'CRO + Sales Manager',
+                action:'Audit every Stage 4+ loss: was it procurement friction, price/commercial terms, legal stall, or champion loss? Each has a different fix. Implement mutual close plans for every Stage 4 deal >$25K.',
+                metric_action:'If procurement is >30 days for most deals → build a procurement navigation playbook. If price → ROI conversation coaching. If legal → pre-negotiated MSA template.',
+                escalate:'→ CRO for executive sponsorship on any Stage 4 deal stuck >30 days\n→ CFO if commercial terms are the blocker'
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id:'asp', icon:'💰', color:'#f59e0b',
+    q:'Was it an ASP / Average Deal Size Problem?',
+    metric:'Average Deal Size vs. Plan — benchmark ≥ 95% of target ACV',
+    children:[
+      {
+        id:'asp-discount', color:'#f59e0b',
+        q:'Is average discount above policy threshold (>15%)?',
+        metric:'Average Discount Rate — benchmark < 12%  |  Warning 12–20%  |  Critical > 20%',
+        children:[
+          {
+            id:'leaf-discount', leaf:true,
+            found:'Root Cause: Reps leading with price concessions instead of ROI',
+            owner:'Sales Manager + Finance',
+            action:'Pull discount report by rep and deal size. Require Deal Desk approval for anything >15%. Run ROI / business case coaching — reps should be able to quantify the cost of inaction before any commercial conversation. Enforce "value before price" as a stage gate.',
+            metric_action:'If average discount >20% for a full month → comp plan review (are SPIFFs creating perverse incentives?). If >25% → CFO must approve and CRO must be notified same deal.',
+            escalate:'→ CRO + CFO if average discount >20% for a quarter\n→ Board if margin compression is hitting company financials'
+          }
+        ]
+      },
+      {
+        id:'asp-mix', color:'#f59e0b',
+        q:'Is deal mix skewed to smaller segments or deal sizes vs. plan?',
+        metric:'Deal Size Distribution vs. Target Mix — benchmark < 20% variance from plan',
+        children:[
+          {
+            id:'leaf-mix', leaf:true,
+            found:'Root Cause: Territory activation failure — reps chasing SMB vs. target segment',
+            owner:'Sales Manager + RevOps',
+            action:'Pull territory activation report — what % of T1 accounts have been contacted in the last 30 days? If <50%, reps are avoiding the hard accounts. Re-prioritize activity with explicit T1 minimums in the weekly cadence.',
+            metric_action:'If T1 account contact rate <40% → require weekly T1 activity report. If reps say T1 accounts are "unresponsive" → ABM play with marketing before rep touches.',
+            escalate:'→ VP Sales if segment mix off-target for 2+ months\n→ RevOps to rebuild territory activation plan'
+          }
+        ]
+      },
+      {
+        id:'asp-bundle', color:'#f59e0b',
+        q:'Are multi-product attach or upsell rates below target?',
+        metric:'Bundle Attach Rate — benchmark varies by product; aim for ≥ 30% of deals',
+        children:[
+          {
+            id:'leaf-bundle', leaf:true,
+            found:'Root Cause: Reps not introducing second product — single-product selling mindset',
+            owner:'Sales Manager + Product Marketing',
+            action:'Require "product expansion conversation" as a Stage 2 checkpoint. Are reps introducing all relevant solutions in the discovery phase, or only the core product? Build a solution map by buyer persona.',
+            metric_action:'If attach rate <20% → review demo templates. If reps don\'t know how to position the second product → product enablement session.',
+            escalate:'→ VP Sales if attach rate <15% for a quarter (revenue leakage)\n→ CPO if product complexity is the barrier'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id:'capacity', icon:'👥', color:'#10b981',
+    q:'Was it a Capacity / Rep Performance Problem?',
+    metric:'% Reps at Full Productivity — benchmark > 80% of plan headcount ramped',
+    children:[
+      {
+        id:'cap-attainment', color:'#10b981',
+        q:'Is team attainment distribution poor — fewer than 60% of reps hitting quota?',
+        metric:'% Reps Hitting Quota — benchmark > 70%  |  Warning 55–70%  |  Critical < 55%',
+        children:[
+          {
+            id:'cap-newrep', color:'#10b981',
+            q:'Is poor attainment concentrated in new reps (< 6 months tenure)?',
+            metric:'New Rep Time-to-First-Deal — benchmark < 90 days  |  Warning 90–120  |  Critical > 120',
+            children:[
+              {
+                id:'leaf-ramp', leaf:true,
+                found:'Root Cause: Ramp program not producing productive reps fast enough',
+                owner:'Sales Enablement + Sales Manager',
+                action:'Audit the onboarding curriculum — are new reps getting enough live deal exposure in weeks 3-6? Assign a buddy (top performer in same segment). Weekly deal review for all reps in months 1-4. Track activity milestones weekly, not just quota.',
+                metric_action:'If time-to-first-deal >120 days for a new cohort → escalate immediately. Every month of delay = ~$X of missed ARR per rep. Calculate and present to leadership.',
+                escalate:'→ VP Sales for resource reallocation to accelerate ramp\n→ CRO if multiple cohorts are ramping slowly (systemic enablement failure)'
+              }
+            ]
+          },
+          {
+            id:'cap-veteran', color:'#10b981',
+            q:'Is poor attainment spread across tenured reps (> 12 months tenure)?',
+            metric:'Tenured Rep Attainment Average — benchmark > 85%  |  Warning 70–85%  |  Critical < 70%',
+            children:[
+              {
+                id:'leaf-quota-calib', leaf:true,
+                found:'Root Cause: Quota miscalibration, territory imbalance, or structural GTM problem',
+                owner:'CRO + RevOps',
+                action:'If <60% of tenured reps hitting quota, quota is likely too high OR territories are inequitable OR ICP has shifted. Run a territory equity analysis — is it a rep problem or a territory problem? Separate the two before coaching.',
+                metric_action:'If territory potential analysis shows some reps are 2x harder than others → rebalance. If all territories look equal but attainment is low → quota recalibration conversation with board.',
+                escalate:'→ CEO + Board if tenured rep attainment <60% for a full quarter (existential signal)\n→ CFO for quota model renegotiation if plan is structurally unachievable'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id:'cap-attrition', color:'#10b981',
+        q:'Is sales team attrition above 20% annually?',
+        metric:'Annual Sales Attrition Rate — benchmark < 15%  |  Warning 15–25%  |  Critical > 25%',
+        children:[
+          {
+            id:'leaf-attrition', leaf:true,
+            found:'Root Cause: Compensation, culture, management quality, or work environment',
+            owner:'CRO + HR + CEO',
+            action:'Run structured exit interviews for every departure — categorize by reason (comp, management, role, opportunity). If comp: benchmark vs. market (OTE + quota ratio). If management: 360 review on affected managers. If role clarity: revise JDs and career paths.',
+            metric_action:'If attrition >25% → calculate the replacement cost ($X per rep including recruiting, ramp, and lost pipeline). Present to CEO as a revenue risk, not just an HR issue.',
+            escalate:'→ CEO if attrition >25% for a quarter (brand and recruiting damage compounds)\n→ Board if company can\'t maintain plan headcount due to ongoing departures'
+          }
+        ]
+      },
+      {
+        id:'cap-headcount', color:'#10b981',
+        q:'Is open headcount above 15% of plan — unfilled territory coverage?',
+        metric:'Open Headcount vs. Plan — benchmark < 10%  |  Warning 10–20%  |  Critical > 20%',
+        children:[
+          {
+            id:'leaf-hiring', leaf:true,
+            found:'Root Cause: Recruiting velocity below plan — structural coverage gap',
+            owner:'CRO + Recruiting',
+            action:'Audit recruiting funnel stage by stage — is the drop-off at sourcing, screening, offer, or acceptance? If sourcing: expand channels (LinkedIn, referrals, agencies). If acceptance: offer competitiveness review. Every open rep slot has a direct ARR cost.',
+            metric_action:'Calculate: open headcount × average ramp-adjusted quota = ARR at risk. Present this as a financial risk to CEO, not just a recruiting KPI.',
+            escalate:'→ CEO if open headcount >20% for 2+ quarters (plan is not achievable)\n→ Board if hiring plan for next year requires budget not yet approved'
+          }
+        ]
+      }
+    ]
+  }
+];
+
+// ───────────── BENCHMARK DATA ─────────────
+const BENCHMARKS = [
+  {
+    title:'Pipeline & Coverage Metrics',color:'#3b82f6',
+    rows:[
+      {metric:'Pipeline Coverage Ratio (vs. quarterly target)',wc:'>4.0x',good:'3.0–4.0x',warn:'2.0–3.0x',crit:'<2.0x',note:'At 2.0x and month 2 of quarter — the quarter is likely a miss'},
+      {metric:'New Opp Creation Rate vs. Weekly Target',wc:'>115%',good:'90–115%',warn:'70–90%',crit:'<70%',note:''},
+      {metric:'MEDDIC Completeness at Stage 2',wc:'>92%',good:'75–92%',warn:'55–75%',crit:'<55%',note:'Low scores here directly predict forecast misses'},
+      {metric:'Pipeline Source Diversity (no single source >60%)',wc:'<35%',good:'35–55%',warn:'55–70%',crit:'>70%',note:'Single-source dependency = fragile pipeline'},
+      {metric:'MQL-to-SQL Conversion Rate',wc:'>28%',good:'15–28%',warn:'8–15%',crit:'<8%',note:'Varies by ICP quality; benchmark against your own historical baseline'},
+      {metric:'Lead Routing SLA Compliance (<5 min follow-up)',wc:'>98%',good:'85–98%',warn:'65–85%',crit:'<65%',note:'Every hour of delay reduces conversion by ~10%'},
+    ]
+  },
+  {
+    title:'SDR Outbound Activity Metrics',color:'#f97316',
+    rows:[
+      {metric:'Calls per SDR per day (Enterprise motion)',wc:'>60',good:'40–60',warn:'25–40',crit:'<25',note:''},
+      {metric:'Calls per SDR per day (SMB / high-velocity)',wc:'>90',good:'60–90',warn:'35–60',crit:'<35',note:''},
+      {metric:'Email Reply Rate (all active sequences)',wc:'>6%',good:'3–6%',warn:'1–3%',crit:'<1%',note:'Kill sequences <1% immediately — list fatigue compounds'},
+      {metric:'Phone Connect Rate',wc:'>10%',good:'4–10%',warn:'2–4%',crit:'<2%',note:'If connect rate drops, test time-of-day; 8–9am and 4–5pm typically best'},
+      {metric:'Meeting Set per SDR per week (Enterprise)',wc:'>6',good:'3–6',warn:'1–3',crit:'<1',note:''},
+      {metric:'Meeting Hold Rate (set → actually occurred)',wc:'>90%',good:'75–90%',warn:'60–75%',crit:'<60%',note:'Low hold rate = either wrong ICP or SDR not confirming properly'},
+      {metric:'SDR-to-SQL Conversion (meeting → qualified opp)',wc:'>55%',good:'38–55%',warn:'22–38%',crit:'<22%',note:'If AE rejection rate is high, review SQL acceptance criteria'},
+    ]
+  },
+  {
+    title:'Sales Execution & Conversion Metrics',color:'#8b5cf6',
+    rows:[
+      {metric:'Overall Win Rate (opp created → closed won)',wc:'>32%',good:'20–32%',warn:'12–20%',crit:'<12%',note:''},
+      {metric:'Stage 1→2 Conversion (Discovery → Demo)',wc:'>72%',good:'55–72%',warn:'40–55%',crit:'<40%',note:'Low rate = ICP targeting or AE-SDR misalignment'},
+      {metric:'Stage 2→3 Conversion (Demo → Proposal)',wc:'>58%',good:'42–58%',warn:'28–42%',crit:'<28%',note:'Low rate = champion not developed before proposal'},
+      {metric:'Stage 3→4 Conversion (Proposal → Negotiation)',wc:'>65%',good:'50–65%',warn:'35–50%',crit:'<35%',note:'Low rate = proposals going to wrong person or wrong timing'},
+      {metric:'Stage 4→Close Conversion (Negotiation → Won)',wc:'>68%',good:'52–68%',warn:'38–52%',crit:'<38%',note:'Low rate = close plan execution or legal/procurement friction'},
+      {metric:'Average Sales Cycle — Mid-Market (days)',wc:'<60',good:'60–90',warn:'90–130',crit:'>130',note:''},
+      {metric:'Average Sales Cycle — Enterprise (days)',wc:'<90',good:'90–150',warn:'150–210',crit:'>210',note:''},
+      {metric:'Forecast Accuracy vs. Called Number',wc:'±3%',good:'±5%',warn:'±10%',crit:'±15%+',note:'Consistent >15% miss = process problem, not rep problem'},
+      {metric:'Average Discount Rate',wc:'<8%',good:'8–14%',warn:'14–22%',crit:'>22%',note:'Above 15% should require Deal Desk approval'},
+      {metric:'Competitive Win Rate (when in final evaluation)',wc:'>58%',good:'42–58%',warn:'28–42%',crit:'<28%',note:''},
+      {metric:'No-Decision Loss Rate',wc:'<18%',good:'18–30%',warn:'30–42%',crit:'>42%',note:'High rate = urgency or economic buyer access problem'},
+    ]
+  },
+  {
+    title:'Rep Performance & Capacity Metrics',color:'#10b981',
+    rows:[
+      {metric:'% of Reps Hitting Quota (monthly)',wc:'>78%',good:'62–78%',warn:'48–62%',crit:'<48%',note:'<50% for 2+ months = quota calibration conversation'},
+      {metric:'Team Attainment Average',wc:'>108%',good:'88–108%',warn:'72–88%',crit:'<72%',note:''},
+      {metric:'New Rep Time-to-First-Deal (days)',wc:'<55',good:'55–90',warn:'90–120',crit:'>120',note:'Every 30 days of delay ≈ $X ARR per rep missed'},
+      {metric:'New Rep Ramp to 100% Quota (months)',wc:'<4',good:'4–6',warn:'6–9',crit:'>9',note:''},
+      {metric:'Annual Sales Team Attrition Rate',wc:'<10%',good:'10–18%',warn:'18–28%',crit:'>28%',note:'Above 25% = boarding cost exceeds production gain'},
+      {metric:'Open Headcount vs. Plan',wc:'<5%',good:'5–12%',warn:'12–22%',crit:'>22%',note:'Every open rep = ($ACV × quota × win rate) ARR at risk'},
+    ]
+  },
+  {
+    title:'Customer Success & Retention Metrics',color:'#0891b2',
+    rows:[
+      {metric:'Net Revenue Retention (NRR)',wc:'>130%',good:'110–130%',warn:'100–110%',crit:'<100%',note:'<100% means churn exceeds expansion — a structurally shrinking base'},
+      {metric:'Annual Logo Churn Rate',wc:'<3%',good:'3–7%',warn:'7–14%',crit:'>14%',note:''},
+      {metric:'CS Handoff Completion Rate (within 5 days)',wc:'>99%',good:'88–99%',warn:'72–88%',crit:'<72%',note:'Incomplete handoffs predict 12-month churn'},
+      {metric:'Renewal On-Time Rate',wc:'>97%',good:'87–97%',warn:'72–87%',crit:'<72%',note:'Late renewals correlate strongly with eventual churn'},
+      {metric:'Customer QBR Completion Rate (quarterly)',wc:'>95%',good:'80–95%',warn:'60–80%',crit:'<60%',note:'Low QBR rate predicts renewal risk 90 days later'},
+      {metric:'Expansion Pipeline Coverage vs. Renewal Target',wc:'>2.5x',good:'1.5–2.5x',warn:'1.0–1.5x',crit:'<1.0x',note:''},
+    ]
+  },
+];
+
+// ───────────── ESCALATION DATA ─────────────
+const ESCALATIONS = [
+  {
+    problem:'Pipeline Coverage Drop', color:'#3b82f6',
+    rows:[
+      {level:'First Response', threshold:'Coverage drops below 2.5x',owner:'RevOps',ownerColor:'#3b82f6',action:'Immediate pipeline scrub with Sales Manager — identify stale or ghost opps. Reforecast coverage with clean data.'},
+      {level:'Escalate', threshold:'Coverage below 2.0x at month 1 of quarter',owner:'VP Sales',ownerColor:'#2563eb',action:'Full territory pipeline review. Activate emergency outbound blitz. Pull in executive sponsors on top 5 deals.'},
+      {level:'Critical', threshold:'Coverage below 1.5x at month 2 of quarter',owner:'CRO',ownerColor:'#1d4ed8',action:'Accept that Q is likely a miss. Shift focus to protecting forecast accuracy and building Q+1 pipeline. Prepare board communication.'},
+      {level:'Board Level', threshold:'2+ consecutive Qs below 2x coverage',owner:'CEO + Board',ownerColor:'#1e3a8a',action:'GTM strategy review. Consider territory redesign, segment change, or channel investment shift.'},
+    ]
+  },
+  {
+    problem:'Win Rate Decline', color:'#8b5cf6',
+    rows:[
+      {level:'First Response', threshold:'Win rate drops 5+ percentage points month over month',owner:'Sales Manager',ownerColor:'#7c3aed',action:'Pull loss reason analysis for the month. Identify if it\'s one rep, one segment, or one competitor. Call recording review on recent losses.'},
+      {level:'Escalate', threshold:'Decline persists 2 months OR win rate <15%',owner:'VP Sales',ownerColor:'#6d28d9',action:'Formal win/loss root cause report. Competitive or product issues get escalated to Product Marketing. Discovery quality issues get training program.'},
+      {level:'Critical', threshold:'Win rate <12% for a full quarter',owner:'CRO + Product',ownerColor:'#5b21b6',action:'Deep product-market fit review. Is the ICP still right? Is a competitor solving the problem better? Consider pricing model change.'},
+      {level:'Board Level', threshold:'Win rate <10% for 2 consecutive quarters',owner:'CEO + Board',ownerColor:'#4c1d95',action:'Existential GTM review. Is the product in the right market? Executive leadership alignment on strategy.'},
+    ]
+  },
+  {
+    problem:'ASP / Discount Compression', color:'#f59e0b',
+    rows:[
+      {level:'First Response', threshold:'Average discount >18% in a given week',owner:'Sales Manager',ownerColor:'#d97706',action:'Flag individual deals. Review discount rationale with rep. Enforce Deal Desk for anything >15%.'},
+      {level:'Escalate', threshold:'Average discount >20% for a full month',owner:'VP Sales + Finance',ownerColor:'#b45309',action:'Formal discount policy enforcement. Run ROI coaching session. Review SPIFF structure for unintended discounting incentives.'},
+      {level:'Critical', threshold:'Discount rate rising Q over Q AND ASP below plan >15%',owner:'CRO + CFO',ownerColor:'#92400e',action:'Pricing model review. Is the discount the right tool, or do we need to restructure packaging? Financial margin impact analysis.'},
+      {level:'Board Level', threshold:'Gross margin materially impacted by discounting for a quarter',owner:'CEO + Board',ownerColor:'#78350f',action:'Pricing strategy change. May require product, packaging, and comp plan redesign simultaneously.'},
+    ]
+  },
+  {
+    problem:'Rep Attainment Distribution', color:'#10b981',
+    rows:[
+      {level:'First Response', threshold:'Rep below 70% attainment at month 2 of period',owner:'Sales Manager',ownerColor:'#059669',action:'1:1 deal review. Identify if it\'s pipeline, conversion, or activity. Build a specific 30-day coaching action plan.'},
+      {level:'Escalate', threshold:'Rep below 80% for 2 consecutive months',owner:'VP Sales',ownerColor:'#047857',action:'Formal coaching plan with 60-day review. Is this a skill gap, a will gap, or a territory problem? Separate clearly.'},
+      {level:'Critical', threshold:'<60% of team hitting quota for a full quarter',owner:'CRO + RevOps',ownerColor:'#065f46',action:'Quota recalibration review. Territory equity analysis. If territories are equal, formal performance management process begins.'},
+      {level:'Board Level', threshold:'Team attainment average <70% for 2+ quarters',owner:'CEO + Board',ownerColor:'#064e3b',action:'Leadership review. Is this a management problem, a talent problem, or a structural GTM problem? May require CRO intervention.'},
+    ]
+  },
+  {
+    problem:'Sales Attrition', color:'#ef4444',
+    rows:[
+      {level:'First Response', threshold:'Any departure in a key territory',owner:'Sales Manager',ownerColor:'#dc2626',action:'Immediate territory coverage plan. Begin recruiting. Understand departure reason for pattern detection.'},
+      {level:'Escalate', threshold:'Attrition >18% annualized in any quarter',owner:'CRO + HR',ownerColor:'#b91c1c',action:'Compensation benchmarking. Manager 360 review. Exit interview analysis — identify top 3 departure reasons.'},
+      {level:'Critical', threshold:'Attrition >25% annualized',owner:'CRO + CEO',ownerColor:'#991b1b',action:'Calculate ARR at risk from open territories. Present retention cost vs. replacement cost to CEO. Culture and comp plan redesign may be required.'},
+      {level:'Board Level', threshold:'Attrition >30% or strategic rep loss (top performers leaving)',owner:'CEO + Board',ownerColor:'#7f1d1d',action:'Leadership and culture review. Compensation plan redesign. May signal broader market or leadership issues.'},
+    ]
+  },
+  {
+    problem:'NRR / Churn Crisis', color:'#0891b2',
+    rows:[
+      {level:'First Response', threshold:'NRR drops below 105% in a month',owner:'CS Manager',ownerColor:'#0e7490',action:'Identify which accounts churned or contracted. Churn cohort analysis — segment, tenure, product usage. CSM coaching on early risk detection.'},
+      {level:'Escalate', threshold:'NRR <100% for 2 consecutive months',owner:'VP CS',ownerColor:'#0c6783',action:'Formal churn review with CRO. Is it product, onboarding, or CS execution? Build customer health intervention playbook.'},
+      {level:'Critical', threshold:'NRR <95% for a full quarter',owner:'CRO + CPO',ownerColor:'#164e63',action:'Product-churn correlation analysis. Is churn driven by a specific feature gap or competitor? Executive sponsor calls on top 10 at-risk accounts.'},
+      {level:'Board Level', threshold:'NRR <90% — base is eroding faster than new logo adds',owner:'CEO + Board',ownerColor:'#083344',action:'Business model review. Churn at this level is a product-market fit signal. Requires CEO-level response to largest churned customers.'},
+    ]
+  },
+];
+
+// ───────────── RENDERING ─────────────
+let qd_state = {pipe:'',winrate:'',asp:'',capacity:'',nrr:''};
+let expandedNodes = new Set();
+
+function renderTree(){
+  const el = document.getElementById('tab-tree');
+  // Quick diagnose
+  let qdHtml = `<div class="qd">
+    <div class="qd-title">⚡ Quick Diagnose — Mark what\'s true right now</div>
+    <div class="qd-sub">Select the health status for each area to highlight the relevant problem branches below.</div>
+    <div class="qd-grid">`;
+  const qdFields = [
+    {id:'pipe', label:'Pipeline Coverage', bench:'Benchmark: ≥ 3.0x'},
+    {id:'winrate', label:'Win Rate', bench:'Benchmark: ≥ 20%'},
+    {id:'asp', label:'ASP vs. Plan', bench:'Benchmark: ≥ 95% of target ACV'},
+    {id:'capacity', label:'Rep Attainment', bench:'Benchmark: ≥ 70% hitting quota'},
+    {id:'nrr', label:'NRR / Churn', bench:'Benchmark: ≥ 110% NRR'},
+  ];
+  qdFields.forEach(f => {
+    const s = qd_state[f.id];
+    qdHtml += `<div class="qd-item">
+      <div class="qd-label">${f.label}</div>
+      <div class="qd-bench">${f.bench}</div>
+      <div class="qd-seg">
+        <button class="qd-seg-btn${s==='green'?' sel-g':''}" onclick="setQD('${f.id}','green')">✅ On Track</button>
+        <button class="qd-seg-btn${s==='yellow'?' sel-y':''}" onclick="setQD('${f.id}','yellow')">⚠️ At Risk</button>
+        <button class="qd-seg-btn${s==='red'?' sel-r':''}" onclick="setQD('${f.id}','red')">🔴 Problem</button>
+      </div>
+    </div>`;
+  });
+  qdHtml += `</div><div class="qd-action"><button class="qd-btn" onclick="diagnose()">🔍 Highlight Problem Areas</button><div class="qd-hint">Or expand any branch below to explore manually</div></div></div>`;
+
+  // Tree
+  let treeHtml = `<div class="tree-intro">The revenue miss always has a <strong>specific root cause</strong> — and a <strong>specific owner</strong>. Start from the top and drill down. Each branch ends in a concrete action and an escalation threshold. <strong>The goal is never to assign blame — it\'s to assign accountability and a fix.</strong></div>
+  <div class="tree-root-label">🚨 We missed the revenue target this period — where exactly did it break down?</div>
+  <div class="branch-grid">`;
+
+  TREE_DATA.forEach((branch, bi) => {
+    const isHighlighted = shouldHighlight(branch.id);
+    treeHtml += renderBranchNode(branch, bi, isHighlighted);
+  });
+  treeHtml += '</div>';
+
+  el.innerHTML = qdHtml + treeHtml;
+}
+
+function shouldHighlight(id){
+  const map = {pipe:'pipe',winrate:'winrate',asp:'asp',capacity:'capacity'};
+  const k = map[id];
+  if(!k) return '';
+  if(qd_state[k]==='red') return 'red';
+  if(qd_state[k]==='yellow') return 'yellow';
+  return '';
+}
+
+function renderBranchNode(branch, bi, highlight){
+  const isOpen = expandedNodes.has(branch.id);
+  const hlClass = highlight==='red'?'highlighted':highlight==='yellow'?'highlighted-warn':'';
+  let html = `<div class="node ${hlClass}" id="node-${branch.id}">
+    <div class="node-head" style="--nc:${branch.color}" onclick="toggleNode('${branch.id}')">
+      <div class="node-icon">${branch.icon}</div>
+      <div class="node-meta">
+        <div class="node-q">${branch.q}</div>
+        <div class="node-metric">📊 ${branch.metric}</div>
+      </div>
+      <div class="node-expand${isOpen?' open':''}" id="exp-${branch.id}">▶</div>
+    </div>
+    <div class="node-children${isOpen?' open':''}" id="children-${branch.id}">
+      <div class="sub-nodes">${renderSubNodes(branch.children, branch.color)}</div>
+    </div>
+  </div>`;
+  return html;
+}
+
+function renderSubNodes(nodes, parentColor){
+  if(!nodes) return '';
+  return nodes.map((node,i) => {
+    if(node.leaf){
+      return renderLeaf(node);
+    }
+    const isOpen = expandedNodes.has(node.id);
+    let html = `<div class="sub-node" id="node-${node.id}">
+      <div class="sub-node-head" style="--snc:${node.color||parentColor}" onclick="toggleSubNode('${node.id}')">
+        <div class="sub-node-meta" style="flex:1">
+          <div class="sub-node-q">${node.q}</div>
+          <div class="sub-node-metric">📊 ${node.metric}</div>
+        </div>
+        <div class="sub-expand${isOpen?' open':''}" id="exp-${node.id}">▶</div>
+      </div>
+      <div class="sub-children${isOpen?' open':''}" id="children-${node.id}">
+        ${node.children ? renderSubNodes(node.children, node.color||parentColor) : ''}
+      </div>
+    </div>`;
+    return html;
+  }).join('');
+}
+
+function renderLeaf(node){
+  return `<div class="leaf">
+    <div class="leaf-card">
+      <div class="leaf-found">✅ ${node.found}</div>
+      <div class="leaf-grid">
+        <div class="leaf-item">
+          <div class="leaf-item-label">Owner</div>
+          <div class="leaf-item-val"><span class="leaf-owner">👤 ${node.owner}</span></div>
+        </div>
+        <div class="leaf-item">
+          <div class="leaf-item-label">Specific Action</div>
+          <div class="leaf-item-val">${node.action}</div>
+        </div>
+        <div class="leaf-item" style="grid-column:1/-1">
+          <div class="leaf-item-label">Metric to Confirm Fix</div>
+          <div class="leaf-item-val">${node.metric_action||''}</div>
+        </div>
+      </div>
+      <div class="leaf-escalate"><strong>Escalation Threshold:</strong><br>${node.escalate.replace(/\n/g,'<br>')}</div>
+    </div>
+  </div>`;
+}
+
+function toggleNode(id){
+  if(expandedNodes.has(id)) expandedNodes.delete(id);
+  else expandedNodes.add(id);
+  renderTree();
+}
+function toggleSubNode(id){
+  if(expandedNodes.has(id)) expandedNodes.delete(id);
+  else expandedNodes.add(id);
+  renderTree();
+}
+function setQD(id,val){
+  qd_state[id] = qd_state[id]===val ? '' : val;
+  renderTree();
+}
+function diagnose(){
+  // Expand red/yellow branches automatically
+  TREE_DATA.forEach(b => {
+    const map={pipe:'pipe',winrate:'winrate',asp:'asp',capacity:'capacity'};
+    const k=map[b.id];
+    if(k && (qd_state[k]==='red'||qd_state[k]==='yellow')){
+      expandedNodes.add(b.id);
+    }
+  });
+  renderTree();
+  document.getElementById('tab-tree').scrollTop = 0;
+}
+
+function renderBenchmarks(){
+  const el = document.getElementById('tab-benchmarks');
+  let html = '';
+  BENCHMARKS.forEach(section => {
+    html += `<div class="bm-section"><div class="bm-title" style="border-left-color:${section.color}">${section.title}</div>
+    <table class="bm-table">
+      <thead><tr><th style="min-width:260px">Metric</th><th>🏆 World Class</th><th>✅ Good</th><th>⚠️ Warning</th><th>🔴 Critical</th><th>Notes</th></tr></thead>
+      <tbody>`;
+    section.rows.forEach(r => {
+      html += `<tr>
+        <td>${r.metric}</td>
+        <td><span class="bm-wc">${r.wc}</span></td>
+        <td><span class="bm-good">${r.good}</span></td>
+        <td><span class="bm-warn">${r.warn}</span></td>
+        <td><span class="bm-crit">${r.crit}</span></td>
+        <td class="bm-note">${r.note||''}</td>
+      </tr>`;
+    });
+    html += '</tbody></table></div>';
+  });
+  el.innerHTML = html;
+}
+
+function renderEscalation(){
+  const el = document.getElementById('tab-escalation');
+  const rungs = [
+    {label:'Individual / Manager',color:'#64748b'},
+    {label:'VP / Director',color:'#3b82f6'},
+    {label:'CRO / C-Suite',color:'#8b5cf6'},
+    {label:'CEO',color:'#ef4444'},
+    {label:'Board',color:'#1e293b'},
+  ];
+  let html = `<div class="esc-intro">Escalation is not about blame — it is about matching <strong>decision-making authority</strong> to the <strong>size of the problem</strong>. The thresholds below are guidelines. The principle: if the fix requires a resource, budget, or structural decision that the current owner cannot make, it must move up.</div>
+  <div class="esc-ladder">`;
+  rungs.forEach((r,i) => {
+    html += `<div class="esc-rung"><div class="esc-rung-label">Level ${i+1}</div><div class="esc-rung-badge" style="background:${r.color}">${r.label}</div></div>`;
+    if(i<rungs.length-1) html += `<div class="esc-arrow">→</div>`;
+  });
+  html += '</div>';
+
+  ESCALATIONS.forEach(esc => {
+    html += `<div class="esc-section"><div class="esc-problem-title" style="background:${esc.color}">⚡ ${esc.problem}</div>
+    <div class="esc-rows">
+      <div class="esc-row header">
+        <div class="esc-cell">Level</div>
+        <div class="esc-cell">Trigger Threshold</div>
+        <div class="esc-cell">Owner</div>
+        <div class="esc-cell" style="grid-column:span 2">Required Action</div>
+      </div>`;
+    esc.rows.forEach(row => {
+      html += `<div class="esc-row">
+        <div class="esc-cell level">${row.level}</div>
+        <div class="esc-cell">${row.threshold}</div>
+        <div class="esc-cell"><span class="esc-owner-pill" style="background:${row.ownerColor}">${row.owner}</span></div>
+        <div class="esc-cell esc-action-text" style="grid-column:span 2">${row.action}</div>
+      </div>`;
+    });
+    html += '</div></div>';
+  });
+  el.innerHTML = html;
+}
+
+renderTree();
+renderBenchmarks();
+renderEscalation();
+</script>
+</body>
+</html>

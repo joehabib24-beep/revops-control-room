@@ -1,0 +1,2014 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "00 · Control Room · RevOps Engine Control Room",
+  "schemaVersion": 1,
+  "description": "Visual RevOps engine room — sparklines, KPI chips, guardrail gauges, macro donuts. Demo vitals derived per tool until wired to live data."
+}
+</script>
+<html lang="en" class="lytx-fleet">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RevOps Engine Control Room</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+<style>
+html.lytx-fleet{background:#050a14;}
+:root{
+  --bg:#050a14;--surface:#0c1628;--card:#111f36;--border:#1e3558;
+  --blue:#009CDE;--teal:#4BBEE3;--green:#34d399;--yellow:#fbbf24;
+  --red:#f87171;--orange:#f59e0b;--text:#f0f6ff;--muted:#8aaccc;--dim:#4f728a;
+  --glow-red:0 0 20px rgba(248,113,113,.35);--glow-yel:0 0 16px rgba(251,191,36,.25);
+  --shadow-1: 0 10px 30px rgba(0,0,0,.35);
+  --shadow-2: 0 18px 60px rgba(0,0,0,.45);
+  --glass: rgba(12,22,40,.62);
+  --glass-2: rgba(12,22,40,.78);
+  --hair: rgba(240,246,255,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:
+  radial-gradient(1100px 520px at 20% -10%, rgba(75,190,227,.20) 0%, transparent 60%),
+  radial-gradient(900px 480px at 85% -5%, rgba(0,156,222,.18) 0%, transparent 55%),
+  radial-gradient(1200px 600px at 50% -10%,#0f2844 0%,var(--bg) 58%);
+  color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.45;min-height:100vh;}
+.shell{max-width:1580px;margin:0 auto;padding:1rem 1.25rem 2.5rem;}
+.banner{display:flex;align-items:flex-start;gap:.75rem;background:linear-gradient(180deg,rgba(0,156,222,.12),rgba(8,15,30,.25));border:1px solid rgba(0,156,222,.24);border-radius:12px;padding:.8rem 1rem;margin-bottom:1rem;font-size:.78rem;color:var(--muted);box-shadow:var(--shadow-1);}
+.banner strong{color:var(--teal);font-weight:600;}
+.top-tabs{display:flex;align-items:center;gap:.45rem;margin:.2rem 0 1rem;}
+.tabbtn{appearance:none;background:linear-gradient(180deg,rgba(12,22,40,.72),rgba(8,15,30,.28));border:1px solid rgba(240,246,255,.08);color:var(--muted);border-radius:999px;padding:.42rem .8rem;font-size:.72rem;font-weight:850;letter-spacing:.02em;cursor:pointer;}
+.tabbtn:hover{border-color:rgba(0,156,222,.35);color:var(--text);}
+.tabbtn.on{background:linear-gradient(180deg,rgba(0,156,222,.18),rgba(12,22,40,.55));border-color:rgba(0,156,222,.42);color:var(--text);box-shadow:0 0 0 1px rgba(0,156,222,.08), var(--shadow-1);}
+.view{display:block;}
+.view[hidden]{display:none !important;}
+
+.cadence{background:linear-gradient(180deg,rgba(0,156,222,.07),rgba(8,15,30,.16));border:1px solid rgba(0,156,222,.18);border-radius:16px;padding:1rem 1.05rem;box-shadow:var(--shadow-1);}
+.cadence-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.75rem;margin-bottom:.9rem;}
+.cadence-h h2{font-size:.92rem;font-weight:900;letter-spacing:-.01em;}
+.cadence-h p{font-size:.75rem;color:var(--muted);max-width:86ch;margin-top:.15rem;}
+.cadence-grid{display:grid;grid-template-columns:380px 1fr;gap:.85rem;align-items:start;}
+@media(max-width:1100px){.cadence-grid{grid-template-columns:1fr;}}
+.cad-days{display:grid;gap:.55rem;}
+.daycard{background:linear-gradient(180deg,rgba(12,22,40,.70),rgba(8,15,30,.22));border:1px solid rgba(240,246,255,.08);border-radius:14px;padding:.75rem .8rem;cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s;}
+.daycard:hover{transform:translateY(-1px);border-color:rgba(0,156,222,.28);box-shadow:0 14px 40px rgba(0,0,0,.26);}
+.daycard.on{border-color:rgba(0,156,222,.45);box-shadow:0 0 0 1px rgba(0,156,222,.10), 0 16px 46px rgba(0,0,0,.30);}
+.daytop{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;}
+.dayname{font-weight:950;letter-spacing:-.01em;}
+.daynick{font-size:.64rem;color:var(--dim);text-transform:uppercase;letter-spacing:.14em;font-weight:950;margin-top:.18rem;}
+.daymeta{font-size:.7rem;color:var(--muted);margin-top:.35rem;line-height:1.35;}
+.daychips{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.45rem;}
+.dchip{font-size:.62rem;padding:.18rem .45rem;border-radius:999px;border:1px solid rgba(240,246,255,.10);background:rgba(8,15,30,.22);color:var(--dim);font-weight:850;}
+.dchip b{color:var(--muted);font-weight:900;}
+
+.cad-detail{background:linear-gradient(180deg,rgba(17,31,54,.62),rgba(12,22,40,.30));border:1px solid rgba(240,246,255,.08);border-radius:16px;padding:.9rem 1rem;min-height:320px;}
+.cad-title{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.75rem;margin-bottom:.6rem;}
+.cad-title .t{font-size:1.05rem;font-weight:950;letter-spacing:-.02em;}
+.cad-title .s{font-size:.72rem;color:var(--muted);margin-top:.18rem;}
+.cad-cols{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;margin-top:.65rem;}
+@media(max-width:900px){.cad-cols{grid-template-columns:1fr;}}
+.cad-box{background:rgba(8,15,30,.20);border:1px solid rgba(240,246,255,.07);border-radius:14px;padding:.7rem .75rem;}
+.cad-box .h{font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:.14em;font-weight:950;}
+.cad-box ul{margin-top:.45rem;padding-left:1.1rem;color:var(--muted);font-size:.76rem;line-height:1.4;}
+.cad-box li{margin:.24rem 0;}
+.cad-tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.55rem;margin-top:.65rem;}
+.tcard{background:linear-gradient(180deg,rgba(12,22,40,.55),rgba(8,15,30,.18));border:1px solid rgba(240,246,255,.08);border-radius:14px;padding:.65rem .7rem;display:flex;flex-direction:column;gap:.3rem;min-height:100%;}
+.tcard .top{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;}
+.tcard .nm{font-weight:850;font-size:.78rem;line-height:1.25;}
+.tcard .sm{font-size:.7rem;color:var(--muted);line-height:1.35;}
+.tcard .ft{display:flex;align-items:center;justify-content:space-between;gap:.45rem;margin-top:auto;padding-top:.35rem;border-top:1px solid rgba(240,246,255,.07);}
+.tcard .open-app{font-size:.72rem;}
+.tbadge{display:inline-flex;align-items:center;gap:.35rem;font-size:.62rem;color:var(--dim);font-weight:900;white-space:nowrap;}
+.tbadge .lamp{width:9px;height:9px;}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.05rem;border-bottom:1px solid rgba(30,53,88,.65);padding-bottom:1rem;}
+h1{font-size:1.55rem;font-weight:950;letter-spacing:-.03em;}
+h1 span{color:var(--blue);}
+.sub{font-size:.82rem;color:var(--muted);margin-top:.25rem;max-width:72ch;}
+.clock{font-family:ui-monospace,SFMono-Regular,monospace;font-size:.72rem;color:var(--dim);text-align:right;}
+.controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;}
+.controls label{font-size:.72rem;color:var(--muted);}
+select,input[type="search"]{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:.35rem .6rem;font-size:.78rem;font-family:inherit;min-width:140px;}
+input[type="search"]{min-width:200px;}
+.btn{background:var(--blue);color:#031018;border:none;border-radius:6px;padding:.4rem .85rem;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;}
+.btn:hover{filter:brightness(1.08);}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted);font-weight:600;}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue);}
+.macro{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.75rem;margin-bottom:1.25rem;}
+.mcell{background:linear-gradient(180deg,var(--glass-2),rgba(17,31,54,.92));border:1px solid rgba(30,53,88,.85);border-radius:14px;padding:.8rem .95rem;position:relative;overflow:hidden;display:flex;gap:.85rem;align-items:flex-start;box-shadow:var(--shadow-1);}
+.mcell:hover{border-color:rgba(0,156,222,.35);box-shadow:0 0 0 1px rgba(0,156,222,.12), var(--shadow-1);}
+.mcell::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--dim);}
+.mcell.crit::before{background:var(--red);box-shadow:var(--glow-red);}
+.mcell.watch::before{background:var(--yellow);box-shadow:var(--glow-yel);}
+.mcell.ok::before{background:var(--green);}
+.donut-wrap{flex-shrink:0;width:56px;height:56px;position:relative;}
+.donut-wrap svg{display:block;}
+.donut-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;}
+.mbody{flex:1;min-width:0;}
+.ml{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin-bottom:.25rem;}
+.mv{font-size:1.05rem;font-weight:800;line-height:1.2;}
+.ms{font-size:.7rem;color:var(--muted);margin-top:.35rem;line-height:1.35;}
+.split-bar{display:flex;height:7px;border-radius:4px;overflow:hidden;margin-top:.45rem;gap:1px;background:var(--border);}
+.split-bar span{font-size:0;line-height:0;}
+.split-bar .c{background:var(--red);}
+.split-bar .w{background:var(--yellow);}
+.split-bar .n{background:rgba(52,211,153,.55);}
+.split-legend{display:flex;gap:.65rem;margin-top:.3rem;font-size:.62rem;color:var(--dim);flex-wrap:wrap;}
+.split-legend b{color:var(--muted);font-weight:600;}
+.sirens{background:linear-gradient(180deg,rgba(248,113,113,.085),rgba(8,15,30,.12));border:1px solid rgba(248,113,113,.22);border-radius:14px;padding:1rem 1.1rem;margin-bottom:1.25rem;box-shadow:var(--shadow-1);}
+.sirens h2{font-size:.82rem;font-weight:700;display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem;}
+.sirens h2 .dot{width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulse 1.6s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.55;transform:scale(.92);}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:.65rem;align-items:stretch;}
+.scard{background:linear-gradient(180deg,var(--glass),rgba(12,22,40,.88));border:1px solid rgba(30,53,88,.82);border-radius:12px;padding:.65rem .75rem;font-size:.78rem;display:flex;flex-direction:column;gap:.45rem;min-height:100%;box-shadow:0 10px 28px rgba(0,0,0,.26);}
+.scard:hover{border-color:rgba(0,156,222,.35);box-shadow:0 0 0 1px rgba(0,156,222,.10), 0 16px 46px rgba(0,0,0,.30);transform:translateY(-1px);}
+.scard.watch{border-color:rgba(251,191,36,.38);}
+.scard-top{display:grid;grid-template-columns:52px 1fr minmax(72px,1fr);gap:.45rem .5rem;align-items:start;}
+.scard .sviz{align-self:start;}
+.sc-hd{font-weight:600;line-height:1.2;display:flex;align-items:flex-start;gap:.35rem;}
+.sc-hd .lamp{margin-top:.2rem;}
+.sc-gauge{min-width:0;}
+.sc-sig{color:var(--muted);font-size:.74rem;line-height:1.35;}
+.sc-ctx{font-size:.68rem;color:var(--teal);line-height:1.35;border-left:2px solid rgba(0,156,222,.3);padding-left:.45rem;}
+.sc-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.35rem;margin-top:.1rem;padding-top:.35rem;border-top:1px solid var(--border);}
+.scard .open-app{font-size:.72rem;}
+.srow{display:grid;grid-template-columns:1fr;gap:.5rem;padding:.65rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;}
+.sviz{display:flex;flex-direction:column;align-items:center;gap:.25rem;}
+.spark-wrap{cursor:crosshair;display:inline-flex;flex-direction:column;align-items:center;gap:.15rem;border-radius:6px;padding:.15rem .1rem;transition:background .12s;}
+.spark-wrap:hover{background:rgba(0,156,222,.1);}
+.spark{width:44px;height:28px;flex-shrink:0;}
+.spark path{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.spark.c path{stroke:var(--red);}
+.spark.w path{stroke:var(--yellow);}
+.spark.n path{stroke:var(--green);}
+.trend{font-size:.65rem;font-weight:800;letter-spacing:.02em;}
+.trend.down{color:var(--red);}
+.trend.flat{color:var(--yellow);}
+.trend.up{color:var(--green);}
+.lamp{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
+.lamp.c{background:var(--red);box-shadow:var(--glow-red);}
+.lamp.w{background:var(--yellow);}
+.lamp.n{background:var(--green);opacity:.55;}
+.smid{min-width:0;}
+.smid .t{font-weight:600;line-height:1.25;}
+.smid .sig{color:var(--muted);margin-top:.2rem;font-size:.76rem;line-height:1.35;}
+.smid .ctx{font-size:.7rem;color:var(--teal);margin-top:.35rem;line-height:1.35;border-left:2px solid rgba(0,156,222,.35);padding-left:.5rem;}
+.smid .seg{font-size:.6rem;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-top:.35rem;}
+.kpis{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.35rem;}
+.chip{font-size:.62rem;padding:.2rem .45rem;border-radius:5px;font-weight:600;border:1px solid var(--border);background:rgba(8,15,30,.35);white-space:nowrap;}
+.chip.bad{border-color:rgba(248,113,113,.45);color:var(--red);background:rgba(248,113,113,.08);}
+.chip.warn{border-color:rgba(251,191,36,.4);color:var(--yellow);background:rgba(251,191,36,.07);}
+.chip.ok{border-color:rgba(52,211,153,.35);color:var(--green);background:rgba(52,211,153,.06);}
+.gtrack{height:8px;background:rgba(30,53,88,.85);border-radius:4px;position:relative;overflow:hidden;}
+.gfill{height:100%;border-radius:4px;transition:width .4s ease;}
+.gfill.c{background:linear-gradient(90deg,var(--red),#fb7185);}
+.gfill.w{background:linear-gradient(90deg,var(--yellow),#fcd34d);}
+.gfill.n{background:linear-gradient(90deg,var(--green),#6ee7b7);}
+.gmark{position:absolute;left:70%;top:0;bottom:0;width:2px;background:rgba(240,246,255,.35);pointer-events:none;}
+.glab{font-size:.58rem;color:var(--dim);margin-top:.15rem;text-align:center;}
+.seg{font-size:.65rem;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(318px,1fr));gap:.7rem;}
+.card{background:linear-gradient(180deg,var(--glass-2),rgba(17,31,54,.90));border:1px solid rgba(30,53,88,.82);border-radius:12px;padding:.7rem .8rem;display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:.55rem .7rem;align-items:start;transition:border-color .15s,box-shadow .15s, transform .15s;}
+.card:hover{border-color:rgba(0,156,222,.35);box-shadow:0 0 0 1px rgba(0,156,222,.10), 0 18px 56px rgba(0,0,0,.34);transform:translateY(-1px);}
+.card.c{border-left:3px solid var(--red);}
+.card.w{border-left:3px solid var(--yellow);}
+.card.n{border-left:3px solid rgba(52,211,153,.45);}
+.cviz{display:flex;flex-direction:column;align-items:center;gap:.2rem;grid-row:1 / -1;justify-content:flex-start;padding-top:.15rem;}
+.ct{font-weight:600;font-size:.8rem;line-height:1.22;grid-column:2;}
+.cs{font-size:.71rem;color:var(--muted);grid-column:2;line-height:1.35;}
+.ctx{font-size:.68rem;color:var(--teal);grid-column:2;line-height:1.35;border-left:2px solid rgba(0,156,222,.3);padding-left:.45rem;margin-top:.1rem;}
+.kpis.card-k{grid-column:2;}
+.cat{font-size:.58rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;grid-column:2;}
+.go{font-size:.72rem;grid-column:3;grid-row:1;align-self:start;padding-top:.1rem;text-align:right;}
+.gmini{grid-column:2;width:100%;max-width:180px;margin-top:.15rem;}
+.empty{padding:2rem;text-align:center;color:var(--dim);font-size:.85rem;}
+footer{margin-top:2rem;font-size:.7rem;color:var(--dim);text-align:center;}
+.suite-strip{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .75rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.55rem .9rem;margin-bottom:1rem;font-size:.76rem;color:var(--muted);}
+.suite-strip strong{color:var(--text);}
+.suite-dot{color:var(--dim);user-select:none;}
+.worry-section{margin-bottom:1.1rem;}
+.worry-h{font-size:.88rem;font-weight:800;letter-spacing:-.02em;margin-bottom:.2rem;}
+.worry-sub{font-size:.74rem;color:var(--muted);margin-bottom:.65rem;max-width:70ch;}
+.worry-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.55rem;}
+@media(max-width:1200px){.worry-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:560px){.worry-grid{grid-template-columns:1fr;}}
+.worry-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.65rem .7rem;display:flex;flex-direction:column;gap:.35rem;min-height:100%;position:relative;overflow:hidden;}
+.worry-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--dim);}
+.worry-card.sev-c::before{background:var(--red);box-shadow:var(--glow-red);}
+.worry-card.sev-w::before{background:var(--yellow);}
+.worry-card.sev-n::before{background:var(--green);opacity:.5;}
+.worry-rank{font-size:.58rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);}
+.worry-title{font-size:.78rem;font-weight:700;line-height:1.2;}
+.worry-meta{font-size:.65rem;color:var(--muted);}
+.worry-hot{font-size:.7rem;color:var(--text);line-height:1.35;background:rgba(8,15,30,.4);border-radius:6px;padding:.35rem .4rem;border:1px solid var(--border);}
+.worry-do{font-size:.68rem;color:var(--teal);line-height:1.4;margin-top:.15rem;}
+.worry-do strong{color:var(--text);font-size:.6rem;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:.2rem;}
+.worry-do ol{margin:0;padding-left:1rem;}
+.worry-do li{margin-bottom:.15rem;}
+.worry-card .open-app{align-self:flex-start;margin-top:.15rem;font-size:.7rem;font-weight:700;}
+.dash-stack{display:flex;flex-direction:column;gap:1rem;}
+body.app-modal-open{overflow:hidden;}
+.viztip{position:fixed;z-index:12000;max-width:260px;padding:.55rem .65rem;font-size:.68rem;line-height:1.4;background:var(--card);border:1px solid var(--border);border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.5);pointer-events:none;color:var(--text);}
+.viztip .vh{font-weight:700;color:var(--blue);font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;}
+.viztip .vm{color:var(--muted);margin-top:.25rem;font-size:.62rem;}
+.inbox{background:linear-gradient(180deg,rgba(12,22,40,.70),rgba(8,15,30,.20));border:1px solid rgba(30,53,88,.7);border-radius:16px;padding:.85rem .95rem;margin:0 0 1rem;box-shadow:var(--shadow-1);}
+.inbox-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.75rem;margin-bottom:.6rem;}
+.inbox-h strong{font-size:.72rem;font-weight:950;text-transform:uppercase;letter-spacing:.1em;color:var(--teal);}
+.inbox-h .meta{font-size:.72rem;color:var(--muted);}
+.inbox-controls{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.25rem 0 .65rem;}
+.segbtn{font:inherit;border:1px solid rgba(30,53,88,.8);background:rgba(12,22,40,.55);color:var(--muted);border-radius:999px;padding:.22rem .6rem;font-size:.72rem;font-weight:800;cursor:pointer;}
+.segbtn.on{border-color:rgba(0,156,222,.35);color:var(--text);box-shadow:0 0 0 1px rgba(0,156,222,.08);}
+.inbox-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:.6rem;}
+.ibox{background:linear-gradient(180deg,var(--glass-2),rgba(12,22,40,.70));border:1px solid rgba(30,53,88,.78);border-radius:12px;padding:.7rem .8rem;box-shadow:0 10px 28px rgba(0,0,0,.22);display:grid;grid-template-columns:auto 1fr auto;gap:.35rem .6rem;align-items:start;}
+.ibox .sev{width:10px;height:10px;border-radius:50%;margin-top:.35rem;}
+.ibox .sev.c{background:var(--red);box-shadow:var(--glow-red);}
+.ibox .sev.w{background:var(--yellow);box-shadow:var(--glow-yel);}
+.ibox .sev.n{background:rgba(52,211,153,.65);}
+.ibox .t{font-weight:850;font-size:.78rem;line-height:1.2;}
+.ibox .s{grid-column:2;font-size:.72rem;color:var(--muted);line-height:1.35;margin-top:.1rem;}
+.ibox .k{grid-column:2;font-size:.6rem;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin-top:.3rem;}
+.ibox .r{justify-self:end;font-size:.68rem;font-weight:900;color:var(--text);background:rgba(8,15,30,.35);border:1px solid rgba(240,246,255,.06);padding:.18rem .45rem;border-radius:999px;}
+.ibox .r.up{color:var(--green);border-color:rgba(52,211,153,.25);background:rgba(52,211,153,.08);}
+.ibox .r.dn{color:var(--red);border-color:rgba(248,113,113,.25);background:rgba(248,113,113,.08);}
+.ibox .r.fl{color:var(--yellow);border-color:rgba(251,191,36,.25);background:rgba(251,191,36,.06);}
+.ibox button.open-app{grid-column:3;grid-row:1;align-self:start;}
+.app-shell{display:none;position:fixed;inset:0;z-index:9000;align-items:center;justify-content:center;padding:1.25rem;background:rgba(2,6,12,.72);backdrop-filter:blur(4px);}
+.app-shell.open{display:flex;}
+.app-window{width:min(1240px,96vw);height:min(88vh,900px);max-height:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 24px 80px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden;}
+.app-head{flex-shrink:0;display:flex;align-items:center;gap:.65rem;padding:.5rem .75rem;border-bottom:1px solid var(--border);background:var(--card);}
+.app-head h3{font-size:.8rem;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.app-head .app-actions{display:flex;gap:.35rem;align-items:center;flex-shrink:0;}
+.app-head button{font-family:inherit;font-size:.68rem;font-weight:600;padding:.35rem .55rem;border-radius:6px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);}
+.app-head button:hover{border-color:var(--blue);color:var(--blue);}
+.app-head .app-close{font-size:1.1rem;line-height:1;padding:.2rem .45rem;font-weight:700;}
+.app-frame-wrap{flex:1;min-height:0;background:var(--bg);}
+.app-frame-wrap iframe{width:100%;height:100%;border:none;display:block;}
+button.open-app,button.go{font:inherit;cursor:pointer;background:transparent;border:none;color:var(--blue);font-weight:700;}
+button.open-app:hover,button.go:hover{text-decoration:underline;}
+.srow button.open-app{font-size:.74rem;font-weight:600;}
+.stream-badge{font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:.12rem .38rem;border-radius:5px;border:1px solid var(--border);flex-shrink:0;}
+.sb-operational{color:#4BBEE3;border-color:rgba(75,190,227,.45);background:rgba(75,190,227,.1);}
+.sb-analytics{color:#c4b5fd;border-color:rgba(196,181,253,.4);background:rgba(139,92,246,.12);}
+.sb-planning{color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.1);}
+.sb-foundation{color:var(--muted);border-color:var(--border);background:rgba(8,15,30,.45);}
+.grid-meta{font-size:.72rem;color:var(--muted);margin:.25rem 0 .55rem;line-height:1.4;max-width:80ch;}
+/* Footer tool links */
+.foot-tools{margin-top:1.25rem;background:linear-gradient(180deg,rgba(12,22,40,.55),rgba(8,15,30,.18));border:1px solid rgba(30,53,88,.7);border-radius:14px;padding:.8rem .95rem;box-shadow:var(--shadow-1);}
+.foot-tools .h{font-size:.65rem;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin-bottom:.4rem;}
+.foot-tools .sub{font-size:.74rem;color:var(--muted);max-width:90ch;margin:0 0 .65rem;}
+.foot-links{display:flex;flex-wrap:wrap;gap:.35rem .5rem;}
+.foot-links button{font:inherit;cursor:pointer;border-radius:999px;border:1px solid rgba(30,53,88,.75);background:rgba(12,22,40,.65);color:var(--muted);padding:.28rem .6rem;font-size:.72rem;font-weight:700;}
+.foot-links button:hover{border-color:rgba(0,156,222,.35);color:var(--text);box-shadow:0 0 0 1px rgba(0,156,222,.10);}
+/* Header operational strip */
+.opshero{background:linear-gradient(180deg,rgba(12,22,40,.70),rgba(8,15,30,.20));border:1px solid rgba(30,53,88,.7);border-radius:16px;padding:.85rem .95rem;margin:0 0 1rem;box-shadow:var(--shadow-1);}
+.opshero .h{display:flex;align-items:flex-end;justify-content:space-between;gap:.75rem;margin-bottom:.65rem;}
+.opshero .h strong{font-size:.72rem;font-weight:950;text-transform:uppercase;letter-spacing:.1em;color:var(--teal);}
+.opshero .h span{font-size:.72rem;color:var(--muted);}
+.opsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.6rem;}
+.opscard{background:linear-gradient(180deg,var(--glass-2),rgba(12,22,40,.78));border:1px solid rgba(30,53,88,.78);border-radius:12px;padding:.7rem .8rem;display:grid;grid-template-columns:auto 1fr auto;gap:.35rem .7rem;align-items:start;box-shadow:0 10px 28px rgba(0,0,0,.22);transition:transform .15s,border-color .15s,box-shadow .15s;}
+.opscard:hover{transform:translateY(-1px);border-color:rgba(0,156,222,.32);box-shadow:0 0 0 1px rgba(0,156,222,.10), 0 16px 50px rgba(0,0,0,.35);}
+.opscard[draggable="true"]{cursor:grab;}
+.opscard.dragging{opacity:.55;transform:scale(.995);}
+.opscard.drop-target{outline:1px dashed rgba(75,190,227,.55);outline-offset:4px;}
+.opsdrag{grid-column:3;justify-self:end;color:var(--dim);font-size:.85rem;line-height:1;padding:.15rem .35rem;border-radius:8px;border:1px solid rgba(240,246,255,.06);background:rgba(8,15,30,.25);user-select:none;cursor:grab;}
+.opsdrag:hover{border-color:rgba(0,156,222,.25);color:var(--muted);}
+.opsico{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(0,156,222,.14),rgba(8,15,30,.22));border:1px solid rgba(0,156,222,.28);box-shadow:0 14px 30px rgba(0,0,0,.28);}
+.opsico svg{width:22px;height:22px;display:block;}
+.opsico .s{stroke:rgba(240,246,255,.85);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.opsico .f{fill:rgba(75,190,227,.45);}
+.opscard .t{font-weight:800;font-size:.78rem;line-height:1.2;}
+.opscard .d{grid-column:1 / span 2;font-size:.72rem;color:var(--muted);line-height:1.35;margin-top:.15rem;}
+.opscard .tag{grid-column:1 / span 2;font-size:.6rem;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-top:.35rem;}
+.opscard .open-app{justify-self:end;}
+/* --- Funnel highlights (topline) --- */
+.funnel{position:relative;background:linear-gradient(180deg,rgba(0,156,222,.12),rgba(8,15,30,.14));border:1px solid rgba(0,156,222,.22);border-radius:16px;padding:.95rem 1.05rem;margin:1rem 0 1rem;box-shadow:var(--shadow-2);overflow:hidden;}
+.funnel::before{content:\"\";position:absolute;inset:-2px;background:linear-gradient(120deg,rgba(0,156,222,.35),rgba(75,190,227,.12),rgba(124,159,212,.08));filter:blur(18px);opacity:.55;pointer-events:none;}
+.funnel > *{position:relative;z-index:1;}
+.funnel-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.65rem;margin-bottom:.7rem;}
+.funnel-h h2{font-size:.82rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);}
+.funnel-h p{font-size:.74rem;color:var(--muted);max-width:86ch;}
+.fgrid{display:grid;grid-template-columns:0.95fr 1.35fr;gap:.75rem;align-items:stretch;}
+@media(max-width:980px){.fgrid{grid-template-columns:1fr;}}
+.fstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem;}
+@media(max-width:1200px){.fstrip{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:720px){.fstrip{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:430px){.fstrip{grid-template-columns:1fr;}}
+.fcard{background:linear-gradient(180deg,rgba(12,22,40,.88),rgba(12,22,40,.72));border:1px solid rgba(30,53,88,.85);border-radius:14px;padding:.75rem .85rem;min-height:116px;position:relative;overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,.30);transition:transform .15s,border-color .15s, box-shadow .15s;}
+.fcard:hover{transform:translateY(-1px);border-color:rgba(75,190,227,.35);box-shadow:0 0 0 1px rgba(75,190,227,.10), 0 18px 56px rgba(0,0,0,.40);}
+.fcard::after{content:\"\";position:absolute;inset:-40% -30% auto auto;width:140px;height:140px;background:radial-gradient(circle at 30% 30%,rgba(75,190,227,.25),transparent 58%);transform:rotate(12deg);pointer-events:none;}
+.flab{font-size:.6rem;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);}
+.fval{font-size:1.12rem;font-weight:950;margin-top:.25rem;}
+.fsub{font-size:.7rem;color:var(--muted);margin-top:.25rem;display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;}
+.fins{margin-top:.55rem;padding-top:.45rem;border-top:1px solid rgba(240,246,255,.06);display:flex;flex-direction:column;gap:.25rem;min-height:46px;}
+.fins .i{font-size:.7rem;color:rgba(240,246,255,.78);line-height:1.3;}
+.fins .m{font-size:.66rem;color:var(--muted);line-height:1.35;}
+.fins .a{margin-top:.2rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;}
+.fins .a .k{font-size:.6rem;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;font-weight:900;}
+.fins .a button{font:inherit;cursor:pointer;border:none;background:transparent;color:var(--blue);font-weight:900;font-size:.7rem;padding:0;}
+.fins .a button:hover{text-decoration:underline;}
+.pill{font-size:.6rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:.12rem .38rem;border-radius:999px;border:1px solid var(--border);background:rgba(8,15,30,.35);color:var(--muted);}
+.pill.up{border-color:rgba(52,211,153,.35);color:var(--green);background:rgba(52,211,153,.08);}
+.pill.dn{border-color:rgba(248,113,113,.4);color:var(--red);background:rgba(248,113,113,.08);}
+.pill.flat{border-color:rgba(251,191,36,.4);color:var(--yellow);background:rgba(251,191,36,.06);}
+.mini{margin-top:.5rem;height:22px;width:100%;border-radius:10px;background:linear-gradient(180deg,rgba(30,53,88,.55),rgba(8,15,30,.35));overflow:hidden;display:flex;align-items:flex-end;gap:2px;padding:4px;border:1px solid rgba(240,246,255,.06);}
+.bar{flex:1;background:rgba(75,190,227,.35);border-radius:3px;transform-origin:bottom;opacity:.95;}
+.bar:nth-child(3n){background:rgba(0,156,222,.35);}
+.bar:nth-child(4n){background:rgba(124,159,212,.35);}
+.bar.hot{background:rgba(248,113,113,.5);}
+.bar.warn{background:rgba(251,191,36,.45);}
+.funnelviz{background:linear-gradient(180deg,rgba(12,22,40,.88),rgba(12,22,40,.68));border:1px solid rgba(30,53,88,.85);border-radius:16px;padding:.85rem .9rem;position:relative;overflow:hidden;box-shadow:0 14px 46px rgba(0,0,0,.34);}
+.funnelviz::after{content:\"\";position:absolute;inset:-30% -40% auto auto;width:260px;height:260px;background:radial-gradient(circle at 35% 35%,rgba(0,156,222,.26),transparent 58%);transform:rotate(10deg);pointer-events:none;}
+.funnelviz > *{position:relative;z-index:1;}
+.fv-top{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.55rem;}
+.fv-top .t{font-weight:800;font-size:.78rem;}
+.fv-top .m{font-size:.7rem;color:var(--muted);}
+.fsvg{width:100%;height:230px;display:block;}
+.fstage{cursor:help;transition:filter .15s,opacity .15s;}
+.fstage:hover{filter:drop-shadow(0 10px 18px rgba(0,156,222,.25));opacity:1;}
+.fstage.dim{opacity:.78;}
+.fgridline{stroke:rgba(240,246,255,.06);stroke-width:1;}
+.fconn{stroke:rgba(75,190,227,.35);stroke-width:1.2;stroke-dasharray:3 3;}
+.fbar{rx:10;ry:10;}
+.fspk{width:100%;height:24px;display:block;margin-top:.55rem;}
+.fspk path{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.fspk .glow{filter:drop-shadow(0 8px 14px rgba(0,156,222,.22));}
+.flegend{display:flex;flex-wrap:wrap;gap:.5rem .8rem;margin-top:.55rem;font-size:.66rem;color:var(--muted);}
+.flegend b{color:var(--text);font-weight:800;}
+.fstats{margin-top:.7rem;display:grid;grid-template-columns:repeat(6,1fr);gap:.55rem;}
+@media(max-width:1200px){.fstats{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:720px){.fstats{grid-template-columns:repeat(2,1fr);}}
+.fstat{background:linear-gradient(180deg,rgba(8,15,30,.40),rgba(8,15,30,.24));border:1px solid rgba(240,246,255,.07);border-radius:14px;padding:.6rem .7rem;min-height:74px;}
+.fstat .k{font-size:.58rem;color:var(--dim);text-transform:uppercase;letter-spacing:.12em;font-weight:950;}
+.fstat .v{font-size:1.05rem;font-weight:980;margin-top:.22rem;}
+.fstat .s{font-size:.66rem;color:var(--muted);margin-top:.18rem;line-height:1.25;}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="banner">
+    <strong>Catalog + filters.</strong> All <strong id="bannerArtifactCount">63</strong> tools show by default. If you only saw ~20 before, the view was set to <em>sirens + watchlist</em>, which hides nominal (green) tools — use the status filter to widen. Sparklines / KPIs are still synthetic demo data.
+  </div>
+  <div class="suite-strip" role="status">
+    <span><strong id="artifactCatalogCount">63</strong> artifacts in this catalog</span>
+    <span class="suite-dot">·</span>
+    <span>Every sibling folder under <code style="color:var(--teal)">Artifacts/</code> except this control room — <span id="catalogVerifyNote"></span></span>
+    <span class="suite-dot">·</span>
+    <span>Tools open <strong>inside this dashboard</strong> (overlay)</span>
+  </div>
+  <div class="suite-strip" role="status" style="margin-top:-.45rem">
+    <span id="bucketCounts">Buckets: …</span>
+    <span class="suite-dot">·</span>
+    <span style="color:var(--dim)">If something looks empty, switch <strong>Status</strong> to “All tools” and <strong>Tool type</strong> to “All types”.</span>
+  </div>
+  <div class="top-tabs" role="tablist" aria-label="Control room tabs">
+    <button type="button" class="tabbtn on" data-tab="dashboard" aria-selected="true">Dashboard</button>
+    <button type="button" class="tabbtn" data-tab="cadence" aria-selected="false">Cadence</button>
+  </div>
+  <div class="view" id="viewDashboard">
+  <header>
+    <div>
+      <h1>RevOps <span>Engine Control Room</span></h1>
+      <p class="sub">See <em>shape</em> (trend), <em>pressure</em> (vs guardrail), and <em>meaning</em> (what subsystem is off) before you deep-dive any one Cowork app.</p>
+    </div>
+    <div class="clock" id="clock"></div>
+  </header>
+  <section class="funnel" aria-label="Revenue funnel highlights">
+    <div class="funnel-h">
+      <div>
+        <h2>Revenue funnel highlights</h2>
+        <p>Topline snapshot from core marketing → closed won with creative visuals. Numbers are synthetic demo vitals until you wire real SFDC/warehouse metrics.</p>
+      </div>
+      <div class="clock" id="funnelStamp"></div>
+    </div>
+    <div class="fgrid">
+      <div class="funnelviz">
+        <div class="fv-top">
+          <div class="t">Funnel shape + velocity</div>
+          <div class="m" id="fvNote">Demo · stable per day</div>
+        </div>
+        <svg class="fsvg" id="fsvg" viewBox="0 0 800 210" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="flegend" id="flegend"></div>
+      </div>
+      <div class="fstrip" id="fstrip"></div>
+    </div>
+  </section>
+  <section class="inbox" aria-label="Insights inbox">
+    <div class="inbox-h">
+      <div>
+        <strong>Insights inbox</strong>
+        <div class="meta" id="inboxMeta">Loading signals…</div>
+      </div>
+      <div class="meta" id="signalsStamp"></div>
+    </div>
+    <div class="inbox-controls">
+      <button type="button" class="segbtn on" data-inbox="all">All</button>
+      <button type="button" class="segbtn" data-inbox="new">New</button>
+      <button type="button" class="segbtn" data-inbox="escalated">Escalated</button>
+      <button type="button" class="segbtn" data-inbox="cleared">Cleared</button>
+      <button type="button" class="segbtn" data-inbox="quality">Data quality</button>
+    </div>
+    <div class="inbox-grid" id="inboxGrid"></div>
+  </section>
+  <section class="opshero" aria-label="Operational tools (no scoring)">
+    <div class="h">
+      <strong>Operational tools (not scored)</strong>
+      <span>These don’t represent performance directly — they’re how the team runs the motion.</span>
+    </div>
+    <div class="opsgrid" id="opsHero"></div>
+  </section>
+  <div class="controls" style="margin-bottom:1rem;">
+    <label>Status <select id="fStatus"><option value="all" selected>All tools (63)</option><option value="sirens">Sirens + watchlist only</option><option value="critical">Critical only</option><option value="watch">Watch only</option><option value="nominal">Nominal only</option></select></label>
+    <label>Tool type <select id="fStream"><option value="">All types</option><option value="operational">Operational (run the business)</option><option value="analytics">Analytics (measure &amp; diagnose)</option><option value="planning">Planning &amp; QBR</option><option value="foundation">Reference &amp; OS</option></select></label>
+    <label>Subsystem <select id="fCat"><option value="">All subsystems</option></select></label>
+    <input type="search" id="fSearch" placeholder="Search tools…" autocomplete="off">
+    <button type="button" class="btn-ghost" id="btnShuffle">Simulate signal drift</button>
+  </div>
+  <section class="worry-section" aria-labelledby="worryH">
+    <h2 id="worryH" class="worry-h">Top 5 areas to worry about</h2>
+    <p class="worry-sub">Ranked from current lamp mix in each subsystem (demo data). Each card names the hottest signal and what to do next — then open the suggested app in the overlay.</p>
+    <div class="worry-grid" id="topWorries"></div>
+  </section>
+  <div class="dash-stack">
+  <section class="macro" id="macro" aria-label="Macro engine gauges"></section>
+  <section class="sirens" aria-label="Active sirens">
+    <h2><span class="dot"></span> Siren queue — grid triage</h2>
+    <div class="sgrid" id="sirens"></div>
+  </section>
+  <section aria-label="Operational tools">
+    <h2 class="seg" style="margin-bottom:.15rem;color:var(--muted);">Operational tools — playbooks &amp; wizards (not scored)</h2>
+    <p class="grid-meta">These tools are how the org runs the motion (maps, builders, protocols). They don’t get “good/bad” lamps at the suite level; instead, you’d score outcomes inside each tool once wired.</p>
+    <div class="grid" id="opsGrid"></div>
+  </section>
+  <section aria-label="Subsystem grid">
+    <h2 class="seg" style="margin-bottom:.15rem;color:var(--muted);">Subsystem map — instruments + context</h2>
+    <p class="grid-meta" id="gridMeta"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+  </div>
+  <div class="foot-tools" aria-label="Targeted sales tools">
+    <div class="h">Targeted sales tools (footer links)</div>
+    <p class="sub">These are purpose-built templates/builders (CPQ, comp, QBR, scoring, handoffs). They’re available here but excluded from performance scoring.</p>
+    <div class="foot-links" id="footLinks"></div>
+  </div>
+  <footer style="margin-top:.9rem">Serve the <code style="color:var(--teal)">Artifacts/</code> folder over HTTP so the iframe can load sibling apps. Catalog size: <strong id="footerArtifactCount">63</strong> tools.</footer>
+  </div>
+  <div class="view" id="viewCadence" hidden>
+    <section class="cadence" aria-label="Weekly cadence themes">
+      <div class="cadence-h">
+        <div>
+          <h2>Cadence — drill by weekday theme</h2>
+          <p>Each day has a consistent RevOps lens (marketing outlook, pipe gen, activity, forecasting, Q/Q+1/Q+2). Click a day to see the checklist + a suggested tool stack. Opening a tool uses the same in-dashboard overlay.</p>
+        </div>
+        <div class="clock" id="cadenceStamp"></div>
+      </div>
+      <div class="cadence-grid">
+        <div class="cad-days" id="cadenceDays"></div>
+        <div class="cad-detail" id="cadenceDetail"></div>
+      </div>
+    </section>
+  </div>
+</div>
+<div id="viztip" class="viztip" role="tooltip" hidden></div>
+<div class="app-shell" id="appShell" role="dialog" aria-modal="true" aria-labelledby="appShellTitle" aria-hidden="true">
+  <div class="app-window" role="document">
+    <div class="app-head">
+      <h3 id="appShellTitle">Sub-app</h3>
+      <div class="app-actions">
+        <button type="button" id="appOpenTab" title="Open this tool in a full browser tab">New tab</button>
+        <button type="button" class="app-close" id="appClose" title="Close (Esc)" aria-label="Close">×</button>
+      </div>
+    </div>
+    <div class="app-frame-wrap">
+      <iframe id="appFrame" title="Embedded tool" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var CATS = ["Pipeline & forecast","Territory & demand","Renewals & voice of customer","Field execution","Insights & QBR","GTM operating system","Foundation & reference"];
+  var SYSTEMS = [
+    {slug:"revenue-command-center",title:"05 · Pipeline · Revenue Command Center",cat:"Pipeline & forecast",status:"critical",signal:"Commit slippage vs forecast band — deal health concentration in late stage."},
+    {slug:"forecast-commit-tracker",title:"05 · Pipeline · Forecast Commit Tracker",cat:"Pipeline & forecast",status:"watch",signal:"Category commits drifting from manager rollup in two regions."},
+    {slug:"deal-intervention-tracker",title:"Deal Intervention Tracker",cat:"Pipeline & forecast",status:"watch",signal:"Intervention backlog not cleared within SLA for three whales."},
+    {slug:"lytx-funnel-intelligence",title:"07 · Insights · Funnel Intelligence",cat:"Pipeline & forecast",status:"nominal",signal:"Funnel conversion stable WoW; top-of-funnel variance within norm."},
+    {slug:"revenue-diagnostic-engine",title:"Revenue Diagnostic Engine",cat:"Pipeline & forecast",status:"watch",signal:"Diagnostic router flagged inconsistent stage definitions in SMB."},
+    {slug:"revenue-diagnostic-router",title:"Revenue Diagnostic Router",cat:"Pipeline & forecast",status:"nominal",signal:"No new systemic routes opened in last 48h."},
+    {slug:"revenue-decision-tree",title:"Revenue Decision Tree",cat:"Pipeline & forecast",status:"nominal",signal:"Decision branches aligned to current policy pack."},
+    {slug:"lytx-territory-planner",title:"03 · Territory · Territory Planner",cat:"Territory & demand",status:"watch",signal:"Territory imbalance risk — two patches over capacity vs coverage target."},
+    {slug:"lytx-territory-analytics",title:"Lytx Territory Analytics",cat:"Territory & demand",status:"critical",signal:"Whitespace gap vs peer benchmark widening for enterprise fleet segment."},
+    {slug:"lytx-territory-sprint",title:"Lytx Territory Sprint",cat:"Territory & demand",status:"nominal",signal:"Sprint scope on track; no blocked dependencies."},
+    {slug:"sdr-pipeline-dashboard",title:"03 · Territory · SDR Pipeline Dashboard",cat:"Territory & demand",status:"watch",signal:"Meeting-held rate down week-on-week in outbound pod A."},
+    {slug:"outreach-sequencer",title:"03 · Territory · Outreach Sequencer",cat:"Territory & demand",status:"nominal",signal:"Sequence fatigue index within green band."},
+    {slug:"rep-territory-activation-guide",title:"Rep Territory Activation Guide",cat:"Territory & demand",status:"nominal",signal:"Activation checklist completion trending up for new hires."},
+    {slug:"demand-signal-tracker",title:"02 · ICP & Targeting · Demand Signal Tracker",cat:"Territory & demand",status:"watch",signal:"Intent surge in logistics vertical not matched by AE capacity."},
+    {slug:"account-scoring-matrix",title:"02 · ICP & Targeting · Account Scoring Matrix",cat:"Territory & demand",status:"nominal",signal:"Score distribution stable; no calibration drift detected."},
+    {slug:"intent-action-queue",title:"02 · ICP & Targeting · Intent-to-Action Queue",cat:"Territory & demand",status:"critical",signal:"Queue depth > SLA — high-value intents aging out."},
+    {slug:"competitor-displacement-tracker",title:"02 · ICP & Targeting · Displacement Tracker",cat:"Territory & demand",status:"nominal",signal:"Displacement win rate flat; competitor narrative unchanged."},
+    {slug:"renewal-expansion-tracker",title:"09 · Post-Sale · Renewal Expansion Tracker",cat:"Renewals & voice of customer",status:"critical",signal:"Renewal at-risk ARR crossed internal threshold — expansion stalled on top 5 accounts."},
+    {slug:"cs-handoff-protocol",title:"09 · Post-Sale · CS Handoff Protocol",cat:"Renewals & voice of customer",status:"watch",signal:"Handoff tickets missing CSM acceptance within 72h on new logos."},
+    {slug:"customer-intelligence-feedback",title:"09 · Post-Sale · Customer Intelligence Feedback",cat:"Renewals & voice of customer",status:"watch",signal:"Sentiment dip cluster around billing + onboarding themes."},
+    {slug:"discovery-framework",title:"04 · Sales Execution · Discovery Framework",cat:"Field execution",status:"nominal",signal:"MEDDPICC field completeness above floor in enterprise."},
+    {slug:"discovery-framework-workbook",title:"Discovery Framework Workbook",cat:"Field execution",status:"nominal",signal:"Workbook adoption steady in pilot teams."},
+    {slug:"close-plan-builder",title:"04 · Sales Execution · Close Plan Builder",cat:"Field execution",status:"watch",signal:"Close plans missing exec sponsor line on deals >$250k."},
+    {slug:"lytx-sales-navigator",title:"04 · Sales Execution · Sales Navigator",cat:"Field execution",status:"nominal",signal:"Navigator usage within expected range."},
+    {slug:"rep-ramp-tracker",title:"04 · Sales Execution · Rep Ramp Tracker",cat:"Field execution",status:"watch",signal:"Ramp cohort B behind ramp curve on pipe-gen by 12%."},
+    {slug:"sales-process-map",title:"04 · Sales Execution · Sales Process Map",cat:"Field execution",status:"nominal",signal:"Process map version synced to enablement site."},
+    {slug:"lytx-cpq-builder",title:"04 · Sales Execution · CPQ Builder",cat:"Field execution",status:"nominal",signal:"No pricing table conflicts flagged."},
+    {slug:"cpq-quote-builder",title:"Lytx CPQ Quote Builder",cat:"Field execution",status:"watch",signal:"Quote revision cycle time elevated vs 90d median."},
+    {slug:"lytx-commission-calculator",title:"04 · Sales Execution · Commission Calculator",cat:"Field execution",status:"nominal",signal:"Commission disputes queue empty."},
+    {slug:"rep-commission-calculator",title:"Rep Commission Calculator",cat:"Field execution",status:"nominal",signal:"SPIFF accruals reconciled."},
+    {slug:"firstup-sales-journey",title:"04 · Sales Execution · Sales Journey",cat:"Field execution",status:"nominal",signal:"Journey milestones on track."},
+    {slug:"sales-journey",title:"04 · Sales Execution · Sales Journey",cat:"Field execution",status:"nominal",signal:"—"},
+    {slug:"sales-journey-guide",title:"04 · Sales Execution · Sales Journey Guide",cat:"Field execution",status:"nominal",signal:"—"},
+    {slug:"stakeholder-role-views",title:"Stakeholder Role Views",cat:"Field execution",status:"nominal",signal:"Role-based views serving leadership + ICs."},
+    {slug:"discovery-coaching-bridge",title:"Discovery Coaching Bridge",cat:"Field execution",status:"watch",signal:"Coaching bridge shows discovery call volume down without win rate lift."},
+    {slug:"lytx-revenue-analytics",title:"06 · Performance · Revenue Analytics",cat:"Insights & QBR",status:"watch",signal:"Activity heatmap shows hollow pipeline creation in one segment."},
+    {slug:"sales-rep-scorecard",title:"06 · Performance · Sales Rep Scorecard",cat:"Insights & QBR",status:"nominal",signal:"Scorecard variance within team norms."},
+    {slug:"execution-coaching-bridge",title:"06 · Performance · Execution Coaching Bridge",cat:"Insights & QBR",status:"nominal",signal:"Coaching loops closing within target."},
+    {slug:"coaching-action-loop",title:"Coaching Action Loop",cat:"Insights & QBR",status:"watch",signal:"Open actions aging >14d for managers in West."},
+    {slug:"win-loss-intelligence-lytx",title:"06 · Performance · Win/Loss Intelligence",cat:"Insights & QBR",status:"watch",signal:"Loss reason \"integration\" spiking vs trailing quarter."},
+    {slug:"win-loss-intelligence",title:"Win/Loss Intelligence Dashboard",cat:"Insights & QBR",status:"nominal",signal:"Win theme alignment stable."},
+    {slug:"qbr-prep-workbook",title:"07 · Insights · QBR Prep Workbook",cat:"Insights & QBR",status:"nominal",signal:"QBR prep completion on schedule."},
+    {slug:"qbr-builder",title:"07 · Insights · QBR Builder",cat:"Insights & QBR",status:"nominal",signal:"—"},
+    {slug:"gtm-planning-studio",title:"07 · Insights · GTM Planning Studio",cat:"Insights & QBR",status:"nominal",signal:"Planning scenarios balanced vs capacity model."},
+    {slug:"lytx-revenue-insights",title:"07 · Insights · Revenue Insights",cat:"Insights & QBR",status:"nominal",signal:"Insight digest sent; no P0 anomalies."},
+    {slug:"revops-universe-map",title:"08 · GTM Ops · RevOps Universe Map",cat:"GTM operating system",status:"nominal",signal:"System map current."},
+    {slug:"gap-keep-or-kill",title:"08 · GTM Ops · Gap Keep or Kill",cat:"GTM operating system",status:"watch",signal:"Two \"keep\" initiatives past review date without owner."},
+    {slug:"salesforce-revops-schema",title:"08 · GTM Ops · Salesforce RevOps Schema",cat:"GTM operating system",status:"nominal",signal:"Schema drift check clean."},
+    {slug:"revops-ai-field-guide",title:"08 · GTM Ops · RevOps AI Field Guide",cat:"GTM operating system",status:"nominal",signal:"—"},
+    {slug:"revops-field-guide",title:"08 · GTM Ops · RevOps Field Guide",cat:"GTM operating system",status:"nominal",signal:"—"},
+    {slug:"gtm-engineer-dashboard",title:"08 · GTM Ops · GTM Engineer Dashboard",cat:"GTM operating system",status:"watch",signal:"Backlog of GTM engineering requests above comfort level."},
+    {slug:"revops-pain-point-tracker",title:"08 · GTM Ops · Pain Point Tracker",cat:"GTM operating system",status:"critical",signal:"Top pain \"data trust\" recurrence up — unblock needed before forecast cycle."},
+    {slug:"second-brain-tracker",title:"08 · GTM Ops · Second Brain Tracker",cat:"GTM operating system",status:"nominal",signal:"Knowledge graph ingestion healthy."},
+    {slug:"daily-revops-ai-brief",title:"08 · GTM Ops · Daily AI Brief",cat:"GTM operating system",status:"nominal",signal:"Brief generation nominal."},
+    {slug:"boss-tour-talk-track",title:"GTM Engineer · Proof of Work",cat:"GTM operating system",status:"nominal",signal:"—"},
+    {slug:"daily-artifact-newsletter",title:"Daily Artifact Newsletter",cat:"GTM operating system",status:"nominal",signal:"—"},
+    {slug:"revenue-tech-stack-explorer",title:"01 · Foundation · Tech Stack Explorer",cat:"Foundation & reference",status:"nominal",signal:"Stack explorer reflects latest vendor list."},
+    {slug:"revenue-process-map",title:"01 · Foundation · Revenue Process Map",cat:"Foundation & reference",status:"nominal",signal:"Process map vetted by RevOps council."},
+    {slug:"gtm-engineer-onboarding-playbook",title:"01 · Foundation · GTM Onboarding Playbook",cat:"Foundation & reference",status:"nominal",signal:"Onboarding cohort progressing."},
+    {slug:"lytx-charts-role-map",title:"Lytx Charts Role Map",cat:"Foundation & reference",status:"nominal",signal:"Role-chart mapping current."},
+    {slug:"docs-directory",title:"00 · Reference · Docs Directory",cat:"Foundation & reference",status:"nominal",signal:"Directory index fresh."},
+    {slug:"revenue-cycle-map",title:"Revenue Cycle Map",cat:"Foundation & reference",status:"nominal",signal:"Cycle stages aligned to CRM picklists."},
+    {slug:"scoring-calibration-workbook",title:"Scoring Calibration Workbook",cat:"Territory & demand",status:"nominal",signal:"Last calibration within 90d window."}
+  ];
+
+  var EXPECTED_SIBLING_ARTIFACTS = 63;
+  var STREAM_LABELS = {operational:"Operational",analytics:"Analytics",planning:"Planning",foundation:"Reference"};
+  var SCORABLE_STREAMS = {analytics:true, planning:true};
+  var BY_SLUG = {};
+  SYSTEMS.forEach(function(s){ BY_SLUG[s.slug] = s; });
+  var LAST_FUNNEL = null;
+  var LAST_FUNNEL_STAGES = null;
+
+  // --- User-curated placement rules ---
+  var HIDDEN_SLUGS = {
+    "revops-field-guide": true,
+    "gap-keep-or-kill": true,
+    "daily-revops-ai-brief": true,
+    "lytx-charts-role-map": true,
+    "lytx-sales-navigator": true,
+    "firstup-sales-journey": true,
+    "sales-journey": true,
+    "sales-journey-guide": true
+  };
+
+  var FOOTER_ONLY = {
+    "lytx-commission-calculator": true,
+    "qbr-builder": true,
+    "qbr-prep-workbook": true,
+    "account-scoring-matrix": true,
+    "rep-territory-activation-guide": true,
+    "cs-handoff-protocol": true,
+    "coaching-action-loop": true,
+    "revops-pain-point-tracker": true,
+    "cpq-quote-builder": true,
+    "rep-commission-calculator": true,
+    "discovery-framework-workbook": true,
+    "discovery-coaching-bridge": true,
+    "rep-ramp-tracker": true,
+    "discovery-framework": true,
+    "lytx-cpq-builder": true,
+    "close-plan-builder": true
+  };
+
+  var OPS_HERO = {
+    "revenue-decision-tree": true,
+    "gtm-planning-studio": true,
+    "lytx-territory-planner": true,
+    "revenue-diagnostic-router": true,
+    "revenue-diagnostic-engine": true,
+    "boss-tour-talk-track": true,
+    "daily-artifact-newsletter": true,
+    "second-brain-tracker": true,
+    "salesforce-revops-schema": true,
+    "revops-ai-field-guide": true,
+    "revops-universe-map": true,
+    "gtm-engineer-dashboard": true,
+    "revenue-cycle-map": true,
+    "stakeholder-role-views": true,
+    "sales-process-map": true
+  };
+
+  var OPS_DESC = {
+    "revenue-decision-tree": "Decisioning aid: route common revenue problems to the right play, owner, and next step.",
+    "gtm-planning-studio": "Scenario planning: capacity, coverage, targets, and trade-offs for GTM plans and QBR.",
+    "lytx-territory-planner": "Patch design + scenarios: balance coverage and capacity before making territory changes.",
+    "revenue-diagnostic-router": "Triage: quickly route a flagged account/deal to the right diagnostic path and owner.",
+    "revenue-diagnostic-engine": "Root-cause workspace: structured diagnosis when performance misses or risk spikes.",
+    "boss-tour-talk-track": "Operating narrative: proof-of-work tour for leadership — what exists, why, and how it’s used.",
+    "daily-artifact-newsletter": "Daily digest: what changed across artifacts and what needs attention today.",
+    "second-brain-tracker": "Knowledge ops: central tracker for notes, decisions, and reusable RevOps patterns.",
+    "salesforce-revops-schema": "Data contract: fields, objects, picklists, and how RevOps expects CRM to behave.",
+    "revops-ai-field-guide": "Playbook: how to apply AI to RevOps workflows with guardrails and examples.",
+    "revops-universe-map": "System map: visual overview of the RevOps tool universe and how components connect.",
+    "gtm-engineer-dashboard": "Ops intake + backlog: GTM engineering requests, prioritization, and status.",
+    "revenue-cycle-map": "Lifecycle map: stages and handoffs across the revenue cycle; alignment reference.",
+    "stakeholder-role-views": "Persona framing: what each stakeholder cares about and how to talk to them.",
+    "sales-process-map": "Motion blueprint: the canonical sales process map used for alignment and enablement."
+  };
+
+  function opsIconKind(slug){
+    if(slug.indexOf("territory") >= 0) return "map";
+    if(slug.indexOf("schema") >= 0) return "schema";
+    if(slug.indexOf("router") >= 0) return "router";
+    if(slug.indexOf("engine") >= 0) return "pulse";
+    if(slug.indexOf("planning") >= 0) return "compass";
+    if(slug.indexOf("universe") >= 0) return "orbit";
+    if(slug.indexOf("second-brain") >= 0) return "notebook";
+    if(slug.indexOf("ai-field-guide") >= 0) return "spark";
+    if(slug.indexOf("cycle-map") >= 0) return "route";
+    if(slug.indexOf("role-views") >= 0) return "users";
+    if(slug.indexOf("process-map") >= 0) return "flow";
+    if(slug.indexOf("engineer-dashboard") >= 0) return "wrench";
+    if(slug.indexOf("newsletter") >= 0) return "mail";
+    if(slug.indexOf("boss-tour") >= 0) return "flag";
+    if(slug.indexOf("decision-tree") >= 0) return "tree";
+    return "cube";
+  }
+
+  function iconSvg(kind){
+    // small inline glyphs: consistent stroke, subtle fill accents
+    if(kind === "map") return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path class=\"s\" d=\"M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z\"/><path class=\"s\" d=\"M9 3v15\"/><path class=\"s\" d=\"M15 6v15\"/></svg>";
+    if(kind === "schema") return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect class=\"s\" x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"2\"/><rect class=\"s\" x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"2\"/><rect class=\"s\" x=\"9\" y=\"13\" width=\"7\" height=\"7\" rx=\"2\"/><path class=\"s\" d=\"M7.5 11v2\"/><path class=\"s\" d=\"M16.5 11v2\"/><path class=\"s\" d=\"M11 16.5h-2\"/></svg>";
+    if(kind === "router") return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path class=\"s\" d=\"M4 7h16\"/><path class=\"s\" d=\"M7 7l-2-2\"/><path class=\"s\" d=\"M7 7l-2 2\"/><path class=\"s\" d=\"M20 17H4\"/><path class=\"s\" d=\"M17 17l2-2\"/><path class=\"s\" d=\"M17 17l2 2\"/><circle class=\"f\" cx=\"12\" cy=\"12\" r=\"2.2\"/></svg>";
+    if(kind === "pulse") return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path class=\"s\" d=\"M3 13h4l2-6 4 12 2-6h6\"/></svg>";
+    if(kind === "compass") return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle class=\"s\" cx=\"12\" cy=\"12\" r=\"9\"/><path class=\"s\" d=\"M14.5 9.5l-2 6-6 2 2-6z\"/></svg>";
+    if(kind === "orbit") return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle class=\"s\" cx=\"12\" cy=\"12\" r=\"2.2\"/><path class=\"s\" d=\"M4.5 10.5c3-6 12-6 15 0\"/><path class=\"s\" d=\"M19.5 13.5c-3 6-12 6-15 0\"/></svg>";
+    if(kind === "notebook") return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path class=\"s\" d=\"M7 4h10a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z\"/><path class=\"s\" d=\"M9 8h7\"/><path class=\"s\" d=\"M9 12h7\"/><path class=\"s\" d=\"M9 16h5\"/><path class=\"s\" d=\"M7 4v16\"/></svg>";
+    if(kind === "spark") return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path class=\"s\" d=\"M12 2l1.6 6.4L20 10l-6.4 1.6L12 18l-1.6-6.4L4 10l6.4-1.6z\"/></svg>";
+    if(kind === "route") return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path class=\"s\" d=\"M6 18c3 0 3-12 6-12s3 12 6 12\"/><circle class=\"f\" cx=\"6\" cy=\"18\" r=\"1.6\"/><circle class=\"f\" cx=\"12\" cy=\"6\" r=\"1.6\"/><circle class=\"f\" cx=\"18\" cy=\"18\" r=\"1.6\"/></svg>";
+    if(kind === "users") return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path class=\"s\" d=\"M16 18c0-2-2-3-4-3s-4 1-4 3\"/><circle class=\"s\" cx=\"12\" cy=\"10\" r=\"3\"/><path class=\"s\" d=\"M19 18c0-1.5-1-2.5-2.2-3\"/><path class=\"s\" d=\"M5 18c0-1.5 1-2.5 2.2-3\"/></svg>";
+    if(kind === "flow") return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path class=\"s\" d=\"M6 7h5\"/><path class=\"s\" d=\"M13 7h5\"/><path class=\"s\" d=\"M8.5 7v10\"/><path class=\"s\" d=\"M8.5 17H18\"/><circle class=\"f\" cx=\"6\" cy=\"7\" r=\"1.6\"/><circle class=\"f\" cx=\"18\" cy=\"7\" r=\"1.6\"/><circle class=\"f\" cx=\"18\" cy=\"17\" r=\"1.6\"/></svg>";
+    if(kind === "wrench") return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path class=\"s\" d=\"M14 7a4 4 0 0 0-5 5l-5.5 5.5a1.5 1.5 0 0 0 2.1 2.1L11 14a4 4 0 0 0 5-5l-3 3-2-2z\"/></svg>";
+    if(kind === "mail") return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path class=\"s\" d=\"M4 7h16v10H4z\"/><path class=\"s\" d=\"M4 8l8 6 8-6\"/></svg>";
+    if(kind === "flag") return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path class=\"s\" d=\"M6 3v18\"/><path class=\"s\" d=\"M6 4h10l-1.5 3L16 10H6\"/></svg>";
+    if(kind === "tree") return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path class=\"s\" d=\"M12 5v14\"/><path class=\"s\" d=\"M12 9H6\"/><path class=\"s\" d=\"M12 13h6\"/><circle class=\"f\" cx=\"12\" cy=\"5\" r=\"1.6\"/><circle class=\"f\" cx=\"6\" cy=\"9\" r=\"1.6\"/><circle class=\"f\" cx=\"18\" cy=\"13\" r=\"1.6\"/></svg>";
+    return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect class=\"s\" x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"3\"/><path class=\"s\" d=\"M9 12h6\"/></svg>";
+  }
+
+  function isHidden(s){ return !!HIDDEN_SLUGS[s.slug]; }
+  function isFooterOnly(s){ return !!FOOTER_ONLY[s.slug]; }
+  function isOpsHero(s){ return !!OPS_HERO[s.slug]; }
+
+  // Remove hidden tools from the active catalog early (affects counts, scoring, etc.)
+  SYSTEMS = SYSTEMS.filter(function(s){ return !isHidden(s); });
+  BY_SLUG = {};
+  SYSTEMS.forEach(function(s){ BY_SLUG[s.slug] = s; });
+
+  var SIGNALS = null;
+  var INBOX_FILTER = "all";
+  var INBOX_ITEMS = [];
+
+  function nowStamp(){
+    return new Date().toLocaleString(undefined,{weekday:"short",hour:"2-digit",minute:"2-digit"});
+  }
+
+  function severityFromStatus(st){
+    if(st === "critical") return 85;
+    if(st === "watch") return 55;
+    return 15;
+  }
+
+  function severityScore(tool){
+    // Prefer loaded signals severity, else derive from status + trend slope.
+    var s = (tool.status || "nominal");
+    var base = severityFromStatus(s);
+    var series = trendSeries(tool);
+    var a = series[0], b = series[series.length-1];
+    var slope = (a - b); // positive means trending down
+    var adj = Math.max(-12, Math.min(18, slope/2));
+    return Math.max(0, Math.min(100, Math.round(base + adj)));
+  }
+
+  function deltaLabel(d){
+    if(d == null || isNaN(d)) return {cls:"fl", txt:"Δ 0"};
+    var v = Math.round(d);
+    if(v > 0) return {cls:"up", txt:"Δ +" + v};
+    if(v < 0) return {cls:"dn", txt:"Δ " + v};
+    return {cls:"fl", txt:"Δ 0"};
+  }
+
+  async function loadSignals(){
+    var stamp = document.getElementById("signalsStamp");
+    var meta = document.getElementById("inboxMeta");
+    if(meta) meta.textContent = "Loading signals…";
+    try{
+      var res = await fetch("signals.json", {cache:"no-store"});
+      if(!res.ok) throw new Error("no signals.json");
+      SIGNALS = await res.json();
+    }catch(_e){
+      SIGNALS = null;
+    }
+
+    if(SIGNALS){
+      var ga = (SIGNALS && SIGNALS.generatedAt) ? String(SIGNALS.generatedAt) : "";
+      if(stamp) stamp.textContent = ga ? ("signals.json · " + ga) : ("signals.json · " + nowStamp());
+      if(meta) meta.textContent = "Live signals loaded" + (ga ? (" · " + ga) : "");
+    }else{
+      if(stamp) stamp.textContent = "No signals.json · demo mode";
+      if(meta) meta.textContent = "Demo signals (copy signals.sample.json → signals.json, or generate from CSV)";
+    }
+
+    // Merge signals into SYSTEMS (status/why/severity/delta)
+    if(SIGNALS && SIGNALS.systems){
+      Object.keys(SIGNALS.systems).forEach(function(slug){
+        var t = BY_SLUG[slug];
+        if(!t) return;
+        var s = SIGNALS.systems[slug] || {};
+        if(s.status) t.status = s.status;
+        if(s.why) t.signal = s.why;
+        if(typeof s.severity === "number") t.severity = s.severity;
+        if(typeof s.delta === "number") t.delta = s.delta;
+      });
+    }
+
+    buildInbox();
+  }
+
+  function buildInbox(){
+    // Compare against last snapshot stored in browser.
+    var key = "revops.signals.snapshot.v1";
+    var prev = null;
+    try{ prev = JSON.parse(localStorage.getItem(key) || "null"); }catch(_e){}
+    var cur = {at: Date.now(), systems: {}};
+    SYSTEMS.forEach(function(t){
+      if(isFooterOnly(t) || isOpsHero(t)) return;
+      var sev = (typeof t.severity === "number") ? t.severity : severityScore(t);
+      cur.systems[t.slug] = {status: t.status || "nominal", severity: sev};
+    });
+
+    var items = [];
+    function push(type, slug, msg, delta){
+      var t = BY_SLUG[slug];
+      if(!t) return;
+      items.push({type:type, slug:slug, title:t.title, msg:msg, status:t.status||"nominal", sev:(typeof t.severity==="number"?t.severity:severityScore(t)), delta: delta});
+    }
+
+    if(prev && prev.systems){
+      Object.keys(cur.systems).forEach(function(slug){
+        var p = prev.systems[slug];
+        var c = cur.systems[slug];
+        if(!p) return;
+        var ps = severityFromStatus(p.status);
+        var cs = severityFromStatus(c.status);
+        if(p.status !== c.status){
+          if((p.status === "nominal") && (c.status !== "nominal")) push("new", slug, "New siren: " + c.status.toUpperCase(), c.severity - p.severity);
+          else if((p.status !== "nominal") && (c.status === "nominal")) push("cleared", slug, "Cleared to nominal", c.severity - p.severity);
+          else push("escalated", slug, "Status change: " + p.status + " → " + c.status, c.severity - p.severity);
+        }else{
+          // same status but severity moved a lot
+          var d = (c.severity - p.severity);
+          if(Math.abs(d) >= 10 && c.status !== "nominal"){
+            push(d > 0 ? "escalated" : "cleared", slug, (d>0?"Risk rising":"Risk easing") + " within " + c.status, d);
+          }
+        }
+      });
+    }else{
+      // First run: show current sirens as "new"
+      SYSTEMS.forEach(function(t){
+        if(isFooterOnly(t) || isOpsHero(t)) return;
+        if(t.status === "critical" || t.status === "watch"){
+          push("new", t.slug, "Current siren: " + t.status.toUpperCase(), t.delta);
+        }
+      });
+    }
+
+    // Always include a lightweight data quality placeholder until wired
+    items.push({type:"quality", slug:"salesforce-revops-schema", title:"Data quality", msg:"Signals are synthetic/demo until wired to SFDC/warehouse. Start by defining metric sources + refresh cadence.", status:"nominal", sev:10, delta:0});
+
+    INBOX_ITEMS = items.sort(function(a,b){
+      var pr = {escalated:0,new:1,quality:2,cleared:3,all:9};
+      var pa = pr[a.type] ?? 9;
+      var pb = pr[b.type] ?? 9;
+      if(pa !== pb) return pa - pb;
+      return (b.sev - a.sev);
+    });
+
+    try{ localStorage.setItem(key, JSON.stringify(cur)); }catch(_e){}
+    renderInbox();
+  }
+
+  function renderInbox(){
+    var grid = document.getElementById("inboxGrid");
+    var meta = document.getElementById("inboxMeta");
+    if(!grid) return;
+    var show = INBOX_ITEMS.filter(function(it){
+      if(INBOX_FILTER === "all") return true;
+      return it.type === INBOX_FILTER;
+    });
+    if(meta){
+      meta.textContent = show.length + " items (since last visit). Click any item to open the linked tool.";
+    }
+    if(!show.length){
+      grid.innerHTML = "<div class=\"empty\">No items for this filter.</div>";
+      return;
+    }
+    grid.innerHTML = "";
+    show.forEach(function(it){
+      var dot = it.status === "critical" ? "c" : it.status === "watch" ? "w" : "n";
+      var d = deltaLabel(it.delta);
+      var card = document.createElement("article");
+      card.className = "ibox";
+      card.innerHTML =
+        "<span class=\"sev " + dot + "\"></span>" +
+        "<div><div class=\"t\">" + escapeHtml(it.title) + "</div><div class=\"s\">" + escapeHtml(it.msg) + "</div><div class=\"k\">" + escapeHtml(it.type) + " · severity " + it.sev + "/100</div></div>" +
+        "<span class=\"r " + d.cls + "\">" + escapeHtml(d.txt) + "</span>" +
+        "<button type=\"button\" class=\"open-app\" data-slug=\"" + escapeAttr(it.slug) + "\" data-tool-title=\"" + escapeAttr(it.title) + "\">Open</button>";
+      grid.appendChild(card);
+    });
+  }
+
+  var RECIPE = {
+    "Pipeline & forecast":{
+      lead:"revenue-command-center",
+      plans:["Run a 48h commit scrub with sales leadership on every red deal.","Re-stage SMB where diagnostics flagged definition drift; lock exit criteria.","Reconcile region vs manager commits in Forecast Commit Tracker before the rollup."]
+    },
+    "Territory & demand":{
+      lead:"lytx-territory-analytics",
+      plans:["Re-balance patches vs whitespace using Territory Planner + Analytics.","Clear intent SLA backlog in Intent-to-Action Queue (cap + routing).","Align SDR held meetings to AE capacity in SDR Pipeline Dashboard."]
+    },
+    "Renewals & voice of customer":{
+      lead:"renewal-expansion-tracker",
+      plans:["Exec + CS + sales war room on at-risk ARR; assign named sponsor per logo.","Tighten handoff acceptance SLA — use CS Handoff Protocol as checklist.","Ship a focused fix loop on VoC themes in Customer Intelligence Feedback."]
+    },
+    "Field execution":{
+      lead:"close-plan-builder",
+      plans:["Mandatory exec sponsor on deals > threshold via Close Plan Builder.","Manager drill on discovery volume vs win rate (Discovery Coaching Bridge).","CPQ cycle-time review for stuck quotes in CPQ Quote Builder."]
+    },
+    "Insights & QBR":{
+      lead:"lytx-revenue-analytics",
+      plans:["Segment review where pipeline creation is hollow (Revenue Analytics).","Close coaching actions >14d in Coaching Action Loop.","Win/loss theme review if loss reasons spike (Win/Loss Intelligence)."]
+    },
+    "GTM operating system":{
+      lead:"revops-pain-point-tracker",
+      plans:["Unblock “data trust” before forecast — prioritize schema + field audit (Pain Point Tracker).","Cap GTM engineering WIP; triage in GTM Engineer Dashboard.","Kill or re-own stale “keep” items in Gap Keep or Kill."]
+    },
+    "Foundation & reference":{
+      lead:"revenue-process-map",
+      plans:["Refresh process + cycle maps so CRM picklists stay aligned.","Route new hires through GTM Onboarding Playbook with current charts map.","Keep Docs Directory as single entry for reference artifacts."]
+    }
+  };
+
+  var CONTEXT = {
+    "Pipeline & forecast":{
+      critical:"When red: weighted pipe is fragile — either commits are lying, stages are polluted, or a few deals mask a hollow middle. Fix before board asks why forecast moved.",
+      watch:"When amber: coverage or hygiene is wobbling — not a five-alarm fire yet, but the quarter is sensitive to slippage in the next two commit cycles.",
+      nominal:"When green: generation, progression, and commit discipline are aligned — keep inspecting outliers, not the whole funnel."
+    },
+    "Territory & demand":{
+      critical:"When red: demand is showing up where reps cannot act (coverage, SLA, or patch design). You leak ARR without a territory or GTM fix.",
+      watch:"When amber: ICP signals and feet on street are out of sync — watch intent queues, patch load, and SDR→AE handoffs.",
+      nominal:"When green: targeting, capacity, and motion line up — optimize for growth, not firefighting."
+    },
+    "Renewals & voice of customer":{
+      critical:"When red: revenue you already earned is at risk — expansion stalls and churn signals compound. Exec + CS + sales need a joint line.",
+      watch:"When amber: friction in lifecycle (handoff, onboarding, billing) is loud enough to hurt NRR if unattended.",
+      nominal:"When green: adoption and sentiment support renewal and upsell — double down on references."
+    },
+    "Field execution":{
+      critical:"When red: the field is off the agreed motion — discovery, close plans, or CPQ breaks show up as slipped deals and noisy forecasting.",
+      watch:"When amber: discipline is uneven by segment or cohort — coaching and process nudges beat heroics.",
+      nominal:"When green: reps are running the play — scale with enablement, not emergency reviews."
+    },
+    "Insights & QBR":{
+      critical:"When red: the story leadership sees no longer matches reality — scorecards, win/loss, or coaching data says you're surprised too late.",
+      watch:"When amber: lagging indicators OK but leading ones wobble — tighten 1:1s and segment reviews before QBR.",
+      nominal:"When green: coaching and insight loops are current — use time for strategy, not rework."
+    },
+    "GTM operating system":{
+      critical:"When red: systems, data trust, or GTM engineering backlog blocks the revenue machine — RevOps is the bottleneck.",
+      watch:"When amber: process debt and tool gaps create shadow ops — prioritize before quarter-end crunch.",
+      nominal:"When green: OS is carrying the org — invest in automation and clarity, not fire drills."
+    },
+    "Foundation & reference":{
+      critical:"When red: maps, schema, or onboarding truth are stale — downstream artifacts inherit the wrong mental model.",
+      watch:"When amber: documentation or role clarity drifting — refresh before it becomes deal or ramp risk.",
+      nominal:"When green: foundation is trusted — link here when onboarding or aligning cross-functional partners."
+    }
+  };
+
+  function hash(str){
+    var h = 0, i;
+    for(i = 0; i < str.length; i++){ h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
+    return Math.abs(h);
+  }
+
+  function trendSeries(s){
+    var h = hash(s.slug);
+    var pts = [];
+    var base = s.status === "critical" ? 62 : s.status === "watch" ? 74 : 86;
+    var i, w, drift;
+    for(i = 0; i < 9; i++){
+      w = ((h >> (i * 3)) & 7) - 3;
+      drift = s.status === "critical" ? -i * 2.8 : s.status === "watch" ? -i * 1.1 : (i % 4) * 0.4;
+      pts.push(Math.max(18, Math.min(100, base + w + drift + (i * (h % 3) * 0.15))));
+    }
+    return pts;
+  }
+
+  function trendLabel(series){
+    var a = series[0], b = series[series.length - 1];
+    if(b < a - 4) return {cls:"down", t:"▼ trending down"};
+    if(b > a + 3) return {cls:"up", t:"▲ trending up"};
+    return {cls:"flat", t:"◆ flat / noisy"};
+  }
+
+  function sparkSvg(s){
+    var pts = trendSeries(s);
+    var w = 44, h = 28, pad = 2;
+    var min = 100, max = 0, i, x, y, d;
+    for(i = 0; i < pts.length; i++){ min = Math.min(min, pts[i]); max = Math.max(max, pts[i]); }
+    if(max - min < 8){ min -= 4; max += 4; }
+    d = "";
+    for(i = 0; i < pts.length; i++){
+      x = pad + (i / (pts.length - 1)) * (w - pad * 2);
+      y = h - pad - ((pts[i] - min) / (max - min)) * (h - pad * 2);
+      d += (i ? " L " : "M ") + x.toFixed(1) + " " + y.toFixed(1);
+    }
+    var cls = s.status === "critical" ? "c" : s.status === "watch" ? "w" : "n";
+    var inner = "<svg class=\"spark " + cls + "\" viewBox=\"0 0 " + w + " " + h + "\" aria-hidden=\"true\"><path d=\"" + d + "\"/></svg>";
+    return "<span class=\"spark-wrap\" data-slug=\"" + escapeAttr(s.slug) + "\">" + inner + "</span>";
+  }
+
+  function healthPct(s){
+    var h = hash(s.slug);
+    if(s.status === "critical") return 28 + (h % 22);
+    if(s.status === "watch") return 48 + (h % 18);
+    return 72 + (h % 24);
+  }
+
+  function kpiTemplates(cat){
+    if(cat === "Pipeline & forecast") return [["Coverage vs plan", "%", 82, 95], ["Commit integrity", "%", 88, 93]];
+    if(cat === "Territory & demand") return [["Intent SLA hit", "%", 80, 92], ["Patch load balance", "%", 75, 88]];
+    if(cat === "Renewals & voice of customer") return [["GRR pulse", "%", 84, 91], ["Expansion attach", "%", 77, 85]];
+    if(cat === "Field execution") return [["Process adherence", "%", 79, 90], ["Ramp pipe velocity", "%", 81, 88]];
+    if(cat === "Insights & QBR") return [["Coach loop closure", "%", 83, 92], ["Win-theme stability", "%", 86, 90]];
+    if(cat === "GTM operating system") return [["Data trust index", "%", 78, 90], ["GTM eng SLA", "%", 74, 88]];
+    return [["Doc / map freshness", "%", 88, 94], ["Schema sync", "%", 90, 96]];
+  }
+
+  function syntheticKpis(s){
+    var h = hash(s.slug + s.status);
+    var T = kpiTemplates(s.cat);
+    var out = [];
+    var i, base, val, tgt, chip;
+    for(i = 0; i < 2; i++){
+      base = T[i][2] + (h >> (i * 5)) % 9 - 4;
+      tgt = T[i][3];
+      if(s.status === "critical") base -= 18 + (h % 8);
+      else if(s.status === "watch") base -= 8 + (h % 6);
+      val = Math.max(40, Math.min(100, Math.round(base)));
+      chip = val >= tgt - 2 ? "ok" : val >= tgt - 12 ? "warn" : "bad";
+      out.push({label: T[i][0], val: val, unit: T[i][1], tgt: tgt, chip: chip});
+    }
+    return out;
+  }
+
+  function chipsHtml(kpis){
+    return kpis.map(function(k){
+      return "<span class=\"chip " + k.chip + "\">" + escapeHtml(k.label) + " <b>" + k.val + k.unit + "</b> · tgt " + k.tgt + k.unit + "</span>";
+    }).join("");
+  }
+
+  function contextLine(cat, status){
+    var st = status === "critical" ? "critical" : status === "watch" ? "watch" : "nominal";
+    var C = CONTEXT[cat];
+    if(!C) return "";
+    return C[st] || "";
+  }
+
+  function catAgg(cat){
+    var crit = [], watch = [], rows = SYSTEMS.filter(function(s){
+      return s.cat === cat && SCORABLE_STREAMS[s.stream || "operational"];
+    });
+    rows.forEach(function(s){
+      if(s.status === "critical") crit.push(s);
+      else if(s.status === "watch") watch.push(s);
+    });
+    return {crit:crit, watch:watch, rows:rows, score: crit.length * 12 + watch.length * 5};
+  }
+
+  function renderTopWorries(){
+    var el = document.getElementById("topWorries");
+    if(!el) return;
+    var ranked = CATS.map(function(cat){
+      var a = catAgg(cat);
+      return {cat: cat, crit: a.crit, watch: a.watch, score: a.score};
+    }).sort(function(x, y){ return y.score - x.score; });
+    var top5 = ranked.slice(0, 5);
+    el.innerHTML = "";
+    top5.forEach(function(item, idx){
+      var R = RECIPE[item.cat];
+      if(!R) return;
+      var pick = item.crit[0] || item.watch[0];
+      var leadSlug = pick ? pick.slug : R.lead;
+      var leadTool = BY_SLUG[leadSlug];
+      var leadTitle = leadTool ? leadTool.title : leadSlug;
+      var sev = item.crit.length ? "sev-c" : item.watch.length ? "sev-w" : "sev-n";
+      var hotLine = pick ? pick.signal : "No sirens in this subsystem right now — still use the playbook below to stay ahead.";
+      var card = document.createElement("article");
+      card.className = "worry-card " + sev;
+      card.innerHTML = "<div class=\"worry-rank\">Priority " + (idx + 1) + "</div><div class=\"worry-title\">" + escapeHtml(item.cat) + "</div><div class=\"worry-meta\">" + item.crit.length + " critical · " + item.watch.length + " watch · score " + item.score + "</div><div class=\"worry-hot\"><strong style=\"color:var(--muted);font-size:.58rem\">Hottest signal</strong><br>" + escapeHtml(hotLine) + "</div><div class=\"worry-do\"><strong>What to do</strong><ol>" + R.plans.map(function(p){ return "<li>" + escapeHtml(p) + "</li>"; }).join("") + "</ol></div><button type=\"button\" class=\"open-app\" data-slug=\"" + escapeAttr(leadSlug) + "\" data-tool-title=\"" + escapeAttr(leadTitle) + "\">Open " + escapeHtml(leadTitle.length > 28 ? leadTitle.slice(0, 26) + "…" : leadTitle) + "</button>";
+      el.appendChild(card);
+    });
+  }
+
+  function setCatalogNote(){
+    var n = SYSTEMS.length;
+    var cEl = document.getElementById("artifactCatalogCount");
+    var fEl = document.getElementById("footerArtifactCount");
+    var nEl = document.getElementById("catalogVerifyNote");
+    if(cEl) cEl.textContent = String(n);
+    if(fEl) fEl.textContent = String(n);
+    var bEl = document.getElementById("bannerArtifactCount");
+    if(bEl) bEl.textContent = String(n);
+    if(nEl){
+      nEl.textContent = n === EXPECTED_SIBLING_ARTIFACTS
+        ? "aligned with " + EXPECTED_SIBLING_ARTIFACTS + " Cowork folders in this Artifacts tree (excluding this control room)."
+        : "count differs from EXPECTED_SIBLING_ARTIFACTS (" + EXPECTED_SIBLING_ARTIFACTS + ") — update the manifest or add/remove rows in SYSTEMS.";
+    }
+  }
+
+  function catCounts(cat){
+    var rows = SYSTEMS.filter(function(s){ return s.cat === cat; });
+    var c = 0, w = 0, n = 0;
+    rows.forEach(function(r){
+      if(r.status === "critical") c++;
+      else if(r.status === "watch") w++;
+      else n++;
+    });
+    return {c:c,w:w,n:n,total:rows.length};
+  }
+
+  function scoreCat(cat){
+    var rows = SYSTEMS.filter(function(s){ return s.cat === cat; });
+    if(!rows.length) return {pct:100, worst:"nominal"};
+    var sum = 0, worst = "nominal";
+    rows.forEach(function(r){
+      var v = r.status === "critical" ? 0 : r.status === "watch" ? 55 : 100;
+      sum += v;
+      if(r.status === "critical") worst = "critical";
+      else if(r.status === "watch" && worst !== "critical") worst = "watch";
+    });
+    return {pct: Math.round(sum / rows.length), worst: worst};
+  }
+
+  function macroLabel(cat){
+    if(cat === "Pipeline & forecast") return "Pipeline & forecast";
+    if(cat === "Territory & demand") return "Territory & demand";
+    if(cat === "Renewals & voice of customer") return "Renewals & VoC";
+    if(cat === "Field execution") return "Field execution";
+    if(cat === "Insights & QBR") return "Insights & coaching";
+    if(cat === "GTM operating system") return "GTM / RevOps OS";
+    return "Foundation";
+  }
+
+  function donutHtml(pct, gid){
+    var r = 20, c = 2 * Math.PI * r;
+    var dash = (pct / 100) * c;
+    var gap = c - dash;
+    return "<div class=\"donut-wrap\"><svg width=\"56\" height=\"56\" viewBox=\"0 0 56 56\" aria-hidden=\"true\"><defs><linearGradient id=\"" + gid + "\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#009CDE\"/><stop offset=\"100%\" stop-color=\"#4BBEE3\"/></linearGradient></defs><circle cx=\"28\" cy=\"28\" r=\"" + r + "\" fill=\"none\" stroke=\"rgba(30,53,88,.9)\" stroke-width=\"6\"/><circle cx=\"28\" cy=\"28\" r=\"" + r + "\" fill=\"none\" stroke=\"url(#" + gid + ")\" stroke-width=\"6\" stroke-dasharray=\"" + dash + " " + gap + "\" stroke-linecap=\"round\" transform=\"rotate(-90 28 28)\"/></svg><div class=\"donut-pct\">" + pct + "%</div></div>";
+  }
+
+  function renderMacro(){
+    var el = document.getElementById("macro");
+    el.innerHTML = "";
+    CATS.forEach(function(cat, idx){
+      var o = scoreCat(cat);
+      var cls = o.worst === "critical" ? "crit" : o.worst === "watch" ? "watch" : "ok";
+      var cc = catCounts(cat);
+      var splitW = cc.total ? (100 / cc.total) : 0;
+      var parts = "";
+      var i;
+      for(i = 0; i < cc.c; i++) parts += "<span class=\"c\" style=\"width:" + splitW + "%\"></span>";
+      for(i = 0; i < cc.w; i++) parts += "<span class=\"w\" style=\"width:" + splitW + "%\"></span>";
+      for(i = 0; i < cc.n; i++) parts += "<span class=\"n\" style=\"width:" + splitW + "%\"></span>";
+      var cell = document.createElement("div");
+      cell.className = "mcell " + cls;
+      cell.innerHTML = donutHtml(o.pct, "donutGrad" + idx) + "<div class=\"mbody\"><div class=\"ml\">" + macroLabel(cat) + "</div><div class=\"mv\">Subsystem mix</div><div class=\"ms\">" + escapeHtml(contextLine(cat, o.worst)) + "</div><div class=\"split-bar\">" + parts + "</div><div class=\"split-legend\"><span><b style=\"color:var(--red)\">" + cc.c + "</b> crit</span><span><b style=\"color:var(--yellow)\">" + cc.w + "</b> watch</span><span><b style=\"color:var(--green)\">" + cc.n + "</b> OK</span><span>· " + cc.total + " tools</span></div></div>";
+      el.appendChild(cell);
+    });
+  }
+
+  function lampClass(st){ return st === "critical" ? "c" : st === "watch" ? "w" : "n"; }
+
+  function streamBadgeHtml(s){
+    var k = s.stream || "operational";
+    var lab = STREAM_LABELS[k] || k;
+    return "<span class=\"stream-badge sb-" + k + "\">" + escapeHtml(lab) + "</span>";
+  }
+
+  function gaugeHtml(s){
+    var hp = healthPct(s);
+    var gcl = s.status === "critical" ? "c" : s.status === "watch" ? "w" : "n";
+    return "<div><div class=\"gtrack\"><div class=\"gfill " + gcl + "\" style=\"width:" + hp + "%\"></div><div class=\"gmark\"></div></div><div class=\"glab\">Signal strength vs guardrail (~70)</div></div>";
+  }
+
+  function renderSirens(){
+    var box = document.getElementById("sirens");
+    var rows = SYSTEMS.filter(function(s){
+      // Sirens only make sense for scorable tools
+      return SCORABLE_STREAMS[s.stream || "operational"] && (s.status === "critical" || s.status === "watch");
+    })
+      .sort(function(a,b){
+        if(a.status !== b.status) return a.status === "critical" ? -1 : 1;
+        return a.title.localeCompare(b.title);
+      });
+    if(!rows.length){
+      box.innerHTML = "<div class=\"srow\"><div>No active sirens in scorable tools — widen filters or everything is nominal (demo).</div></div>";
+      return;
+    }
+    box.innerHTML = "";
+    rows.forEach(function(s){
+      var series = trendSeries(s);
+      var tr = trendLabel(series);
+      var kpis = syntheticKpis(s);
+      var ctx = contextLine(s.cat, s.status);
+      var r = document.createElement("div");
+      r.className = "scard" + (s.status === "watch" ? " watch" : "");
+      r.innerHTML = "<div class=\"scard-top\"><div class=\"sviz\">" + sparkSvg(s) + "<span class=\"trend " + tr.cls + "\">" + tr.t + "</span></div><div class=\"sc-hd\"><span class=\"lamp " + lampClass(s.status) + "\"></span><span>" + escapeHtml(s.title) + "</span></div><div class=\"sc-gauge\">" + gaugeHtml(s) + "</div></div><div class=\"sc-sig\">" + escapeHtml(s.signal) + "</div><div class=\"kpis\">" + chipsHtml(kpis) + "</div><div class=\"sc-ctx\">" + escapeHtml(ctx) + "</div><div class=\"sc-foot\"><span class=\"seg\">" + streamBadgeHtml(s) + " · " + escapeHtml(s.cat) + "</span><button type=\"button\" class=\"open-app\" data-slug=\"" + escapeAttr(s.slug) + "\" data-tool-title=\"" + escapeAttr(s.title) + "\">Open app →</button></div>";
+      box.appendChild(r);
+    });
+  }
+
+  function escapeHtml(t){
+    var d = document.createElement("div");
+    d.textContent = t;
+    return d.innerHTML;
+  }
+
+  function escapeAttr(t){
+    if(t == null || t === "") return "";
+    return String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+  }
+
+  function wireAppShell(){
+    var shell = document.getElementById("appShell");
+    var win = shell.querySelector(".app-window");
+    var frame = document.getElementById("appFrame");
+    var titleEl = document.getElementById("appShellTitle");
+    var currentUrl = "";
+    function closeModal(){
+      shell.classList.remove("open");
+      document.body.classList.remove("app-modal-open");
+      frame.src = "about:blank";
+      currentUrl = "";
+      shell.setAttribute("aria-hidden", "true");
+    }
+    function openModal(slug, titleText){
+      currentUrl = "../" + slug + "/index.html";
+      titleEl.textContent = titleText || slug;
+      frame.src = currentUrl;
+      shell.classList.add("open");
+      document.body.classList.add("app-modal-open");
+      shell.setAttribute("aria-hidden", "false");
+    }
+    document.getElementById("appClose").addEventListener("click", closeModal);
+    document.getElementById("appOpenTab").addEventListener("click", function(){
+      if(currentUrl) window.open(currentUrl, "_blank", "noopener,noreferrer");
+    });
+    shell.addEventListener("click", function(e){
+      if(e.target === shell) closeModal();
+    });
+    win.addEventListener("click", function(e){ e.stopPropagation(); });
+    document.addEventListener("keydown", function(e){
+      if(e.key === "Escape" && shell.classList.contains("open")) closeModal();
+    });
+    document.addEventListener("click", function(e){
+      var b = e.target.closest(".open-app");
+      if(!b) return;
+      e.preventDefault();
+      openModal(b.getAttribute("data-slug"), b.getAttribute("data-tool-title"));
+    });
+  }
+
+  function wireSparkTips(){
+    var tip = document.getElementById("viztip");
+    if(!tip) return;
+    function hideTip(){
+      tip.hidden = true;
+      tip.innerHTML = "";
+    }
+    document.addEventListener("pointermove", function(e){
+      var wrap = e.target.closest(".spark-wrap");
+      if(!wrap){
+        hideTip();
+        return;
+      }
+      var slug = wrap.getAttribute("data-slug");
+      var s = BY_SLUG[slug];
+      if(!s){
+        hideTip();
+        return;
+      }
+      var series = trendSeries(s);
+      var tr = trendLabel(series);
+      var lo = Math.min.apply(null, series);
+      var hi = Math.max.apply(null, series);
+      var last = series[series.length - 1];
+      tip.innerHTML = "<div class=\"vh\">Trend detail (demo pulse)</div><div><b>Tool</b> — " + escapeHtml(s.title) + "</div><div style=\"margin-top:.22rem\"><b>Read</b> — " + tr.t + "</div><div style=\"margin-top:.22rem\"><b>Band</b> — low <b>" + lo.toFixed(0) + "</b> → high <b>" + hi.toFixed(0) + "</b> · latest <b>" + last.toFixed(0) + "</b> (unitless index)</div><div class=\"vm\">9-point synthetic series from slug + lamp · replace with your KPI history</div>";
+      tip.hidden = false;
+      tip.style.left = "0px";
+      tip.style.top = "0px";
+      var mx = e.clientX + 14, my = e.clientY + 12;
+      var tw = tip.offsetWidth || 260;
+      var th = tip.offsetHeight || 120;
+      if(mx + tw > window.innerWidth - 6) mx = window.innerWidth - tw - 6;
+      if(my + th > window.innerHeight - 6) my = window.innerHeight - th - 6;
+      if(mx < 6) mx = 6;
+      if(my < 6) my = 6;
+      tip.style.left = mx + "px";
+      tip.style.top = my + "px";
+    });
+  }
+
+  function wireFunnelTips(){
+    var tip = document.getElementById("viztip");
+    if(!tip) return;
+    function show(html, x, y){
+      tip.innerHTML = html;
+      tip.hidden = false;
+      tip.style.left = "0px";
+      tip.style.top = "0px";
+      var mx = x + 14, my = y + 12;
+      var tw = tip.offsetWidth || 260;
+      var th = tip.offsetHeight || 120;
+      if(mx + tw > window.innerWidth - 6) mx = window.innerWidth - tw - 6;
+      if(my + th > window.innerHeight - 6) my = window.innerHeight - th - 6;
+      if(mx < 6) mx = 6;
+      if(my < 6) my = 6;
+      tip.style.left = mx + "px";
+      tip.style.top = my + "px";
+    }
+    document.addEventListener("pointermove", function(e){
+      var st = e.target.closest(".fstage");
+      var bar = e.target.closest("[data-bar]");
+      if(!st && !bar) return;
+
+      if(bar){
+        var series = bar.getAttribute("data-series") || "Cadence";
+        var v = parseFloat(bar.getAttribute("data-v") || "0");
+        show(
+          "<div class=\"vh\">Cadence detail</div>" +
+          "<div><b>" + escapeHtml(series) + "</b></div>" +
+          "<div style=\"margin-top:.22rem\">Latest pulse point · intensity <b>" + Math.round(v*100) + "</b>/100</div>" +
+          "<div class=\"vm\">Demo bars — replace with weekly/daily activity or pipeline creation history.</div>",
+          e.clientX, e.clientY
+        );
+        return;
+      }
+
+      if(st){
+        // Undim hovered layer, dim others
+        var svg = st.ownerSVGElement;
+        if(svg){
+          var all = svg.querySelectorAll(".fstage");
+          for(var j=0;j<all.length;j++) all[j].classList.add("dim");
+          st.classList.remove("dim");
+        }
+        var lab = st.getAttribute("data-stage") || "Stage";
+        var money = st.getAttribute("data-money") === "1";
+        var val = parseFloat(st.getAttribute("data-val") || "0");
+        var conv = parseFloat(st.getAttribute("data-conv") || "1");
+        show(
+          "<div class=\"vh\">Funnel stage</div>" +
+          "<div><b>" + escapeHtml(lab) + "</b> — " + (money ? "$" + fmt(val) : fmt(val)) + "</div>" +
+          (lab === "MQL" ? "" : "<div style=\"margin-top:.22rem\">Conversion from prior stage: <b>" + pct(conv) + "</b></div>") +
+          "<div class=\"vm\">Hover layers to inspect shape; click-through wiring comes when metrics are real.</div>",
+          e.clientX, e.clientY
+        );
+      }
+    });
+    document.addEventListener("pointerleave", function(){
+      // reset dim if leaving document
+    });
+    document.addEventListener("pointermove", function(e){
+      // If not over a funnel layer/bar, hide tooltip and reset dim
+      if(!e.target.closest(".fstage") && !e.target.closest(".bar[data-bar]")){
+        var svg = document.getElementById("fsvg");
+        if(svg){
+          var all = svg.querySelectorAll(".fstage");
+          for(var j=0;j<all.length;j++) all[j].classList.add("dim");
+        }
+        // don't stomp spark tooltips if hovering those; only hide if neither funnel nor spark
+        if(!e.target.closest(".spark-wrap")) tip.hidden = true;
+      }
+    });
+  }
+
+  function passesFilters(s){
+    var st = document.getElementById("fStatus").value;
+    var cat = document.getElementById("fCat").value;
+    var stream = document.getElementById("fStream").value;
+    var q = (document.getElementById("fSearch").value || "").trim().toLowerCase();
+    if(stream && (s.stream || "operational") !== stream) return false;
+    if(cat && s.cat !== cat) return false;
+    if(st === "critical" && s.status !== "critical") return false;
+    if(st === "watch" && s.status !== "watch") return false;
+    if(st === "nominal" && s.status !== "nominal") return false;
+    if(st === "sirens" && s.status === "nominal") return false;
+    if(q && (s.title.toLowerCase().indexOf(q) < 0 && s.signal.toLowerCase().indexOf(q) < 0 && s.slug.indexOf(q) < 0)) return false;
+    return true;
+  }
+
+  function classifyStreamFromTitle(s){
+    // Hard pins from your guidance
+    if(s.slug === "revops-pain-point-tracker") return "operational";
+    if(s.slug === "sdr-pipeline-dashboard") return "analytics";
+
+    var t = (s.title || "").toLowerCase();
+    // Prefix conventions you’ve been using (high-signal)
+    if(t.indexOf("06 · performance") === 0) return "analytics";
+    if(t.indexOf("07 · insights") === 0) return (t.indexOf("qbr") >= 0 || t.indexOf("planning") >= 0) ? "planning" : "analytics";
+    if(t.indexOf("08 · gtm ops") === 0) return "operational";
+    if(t.indexOf("04 · sales execution") === 0) return "operational";
+    if(t.indexOf("03 · territory") === 0) return (t.indexOf("dashboard") >= 0 || t.indexOf("analytics") >= 0) ? "analytics" : "operational";
+    if(t.indexOf("02 · icp & targeting") === 0) return (t.indexOf("matrix") >= 0 || t.indexOf("tracker") >= 0) ? "analytics" : "operational";
+    if(t.indexOf("01 · foundation") === 0 || t.indexOf("00 · reference") === 0) return "foundation";
+
+    // Keyword fallbacks
+    if(t.indexOf("analytics") >= 0 || t.indexOf("scorecard") >= 0 || t.indexOf("intelligence") >= 0 || t.indexOf("insights") >= 0) return "analytics";
+    if(t.indexOf("qbr") >= 0 || t.indexOf("planning") >= 0 || t.indexOf("decision tree") >= 0 || t.indexOf("scenario") >= 0) return "planning";
+    if(t.indexOf("map") >= 0 || t.indexOf("protocol") >= 0 || t.indexOf("builder") >= 0 || t.indexOf("guide") >= 0 || t.indexOf("playbook") >= 0 || t.indexOf("framework") >= 0 || t.indexOf("sequencer") >= 0 || t.indexOf("calculator") >= 0) return "operational";
+    return "operational";
+  }
+
+  function applyStreamModel(){
+    SYSTEMS.forEach(function(s){
+      if(!s.stream) s.stream = classifyStreamFromTitle(s);
+      if(!STREAM_LABELS[s.stream]) s.stream = "operational";
+    });
+  }
+
+  function renderOperational(){
+    var g = document.getElementById("opsGrid");
+    if(!g) return;
+    // Operational tools never “go red/green” at the suite layer.
+    // We still honor the user’s filters, but default to showing all operational tools.
+    var rows = SYSTEMS
+      .filter(function(s){ return (s.stream || "operational") === "operational" && !isFooterOnly(s) && !isOpsHero(s); })
+      .filter(function(s){
+        // Apply cat/search filters, but ignore status filters (since they’re not meaningful here)
+        var cat = document.getElementById("fCat").value;
+        var q = (document.getElementById("fSearch").value || "").trim().toLowerCase();
+        var stream = document.getElementById("fStream").value;
+        if(stream && stream !== "operational") return false;
+        if(cat && s.cat !== cat) return false;
+        if(q && (s.title.toLowerCase().indexOf(q) < 0 && s.signal.toLowerCase().indexOf(q) < 0 && s.slug.indexOf(q) < 0)) return false;
+        return true;
+      })
+      .sort(function(a,b){ return a.cat.localeCompare(b.cat) || a.title.localeCompare(b.title); });
+
+    if(!rows.length){
+      g.innerHTML = "<div class=\"empty\">No operational tools match filters (try “Tool type: All types”).</div>";
+      return;
+    }
+    g.innerHTML = "";
+    rows.forEach(function(s){
+      var c = document.createElement("article");
+      c.className = "card n";
+      c.innerHTML =
+        "<div class=\"cviz\">" + sparkSvg(s) + "<span class=\"trend flat\">◆ not scored</span><span class=\"lamp n\" title=\"operational\"></span></div>" +
+        "<div class=\"ct\">" + escapeHtml(s.title) + "</div>" +
+        "<button type=\"button\" class=\"go open-app\" data-slug=\"" + escapeAttr(s.slug) + "\" data-tool-title=\"" + escapeAttr(s.title) + "\">Open</button>" +
+        "<div class=\"cs\">" + escapeHtml(s.signal || ("Operational tool — score outcomes inside the app.")) + "</div>" +
+        "<div class=\"cat\">" + streamBadgeHtml(s) + " · " + escapeHtml(s.cat || "Operational") + "</div>";
+      g.appendChild(c);
+    });
+  }
+
+  function renderOpsHero(){
+    var g = document.getElementById("opsHero");
+    if(!g) return;
+    var rows = SYSTEMS
+      .filter(function(s){ return isOpsHero(s); })
+      .sort(function(a,b){ return a.title.localeCompare(b.title); });
+
+    // Apply saved order (local to this browser)
+    var key = "revops.opsHero.order.v1";
+    try{
+      var saved = JSON.parse(localStorage.getItem(key) || "null");
+      if(Array.isArray(saved) && saved.length){
+        var pos = {};
+        saved.forEach(function(slug, i){ pos[slug] = i; });
+        rows.sort(function(a,b){
+          var pa = pos.hasOwnProperty(a.slug) ? pos[a.slug] : 1e9;
+          var pb = pos.hasOwnProperty(b.slug) ? pos[b.slug] : 1e9;
+          if(pa !== pb) return pa - pb;
+          return a.title.localeCompare(b.title);
+        });
+      }
+    }catch(_e){}
+    if(!rows.length){
+      g.innerHTML = "<div class=\"empty\">No operational hero tools configured.</div>";
+      return;
+    }
+    g.innerHTML = "";
+    rows.forEach(function(s){
+      var desc = OPS_DESC[s.slug] || s.signal || "Operational tool.";
+      var ico = iconSvg(opsIconKind(s.slug));
+      var c = document.createElement("article");
+      c.className = "opscard";
+      c.setAttribute("draggable", "true");
+      c.setAttribute("data-slug", s.slug);
+      c.innerHTML =
+        "<div class=\"opsico\">" + ico + "</div>" +
+        "<div class=\"t\">" + escapeHtml(s.title) + "</div>" +
+        "<div style=\"display:flex;gap:.4rem;align-items:center;justify-content:flex-end;\">\n" +
+          "<span class=\"opsdrag\" title=\"Drag to reorder\">⋮⋮</span>\n" +
+          "<button type=\"button\" class=\"open-app\" data-slug=\"" + escapeAttr(s.slug) + "\" data-tool-title=\"" + escapeAttr(s.title) + "\">Open</button>\n" +
+        "</div>" +
+        "<div class=\"d\">" + escapeHtml(desc) + "</div>" +
+        "<div class=\"tag\">" + streamBadgeHtml({stream:"operational"}) + " · operational reference</div>";
+      g.appendChild(c);
+    });
+  }
+
+  function wireOpsHeroDnD(){
+    var g = document.getElementById("opsHero");
+    if(!g) return;
+    var key = "revops.opsHero.order.v1";
+    var dragging = null;
+
+    function save(){
+      var slugs = Array.prototype.slice.call(g.querySelectorAll(".opscard[data-slug]"))
+        .map(function(n){ return n.getAttribute("data-slug"); })
+        .filter(Boolean);
+      try{ localStorage.setItem(key, JSON.stringify(slugs)); }catch(_e){}
+    }
+
+    g.addEventListener("dragstart", function(e){
+      var card = e.target.closest(".opscard");
+      if(!card) return;
+      dragging = card;
+      card.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      try{ e.dataTransfer.setData("text/plain", card.getAttribute("data-slug") || ""); }catch(_e){}
+    });
+    g.addEventListener("dragend", function(){
+      if(dragging) dragging.classList.remove("dragging");
+      dragging = null;
+      Array.prototype.forEach.call(g.querySelectorAll(".drop-target"), function(n){ n.classList.remove("drop-target"); });
+      save();
+    });
+    g.addEventListener("dragover", function(e){
+      if(!dragging) return;
+      e.preventDefault();
+      var over = e.target.closest(".opscard");
+      if(!over || over === dragging) return;
+      Array.prototype.forEach.call(g.querySelectorAll(".drop-target"), function(n){ n.classList.remove("drop-target"); });
+      over.classList.add("drop-target");
+      var rect = over.getBoundingClientRect();
+      var before = (e.clientY - rect.top) < (rect.height / 2);
+      if(before) g.insertBefore(dragging, over);
+      else g.insertBefore(dragging, over.nextSibling);
+    });
+    g.addEventListener("drop", function(e){
+      if(!dragging) return;
+      e.preventDefault();
+      Array.prototype.forEach.call(g.querySelectorAll(".drop-target"), function(n){ n.classList.remove("drop-target"); });
+      save();
+    });
+  }
+
+  function renderFooterLinks(){
+    var el = document.getElementById("footLinks");
+    if(!el) return;
+    var rows = SYSTEMS.filter(function(s){ return isFooterOnly(s); }).sort(function(a,b){ return a.title.localeCompare(b.title); });
+    el.innerHTML = "";
+    rows.forEach(function(s){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "open-app";
+      b.setAttribute("data-slug", s.slug);
+      b.setAttribute("data-tool-title", s.title);
+      b.textContent = s.title;
+      el.appendChild(b);
+    });
+  }
+
+  function renderGrid(){
+    var g = document.getElementById("grid");
+    var meta = document.getElementById("gridMeta");
+    // The main scored grid excludes operational tools by default,
+    // since they don’t have “good/bad” at the suite layer.
+    var rows = SYSTEMS.filter(function(s){
+      return SCORABLE_STREAMS[s.stream || "operational"];
+    }).filter(function(s){ return !isFooterOnly(s) && !isOpsHero(s); }).filter(passesFilters);
+    if(meta){
+      meta.textContent = "Showing " + rows.length + " scored tools (analytics/planning) out of " + SYSTEMS.length + " total. Operational tools are listed above and are not scored here.";
+    }
+    if(!rows.length){
+      g.innerHTML = "<div class=\"empty\">No systems match filters.</div>";
+      return;
+    }
+    g.innerHTML = "";
+    rows.sort(function(a,b){
+      var o = {critical:0,watch:1,nominal:2};
+      if(o[a.status] !== o[b.status]) return o[a.status] - o[b.status];
+      return a.cat.localeCompare(b.cat) || a.title.localeCompare(b.title);
+    }).forEach(function(s){
+      var series = trendSeries(s);
+      var tr = trendLabel(series);
+      var kpis = syntheticKpis(s);
+      var ctx = contextLine(s.cat, s.status);
+      var hp = healthPct(s);
+      var gcl = s.status === "critical" ? "c" : s.status === "watch" ? "w" : "n";
+      var c = document.createElement("article");
+      c.className = "card " + (s.status === "critical" ? "c" : s.status === "watch" ? "w" : "n");
+      c.innerHTML = "<div class=\"cviz\">" + sparkSvg(s) + "<span class=\"trend " + tr.cls + "\">" + tr.t + "</span><span class=\"lamp " + lampClass(s.status) + "\" title=\"" + s.status + "\"></span></div><div class=\"ct\">" + escapeHtml(s.title) + "</div><button type=\"button\" class=\"go open-app\" data-slug=\"" + escapeAttr(s.slug) + "\" data-tool-title=\"" + escapeAttr(s.title) + "\">Open app</button><div class=\"cs\">" + escapeHtml(s.signal) + "</div><div class=\"kpis card-k\">" + chipsHtml(kpis) + "</div><div class=\"ctx\">" + escapeHtml(ctx) + "</div><div class=\"cat\">" + streamBadgeHtml(s) + " · " + escapeHtml(s.cat) + "</div><div class=\"gmini\"><div class=\"gtrack\"><div class=\"gfill " + gcl + "\" style=\"width:" + hp + "%\"></div><div class=\"gmark\"></div></div><div class=\"glab\">vs guardrail</div></div>";
+      g.appendChild(c);
+    });
+  }
+
+  function fillCatSelect(){
+    var sel = document.getElementById("fCat");
+    CATS.forEach(function(c){
+      var o = document.createElement("option");
+      o.value = c;
+      o.textContent = c;
+      sel.appendChild(o);
+    });
+  }
+
+  function tick(){
+    document.getElementById("clock").textContent = new Date().toLocaleString(undefined,{weekday:"short",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  }
+
+  function fmt(n){
+    if(n >= 1e9) return (n/1e9).toFixed(2).replace(/\.00$/,"") + "B";
+    if(n >= 1e6) return (n/1e6).toFixed(1).replace(/\.0$/,"") + "M";
+    if(n >= 1e3) return Math.round(n/1e3) + "k";
+    return String(Math.round(n));
+  }
+  function pct(n){ return Math.round(n*100) + "%"; }
+  function dailySeed(){
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+  }
+  function rand01(seed){
+    return (hash(seed) % 10000) / 10000;
+  }
+  function trendPill(v){
+    var cls = v > 0.015 ? "up" : v < -0.015 ? "dn" : "flat";
+    var s = (v>0?"+":"") + Math.round(v*100) + "%";
+    return "<span class=\"pill " + cls + "\">" + s + " WoW</span>";
+  }
+  function miniSpark(seed, label){
+    var pts = [];
+    var min = 10, max = 0;
+    for(var i=0;i<14;i++){
+      var v = 0.35 + rand01(seed+":"+i)*0.55;
+      pts.push(v);
+      min = Math.min(min, v);
+      max = Math.max(max, v);
+    }
+    var w = 200, h = 24, pad = 2;
+    var d = "";
+    for(i=0;i<pts.length;i++){
+      var x = pad + (i/(pts.length-1))*(w-pad*2);
+      var y = h - pad - ((pts[i]-min)/Math.max(0.0001,(max-min)))*(h-pad*2);
+      d += (i? " L ":"M ") + x.toFixed(1) + " " + y.toFixed(1);
+    }
+    return (
+      "<svg class=\"fspk\" viewBox=\"0 0 "+w+" "+h+"\" aria-hidden=\"true\">" +
+        "<path class=\"glow\" d=\""+d+"\" stroke=\"rgba(75,190,227,.65)\" data-bar=\"1\" data-series=\""+escapeAttr(label||seed)+"\" data-i=\"0\" data-v=\""+pts[pts.length-1].toFixed(3)+"\"/>" +
+      "</svg>"
+    );
+  }
+  function funnelData(){
+    var seed = dailySeed();
+    var r = rand01("funnel:"+seed);
+    var mql = Math.round(1200 + r*800);
+    var mql_sql = 0.17 + rand01("mqlsql:"+seed)*0.08;
+    var sql = Math.round(mql*mql_sql);
+    var sql_sao = 0.35 + rand01("sqlsao:"+seed)*0.14;
+    var sao = Math.round(sql*sql_sao);
+    var avgDeal = 18000 + rand01("avg:"+seed)*14000;
+    var pipe = Math.round(sao*avgDeal*(1.8 + rand01("pipe:"+seed)*0.8));
+    var commit = Math.round(pipe*(0.38 + rand01("commit:"+seed)*0.12));
+    var win = Math.round(commit*(0.28 + rand01("win:"+seed)*0.15));
+    var drift = (rand01("drift:"+seed) - 0.5) * 0.12;
+    return {mql:mql, sql:sql, sao:sao, pipe:pipe, commit:commit, win:win, drift:drift};
+  }
+  function renderFunnel(){
+    var d = funnelData();
+    LAST_FUNNEL = d;
+    var strip = document.getElementById("fstrip");
+    var svg = document.getElementById("fsvg");
+    var leg = document.getElementById("flegend");
+    var st = document.getElementById("funnelStamp");
+    if(st) st.textContent = new Date().toLocaleString(undefined,{weekday:"short",hour:"2-digit",minute:"2-digit"});
+
+    var cards = [
+      {k:"MQLs", v:fmt(d.mql), sub:"Marketing-qualified", pill:trendPill(d.drift), spark:miniSpark("mql","MQL pulse"),
+        insI:"Top-of-funnel supply", insM:"Watch volume volatility and ICP fit before sales feels it.", act:"Open Demand Signal Tracker", slug:"demand-signal-tracker"},
+      {k:"SQLs", v:fmt(d.sql), sub:"Sales-qualified", pill:"<span class=\"pill\">"+pct(d.sql/Math.max(1,d.mql))+" of MQL</span>", spark:miniSpark("sql","SQL pulse"),
+        insI:"Handoff + qualification rate", insM:"If SQL% drops, check routing, follow-up SLA, and reject reasons.", act:"Open Intent-to-Action Queue", slug:"intent-action-queue"},
+      {k:"SAOs", v:fmt(d.sao), sub:"Sales accepted", pill:"<span class=\"pill\">"+pct(d.sao/Math.max(1,d.sql))+" of SQL</span>", spark:miniSpark("sao","SAO pulse"),
+        insI:"Field acceptance & coverage", insM:"If SAO% is low, capacity or patch mismatch is the usual culprit.", act:"Open Territory Planner", slug:"lytx-territory-planner"},
+      {k:"Pipeline", v:"$"+fmt(d.pipe), sub:"Created", pill:trendPill(d.drift*0.7), spark:miniSpark("pipe","Pipeline pulse"),
+        insI:"Pipeline generation", insM:"Use stage-entry + creation cadence to spot hollow segments early.", act:"Open Funnel Intelligence", slug:"lytx-funnel-intelligence"},
+      {k:"Commit", v:"$"+fmt(d.commit), sub:"This period", pill:"<span class=\"pill\">"+pct(d.commit/Math.max(1,d.pipe))+" of pipe</span>", spark:miniSpark("commit","Commit pulse"),
+        insI:"Forecast risk & integrity", insM:"When commit compresses, validate exit criteria and deal health concentration.", act:"Open Forecast Commit Tracker", slug:"forecast-commit-tracker"},
+      {k:"Closed won", v:"$"+fmt(d.win), sub:"Booked", pill:trendPill(d.drift*0.9), spark:miniSpark("win","Closed-won pulse"),
+        insI:"Execution outcomes", insM:"If won is flat but activity is high, review win/loss and coaching loops.", act:"Open Revenue Analytics", slug:"lytx-revenue-analytics"}
+    ];
+    if(strip){
+      strip.innerHTML = cards.map(function(c){
+        return "<div class=\"fcard\"><div class=\"flab\">"+c.k+"</div><div class=\"fval\">"+c.v+"</div><div class=\"fsub\">"+escapeHtml(c.sub)+" "+c.pill+"</div>"+c.spark+
+          "<div class=\"fins\"><div class=\"i\">"+escapeHtml(c.insI)+"</div><div class=\"m\">"+escapeHtml(c.insM)+"</div><div class=\"a\"><span class=\"k\">Next</span><button type=\"button\" class=\"open-app\" data-slug=\""+escapeAttr(c.slug)+"\" data-tool-title=\""+escapeAttr(c.act)+"\">"+escapeHtml(c.act)+" →</button></div></div></div>";
+      }).join("");
+    }
+
+    if(svg){
+      var stages = [
+        {lab:"MQL", val:d.mql, money:false},
+        {lab:"SQL", val:d.sql, money:false},
+        {lab:"SAO", val:d.sao, money:false},
+        {lab:"PIPE", val:d.pipe, money:true},
+        {lab:"COMMIT", val:d.commit, money:true},
+        {lab:"WON", val:d.win, money:true}
+      ];
+      LAST_FUNNEL_STAGES = stages;
+      var maxVal = Math.max.apply(null, stages.map(function(s){ return s.val; }));
+      var left = 120, top = 16, rowH = 22, gap = 8, barMaxW = 520;
+      function wFor(v){ return Math.max(40, (v/Math.max(1,maxVal))*barMaxW); }
+      var out = "";
+      out += "<defs>";
+      out += "<filter id=\"fglow\" x=\"-30%\" y=\"-30%\" width=\"160%\" height=\"160%\"><feGaussianBlur stdDeviation=\"3\" result=\"b\"/><feColorMatrix in=\"b\" type=\"matrix\" values=\"1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .35 0\" result=\"c\"/><feMerge><feMergeNode in=\"c\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter>";
+      out += "<linearGradient id=\"gM\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#4BBEE3\" stop-opacity=\".35\"/><stop offset=\"100%\" stop-color=\"#009CDE\" stop-opacity=\".18\"/></linearGradient>";
+      out += "<linearGradient id=\"gS\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#009CDE\" stop-opacity=\".35\"/><stop offset=\"100%\" stop-color=\"#7C9FD4\" stop-opacity=\".18\"/></linearGradient>";
+      out += "<linearGradient id=\"gP\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#7C9FD4\" stop-opacity=\".30\"/><stop offset=\"100%\" stop-color=\"#4BBEE3\" stop-opacity=\".16\"/></linearGradient>";
+      out += "<linearGradient id=\"gC\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#fbbf24\" stop-opacity=\".26\"/><stop offset=\"100%\" stop-color=\"#009CDE\" stop-opacity=\".14\"/></linearGradient>";
+      out += "<linearGradient id=\"gW\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#34d399\" stop-opacity=\".22\"/><stop offset=\"100%\" stop-color=\"#4BBEE3\" stop-opacity=\".12\"/></linearGradient>";
+      out += "</defs>";
+      // gridlines
+      for(var g=0; g<=4; g++){
+        var gx = left + (g/4)*barMaxW;
+        out += "<line class=\"fgridline\" x1=\""+gx+"\" y1=\""+(top-8)+"\" x2=\""+gx+"\" y2=\""+(top + stages.length*(rowH+gap)-gap + 10)+"\"/>";
+      }
+      for(var i=0;i<stages.length;i++){
+        var s = stages[i];
+        var bw = wFor(s.val);
+        var y1 = top + i*(rowH+gap);
+        var gid = i < 1 ? "gM" : i < 2 ? "gS" : i < 4 ? "gP" : i < 5 ? "gC" : "gW";
+        var prevStage = i ? stages[i-1] : null;
+        var prev = prevStage ? prevStage.val : 0;
+        var conv = i ? (s.val / Math.max(1, prev)) : 1;
+        var convLabel = "";
+        if(i){
+          if(!s.money && prevStage && !prevStage.money){
+            convLabel = pct(conv);
+          }else if(s.money && prevStage && s.money && prevStage.money){
+            convLabel = pct(conv);
+          }else if(s.money && prevStage && !prevStage.money){
+            // transitioning from count -> $ : show value per prior unit (e.g. $ per SAO)
+            convLabel = "$" + fmt(s.val / Math.max(1, prevStage.val)) + "/ " + prevStage.lab;
+          }else{
+            convLabel = "—";
+          }
+        }
+        out += "<rect class=\"fstage dim fbar\" data-stage=\""+s.lab+"\" data-money=\""+(s.money?1:0)+"\" data-val=\""+s.val+"\" data-conv=\""+conv.toFixed(4)+"\" x=\""+left+"\" y=\""+y1+"\" width=\""+bw.toFixed(1)+"\" height=\""+rowH+"\" fill=\"url(#"+gid+")\" stroke=\"rgba(240,246,255,.10)\" stroke-width=\"1\" filter=\"url(#fglow)\"/>";
+        out += "<text x=\"20\" y=\""+(y1+15)+"\" fill=\"rgba(240,246,255,.65)\" font-size=\"11\" font-family=\"ui-monospace,SFMono-Regular,monospace\">"+s.lab+"</text>";
+        var vv = s.money ? ("$"+fmt(s.val)) : fmt(s.val);
+        out += "<text x=\"780\" text-anchor=\"end\" y=\""+(y1+15)+"\" fill=\"rgba(240,246,255,.85)\" font-size=\"11\" font-family=\"ui-monospace,SFMono-Regular,monospace\">"+vv+"</text>";
+        if(i){
+          out += "<line class=\"fconn\" x1=\""+(left + bw)+"\" y1=\""+(y1- (gap/2))+"\" x2=\""+(left + bw)+"\" y2=\""+(y1)+"\"/>";
+          out += "<text x=\""+(left + Math.min(barMaxW, bw) + 10)+"\" y=\""+(y1+15)+"\" fill=\"rgba(75,190,227,.75)\" font-size=\"10\" font-family=\"ui-monospace,SFMono-Regular,monospace\">"+convLabel+"</text>";
+        }
+      }
+      var c1 = d.sql/Math.max(1,d.mql);
+      var c2 = d.sao/Math.max(1,d.sql);
+      var c3 = d.win/Math.max(1,d.commit);
+      out += "<text x=\"400\" text-anchor=\"middle\" y=\"202\" fill=\"rgba(75,190,227,.95)\" font-size=\"11\" font-weight=\"800\">MQL→SQL "+pct(c1)+" · SQL→SAO "+pct(c2)+" · Commit→Won "+pct(c3)+"</text>";
+      svg.innerHTML = out;
+    }
+    if(leg){
+      var dollarsPerSAO = d.pipe / Math.max(1, d.sao);
+      var dollarsPerMQL = d.pipe / Math.max(1, d.mql);
+      var winRateOnCommit = d.win / Math.max(1, d.commit);
+      var commitRate = d.commit / Math.max(1, d.pipe);
+      var pipeCoverage = d.pipe / Math.max(1, d.win);
+      leg.innerHTML =
+        "<span><b>Read</b>: bar width = volume/value; side labels show step conversion (or $/prior stage when units change).</span>" +
+        "<div class=\"fstats\">" +
+          "<div class=\"fstat\"><div class=\"k\">MQL→SQL</div><div class=\"v\">" + pct(d.sql/Math.max(1,d.mql)) + "</div><div class=\"s\">Lead quality + follow-up SLA</div></div>" +
+          "<div class=\"fstat\"><div class=\"k\">SQL→SAO</div><div class=\"v\">" + pct(d.sao/Math.max(1,d.sql)) + "</div><div class=\"s\">Acceptance + capacity fit</div></div>" +
+          "<div class=\"fstat\"><div class=\"k\">$ / SAO</div><div class=\"v\">$" + fmt(dollarsPerSAO) + "</div><div class=\"s\">Value per accepted opp</div></div>" +
+          "<div class=\"fstat\"><div class=\"k\">Commit rate</div><div class=\"v\">" + pct(commitRate) + "</div><div class=\"s\">Commit $ / Pipeline $</div></div>" +
+          "<div class=\"fstat\"><div class=\"k\">Commit→Won</div><div class=\"v\">" + pct(winRateOnCommit) + "</div><div class=\"s\">Execution + deal quality</div></div>" +
+          "<div class=\"fstat\"><div class=\"k\">$ / MQL</div><div class=\"v\">$" + fmt(dollarsPerMQL) + "</div><div class=\"s\">Value per marketing lead</div></div>" +
+        "</div>";
+    }
+  }
+
+  function shuffle(){
+    SYSTEMS.forEach(function(s){
+      var r = Math.random();
+      s.status = r < 0.12 ? "critical" : r < 0.35 ? "watch" : "nominal";
+    });
+    refresh();
+  }
+
+  // Cadence tab (weekday themes)
+  var CADENCE = [
+    {id:"mon", day:"Monday", nick:"Marketing Weather Report", theme:"Marketing outlook + leading indicators", horizons:["This week","This month"], pins:["demand-signal-tracker","intent-action-queue"], keys:["marketing","demand","intent","signal","outreach","newsletter","brief","top-of-funnel","mql","sql"]},
+    {id:"tue", day:"Tuesday", nick:"Pipe Gen Power Hour", theme:"Pipeline generation + early funnel execution", horizons:["This week","This month","QTD"], pins:["sdr-pipeline-dashboard","lytx-funnel-intelligence","lytx-territory-analytics"], keys:["pipe","pipeline","sdr","outreach","sequence","intent","demand","territory","activation","prospect","coverage"]},
+    {id:"wed", day:"Wednesday", nick:"Activity & Execution Scoreboard", theme:"Activity → outcomes linkage (rep/manager OS)", horizons:["This week","Rolling 4 weeks"], pins:["coaching-action-loop","rep-ramp-tracker","sales-rep-scorecard"], keys:["activity","coaching","execution","scorecard","ramp","onboarding","process","journey","map"]},
+    {id:"thu", day:"Thursday", nick:"Forecast Flight Check", theme:"Near-term forecast integrity + deal health", horizons:["This week","This month"], pins:["forecast-commit-tracker","deal-intervention-tracker","revenue-command-center"], keys:["forecast","commit","slip","deal","close","cpq","quote","intervention","risk","late stage"]},
+    {id:"fri", day:"Friday", nick:"Quarter Command", theme:"Quarter + Q+1 + Q+2 outlook (build health)", horizons:["This quarter","Q+1","Q+2"], pins:["qbr-builder","qbr-prep-workbook","gtm-planning-studio"], keys:["qbr","planning","quarter","q+1","q+2","coverage","capacity","territory","pipeline","renewal","expansion"]}
+  ];
+
+  function cadenceDefaultDayId(){
+    var d = new Date().getDay(); // 0 Sun ... 6 Sat
+    if(d === 1) return "mon";
+    if(d === 2) return "tue";
+    if(d === 3) return "wed";
+    if(d === 4) return "thu";
+    if(d === 5) return "fri";
+    return "mon";
+  }
+
+  function normText(s){ return (s || "").toLowerCase(); }
+
+  function scoreToolForCadence(day, t){
+    var title = normText(t.title);
+    var slug = normText(t.slug);
+    var cat = normText(t.cat);
+    var stream = normText(t.stream || "");
+    var score = 0;
+    // Prefer scorable analytics/planning for outlook days; still allow operational for execution days.
+    if(day.id === "wed" && stream === "operational") score += 1;
+    if((day.id === "thu" || day.id === "fri") && (stream === "analytics" || stream === "planning")) score += 2;
+    if(day.pins.indexOf(t.slug) >= 0) score += 50;
+    day.keys.forEach(function(k){
+      var kk = String(k).toLowerCase();
+      if(title.indexOf(kk) >= 0) score += 6;
+      else if(slug.indexOf(kk) >= 0) score += 5;
+      else if(cat.indexOf(kk) >= 0) score += 2;
+    });
+    // Small nudge for likely relevant categories
+    if(day.id === "mon" && (cat.indexOf("territory") >= 0 || cat.indexOf("demand") >= 0)) score += 2;
+    if(day.id === "tue" && (cat.indexOf("pipeline") >= 0 || cat.indexOf("territory") >= 0)) score += 2;
+    if(day.id === "thu" && cat.indexOf("pipeline") >= 0) score += 2;
+    if(day.id === "fri" && (stream === "planning" || title.indexOf("qbr") >= 0)) score += 2;
+    return score;
+  }
+
+  function cadenceToolsFor(day){
+    // Include everything except footer-only links; opshero tools are fine to include.
+    var tools = SYSTEMS.filter(function(t){ return !isFooterOnly(t); });
+    return tools
+      .map(function(t){ return {t:t, score: scoreToolForCadence(day, t)}; })
+      .filter(function(x){ return x.score > 0; })
+      .sort(function(a,b){
+        if(b.score !== a.score) return b.score - a.score;
+        // Break ties by severity (if present)
+        var as = (typeof a.t.severity === "number") ? a.t.severity : severityScore(a.t);
+        var bs = (typeof b.t.severity === "number") ? b.t.severity : severityScore(b.t);
+        if(bs !== as) return bs - as;
+        return a.t.title.localeCompare(b.t.title);
+      })
+      .slice(0, 14)
+      .map(function(x){ return x.t; });
+  }
+
+  function renderCadence(){
+    var daysEl = document.getElementById("cadenceDays");
+    var detEl = document.getElementById("cadenceDetail");
+    var stamp = document.getElementById("cadenceStamp");
+    if(stamp) stamp.textContent = new Date().toLocaleString(undefined,{weekday:"short",hour:"2-digit",minute:"2-digit"});
+    if(!daysEl || !detEl) return;
+
+    var keyTab = "revops.view.tab.v1";
+    var keyDay = "revops.cadence.day.v1";
+    var selected = null;
+    try{ selected = localStorage.getItem(keyDay); }catch(_e){}
+    if(!selected) selected = cadenceDefaultDayId();
+    if(!CADENCE.some(function(d){ return d.id === selected; })) selected = "mon";
+
+    function renderDays(){
+      daysEl.innerHTML = "";
+      CADENCE.forEach(function(d){
+        var tools = cadenceToolsFor(d);
+        var crit = 0, watch = 0;
+        tools.forEach(function(t){ if(t.status === "critical") crit++; else if(t.status === "watch") watch++; });
+        var card = document.createElement("div");
+        card.className = "daycard" + (d.id === selected ? " on" : "");
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("data-day", d.id);
+        card.innerHTML =
+          "<div class=\"daytop\"><div><div class=\"dayname\">" + escapeHtml(d.day) + "</div><div class=\"daynick\">" + escapeHtml(d.nick) + "</div></div>" +
+          "<div class=\"tbadge\"><span class=\"lamp " + (crit ? "c" : watch ? "w" : "n") + "\"></span><span>" + (crit ? (crit + " critical") : watch ? (watch + " watch") : "stable") + "</span></div></div>" +
+          "<div class=\"daymeta\">" + escapeHtml(d.theme) + "</div>" +
+          "<div class=\"daychips\">" +
+            "<span class=\"dchip\"><b>Horizon</b> " + escapeHtml(d.horizons.join(" · ")) + "</span>" +
+            "<span class=\"dchip\"><b>Tools</b> " + tools.length + " suggested</span>" +
+          "</div>";
+        daysEl.appendChild(card);
+      });
+    }
+
+    function renderDetail(){
+      var d = CADENCE.find(function(x){ return x.id === selected; }) || CADENCE[0];
+      var tools = cadenceToolsFor(d);
+      function isReporting(t){
+        var st = (t.stream || "operational");
+        return (st === "analytics" || st === "planning");
+      }
+      var reporting = tools.filter(isReporting);
+      var supporting = tools.filter(function(t){ return !isReporting(t); }); // operational + foundation
+
+      function toolsHtml(list){
+        if(!list.length){
+          return "<div class=\"tcard\"><div class=\"nm\">No tools in this lane yet</div><div class=\"sm\">Tune the Cadence pins/keywords to shape this path.</div></div>";
+        }
+        return list.map(function(t){
+          var sev = (typeof t.severity === "number") ? t.severity : severityScore(t);
+          var dl = deltaLabel(t.delta);
+          return "<div class=\"tcard\">" +
+            "<div class=\"top\"><div class=\"nm\">" + escapeHtml(t.title) + "</div>" +
+            "<div class=\"tbadge\"><span class=\"lamp " + lampClass(t.status) + "\"></span><span>" + escapeHtml((t.status||"nominal").toUpperCase()) + "</span></div></div>" +
+            "<div class=\"sm\">" + escapeHtml(t.signal || "—") + "</div>" +
+            "<div class=\"ft\"><span class=\"tbadge\">Sev " + sev + " · <span class=\"trend " + dl.cls + "\">" + escapeHtml(dl.txt) + "</span></span>" +
+            "<button type=\"button\" class=\"open-app\" data-slug=\"" + escapeAttr(t.slug) + "\" data-tool-title=\"" + escapeAttr(t.title) + "\">Open →</button></div>" +
+          "</div>";
+        }).join("");
+      }
+      var bullets =
+        d.id === "mon" ? [
+          "Check top-of-funnel supply (MQL/SQL volume + ICP fit).",
+          "Validate routing + follow-up SLA health (handoff friction).",
+          "Pick 1–2 campaign/channel bets to lean into this week."
+        ] :
+        d.id === "tue" ? [
+          "Are we generating enough *new* pipeline in the right segments?",
+          "Spot hollow geos/segments early (coverage + whitespace).",
+          "Confirm SDR/field motions are producing SAOs on time."
+        ] :
+        d.id === "wed" ? [
+          "Is activity mix matching what wins (not just volume)?",
+          "Coach the bottleneck step (where conversion drops).",
+          "Update enablement/process tools based on what reps hit."
+        ] :
+        d.id === "thu" ? [
+          "Forecast integrity check: commit vs rollups vs deal health.",
+          "Intervene on late-stage concentration + slips.",
+          "Confirm CPQ/close-plan readiness for this period."
+        ] : [
+          "Quarter build health: coverage, aging, and next-quarter readiness.",
+          "Q+1/Q+2: are we building pipeline early enough?",
+          "Lock next week’s bets + owners from what you learned."
+        ];
+
+      detEl.innerHTML =
+        "<div class=\"cad-title\"><div><div class=\"t\">" + escapeHtml(d.day + " · " + d.nick) + "</div><div class=\"s\">" + escapeHtml(d.theme) + "</div></div>" +
+        "<div class=\"tbadge\"><span class=\"chip\" style=\"border-radius:999px;\">Horizon: " + escapeHtml(d.horizons.join(" · ")) + "</span></div></div>" +
+        "<div class=\"cad-cols\">" +
+          "<div class=\"cad-box\"><div class=\"h\">Checklist</div><ul>" + bullets.map(function(x){ return "<li>" + escapeHtml(x) + "</li>"; }).join("") + "</ul></div>" +
+          "<div class=\"cad-box\"><div class=\"h\">What good looks like</div><ul>" +
+            (d.id === "mon" ? "<li>Lead volume stable and quality improving.</li><li>Routing + follow-up SLA within guardrails.</li><li>SQL acceptance steady with clear reject reasons.</li>" :
+             d.id === "tue" ? "<li>Pipeline created on pace (week + month + QTD).</li><li>No major whitespace gaps by segment/region.</li><li>SAO creation aligns with capacity.</li>" :
+             d.id === "wed" ? "<li>Activity is efficient (conversion rising).</li><li>Coaching loop clears the highest leverage queue.</li><li>Process adherence improves week over week.</li>" :
+             d.id === "thu" ? "<li>Commit is believable and concentrated risk is managed.</li><li>Slips have owners + recovery plans.</li><li>Deal health instrumentation matches reality.</li>" :
+             "<li>Coverage supports quarter and next quarter.</li><li>Q+1 and Q+2 are building early, not last minute.</li><li>Planning inputs reflect reality (capacity, territories, priorities).</li>") +
+          "</ul></div>" +
+        "</div>" +
+        "<div class=\"cad-cols\" style=\"margin-top:.85rem\">" +
+          "<div class=\"cad-box\"><div class=\"h\">Reporting &amp; analytics (funnel path)</div><div class=\"cad-tools\">" + toolsHtml(reporting) + "</div></div>" +
+          "<div class=\"cad-box\"><div class=\"h\">Supporting material (operational / reference)</div><div class=\"cad-tools\">" + toolsHtml(supporting) + "</div></div>" +
+        "</div>";
+    }
+
+    function setDay(id){
+      selected = id;
+      try{ localStorage.setItem(keyDay, selected); }catch(_e){}
+      renderDays();
+      renderDetail();
+    }
+
+    renderDays();
+    renderDetail();
+
+    daysEl.addEventListener("click", function(e){
+      var c = e.target.closest(".daycard");
+      if(!c) return;
+      var id = c.getAttribute("data-day");
+      if(id) setDay(id);
+    });
+    daysEl.addEventListener("keydown", function(e){
+      if(e.key !== "Enter" && e.key !== " ") return;
+      var c = e.target.closest(".daycard");
+      if(!c) return;
+      e.preventDefault();
+      var id = c.getAttribute("data-day");
+      if(id) setDay(id);
+    });
+  }
+
+  function wireTabs(){
+    var key = "revops.view.tab.v1";
+    var dash = document.getElementById("viewDashboard");
+    var cad = document.getElementById("viewCadence");
+    var btns = document.querySelectorAll(".tabbtn[data-tab]");
+    if(!dash || !cad || !btns.length) return;
+
+    function setTab(t){
+      btns.forEach(function(b){
+        var on = (b.getAttribute("data-tab") === t);
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      dash.hidden = (t !== "dashboard");
+      cad.hidden = (t !== "cadence");
+      try{ localStorage.setItem(key, t); }catch(_e){}
+      if(t === "cadence") renderCadence();
+    }
+
+    var saved = null;
+    try{ saved = localStorage.getItem(key); }catch(_e){}
+    setTab(saved === "cadence" ? "cadence" : "dashboard");
+
+    btns.forEach(function(b){
+      b.addEventListener("click", function(){
+        setTab(b.getAttribute("data-tab") || "dashboard");
+      });
+    });
+  }
+
+  function refresh(){
+    setCatalogNote();
+    // Diagnostics so the suite never feels “gone”
+    (function(){
+      var op = 0, sc = 0, pl = 0, fd = 0;
+      SYSTEMS.forEach(function(s){
+        var st = (s.stream || "operational");
+        if(st === "operational") op++;
+        else if(st === "analytics") sc++;
+        else if(st === "planning") pl++;
+        else if(st === "foundation") fd++;
+      });
+      var bc = document.getElementById("bucketCounts");
+      if(bc) bc.textContent = "Buckets: " + op + " operational · " + sc + " analytics · " + pl + " planning · " + fd + " reference";
+    })();
+    renderFunnel();
+    renderOpsHero();
+    renderTopWorries();
+    renderMacro();
+    renderSirens();
+    renderOperational();
+    renderGrid();
+    renderFooterLinks();
+    // Keep cadence view current (safe no-op if hidden)
+    renderCadence();
+  }
+
+  fillCatSelect();
+  // Inbox filter buttons
+  document.querySelectorAll(".segbtn[data-inbox]").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".segbtn[data-inbox]").forEach(function(x){ x.classList.remove("on"); });
+      b.classList.add("on");
+      INBOX_FILTER = b.getAttribute("data-inbox") || "all";
+      renderInbox();
+    });
+  });
+  ["fStatus","fStream","fCat","fSearch"].forEach(function(id){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.addEventListener("input", refresh);
+    el.addEventListener("change", refresh);
+  });
+  document.getElementById("btnShuffle").addEventListener("click", shuffle);
+  wireAppShell();
+  wireSparkTips();
+  wireFunnelTips();
+  wireOpsHeroDnD();
+  wireTabs();
+  applyStreamModel();
+  loadSignals().then(refresh);
+  setInterval(tick, 1000);
+  tick();
+  refresh();
+})();
+</script>
+</body>
+</html>

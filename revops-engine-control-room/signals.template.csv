@@ -1,0 +1,6 @@
+slug,status,severity,delta,why
+revenue-command-center,critical,88,9,"Late-stage concentration; commit slippage cluster."
+forecast-commit-tracker,watch,58,-6,"Commit bands drifting in East; manager rollup mismatch."
+lytx-territory-analytics,critical,81,5,"Whitespace gap widening in enterprise segment."
+renewal-expansion-tracker,critical,92,12,"At-risk renewal ARR crosses threshold; top 5 accounts stalled."
+

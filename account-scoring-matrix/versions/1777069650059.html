@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Account Scoring Matrix",
+  "schemaVersion": 1,
+  "description": "Interactive account scoring matrix where users can adjust signal weights, set per-signal account scores, and see composite score + tier assignment in real time."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account Scoring Matrix</title>
+<style>
+:root { color-scheme: light; --navy:#1B3A5C; --blue:#2563EB; }
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Arial,sans-serif;background:#F1F5F9;color:#1E293B;font-size:13px;}
+
+/* STICKY HEADER */
+#hdr{position:sticky;top:0;z-index:100;background:var(--navy);color:#fff;padding:10px 14px;box-shadow:0 2px 10px rgba(0,0,0,.35);}
+#hdr-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+#acctName{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:5px 10px;border-radius:4px;font-size:13px;flex:1;min-width:140px;}
+#acctName::placeholder{color:rgba(255,255,255,.45);}
+#acctName:focus{outline:none;border-color:rgba(255,255,255,.6);}
+.hbtn{padding:4px 10px;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:700;font-family:Arial;}
+.hbtn-ghost{background:rgba(255,255,255,.18);color:#fff;}
+.hbtn-ghost:hover{background:rgba(255,255,255,.28);}
+.hbtn-blue{background:#2563EB;color:#fff;}
+.hbtn-blue:hover{background:#1D4ED8;}
+
+#hdr-score{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;}
+#score-left{text-align:center;}
+#bigScore{font-size:54px;font-weight:700;line-height:1;color:#fff;}
+#scoreSub{font-size:10px;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.8px;margin-top:1px;}
+#tierBadge{display:inline-block;padding:4px 12px;border-radius:20px;font-weight:700;font-size:12px;margin-top:5px;color:#fff;background:#64748B;}
+
+#catBars{display:flex;flex-direction:column;gap:4px;}
+.cbrow{display:grid;grid-template-columns:90px 1fr 34px;align-items:center;gap:5px;}
+.cblabel{font-size:10px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cbtrack{height:6px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden;}
+.cbfill{height:100%;border-radius:3px;transition:width .2s;}
+.cbpct{font-size:10px;color:rgba(255,255,255,.7);text-align:right;}
+
+#progressBar{height:4px;background:rgba(255,255,255,.12);}
+#progressFill{height:100%;width:0%;transition:width .25s;background:linear-gradient(to right,#22C55E 0%,#EAB308 50%,#EF4444 85%);}
+
+/* TOOLBAR */
+#toolbar{padding:10px 14px;background:#fff;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+#wtInfo{font-size:11px;color:#64748B;}
+#wtNum{font-weight:700;font-size:13px;color:var(--navy);}
+#wtNote{margin-left:4px;font-size:11px;}
+
+/* MAIN */
+#main{padding:12px 14px;display:flex;flex-direction:column;gap:10px;}
+
+/* SECTION */
+.sec{background:#fff;border-radius:8px;overflow:hidden;border:1px solid #E2E8F0;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.sec-hdr{padding:9px 13px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+.sec-left{display:flex;align-items:center;gap:8px;}
+.sec-num{background:rgba(255,255,255,.25);padding:2px 7px;border-radius:8px;font-size:10px;font-weight:700;color:#fff;}
+.sec-title{font-weight:700;font-size:13px;color:#fff;}
+.sec-right{display:flex;align-items:center;gap:8px;}
+.sec-pts{background:rgba(255,255,255,.2);padding:2px 9px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;}
+.sec-arrow{font-size:10px;color:rgba(255,255,255,.7);transition:transform .2s;}
+.sec.collapsed .sec-arrow{transform:rotate(-90deg);}
+.sec-body{}
+.sec-body.hidden{display:none;}
+
+/* TABLE HEADER */
+.tbl-hdr{display:grid;grid-template-columns:1fr 80px 170px 52px;gap:6px;padding:5px 13px;background:#F8FAFC;border-bottom:1px solid #E2E8F0;font-size:9.5px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.4px;}
+
+/* SIGNAL ROW */
+.srow{display:grid;grid-template-columns:1fr 80px 170px 52px;gap:6px;padding:8px 13px;border-bottom:1px solid #F1F5F9;align-items:center;}
+.srow:last-child{border-bottom:none;}
+.srow:hover{background:#F8FAFC;}
+.srow.flag-row{background:#FFF5F5;}
+
+.sinfo{}
+.sname{font-weight:600;font-size:11.5px;color:#1E293B;line-height:1.3;margin-bottom:2px;}
+.smeta{display:flex;align-items:center;gap:5px;margin-bottom:2px;}
+.decay-tag{font-size:9px;padding:1px 5px;border-radius:6px;background:#F1F5F9;color:#64748B;border:1px solid #E2E8F0;white-space:nowrap;}
+.risk-tag{font-size:9px;padding:1px 6px;border-radius:6px;background:#FEE2E2;color:#991B1B;font-weight:700;}
+.sdesc{font-size:10px;color:#94A3B8;line-height:1.3;}
+
+/* WEIGHT */
+.wcell{display:flex;align-items:center;gap:2px;justify-content:center;}
+.wbtn{width:17px;height:17px;border:1px solid #CBD5E1;background:#fff;border-radius:3px;cursor:pointer;font-size:13px;line-height:1;color:#475569;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0;}
+.wbtn:hover{background:#F1F5F9;}
+.winput{width:30px;text-align:center;border:1px solid #CBD5E1;border-radius:3px;padding:2px 0;font-size:12px;font-family:Arial;font-weight:700;color:var(--navy);}
+.winput:focus{outline:none;border-color:var(--blue);}
+
+/* SLIDER */
+.sarea{display:flex;flex-direction:column;gap:3px;}
+.srow-inner{display:flex;align-items:center;gap:5px;}
+input[type=range]{flex:1;height:4px;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:2px;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);}
+.sval{width:24px;text-align:right;font-size:11px;font-weight:700;color:var(--navy);}
+.sbar-track{height:4px;background:#E2E8F0;border-radius:2px;overflow:hidden;}
+.sbar-fill{height:100%;border-radius:2px;transition:width .15s;}
+
+/* EARNED */
+.earned{text-align:center;font-weight:700;font-size:15px;}
+.earn-max{font-size:9.5px;color:#94A3B8;font-weight:400;}
+
+/* FLAG */
+.flag-label{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:11px;color:#991B1B;font-weight:600;}
+.flag-cb{width:14px;height:14px;cursor:pointer;accent-color:#991B1B;}
+
+/* TIER GRID */
+#tierGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.tcard{padding:10px;border-radius:6px;text-align:center;}
+.tletter{font-size:30px;font-weight:700;color:#fff;}
+.trange{font-size:10px;color:rgba(255,255,255,.8);margin-top:1px;}
+.taction{font-size:10.5px;font-weight:700;color:#fff;margin-top:3px;}
+
+/* RISK ALERT */
+#riskAlert{display:none;background:#FEF2F2;border:1px solid #FECACA;border-radius:6px;padding:10px 13px;margin-bottom:0;}
+#riskAlert.show{display:block;}
+.risk-icon{font-size:16px;}
+</style>
+</head>
+<body>
+
+<div id="hdr">
+  <div id="hdr-top">
+    <input id="acctName" type="text" placeholder="Account name…" />
+    <button class="hbtn hbtn-ghost" onclick="resetScores()">↺ Reset Scores</button>
+    <button class="hbtn hbtn-ghost" onclick="resetWeights()">Reset Weights</button>
+    <button class="hbtn hbtn-blue" onclick="normalizeWeights()">Normalize → 100</button>
+  </div>
+  <div id="hdr-score">
+    <div id="score-left">
+      <div id="bigScore">--</div>
+      <div id="scoreSub">Composite Score</div>
+      <div id="tierBadge">Set scores below</div>
+    </div>
+    <div id="catBars"></div>
+  </div>
+</div>
+<div id="progressBar"><div id="progressFill"></div></div>
+
+<div id="toolbar">
+  <span id="wtInfo">Total weight: <span id="wtNum">0</span> pts</span>
+  <span id="wtNote"></span>
+</div>
+
+<div id="main">
+  <div id="riskAlert">
+    <span class="risk-icon">⚠️</span> <strong>Champion Departure Risk:</strong> A key champion or economic buyer has left this account. Escalate to AE for immediate relationship assessment.
+  </div>
+  <div id="sigContainer"></div>
+  <div id="tierGrid">
+    <div class="tcard" style="background:#166534"><div class="tletter">A</div><div class="trange">75–100</div><div class="taction">Immediate Sales Action</div></div>
+    <div class="tcard" style="background:#1D4ED8"><div class="tletter">B</div><div class="trange">50–74</div><div class="taction">Active SDR Sequence</div></div>
+    <div class="tcard" style="background:#92400E"><div class="tletter">C</div><div class="trange">25–49</div><div class="taction">Marketing Nurture</div></div>
+    <div class="tcard" style="background:#991B1B"><div class="tletter">D</div><div class="trange">0–24</div><div class="taction">Monitor Only</div></div>
+  </div>
+</div>
+
+<script>
+const CATS = [
+  {id:"icp",       num:"01", label:"ICP & Firmographic",     color:"#1B4F8A"},
+  {id:"lookalike", num:"02", label:"Lookalike Modeling",     color:"#1563B0"},
+  {id:"marketing", num:"03", label:"Marketing Engagement",   color:"#0E6D8A"},
+  {id:"intent",    num:"04", label:"Intent Tracking",        color:"#0B6E5E"},
+  {id:"news",      num:"05", label:"News & Trigger Signals", color:"#92400E"},
+  {id:"exec",      num:"06", label:"Exec & Buyer Moves",     color:"#5B21B6"},
+];
+
+const SIGS = [
+  {id:1, cat:"icp",       name:"Industry / Vertical Match",        def:15, decay:"None",     desc:"Core vertical=15, adjacent=10, stretch=5, excluded=0"},
+  {id:2, cat:"icp",       name:"Company Size (Employees / ARR)",    def:10, decay:"None",     desc:"Ideal band=10, 1 tier off=7, 2 tiers off=3, outside=0"},
+  {id:3, cat:"icp",       name:"Technology Stack Fit",              def:8,  decay:"None",     desc:"Confirmed match=8, partial=4, mismatch/no data=0"},
+  {id:4, cat:"icp",       name:"Geography / Region Fit",            def:5,  decay:"None",     desc:"Primary territory=5, secondary=3, unsupported=0"},
+  {id:5, cat:"icp",       name:"Funding / Growth Stage",            def:7,  decay:"90 days",  desc:"Series B-D or high-growth=7, Series A/PE=4, bootstrapped/mature=1"},
+  {id:6, cat:"lookalike", name:"Propensity Score vs. Closed-Won",   def:10, decay:"180 days", desc:"Top decile=10, 2nd-3rd decile=7, mid=4, bottom half=1"},
+  {id:7, cat:"marketing", name:"Web Engagement Score (Account)",    def:5,  decay:"30 days",  desc:"5+ visits or high-value pages=5, 2-4=3, 1 visit=1"},
+  {id:8, cat:"marketing", name:"Email Click Engagement",            def:3,  decay:"30 days",  desc:"3+ clicks in 30 days=3, 1-2=2, none/unsubscribed=0"},
+  {id:9, cat:"marketing", name:"Content Download / Form Fill",      def:4,  decay:"60 days",  desc:"Bottom-funnel asset=4, mid-funnel=3, top-funnel=1"},
+  {id:10,cat:"marketing", name:"Webinar / Event Attendance",        def:5,  decay:"60 days",  desc:"Attended live=5, registered only=3, watched recording=1"},
+  {id:11,cat:"intent",    name:"3rd-Party Intent Surge (Bombora)",  def:8,  decay:"21 days",  desc:"Surge 70+=8, 50-69=5, 30-49=2, below threshold=0"},
+  {id:12,cat:"intent",    name:"G2 / Review Site Visit",            def:8,  decay:"14 days",  desc:"Viewed profile/compared=8, category browse=5, one-time=2"},
+  {id:13,cat:"intent",    name:"Competitor Intent Surge",           def:6,  decay:"21 days",  desc:"Competitor brand surge=6, category=4, adjacent topic=2"},
+  {id:14,cat:"news",      name:"Funding Round Announced",           def:10, decay:"45 days",  desc:"Series B+=10, Series A=7, seed/angel=4, bootstrapped/PE=0"},
+  {id:15,cat:"news",      name:"Expansion / New Market Entry",      def:6,  decay:"60 days",  desc:"New country or BU=6, new product line=4, office expansion=2"},
+  {id:16,cat:"news",      name:"Relevant Hiring Surge",             def:5,  decay:"45 days",  desc:"10+ relevant postings=5, 3-9=3, 1-2=1, hiring freeze=0"},
+  {id:17,cat:"news",      name:"M&A or Restructuring Event",        def:4,  decay:"90 days",  desc:"Integration need=4, restructure=2, acquired by competitor=-3"},
+  {id:18,cat:"exec",      name:"New Economic Buyer / CXO Hire",     def:10, decay:"60 days",  desc:"CXO in buying role=10, VP=7, Director=4, Manager=1"},
+  {id:19,cat:"exec",      name:"Champion Moves to New Account",     def:8,  decay:"90 days",  desc:"Direct champion=8, strong user=5, peripheral contact=2"},
+  {id:20,cat:"exec",      name:"Champion Departure (Risk Flag)",    def:0,  decay:"N/A",      desc:"No score — triggers AE risk alert. Flag if a champion or economic buyer has left.", isFlag:true},
+  {id:21,cat:"exec",      name:"Internal Promotion of Power User",  def:5,  decay:"60 days",  desc:"Promoted to decision-maker=5, influencer=3, same level=1"},
+];
+
+// State
+const S = {};
+SIGS.forEach(s => { S[s.id] = {max: s.def, score: 0, flagged: false}; });
+
+function catColor(catId) { return CATS.find(c=>c.id===catId)?.color || '#64748B'; }
+
+function build() {
+  // Category breakdown bars
+  const catBarsEl = document.getElementById('catBars');
+  catBarsEl.innerHTML = CATS.map(c=>`
+    <div class="cbrow">
+      <div class="cblabel">${c.label}</div>
+      <div class="cbtrack"><div class="cbfill" id="cbfill-${c.id}" style="background:${c.color};width:0%"></div></div>
+      <div class="cbpct" id="cbpct-${c.id}">0%</div>
+    </div>`).join('');
+
+  const container = document.getElementById('sigContainer');
+  container.innerHTML = '';
+
+  CATS.forEach(cat => {
+    const sigs = SIGS.filter(s=>s.cat===cat.id);
+    const sec = document.createElement('div');
+    sec.className = 'sec';
+    sec.id = `sec-${cat.id}`;
+
+    sec.innerHTML = `
+      <div class="sec-hdr" style="background:${cat.color}" onclick="toggleSec('${cat.id}')">
+        <div class="sec-left">
+          <span class="sec-num">${cat.num}</span>
+          <span class="sec-title">${cat.label}</span>
+        </div>
+        <div class="sec-right">
+          <span class="sec-pts" id="secpts-${cat.id}">0 / 0 pts</span>
+          <span class="sec-arrow">▼</span>
+        </div>
+      </div>
+      <div class="sec-body" id="secbody-${cat.id}">
+        <div class="tbl-hdr"><div>Signal</div><div style="text-align:center">Max Pts</div><div>Account Score</div><div style="text-align:center">Earned</div></div>
+        ${sigs.map(sig => buildRow(sig, cat.color)).join('')}
+      </div>`;
+
+    container.appendChild(sec);
+  });
+
+  // Attach slider listeners
+  SIGS.filter(s=>!s.isFlag).forEach(s=>{
+    const sl = document.getElementById(`sl-${s.id}`);
+    if(sl) {
+      sl.style.background = sliderBg(0,s.def,catColor(s.cat));
+      sl.addEventListener('input', function(){ updateScore(s.id, +this.value); });
+    }
+    const wi = document.getElementById(`wi-${s.id}`);
+    if(wi) wi.addEventListener('change', function(){ setWeight(s.id, this.value); });
+  });
+
+  refresh();
+}
+
+function buildRow(sig, color) {
+  if(sig.isFlag) {
+    return `<div class="srow flag-row">
+      <div class="sinfo">
+        <div class="sname">${sig.name}</div>
+        <div class="smeta"><span class="decay-tag">Decay: ${sig.decay}</span><span class="risk-tag">⚠ RISK FLAG</span></div>
+        <div class="sdesc">${sig.desc}</div>
+      </div>
+      <div style="text-align:center;color:#CBD5E1;font-size:11px">N/A</div>
+      <div style="display:flex;align-items:center;padding:0 4px">
+        <label class="flag-label">
+          <input type="checkbox" class="flag-cb" id="flag-${sig.id}" onchange="setFlag(${sig.id},this.checked)">
+          Flag as departed
+        </label>
+      </div>
+      <div style="text-align:center;color:#CBD5E1;font-size:12px">—</div>
+    </div>`;
+  }
+  return `<div class="srow" id="row-${sig.id}">
+    <div class="sinfo">
+      <div class="sname">${sig.name}</div>
+      <div class="smeta"><span class="decay-tag">Decay: ${sig.decay}</span></div>
+      <div class="sdesc">${sig.desc}</div>
+    </div>
+    <div class="wcell">
+      <button class="wbtn" onclick="adjW(${sig.id},-1)">−</button>
+      <input class="winput" id="wi-${sig.id}" type="number" min="0" max="50" value="${sig.def}">
+      <button class="wbtn" onclick="adjW(${sig.id},1)">+</button>
+    </div>
+    <div class="sarea">
+      <div class="srow-inner">
+        <input type="range" id="sl-${sig.id}" min="0" max="${sig.def}" value="0" step="1">
+        <span class="sval" id="sv-${sig.id}">0</span>
+      </div>
+      <div class="sbar-track"><div class="sbar-fill" id="sbf-${sig.id}" style="background:${color};width:0%"></div></div>
+    </div>
+    <div class="earned" id="ep-${sig.id}" style="color:${color}">0<div class="earn-max">/ ${sig.def}</div></div>
+  </div>`;
+}
+
+function sliderBg(val, max, color) {
+  const pct = max > 0 ? (val/max)*100 : 0;
+  return `linear-gradient(to right, ${color} 0%, ${color} ${pct}%, #E2E8F0 ${pct}%, #E2E8F0 100%)`;
+}
+
+function toggleSec(catId) {
+  const body = document.getElementById(`secbody-${catId}`);
+  const sec  = document.getElementById(`sec-${catId}`);
+  body.classList.toggle('hidden');
+  sec.classList.toggle('collapsed');
+}
+
+function updateScore(id, val) { S[id].score = +val; refresh(); }
+function setFlag(id, v) { S[id].flagged = v; refresh(); }
+
+function adjW(id, d) {
+  const nv = Math.max(0, Math.min(50, S[id].max + d));
+  applyWeight(id, nv);
+}
+function setWeight(id, v) { applyWeight(id, Math.max(0, Math.min(50, parseInt(v)||0))); }
+function applyWeight(id, nv) {
+  S[id].max = nv;
+  const wi = document.getElementById(`wi-${id}`);
+  if(wi) wi.value = nv;
+  const sl = document.getElementById(`sl-${id}`);
+  if(sl) {
+    sl.max = nv;
+    if(S[id].score > nv){ S[id].score = nv; sl.value = nv; }
+    sl.style.background = sliderBg(S[id].score, nv, catColor(SIGS.find(s=>s.id===id).cat));
+  }
+  refresh();
+}
+
+function resetScores() {
+  SIGS.forEach(s => {
+    S[s.id].score = 0; S[s.id].flagged = false;
+    const sl = document.getElementById(`sl-${s.id}`);
+    if(sl){ sl.value=0; sl.style.background = sliderBg(0,S[s.id].max,catColor(s.cat)); }
+    const fl = document.getElementById(`flag-${s.id}`);
+    if(fl) fl.checked = false;
+  });
+  refresh();
+}
+
+function resetWeights() {
+  SIGS.forEach(s => {
+    S[s.id].max = s.def;
+    const wi = document.getElementById(`wi-${s.id}`);
+    if(wi) wi.value = s.def;
+    const sl = document.getElementById(`sl-${s.id}`);
+    if(sl){ sl.max = s.def; if(S[s.id].score>s.def){S[s.id].score=s.def;sl.value=s.def;} sl.style.background = sliderBg(S[s.id].score,s.def,catColor(s.cat)); }
+  });
+  refresh();
+}
+
+function normalizeWeights() {
+  const active = SIGS.filter(s=>!s.isFlag);
+  const tot = active.reduce((a,s)=>a+S[s.id].max,0);
+  if(!tot) return;
+  const factor = 100/tot;
+  let used = 0;
+  active.forEach((s,i) => {
+    const nv = i===active.length-1 ? Math.max(0,100-used) : Math.max(0, Math.round(S[s.id].max*factor));
+    if(i<active.length-1) used+=nv;
+    applyWeight(s.id, nv);
+  });
+}
+
+function refresh() {
+  const active = SIGS.filter(s=>!s.isFlag);
+  const totalMax = active.reduce((a,s)=>a+S[s.id].max,0);
+  const totalScore = active.reduce((a,s)=>a+S[s.id].score,0);
+  const comp = totalMax>0 ? Math.round((totalScore/totalMax)*100) : 0;
+
+  // Per-signal UI
+  active.forEach(s=>{
+    const mx = S[s.id].max, sc = S[s.id].score;
+    const pct = mx>0 ? (sc/mx)*100 : 0;
+    const col = catColor(s.cat);
+    const sv = document.getElementById(`sv-${s.id}`);
+    if(sv) sv.textContent = sc;
+    const sbf = document.getElementById(`sbf-${s.id}`);
+    if(sbf) sbf.style.width = pct+'%';
+    const ep = document.getElementById(`ep-${s.id}`);
+    if(ep) ep.innerHTML = `${sc}<div class="earn-max">/ ${mx}</div>`;
+    const sl = document.getElementById(`sl-${s.id}`);
+    if(sl) sl.style.background = sliderBg(sc,mx,col);
+  });
+
+  // Per-category
+  CATS.forEach(cat=>{
+    const csigs = SIGS.filter(s=>s.cat===cat.id && !s.isFlag);
+    const cmax = csigs.reduce((a,s)=>a+S[s.id].max,0);
+    const csco = csigs.reduce((a,s)=>a+S[s.id].score,0);
+    const cpct = cmax>0 ? Math.round((csco/cmax)*100) : 0;
+    const pts = document.getElementById(`secpts-${cat.id}`);
+    if(pts) pts.textContent = `${csco} / ${cmax} pts`;
+    const fill = document.getElementById(`cbfill-${cat.id}`);
+    if(fill) fill.style.width = cpct+'%';
+    const pct = document.getElementById(`cbpct-${cat.id}`);
+    if(pct) pct.textContent = cpct+'%';
+  });
+
+  // Weight total
+  document.getElementById('wtNum').textContent = totalMax;
+  const wn = document.getElementById('wtNote');
+  if(totalMax===100){ wn.textContent='✓ Normalized to 100'; wn.style.color='#166534'; }
+  else { wn.textContent=`(click "Normalize → 100" to standardize scoring)`; wn.style.color='#92400E'; }
+
+  // Big score
+  document.getElementById('bigScore').textContent = comp;
+  document.getElementById('progressFill').style.width = comp+'%';
+
+  let tier,tcolor,taction;
+  if(comp>=75){tier='A-TIER';tcolor='#166534';taction='Immediate Sales Action';}
+  else if(comp>=50){tier='B-TIER';tcolor='#1D4ED8';taction='Active SDR Sequence';}
+  else if(comp>=25){tier='C-TIER';tcolor='#92400E';taction='Marketing Nurture';}
+  else{tier='D-TIER';tcolor='#991B1B';taction='Monitor Only';}
+
+  const tb = document.getElementById('tierBadge');
+  const flagged = SIGS.filter(s=>s.isFlag).some(s=>S[s.id].flagged);
+  tb.textContent = tier + ' — ' + taction + (flagged?' ⚠ Champion Risk':'');
+  tb.style.background = tcolor;
+
+  const ra = document.getElementById('riskAlert');
+  if(flagged) ra.classList.add('show'); else ra.classList.remove('show');
+}
+
+build();
+</script>
+</body>
+</html>

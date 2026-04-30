@@ -1,0 +1,645 @@
+<!doctype html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Gtm Engineer Onboarding Playbook",
+  "schemaVersion": 1,
+  "description": "A re-openable onboarding playbook for a GTM Engineer's first 90 days, synthesized from ~72 RevOps dashboards, Salesforce flows, validation rules, and end-to-end process diagrams in the Charts folder. Covers 15 pain-point templates with detection queries and fix templates, a lifecycle map, tech stack reference, and a 30/60/90 plan."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The GTM Engineer Playbook</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fbfbfd;
+  --bg-alt: #f5f5f7;
+  --card: #ffffff;
+  --text: #1d1d1f;
+  --text-sec: #6e6e73;
+  --text-ter: #86868b;
+  --border: #d2d2d7;
+  --border-soft: #e5e5ea;
+  --accent: #0071e3;
+  --accent-hover: #0077ed;
+  --green: #00875a;
+  --amber: #a56300;
+  --red: #a81616;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+code { font-family: "SF Mono", Menlo, monospace; font-size: 12.5px; background: var(--bg-alt); padding: 1px 5px; border-radius: 4px; color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); }
+
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+
+/* Hero */
+.hero { padding: 56px 0 28px; text-align: center; }
+.hero .eyebrow { font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.07em; }
+.hero h1 { font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; margin: 0 auto 12px; max-width: 760px; }
+.hero .lede { font-size: 17px; line-height: 1.45; color: var(--text-sec); max-width: 680px; margin: 0 auto; }
+.hero .lede em { color: var(--text); font-style: normal; }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border-radius: 14px; overflow: hidden; margin: 28px auto 0; max-width: 720px; }
+.stat { background: var(--card); padding: 16px 14px; text-align: center; }
+.stat .n { font-size: 26px; font-weight: 600; letter-spacing: -0.025em; line-height: 1; color: var(--text); }
+.stat .n a { color: var(--text); }
+.stat .l { font-size: 11px; color: var(--text-sec); margin-top: 6px; letter-spacing: 0; text-transform: uppercase; font-weight: 500; letter-spacing: 0.04em; }
+
+/* Section */
+section { padding: 48px 0 0; }
+.section-head { margin-bottom: 16px; }
+.section-head .eyebrow { font-size: 11px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+.section-head h2 { font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 6px; }
+.section-head .sub { font-size: 14px; color: var(--text-sec); margin: 0; max-width: 740px; }
+
+/* Filters */
+.filters { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; padding: 14px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; }
+.filter-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.filter-label { font-size: 11px; color: var(--text-sec); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; margin-right: 2px; }
+.chip { background: var(--bg-alt); border: 1px solid transparent; color: var(--text); border-radius: 980px; padding: 4px 11px; font-size: 12.5px; font-weight: 500; cursor: pointer; font-family: inherit; transition: all 0.12s ease; letter-spacing: -0.005em; }
+.chip:hover { background: var(--border-soft); }
+.chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+.pain-count { font-size: 12px; color: var(--text-sec); padding: 0 4px 8px; }
+
+/* Dense table */
+.dt-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.dt { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.dt thead th { background: var(--bg-alt); text-align: left; padding: 10px 14px; font-size: 10.5px; font-weight: 600; color: var(--text-sec); text-transform: uppercase; letter-spacing: 0.07em; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.dt tbody td { padding: 12px 14px; vertical-align: top; border-bottom: 1px solid var(--border-soft); }
+.dt tbody tr.row { cursor: pointer; transition: background 0.12s ease; }
+.dt tbody tr.row:hover { background: var(--bg-alt); }
+.dt tbody tr.row.open { background: var(--bg-alt); }
+.dt tbody tr.drawer { display: none; background: #fafafa; }
+.dt tbody tr.drawer.open { display: table-row; }
+.dt tbody tr.drawer > td { padding: 4px 14px 20px; border-bottom: 1px solid var(--border-soft); }
+.dt .num { width: 36px; color: var(--text-ter); font-variant-numeric: tabular-nums; font-weight: 500; }
+.dt .pri-cell { width: 40px; }
+.dt .cat-cell { width: 108px; color: var(--text-sec); font-size: 12.5px; }
+.dt .stg-cell { width: 96px; color: var(--text-sec); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.dt .pain-head { font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+.dt .pain-head .sub { display: block; color: var(--text-sec); font-weight: 400; margin-top: 2px; font-size: 12.5px; line-height: 1.4; }
+.dt .sig { color: var(--text); font-size: 12.5px; line-height: 1.45; }
+.dt .fix-short { color: var(--text); font-size: 12.5px; line-height: 1.45; }
+.dt .chev { color: var(--text-ter); font-size: 14px; transition: transform 0.15s ease; display: inline-block; width: 16px; }
+.dt tr.row.open .chev { transform: rotate(90deg); color: var(--accent); }
+.dt tbody tr.row.hidden, .dt tbody tr.drawer.hidden { display: none; }
+
+/* Priority pill */
+.pri { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; }
+.pri.p0 { background: #fde9e8; color: var(--red); }
+.pri.p1 { background: #fff3de; color: var(--amber); }
+.pri.p2 { background: #e0eefa; color: var(--accent); }
+
+/* Drawer content */
+.drawer-box { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; padding-top: 4px; }
+.drawer-box h5 { margin: 0 0 6px; font-size: 11px; color: var(--text-sec); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.drawer-box ul { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.5; color: var(--text); }
+.drawer-box ul li { padding: 2px 0; }
+.drawer-box .evidence { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.5; color: var(--text-sec); padding: 8px 12px; background: var(--card); border-radius: 8px; border: 1px solid var(--border-soft); }
+.drawer-box .evidence em { color: var(--text); font-style: normal; font-weight: 500; }
+
+/* Plan table */
+.plan-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.plan-tbl thead th { background: var(--bg-alt); padding: 10px 14px; font-size: 10.5px; font-weight: 600; color: var(--text-sec); text-transform: uppercase; letter-spacing: 0.07em; border-bottom: 1px solid var(--border); text-align: left; }
+.plan-tbl thead th.phase-col { width: 108px; }
+.plan-tbl thead th.theme-col { width: 180px; }
+.plan-tbl tbody td { padding: 10px 14px; vertical-align: top; border-bottom: 1px solid var(--border-soft); }
+.plan-tbl tbody tr:last-child td { border-bottom: none; }
+.plan-tbl .phase { font-weight: 600; color: var(--text); white-space: nowrap; }
+.plan-tbl .theme { color: var(--text-sec); font-weight: 500; }
+.plan-tbl .pain-ref { color: var(--accent); font-weight: 500; font-variant-numeric: tabular-nums; }
+.plan-tbl tbody td.ships { line-height: 1.55; }
+
+/* Cadence table */
+.cad-tbl { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.cad-tbl thead th { background: var(--bg-alt); padding: 10px 14px; font-size: 10.5px; font-weight: 600; color: var(--text-sec); text-transform: uppercase; letter-spacing: 0.07em; border-bottom: 1px solid var(--border); text-align: left; }
+.cad-tbl tbody td { padding: 9px 14px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+.cad-tbl tbody tr:last-child td { border-bottom: none; }
+.cad-tbl .cad-name { font-weight: 600; white-space: nowrap; }
+.cad-tbl .cad-aud { color: var(--text-sec); white-space: nowrap; }
+
+/* Cross-link card */
+.xlink { margin-top: 16px; padding: 14px 18px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; display: flex; gap: 14px; align-items: center; justify-content: space-between; font-size: 13.5px; }
+.xlink .l { color: var(--text); }
+.xlink .l strong { font-weight: 600; }
+.xlink a { font-weight: 500; white-space: nowrap; }
+
+footer { text-align: center; padding: 56px 0 40px; color: var(--text-ter); font-size: 12px; }
+
+@media (max-width: 820px) {
+  .hero h1 { font-size: 32px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .dt .stg-cell, .dt .cat-cell { display: none; }
+  .drawer-box { grid-template-columns: 1fr; }
+  .plan-tbl thead th.phase-col, .plan-tbl thead th.theme-col { width: auto; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <div class="eyebrow">For the new GTM Engineer · The DOING doc</div>
+  <h1>Walk in with answers, not questions.</h1>
+  <p class="lede">Fifteen problems every revenue team has. <em>How to spot each one. What to ship to fix it. In your first ninety days.</em></p>
+  <div class="stats">
+    <div class="stat"><div class="n">15</div><div class="l">Pain templates</div></div>
+    <div class="stat"><div class="n">30<span style="color:var(--text-ter)">·</span>60<span style="color:var(--text-ter)">·</span>90</div><div class="l">Days to ship</div></div>
+    <div class="stat"><div class="n">10</div><div class="l">Cadences mapped</div></div>
+    <div class="stat"><div class="n"><a href="/artifacts/revenue-process-map">Map →</a></div><div class="l">The KNOWING doc</div></div>
+  </div>
+  <div class="xlink" style="max-width:720px;margin:16px auto 0;">
+    <div class="l"><strong>Looking for stages, RACI, drop-outs, or open questions?</strong> &nbsp;Those live in the <a href="/artifacts/revenue-process-map">Revenue Process Map</a> — the companion reference.</div>
+  </div>
+</div>
+
+<section>
+  <div class="section-head">
+    <div class="eyebrow">The fifteen</div>
+    <h2>Each problem. One row.</h2>
+    <p class="sub">Filter by priority, category, or the stage where it bites. Click any row for the evidence, week-1 detection, and drop-in fix.</p>
+  </div>
+
+  <div class="filters">
+    <div class="filter-group">
+      <span class="filter-label">Priority</span>
+      <button class="chip active" data-pri="all">All</button>
+      <button class="chip" data-pri="p0">P0</button>
+      <button class="chip" data-pri="p1">P1</button>
+      <button class="chip" data-pri="p2">P2</button>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Category</span>
+      <button class="chip active" data-cat="all">All</button>
+      <button class="chip" data-cat="attribution">Attribution</button>
+      <button class="chip" data-cat="hygiene">Hygiene</button>
+      <button class="chip" data-cat="process">Process</button>
+      <button class="chip" data-cat="forecast">Forecast</button>
+      <button class="chip" data-cat="governance">Governance</button>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Stage</span>
+      <button class="chip active" data-stg="all">All</button>
+      <button class="chip" data-stg="0">0</button>
+      <button class="chip" data-stg="1">1</button>
+      <button class="chip" data-stg="2">2</button>
+      <button class="chip" data-stg="3">3</button>
+      <button class="chip" data-stg="4">4</button>
+      <button class="chip" data-stg="5">5</button>
+    </div>
+  </div>
+  <div class="pain-count" id="pain-count"></div>
+
+  <div class="dt-wrap">
+    <table class="dt">
+      <thead>
+        <tr><th class="num">#</th><th class="pri-cell">Pri</th><th>Pain</th><th>Signal (week 1)</th><th>Fix (shipping pattern)</th><th class="cat-cell">Category</th><th class="stg-cell">Stages</th><th style="width:20px"></th></tr>
+      </thead>
+      <tbody id="pains">
+
+        <tr class="row" data-pri="p0" data-cat="attribution" data-stages="0,1">
+          <td class="num">01</td><td><span class="pri p0">P0</span></td>
+          <td class="pain-head">Know who moved the deal.<span class="sub">Deterministic source-of-revenue, read-only to reps.</span></td>
+          <td class="sig">Opp Attribution Source null/"Other" &gt;20%. Marketing and the AE disagree on &gt;30% of closed-won.</td>
+          <td class="fix-short">Record-triggered flow on Opp create → priority stack (Referral → SDR → Marketing → Sales → Other). Field read-only. Daily repair sweep.</td>
+          <td class="cat-cell">Attribution</td><td class="stg-cell">0 · 1</td><td><span class="chev">›</span></td>
+        </tr>
+        <tr class="drawer"><td colspan="8"><div class="drawer-box">
+          <div class="evidence"><strong>Evidence:</strong> <em>Opp Attribution Source V4</em> (5-branch decision flow). <em>Attribution Source</em> formula on Contact using <code>Last_Campaign_Association_Date__c</code> + <code>Last_Sales_or_SDR_Touch_Contact__c</code>. <em>Campaign Member – Fill Contact Last Campaign Info V16</em>.</div>
+          <div><h5>Week-1 detection</h5><ul>
+            <li>Group-by report on <code>Opp.Attribution_Source</code> — null/"Other" %. Over 20% = rep-controlled garbage.</li>
+            <li>Pull 20 random closed-won deals. Ask Marketing and the AE separately who sourced them. Count disagreements.</li>
+            <li>Check if Contact Role order on Opp is set deterministically. It almost never is.</li>
+          </ul></div>
+          <div><h5>Fix template</h5><ul>
+            <li>Record-triggered flow on Opp create writes <code>Attribution_Source</code> via priority stack.</li>
+            <li>Make the field read-only for reps. Re-run daily to repair stragglers.</li>
+            <li>Mirror logic to Contact via formula so MQL scoring has it upstream.</li>
+          </ul></div>
+        </div></td></tr>
+
+        <tr class="row" data-pri="p0" data-cat="forecast" data-stages="2,3,4">
+          <td class="num">02</td><td><span class="pri p0">P0</span></td>
+          <td class="pain-head">Close dates can't quietly slip.<span class="sub">Required reason + field lock + history record.</span></td>
+          <td class="sig">CloseDate pushed across a quarter &gt;1 time in 180d with <code>Slipped_Reason__c IS NULL</code>. Usually no audit table exists.</td>
+          <td class="fix-short">VR require Slipped Reason on quarter-jump + VR block edits without ISCHANGED(CloseDate) + Flow creates child <code>Slipped_Deal__c</code> snapshot.</td>
+          <td class="cat-cell">Forecast</td><td class="stg-cell">2 · 3 · 4</td><td><span class="chev">›</span></td>
+        </tr>
+        <tr class="drawer"><td colspan="8"><div class="drawer-box">
+          <div class="evidence"><strong>Evidence:</strong> <em>VR Require_Slipped_Reason</em> (fires when CloseDate crosses a quarter boundary). <em>VR Slipped_Reason_With_Closed_Date</em>. <em>Flow Create Slipped Deal Record V2</em> snapshots ARR, old/new CloseDate, stage at slip.</div>
+          <div><h5>Week-1 detection</h5><ul>
+            <li>Late-stage pipeline with CloseDate quarter-jump &gt;1 in last 180d AND <code>Slipped_Reason__c IS NULL</code>. Over 10% = problem.</li>
+            <li>Check if a slip audit table exists. Usually it doesn't.</li>
+          </ul></div>
+          <div><h5>The three-piece pattern</h5><ul>
+            <li><strong>VR 1:</strong> Require Slipped Reason when <code>CEILING(MONTH(CloseDate)/3)</code> changes and <code>!ISCHANGED(Slipped_Reason__c)</code>.</li>
+            <li><strong>VR 2:</strong> Block <code>Slipped_Reason__c</code> edits unless <code>ISCHANGED(CloseDate)</code>.</li>
+            <li><strong>Flow:</strong> On Slipped Reason change, write child <code>Slipped_Deal__c</code> with ARR, stage, old/new close date.</li>
+          </ul></div>
+        </div></td></tr>
+
+        <tr class="row" data-pri="p0" data-cat="hygiene" data-stages="0,1,2,3,4,5">
+          <td class="num">03</td><td><span class="pri p0">P0</span></td>
+          <td class="pain-head">The one dashboard that stays empty.<span class="sub">Zero Board — the green-build signal for revenue.</span></td>
+          <td class="sig">No dashboard of "things that shouldn't exist." When built, expect 5-6 figure counts on inactive P1s, stage-0 aging, unactioned MQLs &gt;72h.</td>
+          <td class="fix-short">12-16 near-zero tiles, one owner, weekly RevOps review. Every new Flow adds a tile for the thing it's preventing.</td>
+          <td class="cat-cell">Hygiene</td><td class="stg-cell">All</td><td><span class="chev">›</span></td>
+        </tr>
+        <tr class="drawer"><td colspan="8"><div class="drawer-box">
+          <div class="evidence"><strong>Evidence:</strong> <em>Zero Board</em> (inactive P1/P2 accounts, unactioned MQLs, open handoffs &gt;7d, out-of-territory accounts, Stage 0 aging, duck-in-stage). <em>Rev Ops Blind Spots</em> (late-stage opps without approvals, opp territory mismatch, manager-owned accounts).</div>
+          <div><h5>Week-1 detection</h5><ul>
+            <li>Likely hits: inactive P1s &gt;60d, stage-0 aging, handoff tasks &gt;7d, duplicate domains, unactioned MQLs &gt;72h, opp-to-account territory mismatch.</li>
+          </ul></div>
+          <div><h5>Fix template</h5><ul>
+            <li>One dashboard, one owner, weekly review in the RevOps sync. Every tile links to its offending record list.</li>
+            <li>Stage-wise tiles: Stage 1 null <code>Identify_Pain__c</code>, Stage 2 null <code>Champion</code>, Stage 3 null <code>Decision_Criteria__c</code>, Stage 4 null <code>Primary_Quote__c</code>, Won with Forecast ≠ Commit.</li>
+            <li>Every new Flow you build adds a tile for the thing it's preventing.</li>
+          </ul></div>
+        </div></td></tr>
+
+        <tr class="row" data-pri="p0" data-cat="governance" data-stages="0,5">
+          <td class="num">04</td><td><span class="pri p0">P0</span></td>
+          <td class="pain-head">Every handoff, on the record.<span class="sub">Replace email-based handoffs with Salesforce objects.</span></td>
+          <td class="sig">Whiteboard the 16-step Lead-to-Cash map. Any arrow that resolves to "Slack" or "email" is a P1 ticket.</td>
+          <td class="fix-short">Handoff objects: Handoff Task, Slipped Deal, CX Handoff, Renewal Created. Required fields + notifications. Log hand-off time for cycle-time reporting.</td>
+          <td class="cat-cell">Governance</td><td class="stg-cell">0 · 5</td><td><span class="chev">›</span></td>
+        </tr>
+        <tr class="drawer"><td colspan="8"><div class="drawer-box">
+          <div class="evidence"><strong>Evidence:</strong> 16-step Lead-to-Cash swimlane (Marketo → RingLead → Clari Groove → Opp → Quote → Conga → Signature → Netsuite/Boomi → Rocketlane). Sales-to-CX handoff doc with 20+ fields tagged "can automate / might automate / can NOT automate".</div>
+          <div><h5>Week-1 detection</h5><ul>
+            <li>Draw the handoff map with each VP on a whiteboard. For each arrow: "What's the record? What validates it? Who gets notified?"</li>
+            <li>Any arrow that answers "Slack" or "email" becomes a P1 ticket.</li>
+          </ul></div>
+          <div><h5>Fix template</h5><ul>
+            <li>Replace each email-handoff with a Salesforce object (Handoff Task, Slipped Deal, CX Handoff, Renewal Created).</li>
+            <li>Stage 0 needs <em>Meeting Booked, Sales Notes, Close Date</em>; Stage 5 needs <em>Deal Perfection review, CSM intro, first QBR, SD&amp;HD</em>.</li>
+            <li>Log the hand-off time so you can report cycle time per transition.</li>
+          </ul></div>
+        </div></td></tr>
+
+        <tr class="row" data-pri="p1" data-cat="hygiene" data-stages="0,1,2,3,4,5">
+          <td class="num">05</td><td><span class="pri p1">P1</span></td>
+          <td class="pain-head">Territory stays true as the org shifts.<span class="sub">Daily sync keeps Opp territory in step with Account.</span></td>
+          <td class="sig">Opps where <code>Opp.Sales_Territory__c &lt;&gt; Account.Sales_Territory__c</code>. A few dozen = active drift.</td>
+          <td class="fix-short">Record-triggered flow pulls territory from Account on Opp create/update. Daily scheduled flow sweeps open Opps. Zero Board tile for drift.</td>
+          <td class="cat-cell">Hygiene</td><td class="stg-cell">All</td><td><span class="chev">›</span></td>
+        </tr>
+        <tr class="drawer"><td colspan="8"><div class="drawer-box">
+          <div class="evidence"><strong>Evidence:</strong> <em>Fill Opp Territory with Account Territory V3</em> backfills <code>GTM_Segment</code>, <code>Sales_Territory</code>, <code>Renewal_Territory</code> on Opp. Territory Alignment 2023 → 2024 dashboards show the historical drift.</div>
+          <div><h5>Week-1 detection</h5><ul><li>Opps where Opp.Sales_Territory__c &lt;&gt; Account.Sales_Territory__c. More than a few dozen = drift.</li></ul></div>
+          <div><h5>Fix template</h5><ul>
+            <li>Record-triggered flow on Opp create/update pulls all territory fields from Account.</li>
+            <li>Daily scheduled flow sweeps open Opps for drift.</li>
+            <li>"Opp/Account territory mismatch" as a Zero Board tile.</li>
+          </ul></div>
+        </div></td></tr>
+
+        <tr class="row" data-pri="p1" data-cat="hygiene" data-stages="0,1">
+          <td class="num">06</td><td><span class="pri p1">P1</span></td>
+          <td class="pain-head">Tell Sales effort and SDR effort apart.<span class="sub">Separate Last-Sales-Touch vs Last-SDR-Touch timestamps.</span></td>
+          <td class="sig">Only <code>LastActivityDate</code> exists. No way to filter dashboards on "SDR activity only."</td>
+          <td class="fix-short">Record-triggered flow on Task completion branches on OwnerId.Role, writes 4-6 timestamps per channel (Email / Call / LinkedIn) to Account + Contact.</td>
+          <td class="cat-cell">Hygiene</td><td class="stg-cell">0 · 1</td><td><span class="chev">›</span></td>
+        </tr>
+        <tr class="drawer"><td colspan="8"><div class="drawer-box">
+          <div class="evidence"><strong>Evidence:</strong> <em>Sales &amp; SDR Activity Timestamps V14</em> — branches on OwnerId role, writes <code>Last_Sales_Touch__c</code> / <code>Last_SDR_Touch__c</code> separately on Account and Contact, per channel (Email / Call / LinkedIn).</div>
+          <div><h5>Week-1 detection</h5><ul>
+            <li>Check Account/Contact for separate Last Sales Touch vs Last SDR Touch. If only <code>LastActivityDate</code> exists, build the split.</li>
+            <li>Any dashboard filtering on "SDR activity only" is impossible without it.</li>
+          </ul></div>
+          <div><h5>Fix template</h5><ul>
+            <li>Record-triggered flow on Task completion checks OwnerId.Role, updates 4-6 timestamps on Account and Contact.</li>
+            <li>Use them to drive Contact Status cadence (Nurture after 30d no activity, etc).</li>
+          </ul></div>
+        </div></td></tr>
+
+        <tr class="row" data-pri="p1" data-cat="hygiene" data-stages="0,1,2,3,4,5">
+          <td class="num">07</td><td><span class="pri p1">P1</span></td>
+          <td class="pain-head">A contact database you can trust.<span class="sub">Staged six-phase deletion, safest first.</span></td>
+          <td class="sig"><code>COUNT(Contact)</code> where email null/bounced, no Campaign Member in 2y, no activity in 2y. Always 5-6 figures.</td>
+          <td class="fix-short">6 phases: PHM+no-activity → PHM+2y → TBD accounts → no-opp/no-ZI/no-reply → NAM-no-customer → no-campaign-ever. Guardrail: never delete from active-contract accounts.</td>
+          <td class="cat-cell">Hygiene</td><td class="stg-cell">All</td><td><span class="chev">›</span></td>
+        </tr>
+        <tr class="drawer"><td colspan="8"><div class="drawer-box">
+          <div class="evidence"><strong>Evidence:</strong> <em>Contact Hygiene Analysis</em> (57k Sales/SDR-touched vs 77k Marketo vs 107k combined). <em>Contact Deletion Order of Operations</em> — 92k in queue, 6-phase process.</div>
+          <div><h5>Week-1 detection</h5><ul><li>Count contacts with email null OR bounced, no Campaign Member in 2y, no activity in 2y.</li></ul></div>
+          <div><h5>Fix — 6 phases, safest first</h5><ul>
+            <li>Phase 1: PHM (person has moved) + no activity.</li>
+            <li>Phase 2: PHM + no 2-year activity.</li>
+            <li>Phase 3: TBD accounts — placeholder / junk-import detritus.</li>
+            <li>Phase 4: No opp, no ZI match, never replied, no activity rollup, not in last 10k created.</li>
+            <li>Phase 5: NAM territory + no customer (preserve INTL for coverage).</li>
+            <li>Phase 6: No campaign/sales activity ever.</li>
+            <li><strong>Guardrail:</strong> never delete a contact on an Account with an active contract or renewal opp; sync back to Marketo before deleting.</li>
+          </ul></div>
+        </div></td></tr>
+
+        <tr class="row" data-pri="p1" data-cat="process" data-stages="0">
+          <td class="num">08</td><td><span class="pri p1">P1</span></td>
+          <td class="pain-head">Every inbound path, tested.<span class="sub">Routing is a multi-dim grid — most cells aren't tested.</span></td>
+          <td class="sig">Submit 10 test leads covering 10 cells. Expect 3-4 broken paths. Any per-cell weekly volume at zero = dead/broken.</td>
+          <td class="fix-short">Document the matrix in Lucidchart. Implement in LeanData / RingLead with per-cell tagging. "Routed to default bucket" tile on Zero Board.</td>
+          <td class="cat-cell">Process</td><td class="stg-cell">Pre-0</td><td><span class="chev">›</span></td>
+        </tr>
+        <tr class="drawer"><td colspan="8"><div class="drawer-box">
+          <div class="evidence"><strong>Evidence:</strong> Funnel Audit PDF documents the explicit grid: New Inbound → (Low/High Intent) → (Has/No SDR) → (Nurture / Leave Status / MQL / Demo). End-to-End Rev Cycle adds the Account routing grid with 8 gating questions (ult parent exists, ICP fit, INTL &gt;25k emp, webinar &gt;5k).</div>
+          <div><h5>Week-1 detection</h5><ul>
+            <li>Build 10 test leads for 10 cells. Submit them. Expect 3-4 broken paths.</li>
+            <li>Inbound Lead count per route per week. Any cell at zero is dead or broken.</li>
+          </ul></div>
+          <div><h5>Fix template</h5><ul>
+            <li>Document the matrix in Lucidchart — single source of truth.</li>
+            <li>Implement in LeanData/RingLead with per-cell tagging.</li>
+            <li>Add "routed to default bucket" tile to Zero Board.</li>
+          </ul></div>
+        </div></td></tr>
+
+        <tr class="row" data-pri="p1" data-cat="process" data-stages="0,1">
+          <td class="num">09</td><td><span class="pri p1">P1</span></td>
+          <td class="pain-head">Stage 1 stops being a waiting room.<span class="sub">Exit-criteria VRs turn Stage 1 into a working queue.</span></td>
+          <td class="sig">Stage 1 deals &gt;90d old, grouped by owner. Cross with last-activity date for parking-lot signal. Stage 0 &gt;30d with no <code>Meeting_Booked__c</code>.</td>
+          <td class="fix-short">VR: require Identify Pain, Why Now, Why Change, Next Step, Next Step Date to advance. Scheduled flow flags stale Stage 1. Zero Board tile.</td>
+          <td class="cat-cell">Process</td><td class="stg-cell">0 · 1</td><td><span class="chev">›</span></td>
+        </tr>
+        <tr class="drawer"><td colspan="8"><div class="drawer-box">
+          <div class="evidence"><strong>Evidence:</strong> <em>Stage 1 Hygiene</em> dashboard (Avg Age 68 days). <em>Stage Analytics CY/PY</em>. <em>Pipeline Leakage</em> (127 CY / 57 CQ lost opps broken out by reason).</div>
+          <div><h5>Week-1 detection</h5><ul>
+            <li>Stage 1 deals with <code>CreatedDate &gt; 90 days</code>. Group by owner. Who has the biggest stack?</li>
+            <li>Cross-reference last activity date. Parking-lot = old Stage 1 + no activity &gt;21d.</li>
+            <li>Stage 0 where <code>Meeting_Booked__c = null</code> AND <code>CreatedDate &gt; 30 days</code>. Shouldn't exist.</li>
+          </ul></div>
+          <div><h5>Fix template</h5><ul>
+            <li>Scheduled flow: flag Stage 1 with no progression in X days → notify owner's manager.</li>
+            <li>VR: require <code>Identify_Pain__c</code>, <code>Why_Now__c</code>, <code>Why_Change__c</code>, <code>Next_Step__c</code>, <code>Next_Step_Date__c</code> to advance past Stage 1.</li>
+            <li>"Stale Stage 1" + "Stage 0 &gt;30 days no meeting" tiles on Zero Board.</li>
+          </ul></div>
+        </div></td></tr>
+
+        <tr class="row" data-pri="p1" data-cat="governance" data-stages="0,1">
+          <td class="num">10</td><td><span class="pri p1">P1</span></td>
+          <td class="pain-head">Chase the logos you'll keep.<span class="sub">ICP gate between Stage 0 and Stage 1, enforced by VR.</span></td>
+          <td class="sig">Opps on Accounts with <code>ICP_Status != Approved</code> past Stage 1 should be zero. Cross-ref: % of last year's churn that was never-approved ICP.</td>
+          <td class="fix-short">VR: Opp can't progress past Stage 1 if Account ICP_Status ≠ Approved. Approval process auto-created on non-ICP Account creation. Delete stale rejected accounts.</td>
+          <td class="cat-cell">Governance</td><td class="stg-cell">0 · 1</td><td><span class="chev">›</span></td>
+        </tr>
+        <tr class="drawer"><td colspan="8"><div class="drawer-box">
+          <div class="evidence"><strong>Evidence:</strong> End-to-End Rev Cycle ICP Approval process — SDR/AE adds Account → SF checks ICP → if fail, auto-create Approval record, assign Manager + RevOps → Handoff Tasks blocked until Approved.</div>
+          <div><h5>Week-1 detection</h5><ul>
+            <li>Opps on Accounts with <code>ICP_Status != Approved</code>. Should be zero beyond Stage 1.</li>
+            <li>What % of last year's churn was from never-approved ICP accounts?</li>
+          </ul></div>
+          <div><h5>Fix template</h5><ul>
+            <li>VR: Opp can't progress past Stage 1 if Account ICP_Status is Pending or Rejected.</li>
+            <li>Approval process auto-created on non-ICP Account creation.</li>
+            <li>Delete stale rejected Accounts after X weeks.</li>
+          </ul></div>
+        </div></td></tr>
+
+        <tr class="row" data-pri="p1" data-cat="process" data-stages="4,5">
+          <td class="num">11</td><td><span class="pri p1">P1</span></td>
+          <td class="pain-head">Renewals run on their own rails.<span class="sub">Separate Record Type; different fields, stages, owners.</span></td>
+          <td class="sig">Opp Record Type = single. Can't separate GRR/NRR/New. No auto-create of Renewal Opps at a lead time before contract end.</td>
+          <td class="fix-short">Three Record Types (New, Upsell, Renewal) with different layouts + stages. Scheduled flow auto-creates flat-renewal quote via CPQ at T-90. Separate Renewal Territory + Manager lookups.</td>
+          <td class="cat-cell">Process</td><td class="stg-cell">4 · 5</td><td><span class="chev">›</span></td>
+        </tr>
+        <tr class="drawer"><td colspan="8"><div class="drawer-box">
+          <div class="evidence"><strong>Evidence:</strong> <em>CY ATR — GRR/NRR by CSM/BVC</em>. <em>In Quarter + Rolling 3 Quarters Renewals</em>. <em>Stage Analytics – New_Upsell</em>.</div>
+          <div><h5>Week-1 detection</h5><ul>
+            <li>Check Opp Record Types. One = can't separate GRR/NRR/New.</li>
+            <li>Check if Renewal Opps auto-create at a lead time before contract end.</li>
+          </ul></div>
+          <div><h5>Fix template</h5><ul>
+            <li>Three Record Types: New, Upsell, Renewal. Different page layouts + stages.</li>
+            <li>Scheduled flow creates flat-renewal quote via CPQ at T-90.</li>
+            <li>Separate Renewal Territory + Renewal Manager lookups on Account and Opp.</li>
+            <li>Cohort retention dashboard (GRR / NRR by CSM, segment, tenure).</li>
+          </ul></div>
+        </div></td></tr>
+
+        <tr class="row" data-pri="p2" data-cat="process" data-stages="1,2,3,4">
+          <td class="num">12</td><td><span class="pri p2">P2</span></td>
+          <td class="pain-head">Next step is never a mystery.<span class="sub">Child record per update; a timeline you can audit.</span></td>
+          <td class="sig">% of active pipeline with blank Next Step or Next Step updated &gt;14d ago. Expect 40-60%.</td>
+          <td class="fix-short">Child <code>Next_Step__c</code> record on every Opp update. VR: require Next Step + Due Date on Stage 2+. "Stale Next Step by owner" dashboard tile.</td>
+          <td class="cat-cell">Process</td><td class="stg-cell">1 – 4</td><td><span class="chev">›</span></td>
+        </tr>
+        <tr class="drawer"><td colspan="8"><div class="drawer-box">
+          <div class="evidence"><strong>Evidence:</strong> <em>Create Next Step Record V3</em> flow on Opp update — creates a child <code>Next_Step__c</code> record per change. Companion field <code>Next_Step_Last_Updated</code>.</div>
+          <div><h5>Week-1 detection</h5><ul><li>% of active pipeline with blank Next Step or Next Step updated &gt;14 days ago. Expect 40–60%.</li></ul></div>
+          <div><h5>Fix template</h5><ul>
+            <li>Child <code>Next_Step__c</code> record on every update → historical trail.</li>
+            <li>VR: require Next Step + Next Step Due Date on Stage 2+.</li>
+            <li>Dashboard tile: stale Next Step by owner.</li>
+          </ul></div>
+        </div></td></tr>
+
+        <tr class="row" data-pri="p2" data-cat="forecast" data-stages="4,5">
+          <td class="num">13</td><td><span class="pri p2">P2</span></td>
+          <td class="pain-head">When it says Won, forecast says Commit.<span class="sub">Before-save flow forces Forecast on Won.</span></td>
+          <td class="sig">% of Closed Won last quarter with Forecast = Most Likely / Best Case. Should be 0; usually 5-15%.</td>
+          <td class="fix-short">Before-save flow force-commits on Closed Won. VR prevents moving Closed Won back out of Commit. Two forecast fields (Manager + Rep) for variance reporting.</td>
+          <td class="cat-cell">Forecast</td><td class="stg-cell">4 · 5</td><td><span class="chev">›</span></td>
+        </tr>
+        <tr class="drawer"><td colspan="8"><div class="drawer-box">
+          <div class="evidence"><strong>Evidence:</strong> <em>Mark Won Deals as Commit V2</em> fast-field-update flow — on Closed Won, forces <code>Manager_Forecast_New</code>, <code>Manager_Forecast_Renewal</code>, <code>Rep_Forecast_New</code>, <code>Rep_Forecast_Renewal</code> to "Commit".</div>
+          <div><h5>Week-1 detection</h5><ul><li>% of Closed Won last quarter with Forecast = Most Likely / Best Case. Should be 0; usually 5-15%.</li></ul></div>
+          <div><h5>Fix template</h5><ul>
+            <li>Before-save flow to force-commit on Closed Won.</li>
+            <li>VR: prevent moving a Closed Won Opp back out of Commit.</li>
+            <li>Two forecast fields (Manager + Rep) so you can report variance.</li>
+          </ul></div>
+        </div></td></tr>
+
+        <tr class="row" data-pri="p2" data-cat="governance" data-stages="0,1,2,3,4,5">
+          <td class="num">14</td><td><span class="pri p2">P2</span></td>
+          <td class="pain-head">New tools earn their way in.<span class="sub">Pressure-test intake before the stack grows.</span></td>
+          <td class="sig">Pull procurement list. Count SaaS touching revenue workflow. Over 25 = sprawl. Ask SDRs how many tools they log into daily — over 8 = problem.</td>
+          <td class="fix-short">Intake form → Pressure Test → Budget check → Tech Committee review. RevOps named on every request touching SFDC / Gong / Clari / Planhat. Track alongside RevOps projects.</td>
+          <td class="cat-cell">Governance</td><td class="stg-cell">All</td><td><span class="chev">›</span></td>
+        </tr>
+        <tr class="drawer"><td colspan="8"><div class="drawer-box">
+          <div class="evidence"><strong>Evidence:</strong> End-to-End Rev Cycle "Tech Stack Committee" process. 27+ tools cataloged: Salesforce, Marketo, Clari Groove/Copilot/Core, Gong, RingLead, LeanData, ZoomInfo, 6Sense, LinkedIn Sales Nav, HockeyStack, Seismic, Loopio, Crayon, Reachdesk, ON24, GoldCast, Planhat, Rocketlane, Zendesk, Conga, Evisort, Netsuite, Boomi, Aha, Tableau.</div>
+          <div><h5>Week-1 detection</h5><ul>
+            <li>Pull the Tropic/procurement list. Count SaaS tools touching revenue workflow. Over 25 = sprawl likely.</li>
+            <li>Ask an SDR how many tools they log into daily. Over 8 = problem.</li>
+          </ul></div>
+          <div><h5>Fix template</h5><ul>
+            <li>Intake form → Pressure Test (severity, existing-tool fit, in-house capacity, timeline) → Budget check → Tech Committee review.</li>
+            <li>RevOps named on every request touching Salesforce / Gong / Clari / Planhat.</li>
+            <li>Track in PM tool alongside RevOps projects.</li>
+          </ul></div>
+        </div></td></tr>
+
+        <tr class="row" data-pri="p2" data-cat="governance" data-stages="0,1,2,3,4,5">
+          <td class="num">15</td><td><span class="pri p2">P2</span></td>
+          <td class="pain-head">Fewer flows, doing more work.<span class="sub">Quarterly debt review; one before-save + one after-save per object.</span></td>
+          <td class="sig">Any active flow &gt; V5, &gt;15 nodes, or &gt;3 record-triggered flows on same object/trigger. Activity Timestamps at V14; Campaign Member at V16.</td>
+          <td class="fix-short">Consolidate to one "Opp Before Save" + one "Opp After Save" with subflows. Quarterly flow-debt review. Flow inventory wiki page with trigger/object/purpose/owner/last-touched.</td>
+          <td class="cat-cell">Governance</td><td class="stg-cell">All</td><td><span class="chev">›</span></td>
+        </tr>
+        <tr class="drawer"><td colspan="8"><div class="drawer-box">
+          <div class="evidence"><strong>Evidence:</strong> Active flow versions: <em>Sales &amp; SDR Activity Timestamps V14</em>, <em>Campaign Member Fill Last Campaign Info V16</em>, <em>Task Fill Blank Due Dates V4</em>, <em>Opp Attribution Source V4</em>. Two nearly-identical record-triggered flows on Opp firing within minutes.</div>
+          <div><h5>Week-1 detection</h5><ul>
+            <li>Flow inventory audit: any active flow &gt; V5, &gt;15 nodes, or &gt;3 record-triggered flows on same trigger.</li>
+            <li>Flow execution logs — loops, redundant DML.</li>
+          </ul></div>
+          <div><h5>Fix template</h5><ul>
+            <li>One "Opp Before Save" and one "Opp After Save" per object, with sub-flows per concern.</li>
+            <li>Quarterly flow-debt review. Archive retired versions.</li>
+            <li>Flow inventory as a Notion/Confluence page: trigger, object, purpose, owner, last touched.</li>
+          </ul></div>
+        </div></td></tr>
+
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="section-head">
+    <div class="eyebrow">Your 30 · 60 · 90</div>
+    <h2>Shipping plan for the first ninety days.</h2>
+    <p class="sub">Seven milestones per phase. Each one links to the pain it closes. Small, visible, and sequenced so every week has a ship.</p>
+  </div>
+  <table class="plan-tbl">
+    <thead><tr><th class="phase-col">Phase</th><th class="theme-col">Theme</th><th>What ships (→ pain #)</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="phase">Days 0 · 30</td>
+        <td class="theme">Landscape &amp; Zero Board</td>
+        <td class="ships">
+          Shadow one SDR, one AE, one AM, one CSM (half-day each) ·
+          Whiteboard the Lead-to-Cash handoffs with each VP ·
+          Inventory existing Flows + VRs, flag anything &gt; V5 ·
+          <strong>Ship the Zero Board</strong> — 12 near-zero tiles <span class="pain-ref">(→ 03)</span> ·
+          Run the 10-lead inbound routing test <span class="pain-ref">(→ 08)</span> ·
+          Audit Stage 0 deals older than 30 days against the playbook's booking rule ·
+          Pull the 12 open questions from the <a href="/artifacts/revenue-process-map">process map</a> and get answers in writing.
+        </td>
+      </tr>
+      <tr>
+        <td class="phase">Days 31 · 60</td>
+        <td class="theme">Top-of-funnel &amp; forecast truth</td>
+        <td class="ships">
+          Ship the three-piece Slipped Deal pattern <span class="pain-ref">(→ 02)</span> ·
+          Sales-vs-SDR activity timestamps <span class="pain-ref">(→ 06)</span> ·
+          Backfill Opp territory from Account + daily sweep <span class="pain-ref">(→ 05)</span> ·
+          Force-commit-on-won flow + VR guard <span class="pain-ref">(→ 13)</span> ·
+          ICP approval gate between Stage 0 and Stage 1 <span class="pain-ref">(→ 10)</span> ·
+          VRs for Stage 1 exit: Identify Pain, Why Now, Why Change, Next Step <span class="pain-ref">(→ 09)</span> ·
+          First contact-deletion phase live <span class="pain-ref">(→ 07)</span>.
+        </td>
+      </tr>
+      <tr>
+        <td class="phase">Days 61 · 90</td>
+        <td class="theme">Attribution, renewals &amp; governance</td>
+        <td class="ships">
+          Ship deterministic Opp Attribution Source <span class="pain-ref">(→ 01)</span> ·
+          Renewal record type + auto-create flow <span class="pain-ref">(→ 11)</span> ·
+          Next Step record history flow <span class="pain-ref">(→ 12)</span> ·
+          Stage 2/3/4 exit-criteria VRs: Champion, Decision Criteria, Paper Process, Primary Quote ·
+          Tech Stack Committee intake form <span class="pain-ref">(→ 14)</span> ·
+          First flow-debt review <span class="pain-ref">(→ 15)</span> ·
+          Publish the team playbook: handoffs, flows, dashboards, cadences, stage gates, data dictionary.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="section-head">
+    <div class="eyebrow">Operating cadence</div>
+    <h2>Every meeting, a matching dashboard.</h2>
+    <p class="sub">If a cadence is missing its dashboard, build it. If a dashboard has no cadence, retire it.</p>
+  </div>
+  <table class="cad-tbl">
+    <thead><tr><th>Cadence</th><th>Audience</th><th>Dashboard</th><th>Primary signals</th></tr></thead>
+    <tbody>
+      <tr><td class="cad-name">Momentum Monday</td><td class="cad-aud">Sales leadership</td><td>Momentum Monday</td><td>Days left in quarter · pipeline closing this week/month · YTD won · new vs renewal leaderboard</td></tr>
+      <tr><td class="cad-name">Win Wednesday</td><td class="cad-aud">Whole revenue team</td><td>Win Wednesday · WW Pipe Gen</td><td>New-logo wins · source of wins · rep call-outs</td></tr>
+      <tr><td class="cad-name">Forecast call</td><td class="cad-aud">AEs + managers</td><td>Pipeline Coverage &amp; Pacing · Pipeline vs Board/Sales Plan</td><td>Coverage ratio · commit vs most-likely · pacing curve</td></tr>
+      <tr><td class="cad-name">RevOps weekly</td><td class="cad-aud">RevOps + team leaders</td><td>Zero Board · Rev Ops Blind Spots</td><td>Near-zero tiles trending · blocked handoffs · data hygiene</td></tr>
+      <tr><td class="cad-name">SDR standup</td><td class="cad-aud">SDR team</td><td>SDR Scoreboard · Head2Head · Trendlines</td><td>FMS / FMO / SQO progress · individual pacing</td></tr>
+      <tr><td class="cad-name">Pipeline hygiene</td><td class="cad-aud">AE + manager 1:1</td><td>Pipeline Hygiene · Stage 1 Hygiene</td><td>Stage 0/1 aging · missing next step · exit-criteria nulls</td></tr>
+      <tr><td class="cad-name">QBR</td><td class="cad-aud">Exec team</td><td>Company Scorecard · Sales Ops QBR · Sales Velocity</td><td>ARR vs budget · churn · win rate · ASP · cycle length · segment mix</td></tr>
+      <tr><td class="cad-name">Territory review</td><td class="cad-aud">AE + manager</td><td>Territory Onboarding · Penetration · Waterfall</td><td>P1/P2 coverage · untouched territory · in-territory pipeline</td></tr>
+      <tr><td class="cad-name">CS QBR</td><td class="cad-aud">CX leadership</td><td>CY ATR – GRR/NRR · Renewals · NB Deep Dive</td><td>GRR / NRR by CSM · at-risk accounts · expansion pipeline</td></tr>
+      <tr><td class="cad-name">Factory Floor</td><td class="cad-aud">Sales + SDR plays</td><td>Factory Floor GTM Dash · CoS Play Checkin</td><td>Play enrollment · penetration · step progress · contacts per account</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  Compiled from 73 files in <code>Charts/</code> and the Firstup Sales Process Playbook (Apr 2026 WIP). For stage mechanics, RACI, drop-out paths and open questions, see the <a href="/artifacts/revenue-process-map">Revenue Process Map</a>.
+</footer>
+
+</div>
+
+<script>
+(function () {
+  const rows = Array.from(document.querySelectorAll('#pains tr.row'));
+  const drawers = Array.from(document.querySelectorAll('#pains tr.drawer'));
+  const counter = document.getElementById('pain-count');
+  const state = { pri: 'all', cat: 'all', stg: 'all' };
+
+  function stageMatch(row, stg) {
+    if (stg === 'all') return true;
+    return (row.dataset.stages || '').split(',').map(s => s.trim()).includes(stg);
+  }
+
+  function apply() {
+    let shown = 0;
+    rows.forEach((r, i) => {
+      const d = drawers[i];
+      const okPri = state.pri === 'all' || r.dataset.pri === state.pri;
+      const okCat = state.cat === 'all' || r.dataset.cat === state.cat;
+      const okStg = stageMatch(r, state.stg);
+      if (okPri && okCat && okStg) { r.classList.remove('hidden'); shown++; }
+      else { r.classList.add('hidden'); d.classList.remove('open'); d.classList.add('hidden'); r.classList.remove('open'); }
+      if (!(okPri && okCat && okStg)) d.classList.add('hidden'); else if (!r.classList.contains('open')) d.classList.remove('open');
+    });
+    counter.textContent = 'Showing ' + shown + ' of ' + rows.length + ' · click a row for detail';
+  }
+
+  function wire(attr, key) {
+    document.querySelectorAll('.chip[data-' + attr + ']').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chip[data-' + attr + ']').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state[key] = btn.dataset[key];
+        apply();
+      });
+    });
+  }
+  wire('pri', 'pri');
+  wire('cat', 'cat');
+  wire('stg', 'stg');
+
+  rows.forEach((r, i) => {
+    const d = drawers[i];
+    r.addEventListener('click', () => {
+      const isOpen = r.classList.toggle('open');
+      if (isOpen) { d.classList.remove('hidden'); d.classList.add('open'); }
+      else { d.classList.remove('open'); }
+    });
+  });
+
+  apply();
+})();
+</script>
+</body>
+</html>

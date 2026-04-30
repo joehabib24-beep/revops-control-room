@@ -1,0 +1,371 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "08 · GTM Ops · Daily AI Brief",
+  "schemaVersion": 1,
+  "description": "Daily RevOps & AI Tools Brief for Joe — April 25, 2026. Covers Salesforce/Google Cloud Agentforce integration, Headless 360, Clay growth, GTM AI trends, and actionable Claude Max workflows."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RevOps & AI Daily Brief — April 25, 2026</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f8f9fa;
+    color: #1a1a2e;
+    line-height: 1.6;
+    padding: 24px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+    color: white;
+    padding: 28px 32px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+  }
+  .header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.3px; }
+  .header .date { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
+  .highlight-box {
+    background: #fff9e6;
+    border-left: 4px solid #f59e0b;
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+  }
+  .highlight-box h2 { font-size: 1rem; font-weight: 700; color: #92400e; margin-bottom: 8px; }
+  .highlight-box p { font-size: 0.9rem; color: #78350f; line-height: 1.65; }
+  .section {
+    background: white;
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 18px;
+    border: 1px solid #e2e8f0;
+  }
+  .section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tool-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 14px;
+    background: #fafafa;
+  }
+  .tool-item:last-child { margin-bottom: 0; }
+  .tool-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+  .tool-tagline {
+    font-size: 0.82rem;
+    color: #64748b;
+    margin-bottom: 10px;
+    font-style: italic;
+  }
+  .tool-detail {
+    font-size: 0.85rem;
+    color: #334155;
+    margin-bottom: 6px;
+    line-height: 1.55;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-right: 4px;
+    margin-bottom: 2px;
+  }
+  .tag-dayjob { background: #dbeafe; color: #1e40af; }
+  .tag-side { background: #dcfce7; color: #166534; }
+  .tag-hot { background: #fee2e2; color: #991b1b; }
+  .angle-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-top: 8px;
+    font-size: 0.82rem;
+    color: #166534;
+  }
+  .angle-box.dayjob {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1e40af;
+  }
+  .angle-label {
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .method-item {
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .method-item:last-child { border-bottom: none; margin-bottom: 0; }
+  .method-title { font-size: 0.9rem; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+  .method-body { font-size: 0.85rem; color: #475569; line-height: 1.55; }
+  .action-item {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .action-item:last-child { margin-bottom: 0; }
+  .action-title { font-size: 0.9rem; font-weight: 700; color: #0c4a6e; margin-bottom: 6px; }
+  .action-steps { font-size: 0.82rem; color: #164e63; line-height: 1.6; }
+  .action-steps ol { padding-left: 16px; margin-top: 4px; }
+  .action-steps li { margin-bottom: 3px; }
+  .horizon-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .horizon-item:last-child { border-bottom: none; margin-bottom: 0; }
+  .horizon-icon { font-size: 1.2rem; line-height: 1; }
+  .horizon-content { flex: 1; }
+  .horizon-title { font-size: 0.88rem; font-weight: 700; color: #0f172a; }
+  .horizon-body { font-size: 0.82rem; color: #64748b; line-height: 1.5; margin-top: 2px; }
+  a { color: #2563eb; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .source-link { font-size: 0.75rem; color: #94a3b8; margin-top: 8px; }
+  .source-link a { color: #6366f1; }
+  .new-badge {
+    display: inline-block;
+    background: #dc2626;
+    color: white;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 10px;
+    margin-left: 6px;
+    vertical-align: middle;
+    letter-spacing: 0.3px;
+  }
+  .hype-meter {
+    font-size: 0.75rem;
+    color: #f59e0b;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🗓 RevOps &amp; AI Daily Brief</h1>
+  <div class="date">Saturday, April 25, 2026 &nbsp;·&nbsp; Compiled for Joe &nbsp;·&nbsp; RevOps Architect &amp; Salesforce Consultant</div>
+</div>
+
+<div class="highlight-box">
+  <h2>🔥 Today's Highlights</h2>
+  <p>Salesforce dropped two massive announcements this week: a deep Agentforce + Google Cloud integration (April 22) that puts Gemini intelligence directly inside SFDC workflows, and the Headless 360 platform (April 15) which ships 60+ MCP tools letting Claude Code, Cursor, and Windsurf talk natively to Salesforce orgs. Meanwhile, Clay hit a $5B valuation milestone — confirming data enrichment is now infrastructure, not a point solution. The practical takeaway: you already have two of the most powerful tools in this stack (Claude Max + Gemini) and both just got a lot more connected to Salesforce.</p>
+</div>
+
+<div class="section">
+  <div class="section-title">🛠 Tools &amp; Products</div>
+
+  <div class="tool-item">
+    <div class="tool-name">Salesforce Agentforce + Google Cloud Integration <span class="new-badge">THIS WEEK</span></div>
+    <div class="tool-tagline">Deep Agentforce ↔ Gemini integration — AI agents that act across both platforms with full CRM context</div>
+    <div class="tool-detail"><strong>What it does:</strong> Agentforce Sales agents can now live inside Gemini Enterprise — engaging leads, creating meeting briefs, surfacing deal risks, and updating CRM records. Slack Enterprise Search can now query Gmail & Google Drive. Gemini-powered reasoning gives Agentforce multimodal context (text, image, video) across years of customer history.</div>
+    <div class="tool-detail"><strong>Why it matters for RevOps:</strong> This collapses the boundary between your CRM system of record and your AI assistant layer. Reps and managers using Google Workspace get AI-assisted pipeline work without leaving their tools. For RevOps Architects, this is the first credible enterprise-grade bridge between Salesforce data and Google Workspace productivity.</div>
+    <div class="angle-box dayjob">
+      <div class="angle-label">💼 Day Job Angle</div>
+      ROI framing: quantify rep hours lost context-switching between Workspace and SFDC. Pilot with a small team on Agentforce Sales Agent + Gemini Enterprise. Key metric to capture: meeting prep time and CRM update lag before vs. after. This is justifiable under "seller productivity" budget lines. Check if your org's Salesforce contract includes Agentforce credits — many do post-2025.
+    </div>
+    <div class="angle-box">
+      <div class="angle-label">🔬 Side Work Angle</div>
+      Your Gemini Pro access is relevant here. The SFDC + Google Cloud connectors are enterprise-tier, but you can simulate the workflow cheaply: export opportunity data from a client's org, paste it into Gemini for meeting brief generation. Low-cost proof of concept you can show clients before recommending the full stack.
+    </div>
+    <div class="source-link">🔗 <a href="https://www.salesforce.com/news/press-releases/2026/04/22/salesforce-google-cloud-launch-new-integrations-deep-context/" target="_blank">Salesforce Press Release (Apr 22)</a> &nbsp;·&nbsp; <a href="https://www.prnewswire.com/news-releases/salesforce-and-google-cloud-enable-ai-agents-to-act-across-both-platforms-with-deep-context-and-end-to-end-workflows-302749804.html" target="_blank">PR Newswire</a></div>
+  </div>
+
+  <div class="tool-item">
+    <div class="tool-name">Salesforce Headless 360 <span class="new-badge">NEW</span></div>
+    <div class="tool-tagline">Agentic development platform — 60+ MCP tools that give coding agents (Claude Code, Cursor, Windsurf) full Salesforce org access</div>
+    <div class="tool-detail"><strong>What it does:</strong> Headless 360 ships a library of 60+ new MCP tools and 30 preconfigured coding skills, letting agentic coding environments read Salesforce metadata, run SOQL, trigger Flows, and write Apex — all without leaving your IDE or terminal. Claude Code is explicitly called out as a supported agent.</div>
+    <div class="tool-detail"><strong>Why it matters for RevOps:</strong> Org audits, metadata documentation, SOQL query generation, Flow debugging — all of this becomes delegatable to Claude Code. This is not vaporware; the MCP standard is mature enough that real workflows are being built on it now.</div>
+    <div class="angle-box dayjob">
+      <div class="angle-label">💼 Day Job Angle</div>
+      If your org is on Salesforce, this is a legitimate engineering productivity multiplier — especially for metadata-heavy work like object documentation, data dictionary generation, and permission set audits. Frame as developer productivity, not "AI experiment." Concrete ask: get IT to enable the Headless 360 MCP toolkit for a 30-day admin pilot.
+    </div>
+    <div class="angle-box">
+      <div class="angle-label">🔬 Side Work Angle</div>
+      This is immediately actionable for consulting. Claude Max + Salesforce MCP via Headless 360 = you can run org audits, generate field documentation, and produce SOQL reports faster than manually. Setup is low-cost (Claude Max you already have). Start with the Composio Salesforce MCP integration as an on-ramp.
+    </div>
+    <div class="source-link">🔗 <a href="https://www.theregister.com/2026/04/15/salesforce_headless_360/" target="_blank">The Register (Apr 15)</a> &nbsp;·&nbsp; <a href="https://www.salesforceben.com/salesforce-headless-360-and-agentforce-vibes-2-0-revealed-at-tdx-2026/" target="_blank">Salesforce Ben — TDX 2026 Recap</a></div>
+  </div>
+
+  <div class="tool-item">
+    <div class="tool-name">Clay <span class="hype-meter">★★★★★ Substance</span></div>
+    <div class="tool-tagline">Data enrichment & GTM workflow platform — now at $5B valuation after second employee tender offer (Jan 2026)</div>
+    <div class="tool-detail"><strong>What it does:</strong> Clay aggregates 75+ data providers into a spreadsheet-like UI for prospecting, enrichment, and signal-based outreach. Waterfalling data sources, AI-written personalization, and CRM sync in one tool.</div>
+    <div class="tool-detail"><strong>Why it matters for RevOps:</strong> Clay hitting $100M ARR with 263% YoY growth is a signal that data enrichment has matured from "nice to have" to infrastructure. It's now the orchestration layer for most modern outbound stacks. Not hype — real ARR, real enterprise adoption.</div>
+    <div class="angle-box dayjob">
+      <div class="angle-label">💼 Day Job Angle</div>
+      ROI case is well-established by now. If you haven't piloted Clay, the conversation is shifting from "should we?" to "why haven't we?" Compare against current data enrichment spend (ZoomInfo, Clearbit, etc.) — Clay often replaces multiple vendors at lower blended cost.
+    </div>
+    <div class="angle-box">
+      <div class="angle-label">🔬 Side Work Angle</div>
+      Free tier is usable for small client lists. For consulting clients with sub-500 prospect lists, Clay free or Starter ($149/mo) is a fast win. Great to demo in client engagements as an alternative to enterprise-priced enrichment contracts.
+    </div>
+    <div class="source-link">🔗 <a href="https://knowledge.gtmstrategist.com/p/the-2026-state-of-ai-for-gtm-workflows" target="_blank">State of AI for GTM 2026</a> &nbsp;·&nbsp; <a href="https://www.getcargo.ai/blog/gtm-engineering-playbook-2026-autonomous-workflows" target="_blank">GTM Engineering Playbook 2026</a></div>
+  </div>
+
+  <div class="tool-item">
+    <div class="tool-name">Agent Fabric / Agent Broker (Salesforce)</div>
+    <div class="tool-tagline">Deterministic multi-agent orchestration with governance controls — beta April 2026, GA June 2026</div>
+    <div class="tool-detail"><strong>What it does:</strong> Agent Broker introduces deterministic orchestration for multi-agent Salesforce workflows — meaning you can define explicit rules for when agents hand off to each other, rather than relying on probabilistic LLM routing. Includes a visual authoring canvas and governance controls for enterprise compliance.</div>
+    <div class="tool-detail"><strong>Why it matters for RevOps:</strong> The "agentic AI is unpredictable" objection dies here. Deterministic orchestration means you can build auditable, compliance-friendly agent workflows — critical for anything touching pricing, contracts, or customer data.</div>
+    <div class="angle-box dayjob">
+      <div class="angle-label">💼 Day Job Angle</div>
+      This is the answer to your legal/compliance team's concerns about autonomous AI agents. The governance controls and deterministic routing let you scope agent actions explicitly. Watch the June GA — this is worth a formal evaluation for any enterprise Agentforce rollout.
+    </div>
+    <div class="angle-box">
+      <div class="angle-label">🔬 Side Work Angle</div>
+      Keep an eye on this for clients who've asked about Agentforce but stalled on governance concerns. The beta is available now — worth exploring in a sandbox if you have an Agentforce-licensed org.
+    </div>
+    <div class="source-link">🔗 <a href="https://www.salesforce.com/news/stories/agent-fabric-control-plane-announcement/" target="_blank">Salesforce: Agent Fabric Announcement</a></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">📐 Methodologies &amp; Frameworks</div>
+
+  <div class="method-item">
+    <div class="method-title">RevOps as AI Orchestration Layer</div>
+    <div class="method-body">The emerging 2026 consensus: RevOps is no longer just a process/ops function — it's becoming the team responsible for AI governance across the GTM stack. As sales, marketing, and CS each deploy their own AI agents, RevOps sets the data standards, integration logic, and decision rules that govern how those agents behave and interact. This is a significant positioning shift worth internalizing and proactively claiming at your org before someone else does.</div>
+  </div>
+
+  <div class="method-item">
+    <div class="method-title">Agentic CRM Hygiene</div>
+    <div class="method-body">The most mature and enterprise-validated agentic RevOps use case in 2026 is CRM hygiene automation — AI agents that write directly to CRM fields based on call content (deal stage, next steps, objections, custom fields) without rep involvement. If you haven't scoped this as a priority, it's the clearest path to a quick AI win with measurable data quality improvement.</div>
+  </div>
+
+  <div class="method-item">
+    <div class="method-title">GTM Engineering Playbook (Cargo / Apollo "Vibe GTM")</div>
+    <div class="method-body">Apollo's "Vibe GTM" — four agentic modules where AI agents collaborate across outbound, inbound, deals, and data enrichment — is the clearest productization of the "GTM engineering" movement. The playbook: replace linear, human-gated workflows with autonomous loops where agents hand off between functions based on signal thresholds. Worth reading Cargo's GTM Engineering Playbook 2026 for the framework. Not just Apollo-specific; the architecture applies to any modern GTM stack.</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">💡 Use Cases &amp; Case Studies</div>
+
+  <div class="method-item">
+    <div class="method-title">Salesforce Org Audit with Claude Code — Zero Lines of Code</div>
+    <div class="method-body">A March 2026 write-up on Salesforce Monday documented building a full Salesforce org audit tool using Claude Code and the Salesforce MCP integration — no custom code written by the admin. Claude Code queried metadata, identified unused fields, surfaced permission set conflicts, and produced a structured audit report. Practical, replicable, and directly relevant for consulting work. <a href="https://salesforcemonday.com/2026/03/16/salesforce-org-audit-tool-claude-code-no-code/" target="_blank">Read the walkthrough →</a></div>
+  </div>
+
+  <div class="method-item">
+    <div class="method-title">Agentic AI ROI: 171% Average, 3x Traditional Automation</div>
+    <div class="method-body">Companies report an average 171% ROI from agentic AI deployments (192% for U.S. enterprises), exceeding traditional automation ROI by 3x. McKinsey data shows revenue increases of 3–15% and 10–20% boost in sales ROI for companies with mature GTM AI implementations. These are the enterprise-credible numbers to anchor budget conversations. <a href="https://genesysgrowth.com/blog/ai-powered-gtm-workflows-complete-guide" target="_blank">Source: AI-Powered GTM Workflows Guide →</a></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">🤖 Free with What You Have (Claude Max &amp; Gemini Pro on Mac)</div>
+
+  <div class="action-item">
+    <div class="action-title">1. Salesforce Org Audit via Claude + MCP (Today, ~30 min setup)</div>
+    <div class="action-steps">
+      Use the Composio Salesforce MCP server with Claude Code to run a lightweight org audit on a consulting client's sandbox.
+      <ol>
+        <li>Install Composio CLI: <code>npm install -g composio-core</code></li>
+        <li>Connect your Salesforce sandbox org via <code>composio add salesforce</code></li>
+        <li>In Claude Code, prompt: <em>"List all custom objects in this org, their field counts, last modified date, and identify any with no records in the past 90 days."</em></li>
+        <li>Follow up: <em>"Generate a markdown data dictionary for the Opportunity object including all custom fields, data types, and picklist values."</em></li>
+      </ol>
+      Deliverable: a client-ready org health report in under an hour. No new tools, no extra spend. Reference: <a href="https://composio.dev/toolkits/salesforce/framework/claude-code" target="_blank">Composio Salesforce + Claude Code setup</a>
+    </div>
+  </div>
+
+  <div class="action-item">
+    <div class="action-title">2. Pipeline Inspection with Claude Max (Any time, 10 min)</div>
+    <div class="action-steps">
+      Export your pipeline report from Salesforce as CSV (Opportunities with Stage, Amount, Close Date, Last Activity Date, Owner). Paste into Claude Max with this prompt:
+      <ol>
+        <li><em>"You are a RevOps analyst. Analyze this pipeline for: (1) deals with no activity in 14+ days by stage, (2) close dates in the past that haven't been updated, (3) stage-to-amount outliers, (4) which reps have the most at-risk pipeline. Flag each issue with a recommended action."</em></li>
+        <li>Ask Claude to output as a structured table you can paste into a QBR deck.</li>
+        <li>Save this as a Claude Project prompt template so you can rerun it weekly in seconds.</li>
+      </ol>
+      No integrations needed — just a CSV export and Claude Max's long context.
+    </div>
+  </div>
+
+  <div class="action-item">
+    <div class="action-title">3. Gemini Pro + Google Workspace for RevOps Reporting (Leverage what's free)</div>
+    <div class="action-steps">
+      Gemini's deep Google Workspace integration is underused for RevOps. Specific workflow:
+      <ol>
+        <li>Connect your Salesforce reporting to Google Sheets (native connector or Coefficient free tier).</li>
+        <li>Use Gemini in Google Sheets (<em>"Help me" sidebar</em>) to: write ARRAYFORMULA logic for cohort analysis, spot anomalies in weekly pipeline snapshots, draft commentary for board reporting.</li>
+        <li>In Google Docs, use Gemini to convert a raw data export into an executive QBR narrative: paste the data, prompt <em>"Write a 3-paragraph QBR pipeline summary for a VP of Sales audience. Be direct about risks."</em></li>
+      </ol>
+      This is genuinely useful and zero marginal cost if you already have Workspace + Gemini Pro.
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">🔭 On the Horizon</div>
+
+  <div class="horizon-item">
+    <div class="horizon-icon">⚙️</div>
+    <div class="horizon-content">
+      <div class="horizon-title">Salesforce Agent Fabric GA — June 2026</div>
+      <div class="horizon-body">The visual canvas for deterministic multi-agent orchestration goes GA in June. If you're evaluating Agentforce for any enterprise deployment, wait for this before committing to an architecture. The governance controls will change what's possible for compliance-sensitive orgs. Mark your calendar.</div>
+    </div>
+  </div>
+
+  <div class="horizon-item">
+    <div class="horizon-icon">📊</div>
+    <div class="horizon-content">
+      <div class="horizon-title">Agentforce Vibes 2.0 — Multi-Model Support (Claude Sonnet + GPT-5)</div>
+      <div class="horizon-body">Agentforce now supports swapping in Claude Sonnet or GPT-5 as the underlying model for agents — meaning Anthropic's trust/safety architecture + Salesforce's data boundary controls can be combined. Watch for: enterprise procurement teams asking which model is in the agents they're approving. Knowing the model layer will matter for compliance conversations.</div>
+    </div>
+  </div>
+
+  <div class="horizon-item">
+    <div class="horizon-icon">🌊</div>
+    <div class="horizon-content">
+      <div class="horizon-title">RevOps AI Consolidation Wave</div>
+      <div class="horizon-body">The dominant 2026 trend per G2 and analyst data: teams are consolidating from 5–8 AI point solutions to 2–3 deeper platforms. The question to be asking at your org now: which tools survive the consolidation? Likely survivors — tools that own a system of record (Salesforce, HubSpot) or a data moat (Clay, Gong). Tools without one are acquisition targets or dead. Worth auditing your current AI tool stack against this lens.</div>
+    </div>
+  </div>
+</div>
+
+<div style="font-size:0.75rem; color:#94a3b8; margin-top:16px; padding-top:12px; border-top:1px solid #e2e8f0;">
+  Sources: 
+  <a href="https://www.salesforce.com/news/press-releases/2026/04/22/salesforce-google-cloud-launch-new-integrations-deep-context/" style="color:#6366f1">Salesforce × Google Cloud (Apr 22)</a> ·
+  <a href="https://www.theregister.com/2026/04/15/salesforce_headless_360/" style="color:#6366f1">The Register — Headless 360</a> ·
+  <a href="https://www.salesforceben.com/salesforce-headless-360-and-agentforce-vibes-2-0-revealed-at-tdx-2026/" style="color:#6366f1">Salesforce Ben — TDX 2026</a> ·
+  <a href="https://www.salesforce.com/news/stories/agent-fabric-control-plane-announcement/" style="color:#6366f1">Agent Fabric</a> ·
+  <a href="https://salesforcemonday.com/2026/03/16/salesforce-org-audit-tool-claude-code-no-code/" style="color:#6366f1">SFDC Org Audit with Claude Code</a> ·
+  <a href="https://knowledge.gtmstrategist.com/p/the-2026-state-of-ai-for-gtm-workflows" style="color:#6366f1">State of GTM AI 2026</a> ·
+  <a href="https://composio.dev/toolkits/salesforce/framework/claude-code" style="color:#6366f1">Composio SFDC + Claude Code</a> ·
+  <a href="https://www.getclientell.com/salesforce-blogs/claude-code-salesforce-admin" style="color:#6366f1">Claude Code for SFDC Admins</a> ·
+  <a href="https://www.leandata.com/blog/ai-revops-realities-2026/" style="color:#6366f1">LeanData: AI RevOps Realities</a>
+</div>
+
+</body>
+</html>

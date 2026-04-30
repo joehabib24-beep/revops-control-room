@@ -1,0 +1,200 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "03 · Territory · Outreach Sequencer",
+  "schemaVersion": 1,
+  "description": "03 · Territory · Outreach Sequencer — multi-touch cadence tracker showing accounts in sequence, step completion, reply rates, and meetings booked by rep."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>Outreach Sequencer</title>
+<style>
+:root{color-scheme:light;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;line-height:1.5;}
+.top{background:#0D1E5C;color:#fff;padding:12px 16px;}
+.top-row{display:flex;align-items:center;gap:10px;margin-bottom:3px;}
+.top-title{font-size:14px;font-weight:700;}
+.lytx-dot{width:8px;height:8px;border-radius:50%;background:#009FD9;flex-shrink:0;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.45);}
+.new-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#009FD9;color:#fff;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;}
+.content{padding:14px 16px;max-width:1100px;margin:0 auto;}
+.stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px;}
+.stat{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:10px 12px;text-align:center;}
+.stat-val{font-size:18px;font-weight:800;}
+.stat-lbl{font-size:10px;color:#94a3b8;margin-top:1px;}
+
+.two-col{display:grid;grid-template-columns:260px 1fr;gap:12px;align-items:start;}
+.seq-panel{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;overflow:hidden;}
+.panel-hdr{padding:9px 13px;background:#0D1E5C;color:#fff;font-size:11px;font-weight:700;letter-spacing:.03em;}
+.step-list{padding:8px;}
+.step{display:flex;align-items:flex-start;gap:8px;padding:7px 8px;border-radius:6px;margin-bottom:4px;cursor:pointer;border:0.5px solid transparent;}
+.step:hover{background:#f8fafc;}
+.step.active-step{background:#eff6ff;border-color:#bfdbfe;}
+.step-circle{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex-shrink:0;margin-top:1px;}
+.step-info{flex:1;}
+.step-day{font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;}
+.step-name{font-size:11px;font-weight:600;color:#1e293b;margin-top:1px;}
+.step-desc{font-size:10px;color:#64748b;margin-top:2px;line-height:1.4;}
+.step-stat{font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;margin-top:3px;display:inline-block;}
+
+.right-panel{display:flex;flex-direction:column;gap:10px;}
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.fb{font-size:10px;font-weight:600;padding:4px 11px;border-radius:99px;border:0.5px solid #e2e8f0;background:#fff;color:#64748b;cursor:pointer;user-select:none;}
+.fb.active{background:#0D1E5C;color:#fff;border-color:#0D1E5C;}
+.search-box{margin-left:auto;font-size:11px;padding:4px 10px;border-radius:99px;border:0.5px solid #e2e8f0;background:#fff;color:#1e293b;outline:none;width:150px;}
+.tbl-wrap{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;overflow:hidden;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;min-width:660px;}
+thead th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;padding:8px 10px;background:#f8fafc;border-bottom:0.5px solid #e2e8f0;text-align:left;white-space:nowrap;}
+tbody tr{border-bottom:0.5px solid #f1f5f9;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover td{background:#fafbff;}
+td{padding:8px 10px;font-size:11px;color:#334155;vertical-align:middle;}
+.acct-name{font-size:12px;font-weight:600;color:#1e293b;}
+.acct-meta{font-size:10px;color:#94a3b8;margin-top:1px;}
+.step-dots{display:flex;gap:3px;align-items:center;}
+.dot{width:14px;height:14px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:8px;}
+.dot-done{background:#dcfce7;color:#15803d;}
+.dot-active{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;}
+.dot-pending{background:#f1f5f9;color:#94a3b8;}
+.dot-reply{background:#fef9c3;color:#92400e;}
+.status-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:5px;white-space:nowrap;}
+.s-active{background:#dbeafe;color:#1e40af;}
+.s-replied{background:#dcfce7;color:#15803d;}
+.s-booked{background:#ede9fe;color:#5b21b6;}
+.s-paused{background:#f1f5f9;color:#64748b;}
+.s-converted{background:#fef9c3;color:#92400e;}
+.owner-badge{font-size:9px;font-weight:700;color:#5b21b6;background:#ede9fe;padding:2px 7px;border-radius:5px;}
+.next-step{font-size:10px;color:#1e40af;font-weight:500;}
+.days-badge{font-size:10px;color:#64748b;}
+.days-due{color:#dc2626;font-weight:700;}
+</style></head><body>
+<div class="top">
+  <div class="top-row">
+    <div class="lytx-dot"></div>
+    <div class="top-title">Outreach Sequencer <span class="new-tag">New</span></div>
+  </div>
+  <div class="top-sub">Track multi-touch outreach cadences for territory accounts. Bridges ICP targeting → active pipeline. Feeds booked meetings into Sales Navigator.</div>
+</div>
+<div class="content">
+  <div class="stat-row">
+    <div class="stat"><div class="stat-val" style="color:#1e40af;" id="cnt-active">—</div><div class="stat-lbl">📬 In Sequence</div></div>
+    <div class="stat"><div class="stat-val" style="color:#15803d;" id="cnt-replied">—</div><div class="stat-lbl">💬 Replied</div></div>
+    <div class="stat"><div class="stat-val" style="color:#5b21b6;" id="cnt-booked">—</div><div class="stat-lbl">📅 Meetings Booked</div></div>
+    <div class="stat"><div class="stat-val" style="color:#d97706;" id="cnt-due">—</div><div class="stat-lbl">⏰ Action Due Today</div></div>
+    <div class="stat"><div class="stat-val" style="color:#64748b;" id="cnt-rate">—%</div><div class="stat-lbl">📊 Reply Rate</div></div>
+  </div>
+  <div class="two-col">
+    <div class="seq-panel">
+      <div class="panel-hdr">Standard Fleet Cadence · 10 Days</div>
+      <div class="step-list" id="stepList"></div>
+    </div>
+    <div class="right-panel">
+      <div class="filters">
+        <div class="fb active" onclick="setFilter('all',this)">All</div>
+        <div class="fb" onclick="setFilter('active',this)">In Sequence</div>
+        <div class="fb" onclick="setFilter('due',this)">Due Today</div>
+        <div class="fb" onclick="setFilter('replied',this)">Replied</div>
+        <div class="fb" onclick="setFilter('booked',this)">Booked</div>
+        <input class="search-box" id="searchBox" placeholder="Search accounts…" oninput="render()">
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Account</th>
+            <th>Cadence Progress</th>
+            <th>Status</th>
+            <th>Next Step Due</th>
+            <th>Owner</th>
+          </tr></thead>
+          <tbody id="tbl"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const STEPS = [
+  {day:1,  type:'email', name:'Cold Intro Email',       desc:'Personalized fleet safety hook + Lytx proof point', replyRate:12, icon:'✉️'},
+  {day:3,  type:'li',    name:'LinkedIn Connect',        desc:'Short note referencing mutual connection or trigger', replyRate:18, icon:'🔗'},
+  {day:5,  type:'call',  name:'Cold Call',               desc:'60-sec pitch, DOT compliance angle for trucking',    replyRate:22, icon:'📞'},
+  {day:7,  type:'email', name:'Value Email + Case Study',desc:'Fleet-specific ROI stat + 1-pager attach',          replyRate:9,  icon:'📎'},
+  {day:9,  type:'call',  name:'Follow-up Call',          desc:'Reference email, ask for 15-min discovery',         replyRate:31, icon:'📞'},
+  {day:10, type:'email', name:'Break-up Email',          desc:'Last touch — give an easy out or ask for referral', replyRate:8,  icon:'👋'},
+];
+
+const DATA = [
+  {account:'Werner Enterprises',   segment:'P1 · Truckload',    currentStep:4, status:'active',    daysUntil:0,  owner:'M. Rivera',  replies:['step3']},
+  {account:'Anderson Trucking',    segment:'P2 · Truckload',    currentStep:2, status:'active',    daysUntil:0,  owner:'T. Walsh',   replies:[]},
+  {account:'Old Dominion Freight', segment:'P1 · LTL',          currentStep:5, status:'booked',    daysUntil:2,  owner:'D. Park',    replies:['step3','step5']},
+  {account:'Crete Carrier Corp',   segment:'P1 · Truckload',    currentStep:1, status:'active',    daysUntil:0,  owner:'S. Chen',    replies:[]},
+  {account:'Heartland Express',    segment:'P2 · Truckload',    currentStep:3, status:'replied',   daysUntil:1,  owner:'M. Rivera',  replies:['step3']},
+  {account:'KLLM Transport',       segment:'P2 · Refrigerated', currentStep:6, status:'active',    daysUntil:0,  owner:'T. Walsh',   replies:[]},
+  {account:'Roehl Transport',      segment:'P2 · Truckload',    currentStep:2, status:'paused',    daysUntil:3,  owner:'S. Chen',    replies:[]},
+  {account:'Covenant Logistics',   segment:'P1 · Truckload',    currentStep:5, status:'replied',   daysUntil:1,  owner:'D. Park',    replies:['step5']},
+  {account:'Marten Transport',     segment:'P2 · Refrigerated', currentStep:6, status:'converted', daysUntil:0,  owner:'T. Walsh',   replies:['step3','step5']},
+  {account:'USA Truck',            segment:'P2 · Truckload',    currentStep:1, status:'active',    daysUntil:0,  owner:'M. Rivera',  replies:[]},
+];
+
+let filter='all';
+
+function setFilter(f,el){filter=f;document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));el.classList.add('active');render();}
+
+function renderSteps(){
+  document.getElementById('stepList').innerHTML = STEPS.map((s,i)=>`
+    <div class="step">
+      <div class="step-circle" style="background:${s.type==='call'?'#dbeafe':s.type==='li'?'#ede9fe':'#fef9c3'};color:${s.type==='call'?'#1e40af':s.type==='li'?'#5b21b6':'#92400e'};">${s.icon}</div>
+      <div class="step-info">
+        <div class="step-day">Day ${s.day}</div>
+        <div class="step-name">${s.name}</div>
+        <div class="step-desc">${s.desc}</div>
+        <span class="step-stat" style="background:#f1f5f9;color:#64748b;">${s.replyRate}% reply rate</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function render(){
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  let rows = DATA.filter(r=>{
+    if(q && !r.account.toLowerCase().includes(q)) return false;
+    if(filter==='active') return r.status==='active';
+    if(filter==='due') return r.daysUntil===0 && r.status==='active';
+    if(filter==='replied') return r.status==='replied';
+    if(filter==='booked') return r.status==='booked';
+    return true;
+  });
+
+  document.getElementById('cnt-active').textContent = DATA.filter(r=>r.status==='active').length;
+  document.getElementById('cnt-replied').textContent = DATA.filter(r=>r.status==='replied'||r.status==='booked').length;
+  document.getElementById('cnt-booked').textContent = DATA.filter(r=>r.status==='booked'||r.status==='converted').length;
+  document.getElementById('cnt-due').textContent = DATA.filter(r=>r.daysUntil===0&&r.status==='active').length;
+  const total = DATA.length;
+  const replied = DATA.filter(r=>r.replies.length>0).length;
+  document.getElementById('cnt-rate').textContent = Math.round(replied/total*100)+'%';
+
+  const statusMap = {active:{cls:'s-active',lbl:'In Sequence'},replied:{cls:'s-replied',lbl:'Replied ✓'},booked:{cls:'s-booked',lbl:'Meeting Booked'},paused:{cls:'s-paused',lbl:'Paused'},converted:{cls:'s-converted',lbl:'Converted →'}};
+
+  const tbody = document.getElementById('tbl');
+  tbody.innerHTML = rows.map(r=>{
+    const dots = STEPS.map((s,i)=>{
+      const stepNum = i+1;
+      const replied = r.replies.includes(`step${stepNum}`);
+      if(stepNum < r.currentStep) return `<div class="dot ${replied?'dot-reply':'dot-done'}" title="${s.name}">${replied?'💬':'✓'}</div>`;
+      if(stepNum === r.currentStep) return `<div class="dot dot-active" title="${s.name} — Current">${stepNum}</div>`;
+      return `<div class="dot dot-pending" title="${s.name}">·</div>`;
+    }).join('');
+    const sm = statusMap[r.status];
+    const nextStep = r.currentStep <= STEPS.length ? STEPS[r.currentStep-1] : null;
+    const nextTxt = r.status==='converted'?'<span style="color:#15803d;font-size:10px;">→ In Pipeline</span>':nextStep?`<span class="${r.daysUntil===0?'days-due':'days-badge'}">${nextStep.icon} ${nextStep.name}${r.daysUntil===0?' — Today':r.daysUntil===1?' — Tomorrow':` — ${r.daysUntil}d`}</span>`:'—';
+    return `<tr>
+      <td><div class="acct-name">${r.account}</div><div class="acct-meta">${r.segment}</div></td>
+      <td><div class="step-dots">${dots}</div><div style="font-size:9px;color:#94a3b8;margin-top:3px;">Step ${r.currentStep} of ${STEPS.length}</div></td>
+      <td><span class="status-badge ${sm.cls}">${sm.lbl}</span></td>
+      <td>${nextTxt}</td>
+      <td><span class="owner-badge">${r.owner}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+renderSteps();
+render();
+</script>
+</body></html>

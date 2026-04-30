@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Gtm Planning Studio",
+  "schemaVersion": 1,
+  "description": "GTM Planning Studio — Quota & Comp Plan Scenario Designer + Ramp & Headcount Capacity Model. Replaces Xactly/Spiff + Anaplan for Lytx fleet telematics GTM planning."
+}
+</script>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GTM Planning Studio - Lytx</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #080f1e;
+      --surface: #102035;
+      --card: #172840;
+      --border: #1e3558;
+      --blue: #009CDE;
+      --teal: #4BBEE3;
+      --purple: #7C9FD4;
+      --orange: #f59e0b;
+      --green: #34d399;
+      --red: #f87171;
+      --yellow: #fbbf24;
+      --text: #f0f6ff;
+      --muted: #8aaccc;
+      --dim: #4f728a;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.5;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      height: 50px;
+      background: rgba(8, 15, 30, 0.97);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 1.5rem;
+      gap: 2rem;
+      z-index: 100;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+    .logo-text-primary {
+      color: var(--blue);
+    }
+    .logo-text-secondary {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .tab-nav {
+      display: flex;
+      gap: 2rem;
+      flex: 1;
+    }
+    .tab-nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.95rem;
+      cursor: pointer;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    .tab-nav button.active {
+      color: var(--blue);
+      border-bottom-color: var(--blue);
+    }
+    .tab-nav button:hover {
+      color: var(--text);
+    }
+
+    /* KPI Bar */
+    .kpi-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      gap: 3rem;
+      font-size: 0.9rem;
+    }
+    .kpi-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .kpi-label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .kpi-value {
+      color: var(--text);
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    /* Pages */
+    .page {
+      display: none;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.25rem;
+    }
+    .page.active {
+      display: block;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: var(--text);
+    }
+
+    /* Two-column layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Form controls */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+    .form-value {
+      color: var(--blue);
+      font-weight: 600;
+      margin-left: 0.5rem;
+    }
+    .form-input, .form-select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(0, 156, 222, 0.2);
+    }
+
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .slider-container input[type="range"] {
+      flex: 1;
+    }
+    .slider-value {
+      min-width: 100px;
+      text-align: right;
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .button-primary {
+      background: var(--blue);
+      color: #000;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      width: 100%;
+    }
+    .button-primary:hover {
+      background: var(--teal);
+    }
+
+    /* Tiers */
+    .tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+    }
+    .tier-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      border-radius: 4px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+    .tier-label {
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-bottom: 0.3rem;
+    }
+    .tier-value {
+      color: var(--text);
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+    .tier-payout {
+      color: var(--green);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th {
+      background: var(--surface);
+      padding: 0.75rem;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text);
+      border-bottom: 2px solid var(--border);
+    }
+    td {
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    tr:hover {
+      background: rgba(0, 156, 222, 0.05);
+    }
+
+    /* Scenario cards */
+    .scenario-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .scenario-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+    .scenario-card.recommended {
+      background: var(--surface);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(0, 156, 222, 0.15);
+    }
+    .scenario-title {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+    .scenario-recommended {
+      display: inline-block;
+      background: rgba(0, 156, 222, 0.2);
+      color: var(--blue);
+      padding: 0.25rem 0.5rem;
+      border-radius: 3px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 0.5rem;
+    }
+    .scenario-stat {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .scenario-stat:last-child {
+      border-bottom: none;
+    }
+    .scenario-label {
+      color: var(--muted);
+    }
+    .scenario-value {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Color status */
+    .status-green { color: var(--green); }
+    .status-yellow { color: var(--yellow); }
+    .status-red { color: var(--red); }
+
+    /* Charts */
+    .chart-container {
+      position: relative;
+      height: 400px;
+      margin-bottom: 1.5rem;
+    }
+    .chart-container.sm {
+      height: 300px;
+    }
+
+    /* Hiring plan table */
+    .hiring-table {
+      font-size: 0.85rem;
+    }
+    .hiring-table td, .hiring-table th {
+      padding: 0.6rem;
+    }
+
+    /* Comparision table */
+    .comparison-table {
+      margin-top: 1.5rem;
+    }
+    .comparison-table td {
+      text-align: center;
+    }
+    .comparison-table td:first-child {
+      text-align: left;
+    }
+    .comparison-table .current {
+      background: rgba(0, 156, 222, 0.1);
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    /* Rep payout table */
+    .rep-payout-table {
+      font-size: 0.85rem;
+    }
+    .rep-name {
+      color: var(--text);
+      font-weight: 500;
+    }
+    .payout-on-track {
+      background: rgba(52, 211, 153, 0.1);
+    }
+    .payout-behind {
+      background: rgba(248, 113, 113, 0.1);
+    }
+
+    /* Toggle group */
+    .toggle-group {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--surface);
+      padding: 0.25rem;
+      border-radius: 4px;
+      width: fit-content;
+      margin-bottom: 1.25rem;
+    }
+    .toggle-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      border-radius: 3px;
+      transition: all 0.2s;
+    }
+    .toggle-btn.active {
+      background: var(--card);
+      color: var(--blue);
+    }
+
+    /* Waterfall chart */
+    .waterfall-container {
+      position: relative;
+      height: 350px;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Ramp config */
+    .ramp-config {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .ramp-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .ramp-month {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .ramp-month-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .ramp-month-value {
+      text-align: center;
+      color: var(--blue);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .ramp-month input {
+      width: 100%;
+      text-align: center;
+    }
+
+    .ramp-selector {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .ramp-selector button {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.5rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .ramp-selector button.active {
+      background: var(--blue);
+      color: #000;
+      border-color: var(--blue);
+    }
+
+    /* Full width grid */
+    .grid-full {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .grid-3col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">
+      <span class="logo-text-primary">lytx.</span>
+      <span class="logo-text-secondary">GTM Planning Studio</span>
+    </div>
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="comp">Comp Designer</button>
+      <button class="tab-btn" data-tab="quota">Quota Model</button>
+      <button class="tab-btn" data-tab="capacity">Capacity Planner</button>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- TAB 1: COMP DESIGNER                        -->
+  <!-- ============================================ -->
+  <div id="comp" class="page active">
+    <div class="kpi-bar">
+      <div class="kpi-item">
+        <span class="kpi-label">Total Sales Headcount</span>
+        <span class="kpi-value">24</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Avg OTE</span>
+        <span class="kpi-value">$185K</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Total Quota Capacity</span>
+        <span class="kpi-value">$28.4M</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Avg Quota/OTE Ratio</span>
+        <span class="kpi-value">6.2x</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Plan Cost</span>
+        <span class="kpi-value">$4.4M</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Left Panel: Comp Plan Builder -->
+      <div class="panel">
+        <div class="panel-title">Comp Plan Builder</div>
+
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <select class="form-select" id="roleSelect">
+            <option value="ent-ae">Enterprise AE</option>
+            <option value="mm-ae">Mid-Market AE</option>
+            <option value="sdr">SDR</option>
+            <option value="manager">Sales Manager</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between;">
+            <label class="form-label">Base Salary</label>
+            <span class="form-value" id="baseSalaryValue">$110,000</span>
+          </div>
+          <div class="slider-container">
+            <input type="range" id="baseSalarySlider" min="80000" max="160000" value="110000" step="5000">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between;">
+            <label class="form-label">Variable Target</label>
+            <span class="form-value" id="variableValue">$75,000</span>
+          </div>
+          <div class="slider-container">
+            <input type="range" id="variableSlider" min="40000" max="120000" value="75000" step="5000">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">On-Target Earnings (OTE)</label>
+          <div style="background: var(--surface); padding: 0.75rem; border-radius: 4px; border: 1px solid var(--border); color: var(--blue); font-weight: 600; font-size: 1.1rem;">
+            <span id="oteDisplay">$185,000</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between;">
+            <label class="form-label">Annual Quota</label>
+            <span class="form-value" id="quotaValue">$1,200,000</span>
+          </div>
+          <div class="slider-container">
+            <input type="range" id="quotaSlider" min="600000" max="2000000" value="1200000" step="50000">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Quota / OTE Ratio</label>
+          <div style="background: var(--surface); padding: 0.75rem; border-radius: 4px; border: 1px solid var(--border); color: var(--teal); font-weight: 600; font-size: 1.1rem;">
+            <span id="ratioDisplay">6.5x</span>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--border); margin: 1.5rem 0;"></div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <div class="form-label" style="margin-bottom: 0.75rem;">Accelerator Tiers</div>
+          <div class="tiers-grid">
+            <div class="tier-card">
+              <div class="tier-label">Tier 1</div>
+              <div class="tier-value">0–75%</div>
+              <div class="form-label" style="margin: 0.3rem 0; font-size: 0.75rem; color: var(--muted);">Rate %</div>
+              <input type="number" class="form-input" id="tier1Rate" value="50" min="0" max="100" style="font-size: 0.8rem; padding: 0.4rem;">
+              <div class="tier-payout" id="tier1Payout">$0</div>
+            </div>
+            <div class="tier-card">
+              <div class="tier-label">Tier 2</div>
+              <div class="tier-value">75–100%</div>
+              <div class="form-label" style="margin: 0.3rem 0; font-size: 0.75rem; color: var(--muted);">Rate %</div>
+              <input type="number" class="form-input" id="tier2Rate" value="100" min="0" max="150" style="font-size: 0.8rem; padding: 0.4rem;">
+              <div class="tier-payout" id="tier2Payout">$0</div>
+            </div>
+            <div class="tier-card">
+              <div class="tier-label">Tier 3</div>
+              <div class="tier-value">100–125%</div>
+              <div class="form-label" style="margin: 0.3rem 0; font-size: 0.75rem; color: var(--muted);">Rate %</div>
+              <input type="number" class="form-input" id="tier3Rate" value="150" min="0" max="250" style="font-size: 0.8rem; padding: 0.4rem;">
+              <div class="tier-payout" id="tier3Payout">$0</div>
+            </div>
+            <div class="tier-card">
+              <div class="tier-label">Tier 4</div>
+              <div class="tier-value">125%+</div>
+              <div class="form-label" style="margin: 0.3rem 0; font-size: 0.75rem; color: var(--muted);">Rate %</div>
+              <input type="number" class="form-input" id="tier4Rate" value="200" min="0" max="300" style="font-size: 0.8rem; padding: 0.4rem;">
+              <div class="tier-payout" id="tier4Payout">$0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 500; color: var(--text);">
+            <input type="checkbox" id="drawToggle" style="width: 18px; height: 18px; cursor: pointer;">
+            Recoverable Draw
+          </label>
+        </div>
+
+        <div class="form-group" id="drawGroup" style="display: none;">
+          <div style="display: flex; justify-content: space-between;">
+            <label class="form-label">Draw Amount</label>
+            <span class="form-value" id="drawValue">$10,000</span>
+          </div>
+          <div class="slider-container">
+            <input type="range" id="drawSlider" min="5000" max="50000" value="10000" step="5000">
+          </div>
+        </div>
+
+        <button class="button-primary" style="margin-top: 1rem;">Apply to All <span id="roleLabel">Enterprise AEs</span></button>
+      </div>
+
+      <!-- Right Panel: Payout Projection -->
+      <div class="panel">
+        <div class="panel-title">Payout Projection Chart</div>
+        <div class="chart-container">
+          <canvas id="payoutChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comp Plan Comparison -->
+    <div class="panel">
+      <div class="panel-title">Comp Plan Scenario Comparison</div>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Conservative Plan</th>
+            <th>Current Plan</th>
+            <th>Aggressive Plan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Base Salary</td>
+            <td>$100,000</td>
+            <td class="current">$110,000</td>
+            <td>$105,000</td>
+          </tr>
+          <tr>
+            <td>Variable Target</td>
+            <td>$60,000</td>
+            <td class="current">$75,000</td>
+            <td>$95,000</td>
+          </tr>
+          <tr>
+            <td>OTE</td>
+            <td>$160,000</td>
+            <td class="current">$185,000</td>
+            <td>$200,000</td>
+          </tr>
+          <tr>
+            <td>Annual Quota</td>
+            <td>$900,000</td>
+            <td class="current">$1,200,000</td>
+            <td>$1,500,000</td>
+          </tr>
+          <tr>
+            <td>Q/OTE Ratio</td>
+            <td>5.6x</td>
+            <td class="current">6.5x</td>
+            <td>7.5x</td>
+          </tr>
+          <tr>
+            <td>Payout @ 75%</td>
+            <td>$145,000</td>
+            <td class="current">$163,750</td>
+            <td>$177,500</td>
+          </tr>
+          <tr>
+            <td>Payout @ 100%</td>
+            <td>$160,000</td>
+            <td class="current">$185,000</td>
+            <td>$200,000</td>
+          </tr>
+          <tr>
+            <td>Payout @ 125%</td>
+            <td>$190,000</td>
+            <td class="current">$232,500</td>
+            <td>$275,000</td>
+          </tr>
+          <tr>
+            <td>Cost @ 85% Attainment</td>
+            <td>$166,800</td>
+            <td class="current">$197,250</td>
+            <td>$219,000</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Rep Payout Table -->
+    <div class="panel">
+      <div class="panel-title">Rep-Level Projected FY26 Payouts</div>
+      <table class="rep-payout-table">
+        <thead>
+          <tr>
+            <th>Rep Name</th>
+            <th>Role</th>
+            <th>YTD Attainment %</th>
+            <th>Projected FY26 Payout</th>
+            <th>vs. Plan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="payout-on-track">
+            <td class="rep-name">Sarah Chen</td>
+            <td>Enterprise AE</td>
+            <td>118%</td>
+            <td>$236,250</td>
+            <td><span class="status-green">+27%</span></td>
+          </tr>
+          <tr class="payout-on-track">
+            <td class="rep-name">Marcus Williams</td>
+            <td>Enterprise AE</td>
+            <td>104%</td>
+            <td>$201,500</td>
+            <td><span class="status-green">+9%</span></td>
+          </tr>
+          <tr class="payout-on-track">
+            <td class="rep-name">Priya Patel</td>
+            <td>Mid-Market AE</td>
+            <td>95%</td>
+            <td>$174,750</td>
+            <td><span class="status-yellow">-5%</span></td>
+          </tr>
+          <tr class="payout-behind">
+            <td class="rep-name">James Rodriguez</td>
+            <td>Enterprise AE</td>
+            <td>68%</td>
+            <td>$139,200</td>
+            <td><span class="status-red">-25%</span></td>
+          </tr>
+          <tr class="payout-on-track">
+            <td class="rep-name">Aisha Omar</td>
+            <td>Mid-Market AE</td>
+            <td>91%</td>
+            <td>$165,450</td>
+            <td><span class="status-yellow">-11%</span></td>
+          </tr>
+          <tr class="payout-on-track">
+            <td class="rep-name">David Kim</td>
+            <td>Enterprise AE</td>
+            <td>112%</td>
+            <td>$219,750</td>
+            <td><span class="status-green">+19%</span></td>
+          </tr>
+          <tr class="payout-on-track">
+            <td class="rep-name">Elena Rossi</td>
+            <td>Mid-Market AE</td>
+            <td>88%</td>
+            <td>$156,800</td>
+            <td><span class="status-yellow">-15%</span></td>
+          </tr>
+          <tr class="payout-behind">
+            <td class="rep-name">Tom Johnson</td>
+            <td>Enterprise AE</td>
+            <td>71%</td>
+            <td>$144,700</td>
+            <td><span class="status-red">-22%</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- TAB 2: QUOTA MODEL                          -->
+  <!-- ============================================ -->
+  <div id="quota" class="page">
+    <div class="kpi-bar">
+      <div class="kpi-item">
+        <span class="kpi-label">Team Quota</span>
+        <span class="kpi-value">$28.4M</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Current Attainment</span>
+        <span class="kpi-value">71%</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Projected Full-Year</span>
+        <span class="kpi-value">$22.1M</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Gap to Plan</span>
+        <span class="kpi-value">$6.3M</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Reps On Track</span>
+        <span class="kpi-value">14/24</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Quota Attainment Distribution -->
+      <div class="panel">
+        <div class="panel-title">Quota Attainment Distribution (FY26 YTD)</div>
+        <div class="chart-container">
+          <canvas id="attainmentChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Scenario Cards -->
+      <div>
+        <div class="panel-title" style="padding: 0 1.5rem; margin-bottom: 1.25rem;">Quota Model Scenarios</div>
+        <div class="scenario-cards">
+          <div class="scenario-card">
+            <div class="scenario-title">Hold Current</div>
+            <div class="scenario-stat">
+              <span class="scenario-label">Keep quotas flat</span>
+            </div>
+            <div class="scenario-stat">
+              <span class="scenario-label">Team Attainment</span>
+              <span class="scenario-value">81%</span>
+            </div>
+            <div class="scenario-stat">
+              <span class="scenario-label">Total Bookings</span>
+              <span class="scenario-value">$23.0M</span>
+            </div>
+            <div class="scenario-stat">
+              <span class="scenario-label">Risk</span>
+              <span class="scenario-value status-red">6 reps <75%</span>
+            </div>
+          </div>
+
+          <div class="scenario-card recommended">
+            <div class="scenario-title">
+              5% Reduction
+              <span class="scenario-recommended">RECOMMENDED</span>
+            </div>
+            <div class="scenario-stat">
+              <span class="scenario-label">Reduce at-risk quotas</span>
+            </div>
+            <div class="scenario-stat">
+              <span class="scenario-label">Team Attainment</span>
+              <span class="scenario-value">87%</span>
+            </div>
+            <div class="scenario-stat">
+              <span class="scenario-label">Total Bookings</span>
+              <span class="scenario-value">$24.7M</span>
+            </div>
+            <div class="scenario-stat">
+              <span class="scenario-label">Benefit</span>
+              <span class="scenario-value status-green">Saves 4 reps</span>
+            </div>
+          </div>
+
+          <div class="scenario-card">
+            <div class="scenario-title">Rebalance Territories</div>
+            <div class="scenario-stat">
+              <span class="scenario-label">Reallocate quota</span>
+            </div>
+            <div class="scenario-stat">
+              <span class="scenario-label">Team Attainment</span>
+              <span class="scenario-value">89%</span>
+            </div>
+            <div class="scenario-stat">
+              <span class="scenario-label">Total Bookings</span>
+              <span class="scenario-value">$25.2M</span>
+            </div>
+            <div class="scenario-stat">
+              <span class="scenario-label">Note</span>
+              <span class="scenario-value" style="color: var(--muted); font-size: 0.85rem;">Requires rebalance</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pipeline Coverage Chart -->
+    <div class="panel">
+      <div class="panel-title">Quota vs. Pipeline Coverage Ratio</div>
+      <div class="chart-container">
+        <canvas id="pipelineChart"></canvas>
+      </div>
+      <div style="font-size: 0.85rem; color: var(--muted); margin-top: 1rem;">
+        <strong>Legend:</strong> Red (<2x) = Under-covered | Yellow (2–3x) = Adequate | Green (3x+) = Well-covered
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- TAB 3: CAPACITY PLANNER                     -->
+  <!-- ============================================ -->
+  <div id="capacity" class="page">
+    <div class="kpi-bar">
+      <div class="kpi-item">
+        <span class="kpi-label">Current HC</span>
+        <span class="kpi-value">24</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Planned EOY HC</span>
+        <span class="kpi-value">32</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Quota-Carrying Capacity</span>
+        <span class="kpi-value">$28.4M</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Projected Capacity EOY</span>
+        <span class="kpi-value">$38.2M</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-label">Pipeline Coverage</span>
+        <span class="kpi-value">2.4x</span>
+      </div>
+    </div>
+
+    <!-- Headcount Plan Chart -->
+    <div class="panel">
+      <div class="panel-title">Headcount Plan by Quarter (Quota-Carrying Capacity)</div>
+      <div class="chart-container">
+        <canvas id="headcountChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Ramp Configuration + Hiring Plan -->
+    <div class="grid-2">
+      <div>
+        <div class="panel">
+          <div class="panel-title">Ramp Curve Configuration</div>
+          
+          <div style="margin-bottom: 1.5rem;">
+            <label class="form-label" style="margin-bottom: 0.75rem;">Ramp Profile</label>
+            <div class="ramp-selector">
+              <button class="ramp-segment active" data-months="6">Enterprise (6m)</button>
+              <button class="ramp-segment" data-months="4">Mid-Market (4m)</button>
+              <button class="ramp-segment" data-months="3">SMB (3m)</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 1rem;">
+            <label class="form-label" style="margin-bottom: 0.75rem;">Ramp Schedule (%)</label>
+            <div class="ramp-grid">
+              <div class="ramp-month">
+                <span class="ramp-month-label">Mo 1</span>
+                <input type="number" class="ramp-input form-input" value="0" min="0" max="100" style="font-size: 0.8rem;">
+              </div>
+              <div class="ramp-month">
+                <span class="ramp-month-label">Mo 2</span>
+                <input type="number" class="ramp-input form-input" value="25" min="0" max="100" style="font-size: 0.8rem;">
+              </div>
+              <div class="ramp-month">
+                <span class="ramp-month-label">Mo 3</span>
+                <input type="number" class="ramp-input form-input" value="50" min="0" max="100" style="font-size: 0.8rem;">
+              </div>
+              <div class="ramp-month">
+                <span class="ramp-month-label">Mo 4</span>
+                <input type="number" class="ramp-input form-input" value="75" min="0" max="100" style="font-size: 0.8rem;">
+              </div>
+              <div class="ramp-month">
+                <span class="ramp-month-label">Mo 5</span>
+                <input type="number" class="ramp-input form-input" value="90" min="0" max="100" style="font-size: 0.8rem;">
+              </div>
+              <div class="ramp-month">
+                <span class="ramp-month-label">Mo 6+</span>
+                <input type="number" class="ramp-input form-input" value="100" min="0" max="100" style="font-size: 0.8rem;">
+              </div>
+            </div>
+          </div>
+
+          <div style="padding: 1rem; background: var(--surface); border-radius: 4px; border: 1px solid var(--border);">
+            <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem;">Avg Year 1 Contribution</div>
+            <div style="font-size: 1.1rem; color: var(--blue); font-weight: 600;">62%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Hiring Plan Summary</div>
+        <table class="hiring-table">
+          <thead>
+            <tr>
+              <th>Role</th>
+              <th>Q1</th>
+              <th>Q2</th>
+              <th>Q3</th>
+              <th>Q4</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Enterprise AE</td>
+              <td>2</td>
+              <td>2</td>
+              <td>1</td>
+              <td>0</td>
+              <td style="font-weight: 600; color: var(--blue);">5</td>
+            </tr>
+            <tr>
+              <td>Mid-Market AE</td>
+              <td>1</td>
+              <td>2</td>
+              <td>0</td>
+              <td>0</td>
+              <td style="font-weight: 600; color: var(--blue);">3</td>
+            </tr>
+            <tr>
+              <td>SDR</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td style="font-weight: 600; color: var(--blue);">0</td>
+            </tr>
+            <tr>
+              <td>Sales Manager</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td style="font-weight: 600; color: var(--blue);">0</td>
+            </tr>
+            <tr style="border-top: 2px solid var(--border);">
+              <td style="font-weight: 600;">Total Headcount</td>
+              <td style="font-weight: 600;">3</td>
+              <td style="font-weight: 600;">4</td>
+              <td style="font-weight: 600;">1</td>
+              <td style="font-weight: 600;">0</td>
+              <td style="font-weight: 600; color: var(--blue);">8</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="margin-top: 1.25rem; padding: 0.75rem; background: var(--surface); border-radius: 4px; border-left: 3px solid var(--blue);">
+          <div style="font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem;">Capacity Added (FY26)</div>
+          <div style="font-size: 1.25rem; color: var(--green); font-weight: 600;">+$9.8M</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booking Contribution Waterfall -->
+    <div class="panel">
+      <div class="panel-title">Projected FY26 Capacity Build</div>
+      
+      <div style="margin-bottom: 1.5rem;">
+        <div class="toggle-group">
+          <button class="toggle-btn active" data-scenario="plan">Hire on Plan</button>
+          <button class="toggle-btn" data-scenario="delay">90-Day Hiring Delay</button>
+          <button class="toggle-btn" data-scenario="half">50% Plan</button>
+        </div>
+      </div>
+
+      <div class="chart-container" id="waterfallChartContainer">
+        <canvas id="waterfallChart"></canvas>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; margin-top: 1.5rem;">
+        <div style="background: var(--card); border: 1px solid var(--border); padding: 1rem; border-radius: 4px;">
+          <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem;">FY26 Projected Capacity</div>
+          <div style="font-size: 1.3rem; color: var(--blue); font-weight: 600;">$38.2M</div>
+        </div>
+        <div style="background: var(--card); border: 1px solid var(--border); padding: 1rem; border-radius: 4px;">
+          <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem;">Board Target</div>
+          <div style="font-size: 1.3rem; color: var(--text); font-weight: 600;">$35M</div>
+        </div>
+        <div style="background: var(--card); border: 1px solid var(--border); padding: 1rem; border-radius: 4px;">
+          <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem;">Upside vs Target</div>
+          <div style="font-size: 1.3rem; color: var(--green); font-weight: 600;">+$3.2M</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detailed Capacity by Role -->
+    <div class="panel">
+      <div class="panel-title">Capacity Detail by Role & Ramp</div>
+      <table class="hiring-table">
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Current</th>
+            <th>New Hires</th>
+            <th>Ramp-Adjusted (Y1)</th>
+            <th>Quota/Role</th>
+            <th>Total Capacity</th>
+            <th>OTE Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Enterprise AE</strong></td>
+            <td>8</td>
+            <td>5</td>
+            <td>8.0 + 3.1</td>
+            <td>$1,200K</td>
+            <td>$13.3M</td>
+            <td>$1,850K</td>
+          </tr>
+          <tr>
+            <td><strong>Mid-Market AE</strong></td>
+            <td>10</td>
+            <td>3</td>
+            <td>10.0 + 1.9</td>
+            <td>$800K</td>
+            <td>$9.5M</td>
+            <td>$1,200K</td>
+          </tr>
+          <tr>
+            <td><strong>SDR</strong></td>
+            <td>4</td>
+            <td>0</td>
+            <td>4.0 + 0</td>
+            <td>$400K</td>
+            <td>$1.6M</td>
+            <td>$280K</td>
+          </tr>
+          <tr style="background: var(--surface);">
+            <td><strong>Total Quota-Carrying</strong></td>
+            <td><strong>22</strong></td>
+            <td><strong>8</strong></td>
+            <td><strong>23.0 + 5.0</strong></td>
+            <td></td>
+            <td><strong>$38.2M</strong></td>
+            <td><strong>$3.53M</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // TAB NAVIGATION
+    // ============================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const tabName = e.target.dataset.tab;
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        e.target.classList.add('active');
+      });
+    });
+
+    // ============================================
+    // COMP DESIGNER - PAYOUT CHART & INTERACTIVITY
+    // ============================================
+    let payoutChartInstance = null;
+
+    const roleConfigs = {
+      'ent-ae': { base: 110000, variable: 75000, quota: 1200000, label: 'Enterprise AEs' },
+      'mm-ae': { base: 95000, variable: 60000, quota: 800000, label: 'Mid-Market AEs' },
+      'sdr': { base: 60000, variable: 40000, quota: 400000, label: 'SDRs' },
+      'manager': { base: 120000, variable: 50000, quota: 1500000, label: 'Sales Managers' }
+    };
+
+    function formatCurrency(num) {
+      return '$' + (num / 1000).toFixed(0) + 'K';
+    }
+
+    function updateCompPlan() {
+      const base = parseInt(document.getElementById('baseSalarySlider').value);
+      const variable = parseInt(document.getElementById('variableSlider').value);
+      const quota = parseInt(document.getElementById('quotaSlider').value);
+      const tier1Rate = parseInt(document.getElementById('tier1Rate').value);
+      const tier2Rate = parseInt(document.getElementById('tier2Rate').value);
+      const tier3Rate = parseInt(document.getElementById('tier3Rate').value);
+      const tier4Rate = parseInt(document.getElementById('tier4Rate').value);
+
+      const ote = base + variable;
+
+      document.getElementById('baseSalaryValue').textContent = formatCurrency(base);
+      document.getElementById('variableValue').textContent = formatCurrency(variable);
+      document.getElementById('oteDisplay').textContent = formatCurrency(ote);
+      document.getElementById('quotaValue').textContent = formatCurrency(quota);
+
+      const ratio = (quota / ote).toFixed(1);
+      document.getElementById('ratioDisplay').textContent = ratio + 'x';
+
+      // Update tier payouts
+      const varPercentPoint = variable / 100;
+      document.getElementById('tier1Payout').textContent = formatCurrency(varPercentPoint * tier1Rate);
+      document.getElementById('tier2Payout').textContent = formatCurrency(varPercentPoint * tier2Rate);
+      document.getElementById('tier3Payout').textContent = formatCurrency(varPercentPoint * tier3Rate);
+      document.getElementById('tier4Payout').textContent = formatCurrency(varPercentPoint * tier4Rate);
+
+      // Update payout chart
+      updatePayoutChart(base, variable, quota, tier1Rate, tier2Rate, tier3Rate, tier4Rate);
+    }
+
+    function updatePayoutChart(base, variable, quota, tier1Rate, tier2Rate, tier3Rate, tier4Rate) {
+      const attainmentPoints = [0, 25, 50, 75, 100, 125, 150];
+      const payouts = attainmentPoints.map(att => {
+        let payout = base;
+        if (att >= 100) {
+          payout += variable;
+          const bonus = variable * ((att - 100) / 100);
+          if (att <= 125) {
+            payout += bonus * (tier3Rate / 100);
+          } else {
+            payout += (variable * 0.25) * (tier3Rate / 100) + (bonus - variable * 0.25) * (tier4Rate / 100);
+          }
+        } else if (att >= 75) {
+          const varPortion = (att - 75) / 25 * variable;
+          const tierRate = (tier2Rate / 100) * variable;
+          payout += (varPortion / variable) * tierRate + (25 - (att - 75)) / 25 * (tier1Rate / 100) * variable;
+        } else {
+          payout += (att / 75) * (tier1Rate / 100) * variable;
+        }
+        return payout;
+      });
+
+      const ctx = document.getElementById('payoutChart').getContext('2d');
+      if (payoutChartInstance) {
+        payoutChartInstance.destroy();
+      }
+
+      payoutChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: attainmentPoints.map(a => a + '%'),
+          datasets: [
+            {
+              label: 'Total Payout',
+              data: payouts,
+              borderColor: '#009CDE',
+              backgroundColor: 'rgba(0, 156, 222, 0.1)',
+              borderWidth: 3,
+              fill: true,
+              tension: 0.4,
+              pointRadius: 5,
+              pointBackgroundColor: '#009CDE',
+              pointBorderColor: '#fff',
+              pointBorderWidth: 2
+            },
+            {
+              label: 'Base Salary',
+              data: Array(attainmentPoints.length).fill(base),
+              borderColor: '#4f728a',
+              borderDash: [5, 5],
+              borderWidth: 2,
+              fill: false,
+              pointRadius: 3,
+              pointBackgroundColor: '#4f728a'
+            },
+            {
+              label: 'OTE',
+              data: Array(attainmentPoints.length).fill(base + variable),
+              borderColor: '#34d399',
+              borderDash: [5, 5],
+              borderWidth: 2,
+              fill: false,
+              pointRadius: 3,
+              pointBackgroundColor: '#34d399'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: '#8aaccc', usePointStyle: true, padding: 15 }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: Math.max(...payouts) * 1.1,
+              ticks: { color: '#8aaccc', callback: v => formatCurrency(v) },
+              grid: { color: 'rgba(30, 53, 88, 0.8)' }
+            },
+            x: {
+              ticks: { color: '#8aaccc' },
+              grid: { color: 'rgba(30, 53, 88, 0.8)' }
+            }
+          }
+        }
+      });
+    }
+
+    // Event listeners for comp designer
+    ['baseSalarySlider', 'variableSlider', 'quotaSlider', 'tier1Rate', 'tier2Rate', 'tier3Rate', 'tier4Rate'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateCompPlan);
+    });
+
+    document.getElementById('roleSelect').addEventListener('change', (e) => {
+      const config = roleConfigs[e.target.value];
+      document.getElementById('baseSalarySlider').value = config.base;
+      document.getElementById('variableSlider').value = config.variable;
+      document.getElementById('quotaSlider').value = config.quota;
+      document.getElementById('roleLabel').textContent = config.label;
+      updateCompPlan();
+    });
+
+    document.getElementById('drawToggle').addEventListener('change', (e) => {
+      document.getElementById('drawGroup').style.display = e.target.checked ? 'block' : 'none';
+    });
+
+    // Initialize comp designer
+    updateCompPlan();
+
+    // ============================================
+    // QUOTA MODEL CHARTS
+    // ============================================
+    const attainmentData = [
+      { name: 'Sarah Chen', attainment: 118 },
+      { name: 'Marcus Williams', attainment: 104 },
+      { name: 'Priya Patel', attainment: 95 },
+      { name: 'James Rodriguez', attainment: 68 },
+      { name: 'Aisha Omar', attainment: 91 },
+      { name: 'David Kim', attainment: 112 },
+      { name: 'Elena Rossi', attainment: 88 },
+      { name: 'Tom Johnson', attainment: 71 },
+      { name: 'Jessica Lee', attainment: 82 },
+      { name: 'Robert Chen', attainment: 106 },
+      { name: 'Natasha Volkov', attainment: 74 },
+      { name: 'Michael Foster', attainment: 98 },
+      { name: 'Sofia Martinez', attainment: 76 },
+      { name: 'Kumar Singh', attainment: 93 },
+      { name: 'Lisa Wang', attainment: 110 },
+      { name: 'Carlos Diaz', attainment: 65 },
+      { name: 'Emma Stone', attainment: 89 },
+      { name: 'Hassan Ali', attainment: 102 },
+      { name: 'Rebecca Johnson', attainment: 80 },
+      { name: 'Nicholas Park', attainment: 107 },
+      { name: 'Yuki Tanaka', attainment: 94 },
+      { name: 'Patricia Brown', attainment: 73 },
+      { name: 'Anthony Lopez', attainment: 115 },
+      { name: 'Diana Martinez', attainment: 85 }
+    ];
+
+    const ctx2 = document.getElementById('attainmentChart').getContext('2d');
+    new Chart(ctx2, {
+      type: 'bar',
+      data: {
+        labels: attainmentData.map(d => d.name),
+        datasets: [{
+          label: 'Attainment %',
+          data: attainmentData.map(d => d.attainment),
+          backgroundColor: attainmentData.map(d => {
+            if (d.attainment >= 100) return '#34d399';
+            if (d.attainment >= 90) return '#4BBEE3';
+            if (d.attainment >= 75) return '#fbbf24';
+            return '#f87171';
+          }),
+          borderRadius: 4,
+          indexAxis: 'y'
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: {
+            max: 150,
+            ticks: { color: '#8aaccc' },
+            grid: { color: 'rgba(30, 53, 88, 0.8)' }
+          },
+          y: {
+            ticks: { color: '#8aaccc', font: { size: 10 } },
+            grid: { display: false }
+          }
+        }
+      }
+    });
+
+    // Pipeline Coverage Chart
+    const pipelineData = attainmentData.map(d => ({
+      name: d.name.split(' ')[0],
+      quota: 1200,
+      pipeline: d.attainment > 100 ? 3500 : (d.attainment > 90 ? 3000 : (d.attainment > 75 ? 2400 : 1500))
+    }));
+
+    const ctx3 = document.getElementById('pipelineChart').getContext('2d');
+    new Chart(ctx3, {
+      type: 'bar',
+      data: {
+        labels: pipelineData.map(d => d.name),
+        datasets: [
+          {
+            label: 'Quota',
+            data: pipelineData.map(d => d.quota),
+            backgroundColor: 'rgba(0, 156, 222, 0.3)',
+            borderColor: '#009CDE',
+            borderWidth: 1
+          },
+          {
+            label: 'Pipeline',
+            data: pipelineData.map(d => d.pipeline),
+            backgroundColor: pipelineData.map(d => {
+              const coverage = d.pipeline / d.quota;
+              if (coverage >= 3) return '#34d399';
+              if (coverage >= 2) return '#fbbf24';
+              return '#f87171';
+            })
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: '#8aaccc' } }
+        },
+        scales: {
+          y: {
+            ticks: { color: '#8aaccc', callback: v => v + 'K' },
+            grid: { color: 'rgba(30, 53, 88, 0.8)' }
+          },
+          x: {
+            ticks: { color: '#8aaccc', font: { size: 9 } }
+          }
+        }
+      }
+    });
+
+    // ============================================
+    // CAPACITY PLANNER CHARTS
+    // ============================================
+    const ctx4 = document.getElementById('headcountChart').getContext('2d');
+    const headcountChartInstance = new Chart(ctx4, {
+      type: 'bar',
+      data: {
+        labels: ['Q1', 'Q2', 'Q3', 'Q4', 'Q1 FY27'],
+        datasets: [
+          {
+            label: 'Fully Ramped AEs',
+            data: [22, 22, 22, 22, 22],
+            backgroundColor: '#009CDE'
+          },
+          {
+            label: 'Q1 Hires (Ramping)',
+            data: [0, 1.5, 2, 2, 3],
+            backgroundColor: '#7C9FD4'
+          },
+          {
+            label: 'Q2 Hires (Ramping)',
+            data: [0, 0, 1.5, 2.5, 4],
+            backgroundColor: '#4BBEE3'
+          },
+          {
+            label: 'Q3 Hires (Ramping)',
+            data: [0, 0, 0, 0.5, 1],
+            backgroundColor: '#34d399'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: '#8aaccc' } }
+        },
+        scales: {
+          y: {
+            stacked: true,
+            ticks: { color: '#8aaccc', callback: v => '$' + (v * 1200 / 1000).toFixed(0) + 'M' },
+            grid: { color: 'rgba(30, 53, 88, 0.8)' }
+          },
+          x: {
+            stacked: true,
+            ticks: { color: '#8aaccc' }
+          }
+        }
+      }
+    });
+
+    // Waterfall Chart
+    const waterfallDatasets = {
+      'plan': {
+        labels: ['Current\nCapacity', 'Q1 Hires\n(+$2.4M)', 'Q2 Hires\n(+$4.8M)', 'Q3 Hires\n(+$2.6M)', 'FY26 Total\nCapacity'],
+        data: [28.4, 2.4, 4.8, 2.6, 0],
+        cumulative: [28.4, 30.8, 35.6, 38.2, 38.2]
+      },
+      'delay': {
+        labels: ['Current\nCapacity', 'Q2 Hires\n(+$3.2M)', 'Q3 Hires\n(+$4.8M)', 'Q4 Hires\n(+$1.8M)', 'FY26 Total\nCapacity'],
+        data: [28.4, 3.2, 4.8, 1.8, 0],
+        cumulative: [28.4, 31.6, 36.4, 38.2, 38.2]
+      },
+      'half': {
+        labels: ['Current\nCapacity', 'Q1 Hires\n(+$1.2M)', 'Q2 Hires\n(+$2.4M)', 'Q3 Hires\n(+$1.3M)', 'FY26 Total\nCapacity'],
+        data: [28.4, 1.2, 2.4, 1.3, 0],
+        cumulative: [28.4, 29.6, 32.0, 33.3, 33.3]
+      }
+    };
+
+    let waterfallChartInstance = null;
+
+    function updateWaterfallChart(scenario = 'plan') {
+      const dataset = waterfallDatasets[scenario];
+      const ctx5 = document.getElementById('waterfallChart').getContext('2d');
+
+      if (waterfallChartInstance) {
+        waterfallChartInstance.destroy();
+      }
+
+      waterfallChartInstance = new Chart(ctx5, {
+        type: 'bar',
+        data: {
+          labels: dataset.labels,
+          datasets: [
+            {
+              label: 'Capacity Contribution',
+              data: dataset.data,
+              backgroundColor: ['#009CDE', '#4BBEE3', '#7C9FD4', '#34d399', '#f59e0b'],
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#8aaccc' } }
+          },
+          scales: {
+            y: {
+              max: 45,
+              ticks: { color: '#8aaccc', callback: v => '$' + v + 'M' },
+              grid: { color: 'rgba(30, 53, 88, 0.8)' }
+            },
+            x: {
+              ticks: { color: '#8aaccc' }
+            }
+          }
+        }
+      });
+    }
+
+    // Waterfall scenario toggle
+    document.querySelectorAll('[data-scenario]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('[data-scenario]').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        updateWaterfallChart(e.target.dataset.scenario);
+      });
+    });
+
+    // Ramp segment selector
+    document.querySelectorAll('.ramp-segment').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.ramp-segment').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+      });
+    });
+
+    updateWaterfallChart('plan');
+  </script>
+</body>
+</html>

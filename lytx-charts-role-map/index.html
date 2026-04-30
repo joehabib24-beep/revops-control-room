@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Lytx Charts Role Map",
+  "schemaVersion": 1,
+  "description": "Interactive map consolidating all Charts folder components against the Lytx GTM Engineer role responsibilities. Filter by role area or chart category to explore overlap."
+}
+</script>
+<html lang="en" class="lytx-fleet">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Charts × Lytx GTM Engineer Role Map</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+<style>
+  :root { color-scheme:dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f6fa; color: #1a1a2e; min-height: 100vh; }
+
+  .header { background: #0d1b4b; color: white; padding: 20px 24px 16px; }
+  .header h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+  .header p { font-size: 12px; color: #a8b4d8; margin-top: 4px; }
+  .stats-row { display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .stat { background: rgba(255,255,255,0.1); border-radius: 8px; padding: 8px 14px; text-align: center; }
+  .stat-num { font-size: 22px; font-weight: 700; color: #5eb8f5; }
+  .stat-label { font-size: 10px; color: #a8b4d8; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* Tabs */
+  .tabs { display: flex; background: white; border-bottom: 2px solid #e8eaf0; padding: 0 24px; }
+  .tab { padding: 12px 20px; font-size: 13px; font-weight: 600; cursor: pointer; color: #888; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all 0.15s; }
+  .tab.active { color: #0d1b4b; border-bottom-color: #1a7fca; }
+  .tab:hover:not(.active) { color: #444; }
+
+  /* Controls */
+  .controls { background: white; border-bottom: 1px solid #e8eaf0; padding: 10px 24px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .controls-label { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+  .pill { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1.5px solid transparent; transition: all 0.15s; white-space: nowrap; }
+  .pill.active { color: white; }
+  .pill:not(.active) { background: #f0f2f7; color: #555; border-color: #e0e3ec; }
+  .pill:not(.active):hover { background: #e4e7f0; }
+  .pill-all.active { background: #0d1b4b; border-color: #0d1b4b; }
+  .pill-process.active { background: #1a7fca; border-color: #1a7fca; }
+  .pill-systems.active { background: #6b3fa0; border-color: #6b3fa0; }
+  .pill-automation.active { background: #c05621; border-color: #c05621; }
+  .pill-cadence.active { background: #2e7d32; border-color: #2e7d32; }
+  .pill-reporting.active { background: #b71c1c; border-color: #b71c1c; }
+  .pill-renewals.active { background: #00695c; border-color: #00695c; }
+
+  .content { padding: 16px 24px; }
+  .section { margin-bottom: 20px; }
+  .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding: 10px 14px; border-radius: 8px; cursor: pointer; }
+  .section-title { font-size: 13px; font-weight: 700; color: white; flex: 1; }
+  .section-sub { font-size: 11px; color: rgba(255,255,255,0.75); margin-left: 4px; font-weight: 400; }
+  .section-count { font-size: 11px; background: rgba(255,255,255,0.25); color: white; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  .section-icon { font-size: 15px; }
+  .chevron { color: rgba(255,255,255,0.7); font-size: 12px; transition: transform 0.2s; }
+  .section.collapsed .chevron { transform: rotate(-90deg); }
+  .section.collapsed .cards { display: none; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+  .card { background: white; border-radius: 8px; padding: 11px 14px; border: 1px solid #e8eaf0; transition: box-shadow 0.15s; }
+  .card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .card-top { display: flex; align-items: flex-start; gap: 8px; }
+  .card-cat { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; padding: 3px 7px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; margin-top: 1px; }
+  .card-name { font-size: 12px; font-weight: 600; color: #1a1a2e; line-height: 1.3; }
+  .card-type { font-size: 10px; color: #888; margin-top: 4px; }
+  .card-role { margin-top: 7px; font-size: 10.5px; color: #4a5580; background: #f0f3fb; border-radius: 5px; padding: 5px 8px; line-height: 1.4; }
+  .card-lytx { margin-top: 5px; font-size: 10px; color: #666; font-style: italic; }
+
+  /* Score bars */
+  .score-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+  .score-item { flex: 1; }
+  .score-label { font-size: 9px; color: #999; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; display: flex; justify-content: space-between; }
+  .score-label span { font-weight: 700; }
+  .score-bar-bg { background: #f0f2f7; border-radius: 3px; height: 5px; overflow: hidden; }
+  .score-bar { height: 5px; border-radius: 3px; transition: width 0.3s; }
+  .bar-value { background: #1a7fca; }
+  .bar-effort { background: #e87c2a; }
+
+  /* Priority tier headers */
+  .tier-header { border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; }
+  .tier-badge { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 12px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+  .tier-desc { font-size: 11.5px; flex: 1; line-height: 1.4; }
+  .tier-count { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 10px; white-space: nowrap; }
+
+  .tier-quickwin .tier-badge  { background: #1b5e20; color: white; }
+  .tier-quickwin { background: #e8f5e9; border: 1.5px solid #a5d6a7; }
+  .tier-quickwin .tier-count { background: #1b5e20; color: white; }
+  .tier-quickwin .tier-desc { color: #1b5e20; }
+
+  .tier-highimpact .tier-badge { background: #0d47a1; color: white; }
+  .tier-highimpact { background: #e3f2fd; border: 1.5px solid #90caf9; }
+  .tier-highimpact .tier-count { background: #0d47a1; color: white; }
+  .tier-highimpact .tier-desc { color: #0d47a1; }
+
+  .tier-foundation .tier-badge { background: #e65100; color: white; }
+  .tier-foundation { background: #fff3e0; border: 1.5px solid #ffcc80; }
+  .tier-foundation .tier-count { background: #e65100; color: white; }
+  .tier-foundation .tier-desc { color: #bf360c; }
+
+  .tier-deprioritize .tier-badge { background: #616161; color: white; }
+  .tier-deprioritize { background: #f5f5f5; border: 1.5px solid #bdbdbd; }
+  .tier-deprioritize .tier-count { background: #616161; color: white; }
+  .tier-deprioritize .tier-desc { color: #555; }
+
+  /* Cat badge colors */
+  .cat-cadence   { background: #e8f5e9; color: #2e7d32; }
+  .cat-attr      { background: #fff3e0; color: #e65100; }
+  .cat-forecast  { background: #e3f2fd; color: #1565c0; }
+  .cat-hygiene   { background: #fce4ec; color: #ad1457; }
+  .cat-health    { background: #f3e5f5; color: #6a1b9a; }
+  .cat-pipegen   { background: #e0f2f1; color: #00695c; }
+  .cat-territory { background: #fff8e1; color: #f57f17; }
+  .cat-process   { background: #e8eaf6; color: #283593; }
+  .cat-renewals  { background: #f1f8e9; color: #33691e; }
+  .cat-reporting { background: #fbe9e7; color: #bf360c; }
+  .cat-ref       { background: #eceff1; color: #455a64; }
+
+  /* Role area colors */
+  .ra-process    { background: #1a7fca; }
+  .ra-systems    { background: #6b3fa0; }
+  .ra-automation { background: #c05621; }
+  .ra-cadence    { background: #2e7d32; }
+  .ra-reporting  { background: #b71c1c; }
+  .ra-renewals   { background: #00695c; }
+
+  .hidden { display: none !important; }
+  .empty-state { text-align: center; color: #aaa; padding: 40px; font-size: 13px; }
+  #view-role { display: block; }
+  #view-priority { display: none; }
+</style>
+<style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head>
+<body>
+
+<div class="header">
+  <h1>Charts Folder × Lytx GTM Engineer Role</h1>
+  <p>70 assets mapped and stack-ranked by value add vs. rebuild effort</p>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-num">70</div><div class="stat-label">Total Assets</div></div>
+    <div class="stat"><div class="stat-num" style="color:#a5d6a7">6</div><div class="stat-label">Quick Wins</div></div>
+    <div class="stat"><div class="stat-num" style="color:#90caf9">35</div><div class="stat-label">High Impact</div></div>
+    <div class="stat"><div class="stat-num" style="color:#ffcc80">24</div><div class="stat-label">Foundation</div></div>
+    <div class="stat"><div class="stat-num" style="color:#bdbdbd">5</div><div class="stat-label">Deprioritize</div></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" id="tab-priority" onclick="switchTab('priority')">⚡ Priority Ranking</div>
+  <div class="tab" id="tab-role" onclick="switchTab('role')">🗂️ By Role Area</div>
+</div>
+
+<div id="view-priority">
+  <div class="content" id="priority-content"></div>
+</div>
+
+<div id="view-role" style="display:none">
+  <div class="controls">
+    <span class="controls-label">Filter by</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <div class="pill pill-all active" data-filter="all">All</div>
+      <div class="pill pill-process" data-filter="process">GTM Process & Sales Stages</div>
+      <div class="pill pill-automation" data-filter="automation">Flows & Automation</div>
+      <div class="pill pill-cadence" data-filter="cadence">Pipeline & Cadence</div>
+      <div class="pill pill-systems" data-filter="systems">Territory & Systems</div>
+      <div class="pill pill-reporting" data-filter="reporting">Reporting & Dashboards</div>
+      <div class="pill pill-renewals" data-filter="renewals">Renewals & CS</div>
+    </div>
+  </div>
+  <div class="content" id="role-content"></div>
+</div>
+
+<script>
+const ROLE_AREAS = {
+  process:    { label: "GTM Process & Sales Stages",     color: "ra-process",   icon: "🗂️" },
+  automation: { label: "Flows, Automation & Governance", color: "ra-automation", icon: "⚙️" },
+  cadence:    { label: "Pipeline & Operating Cadence",   color: "ra-cadence",   icon: "📋" },
+  systems:    { label: "Territory & Systems Design",     color: "ra-systems",   icon: "🗺️" },
+  reporting:  { label: "Reporting & Dashboards",         color: "ra-reporting", icon: "📊" },
+  renewals:   { label: "Renewals & CS Visibility",       color: "ra-renewals",  icon: "🔄" },
+};
+
+// value 1-5, effort 1-5
+const CHARTS = [
+  // CADENCE
+  { cat:"cadence", catLabel:"CADENCE", catClass:"cat-cadence", name:"CoS Play Checkin",                           type:"Chart",      area:"cadence",    value:2, effort:1, role:"Operating cadence design & inspection rhythm",      lytx:"Maps to Pipeline Pulse / War Room weekly cadences" },
+  { cat:"cadence", catLabel:"CADENCE", catClass:"cat-cadence", name:"Gong Usage",                                 type:"Report",     area:"reporting",  value:3, effort:2, role:"Gong system ownership (via direct report)",         lytx:"Gong admin is a direct report responsibility" },
+  { cat:"cadence", catLabel:"CADENCE", catClass:"cat-cadence", name:"Momentum Monday",                            type:"Chart",      area:"cadence",    value:2, effort:1, role:"Operating cadence & sales rhythm design",           lytx:"Supports weekly forecast & pipeline pulse structure" },
+  { cat:"cadence", catLabel:"CADENCE", catClass:"cat-cadence", name:"Win Wednesday",                              type:"Chart",      area:"cadence",    value:2, effort:1, role:"Operating cadence & win tracking",                  lytx:"Supports Booked ARR Forecast cadence" },
+  // P01-Attribution
+  { cat:"attr",    catLabel:"P01 · Attribution", catClass:"cat-attr", name:"Attribution Source Formula",          type:"Formula",    area:"automation", value:3, effort:2, role:"Field governance & data architecture",              lytx:"Clean attribution data underpins pipeline KPIs" },
+  { cat:"attr",    catLabel:"P01 · Attribution", catClass:"cat-attr", name:"Flow – Campaign Member Last Campaign Info", type:"Flow", area:"automation", value:3, effort:3, role:"Marketing automation integration & flow design",    lytx:"CRM ↔ marketing automation data flow" },
+  { cat:"attr",    catLabel:"P01 · Attribution", catClass:"cat-attr", name:"Flow – Opp Attribution Source",       type:"Flow",       area:"automation", value:4, effort:3, role:"Opportunity field automation & governance",         lytx:"Feeds attribution into pipeline KPI reporting" },
+  { cat:"attr",    catLabel:"P01 · Attribution", catClass:"cat-attr", name:"Flow – Opportunity Primary Contact",  type:"Flow",       area:"automation", value:3, effort:2, role:"Contact/opp data integrity automation",             lytx:"Supports MEDDPICC contact field requirements" },
+  { cat:"attr",    catLabel:"P01 · Attribution", catClass:"cat-attr", name:"Flow – Sales & SDR Activity Timestamps", type:"Flow",   area:"automation", value:4, effort:3, role:"Activity tracking & BDR workflow automation",       lytx:"Feeds SDR scoreboard and pipe gen reporting" },
+  // P02-Forecast
+  { cat:"forecast",catLabel:"P02 · Forecast", catClass:"cat-forecast", name:"Flow – ARR Rollup (1 of 5 Budget)",  type:"Flow",       area:"automation", value:5, effort:4, role:"ARR rollup automation & forecasting architecture",   lytx:"Supports Booked ARR Forecast cadence & Xactly integration" },
+  { cat:"forecast",catLabel:"P02 · Forecast", catClass:"cat-forecast", name:"Flow – ARR Rollup (2 of 5 Churn-Won)",type:"Flow",      area:"automation", value:5, effort:4, role:"Churn/won ARR rollup logic",                        lytx:"Feeds GRR/NRR renewal reporting" },
+  { cat:"forecast",catLabel:"P02 · Forecast", catClass:"cat-forecast", name:"Flow – ARR Rollup (3 of 5 CRO)",    type:"Flow",       area:"automation", value:5, effort:4, role:"CRO-level ARR aggregation",                         lytx:"Powers Booked ARR Forecast executive view" },
+  { cat:"forecast",catLabel:"P02 · Forecast", catClass:"cat-forecast", name:"Flow – ARR Rollup (4 of 5 Rep)",    type:"Flow",       area:"automation", value:5, effort:4, role:"Rep-level ARR rollup for quota tracking",            lytx:"Connects to Xactly quota retirement flow" },
+  { cat:"forecast",catLabel:"P02 · Forecast", catClass:"cat-forecast", name:"Flow – ARR Rollup (5 of 5 Coverage)",type:"Flow",      area:"automation", value:5, effort:4, role:"Pipeline coverage calculation automation",           lytx:"Rolling 4Q Coverage KPI: Open Pipeline ÷ Pipeline Need" },
+  { cat:"forecast",catLabel:"P02 · Forecast", catClass:"cat-forecast", name:"Flow – Create Slipped Deal Record", type:"Flow",       area:"automation", value:4, effort:3, role:"Slipped deal tracking automation",                  lytx:"War Room cadence reviews slipped deals weekly" },
+  { cat:"forecast",catLabel:"P02 · Forecast", catClass:"cat-forecast", name:"Flow – Mark Won Deals as Commit",   type:"Flow",       area:"automation", value:4, effort:2, role:"Forecast category automation",                      lytx:"Forecast Category is a required pipeline management field" },
+  { cat:"forecast",catLabel:"P02 · Forecast", catClass:"cat-forecast", name:"Flow – Slipped Deal Trigger Config",type:"Flow",       area:"automation", value:3, effort:2, role:"Slipped deal governance configuration",             lytx:"Enforces data discipline for War Room inspection" },
+  { cat:"forecast",catLabel:"P02 · Forecast", catClass:"cat-forecast", name:"Pipeline Coverage & Pacing",        type:"Dashboard",  area:"cadence",    value:5, effort:3, role:"Pipeline coverage & pacing reporting",              lytx:"Rolling 4Q Coverage KPI and Pipeline Pulse cadence" },
+  { cat:"forecast",catLabel:"P02 · Forecast", catClass:"cat-forecast", name:"Pipeline Performance vs Board Plan", type:"Report",    area:"reporting",  value:5, effort:3, role:"Board-level pipeline visibility",                   lytx:"Company Scorecard / ELT reporting requirement" },
+  { cat:"forecast",catLabel:"P02 · Forecast", catClass:"cat-forecast", name:"Pipeline Performance vs Sales Plan", type:"Report",    area:"reporting",  value:5, effort:3, role:"Sales plan attainment reporting",                   lytx:"Booked ARR Forecast & QBR metrics" },
+  { cat:"forecast",catLabel:"P02 · Forecast", catClass:"cat-forecast", name:"Sales Velocity 2021+",              type:"Report",     area:"cadence",    value:4, effort:3, role:"Sales velocity trend analysis",                     lytx:"Close rate and win rate KPI tracking" },
+  { cat:"forecast",catLabel:"P02 · Forecast", catClass:"cat-forecast", name:"Validation – Require Slipped Reason",type:"Validation",area:"automation", value:4, effort:1, role:"Validation rule governance",                        lytx:"Enforces slipped deal data standards for forecast integrity" },
+  { cat:"forecast",catLabel:"P02 · Forecast", catClass:"cat-forecast", name:"Validation – Slipped Reason with Closed Date",type:"Validation",area:"automation",value:4,effort:1,role:"Validation rule governance",                 lytx:"Ensures close date accuracy per pipeline management standards" },
+  // P03-Hygiene
+  { cat:"hygiene", catLabel:"P03 · Hygiene", catClass:"cat-hygiene", name:"Contact Cleanup",                      type:"Chart",      area:"automation", value:3, effort:2, role:"Contact data governance & hygiene process",         lytx:"BDR responsibility: maintain/remove contacts per territory rules" },
+  { cat:"hygiene", catLabel:"P03 · Hygiene", catClass:"cat-hygiene", name:"Contact Deletion Order of Operations", type:"Document",   area:"automation", value:2, effort:1, role:"Governance process documentation",                  lytx:"Enforces contact hygiene policy across AE & BDR teams" },
+  { cat:"hygiene", catLabel:"P03 · Hygiene", catClass:"cat-hygiene", name:"Contact Hygiene Analysis",             type:"Report",     area:"reporting",  value:3, effort:3, role:"Data quality reporting",                           lytx:"Surfaces contact hygiene issues that affect territory data" },
+  { cat:"hygiene", catLabel:"P03 · Hygiene", catClass:"cat-hygiene", name:"Flow – Account Count Multi-Threading", type:"Flow",       area:"automation", value:3, effort:3, role:"Multi-threading signal automation",                 lytx:"Tracks multi-threading across P1/P2 accounts" },
+  { cat:"hygiene", catLabel:"P03 · Hygiene", catClass:"cat-hygiene", name:"Flow – Account Rollup V3",             type:"Flow",       area:"automation", value:4, effort:4, role:"Account hierarchy rollup automation",               lytx:"Supports account hierarchy governance & fleet segmentation" },
+  // P04-Pipeline Health
+  { cat:"health",  catLabel:"P04 · Pipeline Health", catClass:"cat-health", name:"ELT Pipeline Leakage",          type:"Report",     area:"cadence",    value:5, effort:4, role:"Pipeline leakage identification & inspection",      lytx:"Feeds Pipeline Pulse and War Room cadence conversations" },
+  { cat:"health",  catLabel:"P04 · Pipeline Health", catClass:"cat-health", name:"Pipeline Hygiene",              type:"Report",     area:"cadence",    value:4, effort:3, role:"Pipeline hygiene enforcement reporting",             lytx:"In-Quarter Conversion KPI and stage hygiene standards" },
+  { cat:"health",  catLabel:"P04 · Pipeline Health", catClass:"cat-health", name:"Stage 1 Hygiene",               type:"Report",     area:"process",    value:4, effort:2, role:"Stage 1 qualification discipline",                  lytx:"Exit criteria: champion confirmed, timeline, budget, notes in SFDC" },
+  // P05-PipeGen
+  { cat:"pipegen", catLabel:"P05 · Pipe Gen", catClass:"cat-pipegen", name:"Activity & Pipe Gen",                 type:"Report",     area:"cadence",    value:4, effort:3, role:"Activity → pipe gen correlation reporting",         lytx:"Pipeline Attainment KPI: Pipeline Created ÷ Pipeline Target" },
+  { cat:"pipegen", catLabel:"P05 · Pipe Gen", catClass:"cat-pipegen", name:"ELT Pipe Gen & Conversion",           type:"Report",     area:"reporting",  value:4, effort:3, role:"ELT pipe gen visibility",                          lytx:"Factory Floor / ELT Dashboard reporting" },
+  { cat:"pipegen", catLabel:"P05 · Pipe Gen", catClass:"cat-pipegen", name:"SDR Head2Head",                       type:"Report",     area:"cadence",    value:3, effort:3, role:"BDR productivity benchmarking",                     lytx:"Role mandate: improve BDR productivity and activity efficiency" },
+  { cat:"pipegen", catLabel:"P05 · Pipe Gen", catClass:"cat-pipegen", name:"SDR Scoreboard",                      type:"Dashboard",  area:"cadence",    value:4, effort:3, role:"SDR performance visibility",                        lytx:"Pipeline Pulse cadence: pipe gen by BDR channel" },
+  { cat:"pipegen", catLabel:"P05 · Pipe Gen", catClass:"cat-pipegen", name:"SDR Trendlines",                      type:"Report",     area:"cadence",    value:3, effort:2, role:"BDR trend analysis",                                lytx:"Sales Efficiency KPI: Pipeline Created ÷ Active Sellers" },
+  { cat:"pipegen", catLabel:"P05 · Pipe Gen", catClass:"cat-pipegen", name:"WW Pipe Gen",                         type:"Report",     area:"cadence",    value:4, effort:3, role:"Worldwide pipe gen reporting",                      lytx:"Pipeline Pulse: QTD pipeline across all channels" },
+  // P06-Territory
+  { cat:"territory",catLabel:"P06 · Territory",catClass:"cat-territory",name:"Flow – Account Territory Routing",  type:"Flow",       area:"systems",    value:5, effort:4, role:"Territory routing logic & LeanData architecture",   lytx:"LeanData routing per P1/P2/P3 tier model" },
+  { cat:"territory",catLabel:"P06 · Territory",catClass:"cat-territory",name:"Flow – Fill Opp Territories w Account",type:"Flow",    area:"systems",    value:4, effort:2, role:"Opp territory data integrity automation",           lytx:"Ensures territory fields are accurate for RevOps review" },
+  { cat:"territory",catLabel:"P06 · Territory",catClass:"cat-territory",name:"Territories",                       type:"Chart",      area:"systems",    value:3, effort:2, role:"Territory model design & visualization",            lytx:"Annual territory review and GTM Fleet Segmentation" },
+  { cat:"territory",catLabel:"P06 · Territory",catClass:"cat-territory",name:"Territory Activity (alt)",          type:"Report",     area:"systems",    value:3, effort:2, role:"Territory activity tracking",                       lytx:"P1 ≤30 days, P2 ≤90 days touchpoint cadence" },
+  { cat:"territory",catLabel:"P06 · Territory",catClass:"cat-territory",name:"Territory Activity",                type:"Report",     area:"systems",    value:3, effort:2, role:"Territory activity tracking",                       lytx:"P1 ≤30 days, P2 ≤90 days touchpoint cadence" },
+  { cat:"territory",catLabel:"P06 · Territory",catClass:"cat-territory",name:"Territory Alignment 2023",          type:"Chart",      area:"systems",    value:2, effort:2, role:"Historical territory alignment reference",           lytx:"Annual territory design and segmentation lock" },
+  { cat:"territory",catLabel:"P06 · Territory",catClass:"cat-territory",name:"Territory Alignment 2024",          type:"Chart",      area:"systems",    value:3, effort:2, role:"Territory alignment design",                        lytx:"Annual territory design and segmentation lock" },
+  { cat:"territory",catLabel:"P06 · Territory",catClass:"cat-territory",name:"Territory Onboarding",              type:"Document",   area:"systems",    value:3, effort:2, role:"Territory onboarding process design",               lytx:"Supports new AE/BDR territory handoff process" },
+  { cat:"territory",catLabel:"P06 · Territory",catClass:"cat-territory",name:"Territory Penetration & Pipeline Change",type:"Report",area:"systems",   value:4, effort:3, role:"Territory penetration reporting",                   lytx:"MOJO Metric: Net Pipeline Added per territory" },
+  { cat:"territory",catLabel:"P06 · Territory",catClass:"cat-territory",name:"Territory Waterfall",               type:"Report",     area:"systems",    value:4, effort:4, role:"Territory pipeline waterfall analysis",             lytx:"Pipeline Pulse: changes by territory team" },
+  // P07-Process
+  { cat:"process", catLabel:"P07 · Process", catClass:"cat-process", name:"Flow – Create Next Step Record (detail)",type:"Flow",     area:"automation", value:4, effort:2, role:"Next Steps field automation (detail view)",         lytx:"Next Steps is a required SFDC field per opportunity policy" },
+  { cat:"process", catLabel:"P07 · Process", catClass:"cat-process", name:"Flow – Create Next Step Record",       type:"Flow",       area:"automation", value:4, effort:3, role:"Next Steps field automation",                       lytx:"Enforces Next Steps capture after every engagement" },
+  { cat:"process", catLabel:"P07 · Process", catClass:"cat-process", name:"Flow – Task Fill Blank Due Dates & Names",type:"Flow",    area:"automation", value:3, effort:2, role:"Activity data governance automation",               lytx:"Reduces dirty task data that skews activity reporting" },
+  { cat:"process", catLabel:"P07 · Process", catClass:"cat-process", name:"Sales Process",                        type:"Chart",      area:"process",    value:5, effort:3, role:"Sales process architecture & stage design",         lytx:"FY26 Sales Stages Stage 1 IM/Qualify → Stage 6 Closed Won" },
+  { cat:"process", catLabel:"P07 · Process", catClass:"cat-process", name:"Stage Analytics CY vs PY",             type:"Report",     area:"process",    value:4, effort:3, role:"Stage conversion analysis & process health",        lytx:"Close Rate and Win Rate KPIs; stage progression health" },
+  { cat:"process", catLabel:"P07 · Process", catClass:"cat-process", name:"Stage Analytics New vs Upsell",        type:"Report",     area:"process",    value:4, effort:3, role:"New logo vs. upsell stage analysis",                lytx:"New Logo ARR vs. Expand ARR taxonomy distinction" },
+  // P08-Renewals
+  { cat:"renewals",catLabel:"P08 · Renewals",catClass:"cat-renewals",name:"CY ATR GRR-NRR by CSM",                type:"Report",     area:"renewals",   value:5, effort:4, role:"Renewal rate & GRR/NRR visibility by CSM",          lytx:"Renewal Forecast cadence: GRR, Churn $s, Churn Logos" },
+  { cat:"renewals",catLabel:"P08 · Renewals",catClass:"cat-renewals",name:"In Quarter + Rolling 3Q Renewals",     type:"Report",     area:"renewals",   value:4, effort:3, role:"Rolling renewal pipeline visibility",                lytx:"Renewal Forecast: CQ + R4Q renewal tracking" },
+  // P09-Reporting
+  { cat:"reporting",catLabel:"P09 · Reporting",catClass:"cat-reporting",name:"Bookings Summary ELT Dash",         type:"Dashboard",  area:"reporting",  value:5, effort:4, role:"Executive bookings reporting",                      lytx:"Booked ARR Forecast → ELT visibility" },
+  { cat:"reporting",catLabel:"P09 · Reporting",catClass:"cat-reporting",name:"Company Scorecard Dash",            type:"Dashboard",  area:"reporting",  value:5, effort:5, role:"Company-level GTM scorecard",                       lytx:"'Clean, trusted GTM data for executive decision-making'" },
+  { cat:"reporting",catLabel:"P09 · Reporting",catClass:"cat-reporting",name:"Factory Floor GTM Dash",            type:"Dashboard",  area:"reporting",  value:5, effort:5, role:"GTM operations visibility dashboard",               lytx:"RevOps operating dashboard for day-to-day GTM health" },
+  { cat:"reporting",catLabel:"P09 · Reporting",catClass:"cat-reporting",name:"NB Deep Dive Metrics",              type:"Report",     area:"reporting",  value:4, effort:4, role:"New business deep dive analysis",                   lytx:"New Logo ARR KPIs and pipeline quality metrics" },
+  { cat:"reporting",catLabel:"P09 · Reporting",catClass:"cat-reporting",name:"Rev Ops Blind Spots (Zero Board)",  type:"Report",     area:"reporting",  value:4, effort:3, role:"RevOps gap & risk identification",                  lytx:"Zero Board: surfaces missing data and process gaps" },
+  { cat:"reporting",catLabel:"P09 · Reporting",catClass:"cat-reporting",name:"Sales Ops Projects V2",             type:"Chart",      area:"reporting",  value:3, effort:2, role:"RevOps project roadmap tracking",                   lytx:"GTM systems and process roadmap ownership" },
+  { cat:"reporting",catLabel:"P09 · Reporting",catClass:"cat-reporting",name:"Sales Ops QBR Metrics",             type:"Report",     area:"reporting",  value:4, effort:3, role:"QBR metrics package",                               lytx:"Q2 FY26 QBR and all subsequent quarterly reviews" },
+  { cat:"reporting",catLabel:"P09 · Reporting",catClass:"cat-reporting",name:"Tech Dash",                         type:"Dashboard",  area:"systems",    value:3, effort:3, role:"GTM tech stack visibility",                         lytx:"Tech stack rationalization and system adoption monitoring" },
+  { cat:"reporting",catLabel:"P09 · Reporting",catClass:"cat-reporting",name:"Ticket Reporting",                  type:"Report",     area:"reporting",  value:3, effort:2, role:"RevOps ticket/intake reporting",                    lytx:"SLA tracking and delivery against revenue priorities" },
+  { cat:"reporting",catLabel:"P09 · Reporting",catClass:"cat-reporting",name:"Zero Board",                        type:"Dashboard",  area:"reporting",  value:5, effort:4, role:"Pipeline completeness enforcement",                 lytx:"Flags incomplete SFDC fields (stage, close date, next steps, ARR)" },
+  // REF
+  { cat:"ref",     catLabel:"REF · Reference", catClass:"cat-ref", name:"End-to-End Revenue Cycle (Lucidspark)",  type:"Document",   area:"process",    value:4, effort:3, role:"Revenue cycle architecture documentation",          lytx:"Lead-to-cash process design mandate" },
+  { cat:"ref",     catLabel:"REF · Reference", catClass:"cat-ref", name:"Funnel Audit & Design (Lucidchart)",     type:"Document",   area:"process",    value:4, effort:3, role:"Funnel architecture & audit framework",             lytx:"'Redesign the underlying motion — not just the dashboard'" },
+  { cat:"ref",     catLabel:"REF · Reference", catClass:"cat-ref", name:"Lead-to-Cash Business Process (Lucidchart)",type:"Document",area:"process",    value:4, effort:3, role:"Lead-to-cash process architecture",                 lytx:"Integration architecture across CRM, marketing, CS systems" },
+  { cat:"ref",     catLabel:"REF · Reference", catClass:"cat-ref", name:"Revenue Cycle Lucidchart (1 of 3)",      type:"Chart",      area:"process",    value:3, effort:2, role:"Revenue cycle visualization",                       lytx:"GTM process architecture documentation" },
+  { cat:"ref",     catLabel:"REF · Reference", catClass:"cat-ref", name:"Revenue Cycle Lucidchart (2 of 3)",      type:"Chart",      area:"process",    value:3, effort:2, role:"Revenue cycle visualization",                       lytx:"GTM process architecture documentation" },
+  { cat:"ref",     catLabel:"REF · Reference", catClass:"cat-ref", name:"Revenue Cycle Lucidchart (3 of 3)",      type:"Chart",      area:"process",    value:3, effort:2, role:"Revenue cycle visualization",                       lytx:"GTM process architecture documentation" },
+  { cat:"ref",     catLabel:"REF · Reference", catClass:"cat-ref", name:"Sales Process Playbook Apr 2026 WIP",    type:"Document",   area:"process",    value:5, effort:4, role:"Sales process playbook authorship",                 lytx:"FY26 Sales Stages & Process ownership (WIP version)" },
+  { cat:"ref",     catLabel:"REF · Reference", catClass:"cat-ref", name:"Salesforce Config Export (Enterprise Edition)",type:"Document",area:"systems", value:4, effort:3, role:"Salesforce configuration documentation",            lytx:"'Deep Salesforce experience' required qualification" },
+];
+
+// Tier logic: value/effort ratio + absolute thresholds
+function getTier(v, e) {
+  if (v >= 4 && e <= 2) return 'quickwin';
+  if (v >= 4 && e >= 3) return 'highimpact';
+  if (v <= 3 && e <= 2) return 'foundation';
+  return 'deprioritize';
+}
+
+const TIERS = {
+  quickwin:     { label:"Quick Wins",          icon:"⚡", desc:"High value, low rebuild effort — tackle these first to establish credibility fast", class:"tier-quickwin" },
+  highimpact:   { label:"High Impact Projects",icon:"🏗️", desc:"High value but significant investment — plan these into your 90-day roadmap",       class:"tier-highimpact" },
+  foundation:   { label:"Foundation Work",     icon:"🧱", desc:"Lower complexity, helpful context-setters — rebuild when bandwidth allows",         class:"tier-foundation" },
+  deprioritize: { label:"Deprioritize",        icon:"⏸️", desc:"Relatively lower value for the effort involved — consider skipping or simplifying", class:"tier-deprioritize" },
+};
+
+function scoreBar(value, effort) {
+  return `
+    <div class="score-row">
+      <div class="score-item">
+        <div class="score-label">Value <span style="color:#1a7fca">${value}/5</span></div>
+        <div class="score-bar-bg"><div class="score-bar bar-value" style="width:${value*20}%"></div></div>
+      </div>
+      <div class="score-item">
+        <div class="score-label">Effort <span style="color:#e87c2a">${effort}/5</span></div>
+        <div class="score-bar-bg"><div class="score-bar bar-effort" style="width:${effort*20}%"></div></div>
+      </div>
+    </div>`;
+}
+
+function makeCard(c) {
+  const div = document.createElement('div');
+  div.className = 'card';
+  div.innerHTML = `
+    <div class="card-top">
+      <span class="card-cat ${c.catClass}">${c.catLabel}</span>
+      <span class="card-name">${c.name}</span>
+    </div>
+    <div class="card-type" style="margin-top:4px;font-size:10px;color:#888">${c.type}</div>
+    ${scoreBar(c.value, c.effort)}
+    <div class="card-role">${c.role}</div>
+    <div class="card-lytx">↳ ${c.lytx}</div>`;
+  return div;
+}
+
+function renderPriority() {
+  const el = document.getElementById('priority-content');
+  el.innerHTML = '';
+  const grouped = { quickwin:[], highimpact:[], foundation:[], deprioritize:[] };
+  CHARTS.forEach(c => { c.tier = getTier(c.value, c.effort); grouped[c.tier].push(c); });
+  // sort each tier by value desc, effort asc
+  Object.values(grouped).forEach(arr => arr.sort((a,b) => b.value - a.value || a.effort - b.effort));
+
+  Object.entries(TIERS).forEach(([key, meta]) => {
+    const items = grouped[key];
+    const section = document.createElement('div');
+    section.className = 'section';
+
+    const hdr = document.createElement('div');
+    hdr.className = `tier-header ${meta.class}`;
+    hdr.innerHTML = `<span style="font-size:18px">${meta.icon}</span><div><div class="tier-badge">${meta.label}</div><div class="tier-desc" style="margin-top:4px">${meta.desc}</div></div><div class="tier-count">${items.length} assets</div>`;
+
+    const cards = document.createElement('div');
+    cards.className = 'cards';
+    items.forEach(c => cards.appendChild(makeCard(c)));
+
+    // collapse on click
+    hdr.style.cursor = 'pointer';
+    hdr.addEventListener('click', () => { section.classList.toggle('collapsed'); });
+
+    section.appendChild(hdr);
+    section.appendChild(cards);
+    el.appendChild(section);
+  });
+}
+
+function renderRole(filter) {
+  const el = document.getElementById('role-content');
+  el.innerHTML = '';
+  const grouped = {};
+  Object.keys(ROLE_AREAS).forEach(k => grouped[k] = []);
+  CHARTS.forEach(c => { if (filter === 'all' || c.area === filter) grouped[c.area].push(c); });
+
+  let total = 0;
+  Object.entries(ROLE_AREAS).forEach(([areaKey, areaMeta]) => {
+    const items = grouped[areaKey];
+    if (!items.length) return;
+    total += items.length;
+    const section = document.createElement('div');
+    section.className = 'section';
+
+    const hdr = document.createElement('div');
+    hdr.className = `section-header ${areaMeta.color}`;
+    hdr.innerHTML = `<span class="section-icon">${areaMeta.icon}</span><span class="section-title">${areaMeta.label}</span><span class="section-count">${items.length}</span><span class="chevron">▾</span>`;
+    hdr.addEventListener('click', () => section.classList.toggle('collapsed'));
+
+    const cards = document.createElement('div');
+    cards.className = 'cards';
+    items.forEach(c => cards.appendChild(makeCard(c)));
+
+    section.appendChild(hdr);
+    section.appendChild(cards);
+    el.appendChild(section);
+  });
+  if (!total) el.innerHTML = '<div class="empty-state">No items match this filter.</div>';
+}
+
+// Tab switching
+function switchTab(tab) {
+  document.getElementById('view-priority').style.display = tab === 'priority' ? 'block' : 'none';
+  document.getElementById('view-role').style.display      = tab === 'role'     ? 'block' : 'none';
+  document.getElementById('tab-priority').classList.toggle('active', tab === 'priority');
+  document.getElementById('tab-role').classList.toggle('active', tab === 'role');
+}
+
+// Role filter pills
+document.querySelectorAll('.pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    renderRole(pill.dataset.filter);
+  });
+});
+
+// Init
+renderPriority();
+renderRole('all');
+switchTab('priority');
+</script>
+</body>
+</html>

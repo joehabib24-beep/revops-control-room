@@ -1,0 +1,431 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "09 · Post-Sale · CS Handoff Protocol",
+  "schemaVersion": 1,
+  "description": "09 · Post-Sale · CS Handoff Protocol — structured handoff form from sales to CS with deal summary, key stakeholders, success criteria, technical requirements, and a checklist ensuring nothing falls through the gap at close."
+}
+</script>
+<html lang="en" class="lytx-fleet"><head><meta charset="UTF-8"><title>CS Handoff Protocol</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+<style>
+:root{color-scheme:dark;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#050a14;color:#f0f6ff;font-size:13px;line-height:1.5;}
+.top{background:#0D1E5C;color:#f0f6ff;padding:12px 16px;}
+.top-row{display:flex;align-items:center;gap:10px;margin-bottom:3px;}
+.top-title{font-size:14px;font-weight:700;}
+.lytx-dot{width:8px;height:8px;border-radius:50%;background:#009FD9;flex-shrink:0;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.45);}
+.new-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#009FD9;color:#f0f6ff;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;}
+.content{padding:14px 16px;max-width:1060px;margin:0 auto;}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+.stat{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:9px;padding:10px 12px;text-align:center;}
+.stat-val{font-size:18px;font-weight:800;}
+.stat-lbl{font-size:10px;color:#8aaccc;margin-top:1px;}
+.deal-tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;}
+.dt{font-size:11px;font-weight:600;padding:5px 13px;border-radius:7px;border:0.5px solid rgba(30,53,88,.85);background:rgba(12,22,40,.92);color:#8aaccc;cursor:pointer;}
+.dt.active{background:#0D1E5C;color:#f0f6ff;border-color:#0D1E5C;}
+.view-tabs{display:flex;gap:0;margin-bottom:14px;border:0.5px solid rgba(30,53,88,.85);border-radius:8px;overflow:hidden;background:rgba(12,22,40,.92);}
+.vt{font-size:11px;font-weight:600;padding:7px 16px;cursor:pointer;color:#8aaccc;border-right:0.5px solid rgba(30,53,88,.85);flex:1;text-align:center;}
+.vt:last-child{border-right:none;}
+.vt.active{background:#0D1E5C;color:#f0f6ff;}
+
+/* CHECKLIST VIEW */
+.layout{display:grid;grid-template-columns:1fr 280px;gap:12px;align-items:start;}
+.left{display:flex;flex-direction:column;gap:10px;}
+.card{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:9px;overflow:hidden;}
+.card-hdr{padding:9px 13px;background:#050a14;border-bottom:0.5px solid rgba(30,53,88,.85);font-size:11px;font-weight:700;color:#f0f6ff;}
+.card-body{padding:12px 13px;}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.field{display:flex;flex-direction:column;gap:3px;}
+.field.full{grid-column:1/-1;}
+.field label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8aaccc;}
+.field-val{font-size:12px;font-weight:600;color:#f0f6ff;padding:5px 8px;background:#050a14;border-radius:5px;border:0.5px solid rgba(30,53,88,.85);}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;}
+.contact-card{border:0.5px solid rgba(30,53,88,.85);border-radius:8px;padding:9px 11px;}
+.cc-name{font-size:12px;font-weight:600;color:#f0f6ff;}
+.cc-title{font-size:10px;color:#8aaccc;margin-top:1px;}
+.cc-tags{display:flex;gap:3px;margin-top:5px;flex-wrap:wrap;}
+.cc-tag{font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600;}
+.t-champ{background:#dcfce7;color:#15803d;}.t-eco{background:#ede9fe;color:#5b21b6;}.t-user{background:#dbeafe;color:#1e40af;}.t-it{background:#fef9c3;color:#92400e;}.t-legal{background:#fce7f3;color:#9d174d;}
+.cc-note{font-size:10px;color:#8aaccc;margin-top:5px;}
+.success-list{display:flex;flex-direction:column;gap:6px;}
+.success-item{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;background:#f0fdf4;border:0.5px solid #bbf7d0;border-radius:7px;}
+.si-icon{font-size:14px;flex-shrink:0;}
+.si-text{font-size:11px;color:#f0f6ff;line-height:1.4;}
+.si-metric{font-size:10px;color:#15803d;font-weight:600;margin-top:2px;}
+.right-col{display:flex;flex-direction:column;gap:10px;}
+.checklist{display:flex;flex-direction:column;gap:5px;}
+.check-section{margin-top:8px;}
+.check-section:first-child{margin-top:0;}
+.check-section-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8aaccc;margin-bottom:5px;padding-bottom:4px;border-bottom:0.5px solid rgba(30,53,88,.35);}
+.check-item{display:flex;align-items:flex-start;gap:8px;padding:5px 7px;border-radius:6px;cursor:pointer;}
+.check-item:hover{background:rgba(0,156,222,.07);}
+.ci-box{width:16px;height:16px;border-radius:3px;border:1.5px solid #d1d5db;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:9px;}
+.ci-box.checked{background:#15803d;border-color:#15803d;color:#f0f6ff;}
+.ci-text{font-size:11px;color:rgba(240,246,255,.85);line-height:1.4;}
+.ci-text.done-text{text-decoration:line-through;color:#8aaccc;}
+.handoff-status{font-size:11px;font-weight:700;padding:8px 12px;border-radius:7px;text-align:center;margin-bottom:10px;}
+.hs-complete{background:#dcfce7;color:#15803d;}
+.hs-partial{background:#fef9c3;color:#92400e;}
+.hs-pending{background:#fee2e2;color:#991b1b;}
+.csm-card{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:9px;padding:12px 13px;}
+.csm-hdr{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8aaccc;margin-bottom:8px;}
+.csm-detail{font-size:10px;color:#8aaccc;padding:5px 0;border-bottom:0.5px solid rgba(30,53,88,.35);}
+.csm-detail:last-child{border-bottom:none;}
+.key-notes{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:9px;padding:12px 13px;}
+.kn-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8aaccc;margin-bottom:6px;}
+.note-pill{font-size:10px;padding:4px 9px;border-radius:6px;background:rgba(251,191,36,.10);border:0.5px solid rgba(251,191,36,.28);color:#92400e;margin-bottom:5px;line-height:1.4;}
+.status-card-hdr{padding:9px 13px;background:#0D1E5C;color:#f0f6ff;font-size:11px;font-weight:700;}
+.sc-body{padding:12px 13px;}
+.pc-text{font-size:18px;font-weight:800;text-align:center;}
+.pc-lbl{font-size:10px;color:#8aaccc;text-align:center;margin-top:1px;}
+
+/* HANDOFF DOCUMENT VIEW */
+.doc-view{display:none;flex-direction:column;gap:16px;}
+.doc-view.visible{display:flex;}
+.doc-header{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:9px;padding:16px 18px;}
+.doc-title{font-size:18px;font-weight:800;color:#0D1E5C;margin-bottom:4px;}
+.doc-meta{font-size:11px;color:#8aaccc;display:flex;gap:16px;flex-wrap:wrap;}
+.doc-meta span{display:flex;align-items:center;gap:4px;}
+.doc-section{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:9px;overflow:hidden;}
+.doc-sec-hdr{padding:10px 16px;background:#0D1E5C;color:#f0f6ff;font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.doc-sec-body{padding:14px 16px;}
+.doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.doc-field{display:flex;flex-direction:column;gap:3px;padding:6px 8px;background:#050a14;border-radius:6px;}
+.doc-field.full{grid-column:1/-1;}
+.doc-field label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8aaccc;}
+.doc-field p{font-size:12px;color:#f0f6ff;line-height:1.5;}
+.narrative-box{background:#050a14;border-left:3px solid #009FD9;padding:10px 13px;border-radius:0 7px 7px 0;font-size:12px;color:#f0f6ff;line-height:1.6;margin-bottom:8px;}
+.win-moment{background:#f0fdf4;border:0.5px solid #bbf7d0;border-radius:7px;padding:8px 12px;margin-bottom:6px;font-size:11px;color:#f0f6ff;}
+.win-moment strong{color:#15803d;font-size:10px;text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:2px;}
+.pol-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+.pol-card{border:0.5px solid rgba(30,53,88,.85);border-radius:8px;padding:10px 12px;}
+.pol-name{font-size:12px;font-weight:700;color:#f0f6ff;}
+.pol-title{font-size:10px;color:#8aaccc;margin-bottom:6px;}
+.pol-stance{font-size:10px;font-weight:700;padding:2px 8px;border-radius:5px;display:inline-block;margin-bottom:6px;}
+.stance-champ{background:#dcfce7;color:#15803d;}
+.stance-positive{background:#dbeafe;color:#1e40af;}
+.stance-neutral{background:rgba(30,53,88,.35);color:#8aaccc;}
+.stance-skeptic{background:#fef9c3;color:#92400e;}
+.stance-blocker{background:#fee2e2;color:#991b1b;}
+.pol-note{font-size:10px;color:rgba(240,246,255,.85);line-height:1.4;}
+.pol-need{font-size:10px;color:#5b21b6;background:#ede9fe;padding:3px 7px;border-radius:4px;margin-top:4px;}
+.timeline-item{display:grid;grid-template-columns:80px 16px 1fr;gap:8px;align-items:start;margin-bottom:10px;}
+.tl-date{font-size:10px;font-weight:700;color:#0D1E5C;text-align:right;padding-top:2px;}
+.tl-dot{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;margin-top:1px;}
+.tl-content{font-size:11px;color:rgba(240,246,255,.85);line-height:1.4;padding-bottom:8px;border-bottom:0.5px solid rgba(30,53,88,.35);}
+.tl-content:last-child{border-bottom:none;}
+.tl-title{font-size:12px;font-weight:600;color:#f0f6ff;margin-bottom:2px;}
+.risk-item{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:7px;margin-bottom:6px;}
+.risk-high{background:#fff5f5;border:0.5px solid #fecaca;}
+.risk-med{background:#fffbeb;border:0.5px solid #fde68a;}
+.risk-low{background:#f0fdf4;border:0.5px solid #bbf7d0;}
+.risk-icon{font-size:16px;flex-shrink:0;}
+.risk-title{font-size:11px;font-weight:700;color:#f0f6ff;}
+.risk-desc{font-size:10px;color:#8aaccc;margin-top:1px;}
+.risk-mitigation{font-size:10px;color:#5b21b6;font-weight:600;margin-top:3px;}
+.commitment-item{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;background:rgba(251,191,36,.10);border:0.5px solid rgba(251,191,36,.28);border-radius:7px;margin-bottom:5px;}
+.ci-badge{font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap;flex-shrink:0;}
+.badge-custom{background:#fee2e2;color:#991b1b;}
+.badge-standard{background:#dcfce7;color:#15803d;}
+.plan-row{display:grid;grid-template-columns:100px 1fr;gap:12px;margin-bottom:10px;}
+.plan-phase{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;border-radius:6px;text-align:center;display:flex;align-items:center;justify-content:center;}
+.phase-30{background:#dbeafe;color:#1e40af;}
+.phase-60{background:#ede9fe;color:#5b21b6;}
+.phase-90{background:#dcfce7;color:#15803d;}
+.plan-items{display:flex;flex-direction:column;gap:5px;}
+.plan-item{font-size:11px;color:rgba(240,246,255,.85);padding:5px 8px;background:#050a14;border-radius:5px;display:flex;align-items:flex-start;gap:6px;}
+.plan-item::before{content:'→';color:#009FD9;font-weight:700;flex-shrink:0;}
+.comp-card{border:0.5px solid rgba(30,53,88,.85);border-radius:8px;padding:10px 12px;margin-bottom:6px;}
+.comp-name{font-size:12px;font-weight:700;color:#f0f6ff;display:flex;align-items:center;justify-content:space-between;}
+.comp-outcome{font-size:9px;font-weight:700;padding:2px 7px;border-radius:5px;}
+.out-win{background:#dcfce7;color:#15803d;}
+.out-loss{background:#fee2e2;color:#991b1b;}
+.out-part{background:#fef9c3;color:#92400e;}
+.comp-why{font-size:10px;color:rgba(240,246,255,.85);margin-top:4px;}
+.comp-watch{font-size:10px;color:#dc2626;font-weight:600;margin-top:3px;}
+.tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.tech-item{background:#050a14;border-radius:6px;padding:8px 10px;}
+.tech-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#8aaccc;margin-bottom:3px;}
+.tech-val{font-size:11px;font-weight:600;color:#f0f6ff;}
+</style><style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head><body>
+<div class="top">
+  <div class="top-row"><div class="lytx-dot"></div><div class="top-title">CS Handoff Protocol <span class="new-tag">New</span></div></div>
+  <div class="top-sub">Structured sales → CS handoff. Checklist tracker + complete handoff document. Required before CS kickoff call is scheduled.</div>
+</div>
+<div class="content">
+  <div class="stat-row">
+    <div class="stat"><div class="stat-val" style="color:#15803d;" id="cnt-complete">—</div><div class="stat-lbl">✅ Handoffs Complete</div></div>
+    <div class="stat"><div class="stat-val" style="color:#d97706;" id="cnt-partial">—</div><div class="stat-lbl">🟡 In Progress</div></div>
+    <div class="stat"><div class="stat-val" style="color:#dc2626;" id="cnt-pending">—</div><div class="stat-lbl">🔴 Not Started</div></div>
+    <div class="stat"><div class="stat-val" style="color:#5b21b6;" id="cnt-arr">—</div><div class="stat-lbl">💰 ARR In Handoff</div></div>
+  </div>
+  <div class="deal-tabs" id="dealTabs"></div>
+  <div class="view-tabs">
+    <div class="vt active" onclick="setView('checklist',this)">📋 Handoff Checklist</div>
+    <div class="vt" onclick="setView('doc',this)">📄 Full Handoff Document</div>
+  </div>
+
+  <!-- CHECKLIST VIEW -->
+  <div id="checklistView">
+    <div class="layout">
+      <div class="left">
+        <div class="card">
+          <div class="card-hdr">📋 Deal Summary</div>
+          <div class="card-body"><div class="info-grid" id="dealInfo"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">👥 Key Contacts</div>
+          <div class="card-body"><div class="contact-grid" id="contactGrid"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">🎯 Agreed Success Criteria</div>
+          <div class="card-body"><div class="success-list" id="successList"></div></div>
+        </div>
+      </div>
+      <div class="right-col">
+        <div class="card">
+          <div class="status-card-hdr">Handoff Checklist</div>
+          <div class="sc-body">
+            <div style="text-align:center;margin-bottom:10px;">
+              <div class="pc-text" id="checkPct" style="color:#15803d;">—</div>
+              <div class="pc-lbl">checklist complete</div>
+            </div>
+            <div class="handoff-status" id="handoffStatus">—</div>
+            <div class="checklist" id="checklist"></div>
+          </div>
+        </div>
+        <div class="csm-card" id="csmCard"></div>
+        <div class="key-notes" id="keyNotes"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HANDOFF DOCUMENT VIEW -->
+  <div class="doc-view" id="docView">
+    <div class="doc-header" id="docHeader"></div>
+    <div class="doc-section">
+      <div class="doc-sec-hdr">📖 Deal Narrative & Win Story</div>
+      <div class="doc-sec-body" id="docNarrative"></div>
+    </div>
+    <div class="doc-section">
+      <div class="doc-sec-hdr">🗺 Political Map — Who's Who</div>
+      <div class="doc-sec-body"><div class="pol-grid" id="docPolitical"></div></div>
+    </div>
+    <div class="doc-section">
+      <div class="doc-sec-hdr">💼 Commercial Terms & Commitments</div>
+      <div class="doc-sec-body" id="docCommercial"></div>
+    </div>
+    <div class="doc-section">
+      <div class="doc-sec-hdr">⚙️ Technical Configuration & Requirements</div>
+      <div class="doc-sec-body" id="docTech"></div>
+    </div>
+    <div class="doc-section">
+      <div class="doc-sec-hdr">📅 30 / 60 / 90 Day Success Plan</div>
+      <div class="doc-sec-body" id="docPlan"></div>
+    </div>
+    <div class="doc-section">
+      <div class="doc-sec-hdr">⚔️ Competitive Context</div>
+      <div class="doc-sec-body" id="docCompetitive"></div>
+    </div>
+    <div class="doc-section">
+      <div class="doc-sec-hdr">⚠️ Risk Factors & Watch Items</div>
+      <div class="doc-sec-body" id="docRisks"></div>
+    </div>
+  </div>
+</div>
+<script>
+const DEALS=[
+  {
+    name:'Anderson Trucking',arr:'$148K',closeDate:'Jun 15',product:'Lytx DriveCam + Driver Safety Program',vehicles:180,term:'3 years',region:'Midwest',salesRep:'T. Walsh',
+    csm:{name:'Priya Nair',role:'Senior CSM — Fleet Safety',kickoff:'May 22',qbr:'Aug 15',slack:'#anderson-trucking'},
+    contacts:[
+      {name:'Jim Anderson',title:'CEO',tags:['t-champ','t-eco'],note:'Primary sponsor — highly engaged. Responds to email same day.'},
+      {name:'Karen Mills',title:'VP Operations',tags:['t-user'],note:'Day-to-day owner of rollout. Needs weekly check-ins.'},
+      {name:'Rachel Cho',title:'IT Director',tags:['t-it'],note:'Manages device provisioning. Needs 3-week lead time.'},
+    ],
+    success:[
+      {icon:'🛡️',text:'Reduce at-fault accidents by 60% vs. prior 12 months',metric:'Baseline: 5 at-fault accidents in FY25'},
+      {icon:'💰',text:'Achieve positive ROI on insurance savings within 12 months',metric:'Target: $840K savings on $148K investment'},
+      {icon:'👨‍✈️',text:'Driver adoption > 90% within 60 days of go-live',metric:'Target: 162 of 180 drivers active'},
+    ],
+    checklist:{
+      'Deal Context':[{text:'Deal summary + win story documented',done:true},{text:'Competitor displacement noted (Mobileye)',done:true},{text:'Key objections and how they were resolved',done:true}],
+      'Contacts & Relationships':[{text:'All stakeholder contacts transferred to CSM',done:true},{text:'Champion briefed on CSM and kickoff plan',done:true},{text:'Executive sponsor intro email sent',done:false}],
+      'Commitments & Expectations':[{text:'Success criteria agreed and documented',done:true},{text:'Any sales promises or custom commitments logged',done:true},{text:'Contract terms and gotchas briefed to CSM',done:false}],
+      'Technical & Logistics':[{text:'Vehicle count and install schedule confirmed',done:false},{text:'IT contact and provisioning timeline shared',done:false},{text:'Security/compliance requirements noted',done:false}],
+    },
+    notes:['Promised a dedicated QBR in month 3 — non-standard, flag for CS leadership.','CEO expects personal check-in from AE in week 1 post-close.'],
+    doc:{
+      narrative:{
+        summary:'Anderson Trucking came inbound after 3 at-fault accidents in Q1 drove their insurance premium up 40% ($87K increase). CEO Jim Anderson initiated the search personally — this was not a committee decision at first. The deal moved fast once we showed the Heartland Express case study: similar fleet size, similar accident profile, $2.1M in prevented costs in year 1.',
+        why_us:'Won on driver coaching intelligence. Jim saw the AI-driven coaching module and said "our current cameras are just evidence — this is prevention." That framing stuck through the whole deal. Mobileye pitched on hardware quality; we won on outcomes.',
+        moments:[
+          {date:'Mar 28',color:'#dbeafe',title:'Inbound inquiry via website',desc:'Jim filled out the contact form after reading a trade article on dash cam ROI. First call within 24 hours.'},
+          {date:'Apr 8',color:'#ede9fe',title:'Heartland case study = turning point',desc:'Shared the Heartland deck. Jim said "this is us 8 months from now." Karen Mills joined the next call.'},
+          {date:'Apr 21',color:'#dcfce7',title:'Pilot approved — CEO fast-tracked',desc:'Jim bypassed the normal procurement process. "We don\'t have time for a 6-month eval."'},
+          {date:'May 9',color:'#fef9c3',title:'Pilot results exceeded expectations',desc:'11% accident reduction in 3-week pilot. Insurance broker already expressing interest in premium review.'},
+          {date:'Jun 15',color:'#f0fdf4',title:'Signed — 3-year term',desc:'No discount required. Jim said "if this does what the pilot did, it\'s worth twice this."'},
+        ]
+      },
+      political:[
+        {name:'Jim Anderson',title:'CEO',stance:'champ',note:'Deeply invested. He initiated the search, ran the pilot evaluation personally, and signed the contract. Has told three other CEOs about Lytx already. Protect this relationship.',need:'Needs the QBR in month 3 to report progress to his board. Give him numbers.'},
+        {name:'Karen Mills',title:'VP Operations',stance:'positive',note:'Runs day-to-day ops — will own the rollout. She\'s supportive but process-focused. Needs clear timelines and no surprises.',need:'Needs a detailed rollout plan she can share with her team in week 1.'},
+        {name:'Rachel Cho',title:'IT Director',stance:'neutral',note:'Came in late in the deal. Slightly skeptical about integration complexity. Not a blocker but needs hand-holding.',need:'Needs a clear technical checklist and a direct line to Lytx implementation team.'},
+        {name:'Mike Torres',title:'Safety Manager',stance:'positive',note:'Will use the platform daily. Excited about coaching tools. Will be your power user and internal advocate if we onboard him right.',need:'Needs a dedicated training session + admin access on day 1.'},
+      ],
+      commercial:{
+        arr:'$148,000',term:'36 months',startDate:'Jul 1, 2026',renewDate:'Jun 30, 2029',
+        vehicles:180,pricePerUnit:'$68.89/vehicle/month',
+        discount:'None — full list price.',
+        payment:'Annual upfront — invoice due Jul 1.',
+        commitments:[
+          {type:'custom',text:'Dedicated QBR in month 3 (non-standard — standard is month 6). Promised by AE. Must be with VP or above from Lytx.'},
+          {type:'custom',text:'AE (T. Walsh) to do a personal CEO-to-CEO intro to Customer Advisory Board by month 4.'},
+          {type:'standard',text:'Standard SLA: 99.5% uptime, 48-hour support response.'},
+          {type:'standard',text:'Standard implementation: device provisioning within 10 business days of PO.'},
+        ],
+        notes:'No special pricing. No add-ons contracted yet — expansion discussion around Analytics Suite targeted for QBR in month 3.'
+      },
+      tech:{
+        integration:'No ERP or TMS integration required. Standalone deployment.',
+        devices:'180 DriveCam units — RS3 model. Cellular + WiFi enabled.',
+        connectivity:'Fleet runs on AT&T — confirmed compatible.',
+        provisioning:'Rachel Cho (IT) owns provisioning. Needs 3-week lead time from signed PO. Contact: rachel.cho@andersontrucking.com',
+        locations:'3 terminals: Des Moines IA (HQ, 90 vehicles), Cedar Rapids IA (55 vehicles), Omaha NE (35 vehicles).',
+        special:'CEO requested driver-facing coaching notifications be sent to drivers\' personal mobile numbers (not fleet tablets). Non-standard — confirm with product whether this is supportable.',
+        security:'No SSO requirement. Standard email-based login.',
+        compliance:'FMCSA ELD already in place (Samsara ELD — separate from safety cams). No ELD integration needed.'
+      },
+      plan:{
+        d30:[
+          'Device provisioning complete at all 3 terminals (Rachel Cho owns)',
+          'Driver onboarding sessions at each terminal (Karen Mills to schedule)',
+          'Admin training for Mike Torres (Safety Manager)',
+          'Week 1 CEO check-in call (T. Walsh personal)',
+          'First coaching reports reviewed with Safety Manager',
+        ],
+        d60:[
+          'Driver adoption rate reported — target >90%',
+          'First round of coaching interventions completed',
+          'Insurance broker briefed on footage and coaching data',
+          'Business value baseline established (accident rate, near-miss count)',
+          'Expansion conversation scoped (Analytics Suite)',
+        ],
+        d90:[
+          'Executive QBR with Jim Anderson — board-ready metrics package',
+          'ROI model updated with actual insurance impact',
+          'Customer Advisory Board intro facilitated by AE',
+          'Renewal/expansion path documented',
+          'NPS survey completed',
+        ]
+      },
+      competitive:[
+        {name:'Mobileye',outcome:'win',why:'Lost on coaching intelligence. Their pitch was hardware quality and forward-collision alerts. We won on "prevention vs. evidence." CEO\'s framing — use it in references.',watch:'Mobileye will likely reach out at renewal. They may offer hardware upgrade at lower price.'},
+        {name:'Netradyne',outcome:'win',why:'Wasn\'t seriously evaluated — Jim didn\'t like their UI after a brief demo. No active threat.',watch:'Not a current threat but growing in mid-market. Monitor.'},
+      ],
+      risks:[
+        {level:'high',icon:'🔴',title:'Insurance Savings Expectation',desc:'Jim has already told his insurance broker a "40% premium reduction" is expected. This is an extrapolation from the pilot, not a guarantee.',mitigation:'CSM must reframe: "We can\'t guarantee insurer actions — we can give them the evidence to justify it." Set expectation in kickoff call.'},
+        {level:'med',icon:'🟡',title:'Driver Adoption Resistance',desc:'180 drivers across 3 terminals — some will push back on "surveillance." Union not present but peer culture could undermine adoption.',mitigation:'Use driver onboarding playbook. Framing: "This protects you when you\'re not at fault." Mike Torres is an ally.'},
+        {level:'med',icon:'🟡',title:'Champion Stability',desc:'Jim is a small company CEO — if he exits or sells the business, the internal champion is gone.',mitigation:'Build secondary relationships with Karen Mills and Mike Torres now. Don\'t let Jim be the only internal thread.'},
+        {level:'low',icon:'🟢',title:'IT Provisioning Delay',desc:'Rachel Cho mentioned she\'s "slammed" through June. 3-terminal rollout requires her coordination.',mitigation:'Send provisioning checklist to Rachel within 48 hours of handoff. Flag if no response within 5 days.'},
+      ]
+    }
+  },
+  {
+    name:'Old Dominion Freight',arr:'$512K',closeDate:'Jul 31',product:'Lytx DriveCam Enterprise + Analytics Suite',vehicles:620,term:'5 years',region:'Southeast',salesRep:'D. Park',
+    csm:{name:'Marcus Webb',role:'Enterprise CSM',kickoff:'TBD',qbr:'TBD',slack:'TBD'},
+    contacts:[
+      {name:'Dana Poole',title:'VP Safety',tags:['t-champ'],note:''},
+      {name:'Finance Team',title:'Procurement',tags:['t-eco'],note:''},
+    ],
+    success:[
+      {icon:'📉',text:'Reduce fleet accident rate by 40% in year 1',metric:'Current: 8.2 incidents per 1M miles'},
+      {icon:'📊',text:'Full analytics dashboard adoption by safety team',metric:'Target: 15 active users within 90 days'},
+    ],
+    checklist:{
+      'Deal Context':[{text:'Deal summary + win story documented',done:false},{text:'Competitor displacement noted',done:false},{text:'Key objections resolved',done:false}],
+      'Contacts & Relationships':[{text:'All contacts transferred to CSM',done:false},{text:'Champion briefed on CSM',done:false},{text:'Exec sponsor intro email',done:false}],
+      'Commitments & Expectations':[{text:'Success criteria documented',done:true},{text:'Custom commitments logged',done:false},{text:'Contract terms briefed to CSM',done:false}],
+      'Technical & Logistics':[{text:'Vehicle count confirmed',done:false},{text:'IT contact shared',done:false},{text:'Compliance requirements noted',done:false}],
+    },
+    notes:['Enterprise deal — needs dedicated implementation engineer assigned.','5-year term with custom SLA — CSM needs contract briefing ASAP.'],
+    doc:{
+      narrative:{
+        summary:'Old Dominion Freight is a 5-year enterprise deal currently in late negotiation. Deal not yet closed — this handoff doc is being pre-built for CS readiness. Full narrative to be completed post-signature.',
+        why_us:'TBD — deal in progress.',
+        moments:[
+          {date:'Feb 10',color:'#dbeafe',title:'Initial RFP received',desc:'Formal RFP from VP Safety Dana Poole — 5-vendor evaluation.'},
+          {date:'Mar 22',color:'#ede9fe',title:'Finalist — shortlisted to 2',desc:'Down to Lytx vs. Samsara. Analytics Suite was key differentiator.'},
+          {date:'Apr 15',color:'#fef9c3',title:'Legal and procurement engaged',desc:'Enterprise procurement process initiated. Custom SLA under review.'},
+        ]
+      },
+      political:[
+        {name:'Dana Poole',title:'VP Safety',stance:'champ',note:'Our champion and deal initiator. Ran the RFP process personally.',need:'Needs a dedicated implementation plan to present to her leadership.'},
+        {name:'Procurement',title:'Vendor Management',stance:'blocker',note:'Standard enterprise procurement — pushing on SLA terms and payment.',need:'Standard procurement package — legal review in progress.'},
+      ],
+      commercial:{arr:'$512,000',term:'60 months',startDate:'TBD',renewDate:'TBD',vehicles:620,pricePerUnit:'$68.97/vehicle/month',discount:'5% enterprise discount applied.',payment:'Annual upfront.',commitments:[{type:'custom',text:'Custom SLA: 99.9% uptime (standard is 99.5%). Under legal review.'}],notes:'Enterprise deal — procurement still in progress.'},
+      tech:{integration:'Analytics Suite requires data export to OD internal BI tool (Tableau). API integration scoped.',devices:'620 DriveCam units — RS3 Enterprise model.',connectivity:'Mixed AT&T / Verizon fleet.',provisioning:'IT contact TBD — to be identified during kickoff.',locations:'12 terminals across Southeast.',special:'TBD.',security:'SSO required — IT to provide SAML configuration.',compliance:'FMCSA compliant. Union fleet — driver consent forms required.'},
+      plan:{d30:['Enterprise implementation engineer assigned','Terminal rollout schedule developed with IT','Union driver consent process managed'],d60:['Phased rollout across 12 terminals begins','Analytics Suite connected to Tableau','Safety team admin training'],d90:['Full fleet live','First enterprise QBR','Analytics adoption review']},
+      competitive:[{name:'Samsara',outcome:'part',why:'Still in final evaluation. Key differentiator is Analytics Suite depth vs. Samsara\'s native reporting.',watch:'Samsara may sharpen pricing in final round. Hold on Analytics Suite value, not price.'}],
+      risks:[{level:'high',icon:'🔴',title:'Deal Not Yet Closed',desc:'This handoff doc is pre-built. Do not schedule kickoff until signature is confirmed.',mitigation:'AE (D. Park) to confirm signed PO before CSM engages.'},{level:'med',icon:'🟡',title:'Union Fleet Complexity',desc:'620-vehicle union fleet requires driver consent for recording. Non-standard onboarding required.',mitigation:'Legal to provide consent form template. HR at OD to distribute.'}]
+    }
+  }
+];
+
+let active=0,view='checklist';
+
+function calcPct(deal){const items=Object.values(deal.checklist).flat();return Math.round(items.filter(i=>i.done).length/items.length*100);}
+function setDeal(i){active=i;renderAll();}
+function setView(v,el){view=v;document.querySelectorAll('.vt').forEach(b=>b.classList.remove('active'));el.classList.add('active');document.getElementById('checklistView').style.display=v==='checklist'?'block':'none';const dv=document.getElementById('docView');dv.style.display=v==='doc'?'flex':'none';dv.className='doc-view'+(v==='doc'?' visible':'');if(v==='doc')renderDoc();}
+
+function renderTabs(){
+  document.getElementById('dealTabs').innerHTML=DEALS.map((d,i)=>{const pct=calcPct(d);return`<div class="dt ${i===active?'active':''}" onclick="setDeal(${i})">${d.name} <span style="font-size:9px;opacity:.7;">${pct}%</span></div>`;}).join('');
+  document.getElementById('cnt-complete').textContent=DEALS.filter(d=>calcPct(d)===100).length;
+  document.getElementById('cnt-partial').textContent=DEALS.filter(d=>calcPct(d)>0&&calcPct(d)<100).length;
+  document.getElementById('cnt-pending').textContent=DEALS.filter(d=>calcPct(d)===0).length;
+  document.getElementById('cnt-arr').textContent='$660K';
+}
+function renderDealInfo(){const d=DEALS[active];const fields=[{l:'Account',v:d.name},{l:'ARR',v:d.arr},{l:'Close Date',v:d.closeDate},{l:'Term',v:d.term},{l:'Product',v:d.product,full:true},{l:'Vehicles',v:d.vehicles},{l:'Region',v:d.region},{l:'AE',v:d.salesRep}];document.getElementById('dealInfo').innerHTML=fields.map(f=>`<div class="field ${f.full?'full':''}"><label>${f.l}</label><div class="field-val">${f.v}</div></div>`).join('');}
+function renderContacts(){const d=DEALS[active];document.getElementById('contactGrid').innerHTML=d.contacts.map(c=>`<div class="contact-card"><div class="cc-name">${c.name}</div><div class="cc-title">${c.title}</div><div class="cc-tags">${c.tags.map(t=>`<span class="cc-tag ${t}">${t.replace('t-','').replace('eco','Econ. Buyer').replace('champ','Champion').replace('user','End User').replace('it','IT').replace('legal','Legal')}</span>`).join('')}</div>${c.note?`<div class="cc-note">${c.note}</div>`:''}</div>`).join('');}
+function renderSuccess(){const d=DEALS[active];document.getElementById('successList').innerHTML=d.success.map(s=>`<div class="success-item"><div class="si-icon">${s.icon}</div><div><div class="si-text">${s.text}</div><div class="si-metric">${s.metric}</div></div></div>`).join('');}
+function renderChecklist(){
+  const d=DEALS[active];const pct=calcPct(d);
+  document.getElementById('checkPct').textContent=pct+'%';
+  document.getElementById('checkPct').style.color=pct===100?'#15803d':pct>=50?'#d97706':'#dc2626';
+  const hs=document.getElementById('handoffStatus');
+  if(pct===100){hs.textContent='✅ Handoff Complete — CS Kickoff Cleared';hs.className='handoff-status hs-complete';}
+  else if(pct>=50){hs.textContent='🟡 In Progress — Complete Before Kickoff';hs.className='handoff-status hs-partial';}
+  else{hs.textContent='🔴 Not Started — Block Kickoff';hs.className='handoff-status hs-pending';}
+  document.getElementById('checklist').innerHTML=Object.entries(d.checklist).map(([section,items])=>`<div class="check-section"><div class="check-section-title">${section}</div>${items.map((item,j)=>`<div class="check-item ${item.done?'done-item':''}" onclick="toggleCheck('${section}',${j})"><div class="ci-box ${item.done?'checked':''}">${item.done?'✓':''}</div><div class="ci-text ${item.done?'done-text':''}">${item.text}</div></div>`).join('')}</div>`).join('');
+  const csm=d.csm;
+  document.getElementById('csmCard').innerHTML=`<div class="csm-hdr">Assigned CSM</div><div style="font-size:13px;font-weight:700;color:#f0f6ff;">${csm.name}</div><div style="font-size:10px;color:#8aaccc;margin-bottom:8px;">${csm.role}</div><div class="csm-detail">📅 Kickoff: ${csm.kickoff}</div><div class="csm-detail">📊 First QBR: ${csm.qbr}</div><div class="csm-detail">💬 Slack: ${csm.slack}</div>`;
+  document.getElementById('keyNotes').innerHTML=`<div class="kn-lbl">⚠ Sales Notes for CSM</div>${d.notes.map(n=>`<div class="note-pill">${n}</div>`).join('')}`;
+}
+function renderDoc(){
+  const d=DEALS[active];const doc=d.doc;
+  document.getElementById('docHeader').innerHTML=`<div class="doc-title">Handoff Document · ${d.name}</div><div class="doc-meta"><span>📅 Close: ${d.closeDate}</span><span>💰 ARR: ${d.arr}</span><span>🚛 ${d.vehicles} vehicles</span><span>👤 AE: ${d.salesRep}</span><span>🧑‍💼 CSM: ${d.csm.name}</span></div>`;
+  document.getElementById('docNarrative').innerHTML=`<div class="narrative-box">${doc.narrative.summary}</div><div style="font-size:11px;font-weight:700;color:#f0f6ff;margin-bottom:8px;margin-top:10px;">Why We Won</div><div class="narrative-box" style="border-color:#15803d;">${doc.narrative.why_us}</div><div style="font-size:11px;font-weight:700;color:#f0f6ff;margin:10px 0 6px;">Key Moments in the Deal</div>${doc.narrative.moments.map(m=>`<div class="win-moment"><strong>${m.date} — ${m.title}</strong>${m.desc}</div>`).join('')}`;
+  document.getElementById('docPolitical').innerHTML=doc.political.map(p=>{const stanceMap={champ:{cls:'stance-champ',lbl:'Champion'},positive:{cls:'stance-positive',lbl:'Positive'},neutral:{cls:'stance-neutral',lbl:'Neutral'},skeptic:{cls:'stance-skeptic',lbl:'Skeptical'},blocker:{cls:'stance-blocker',lbl:'Blocker'}};const s=stanceMap[p.stance];return`<div class="pol-card"><div class="pol-name">${p.name}</div><div class="pol-title">${p.title}</div><span class="pol-stance ${s.cls}">${s.lbl}</span><div class="pol-note">${p.note||'—'}</div><div class="pol-need">🎯 CSM needs to: ${p.need}</div></div>`;}).join('');
+  const c=doc.commercial;
+  document.getElementById('docCommercial').innerHTML=`<div class="doc-grid"><div class="doc-field"><label>ARR</label><p>${c.arr}</p></div><div class="doc-field"><label>Term</label><p>${c.term}</p></div><div class="doc-field"><label>Start Date</label><p>${c.startDate}</p></div><div class="doc-field"><label>Renewal Date</label><p>${c.renewDate}</p></div><div class="doc-field"><label>Vehicles</label><p>${c.vehicles}</p></div><div class="doc-field"><label>Unit Price</label><p>${c.pricePerUnit}</p></div><div class="doc-field"><label>Discount</label><p>${c.discount}</p></div><div class="doc-field"><label>Payment Terms</label><p>${c.payment}</p></div></div><div style="margin-top:10px;font-size:11px;font-weight:700;margin-bottom:6px;">Sales Commitments Made</div>${c.commitments.map(cm=>`<div class="commitment-item"><span class="ci-badge ${cm.type==='custom'?'badge-custom':'badge-standard'}">${cm.type==='custom'?'⚠ NON-STANDARD':'✓ STANDARD'}</span><div style="font-size:11px;color:rgba(240,246,255,.85);">${cm.text}</div></div>`).join('')}<div style="font-size:10px;color:#8aaccc;margin-top:8px;background:#050a14;padding:7px 10px;border-radius:6px;">${c.notes}</div>`;
+  const t=doc.tech;
+  document.getElementById('docTech').innerHTML=`<div class="tech-grid"><div class="tech-item"><div class="tech-label">Integration</div><div class="tech-val">${t.integration}</div></div><div class="tech-item"><div class="tech-label">Devices</div><div class="tech-val">${t.devices}</div></div><div class="tech-item"><div class="tech-label">Connectivity</div><div class="tech-val">${t.connectivity}</div></div><div class="tech-item"><div class="tech-label">Provisioning Contact</div><div class="tech-val">${t.provisioning}</div></div><div class="tech-item"><div class="tech-label">Locations / Terminals</div><div class="tech-val">${t.locations}</div></div><div class="tech-item"><div class="tech-label">Security / SSO</div><div class="tech-val">${t.security}</div></div><div class="tech-item"><div class="tech-label">Compliance</div><div class="tech-val">${t.compliance}</div></div><div class="tech-item"><div class="tech-label">Special Requirements</div><div class="tech-val">${t.special}</div></div></div>`;
+  const pl=doc.plan;
+  document.getElementById('docPlan').innerHTML=`<div class="plan-row"><div class="plan-phase phase-30">Days 1–30</div><div class="plan-items">${pl.d30.map(i=>`<div class="plan-item">${i}</div>`).join('')}</div></div><div class="plan-row"><div class="plan-phase phase-60">Days 31–60</div><div class="plan-items">${pl.d60.map(i=>`<div class="plan-item">${i}</div>`).join('')}</div></div><div class="plan-row"><div class="plan-phase phase-90">Days 61–90</div><div class="plan-items">${pl.d90.map(i=>`<div class="plan-item">${i}</div>`).join('')}</div></div>`;
+  document.getElementById('docCompetitive').innerHTML=doc.competitive.map(c=>{const oMap={win:{cls:'out-win',lbl:'Won Against'},loss:{cls:'out-loss',lbl:'Lost To'},part:{cls:'out-part',lbl:'Still in Play'}};const o=oMap[c.outcome];return`<div class="comp-card"><div class="comp-name">${c.name}<span class="comp-outcome ${o.cls}">${o.lbl}</span></div><div class="comp-why">${c.why}</div><div class="comp-watch">⚠ Watch: ${c.watch}</div></div>`;}).join('');
+  document.getElementById('docRisks').innerHTML=doc.risks.map(r=>`<div class="risk-item risk-${r.level}"><div class="risk-icon">${r.icon}</div><div><div class="risk-title">${r.title}</div><div class="risk-desc">${r.desc}</div><div class="risk-mitigation">→ Mitigation: ${r.mitigation}</div></div></div>`).join('');
+}
+function toggleCheck(section,j){DEALS[active].checklist[section][j].done=!DEALS[active].checklist[section][j].done;renderAll();}
+function renderAll(){renderTabs();renderDealInfo();renderContacts();renderSuccess();renderChecklist();if(view==='doc')renderDoc();}
+renderAll();
+</script>
+</body></html>

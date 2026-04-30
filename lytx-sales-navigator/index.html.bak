@@ -1,0 +1,524 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "04 · Sales Execution · Sales Navigator",
+  "schemaVersion": 1,
+  "description": "Lytx Deal Playbook — focused single-purpose artifact. Six-stage playbook (Qualify → Close) with AE activities, cross-functional responsibilities, stage milestones, required SFDC fields, stall-pattern fixes, and objection responses. Fleet-safety specific content throughout."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><title>Lytx Deal Playbook</title>
+<style>
+:root{--org:#F96A27;--nav:#1B2A4A;--olt:#FFF3EC;--nlt:#EEF2FA;color-scheme:light;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f1f5f9;height:100vh;display:flex;flex-direction:column;overflow:hidden;color:#1e293b;}
+
+/* HEADER */
+#hdr{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:50px;background:var(--nav);flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.25);}
+.brand{display:flex;align-items:center;gap:9px;}
+.logo{font-size:15px;font-weight:900;letter-spacing:-.03em;color:#fff;}
+.logo span{color:var(--org);}
+.brand-tag{font-size:9px;font-weight:700;background:rgba(249,106,39,0.22);color:#ffc4a0;padding:2px 8px;border-radius:10px;letter-spacing:.06em;}
+.stage-prog{display:flex;align-items:center;gap:4px;}
+.prog-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.18);transition:background .2s;}
+.prog-dot.done{background:rgba(249,106,39,0.6);}
+.prog-dot.active{background:var(--org);}
+
+/* STAGE TABS */
+#stabs{display:flex;background:#fff;border-bottom:1px solid #e2e8f0;flex-shrink:0;overflow-x:auto;}
+.stab{flex:1;min-width:90px;padding:0 8px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border-bottom:2.5px solid transparent;transition:all .15s;gap:1px;}
+.stab:hover{background:#f8fafc;}
+.stab.active{border-bottom-color:var(--org);}
+.stab-num{font-size:9px;font-weight:700;letter-spacing:.07em;color:#94a3b8;}
+.stab.active .stab-num{color:var(--org);}
+.stab-name{font-size:11px;font-weight:700;color:#64748b;white-space:nowrap;}
+.stab.active .stab-name{color:#1e293b;}
+
+/* MAIN BODY */
+#body{flex:1;overflow-y:auto;padding:16px;display:flex;gap:14px;}
+
+/* LEFT COLUMN */
+.col-left{flex:1;min-width:0;display:flex;flex-direction:column;gap:11px;}
+/* RIGHT COLUMN */
+.col-right{flex:0 0 280px;display:flex;flex-direction:column;gap:11px;}
+
+/* STAGE HERO */
+.stage-hero{background:var(--nav);border-radius:10px;padding:14px 16px;color:#fff;}
+.sh-eyebrow{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;}
+.sh-title{font-size:18px;font-weight:800;line-height:1.2;margin-bottom:6px;}
+.sh-desc{font-size:11.5px;color:rgba(255,255,255,.65);line-height:1.55;}
+
+/* CARDS */
+.card{background:#fff;border-radius:9px;border:1px solid #e8edf4;overflow:hidden;}
+.card-hdr{display:flex;align-items:center;gap:7px;padding:9px 13px 8px;border-bottom:1px solid #f1f5f9;}
+.card-icon{font-size:13px;}
+.card-title{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#64748b;}
+.card-body{padding:10px 13px 12px;}
+
+/* ACTIVITIES */
+.act-item{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #f8fafc;line-height:1.5;}
+.act-item:last-child{border-bottom:none;}
+.act-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.act-text{font-size:11.5px;color:#374151;}
+.act-text b{color:#1e293b;}
+.act-section{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;padding:7px 0 3px;display:block;}
+
+/* XFN */
+.xfn-item{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #f8fafc;line-height:1.5;}
+.xfn-item:last-child{border-bottom:none;}
+.xfn-badge{font-size:8.5px;font-weight:700;padding:2px 6px;border-radius:4px;background:#f1f5f9;color:#64748b;white-space:nowrap;flex-shrink:0;margin-top:1px;align-self:flex-start;}
+.xfn-text{font-size:11px;color:#374151;line-height:1.5;}
+.xfn-text b{color:#1e293b;}
+
+/* MILESTONES */
+.ms-item{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #f8fafc;}
+.ms-item:last-child{border-bottom:none;}
+.ms-check{width:16px;height:16px;border:2px solid #d1d5db;border-radius:4px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;}
+.ms-check.checked{background:var(--org);border-color:var(--org);}
+.ms-check.checked::after{content:'✓';font-size:9px;color:#fff;font-weight:800;}
+.ms-text{font-size:11px;color:#374151;line-height:1.5;}
+
+/* SFDC FIELDS */
+.sf-table{width:100%;border-collapse:collapse;}
+.sf-table th{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;padding:3px 4px;border-bottom:1px solid #f1f5f9;text-align:left;}
+.sf-table td{font-size:10px;padding:4px 4px;border-bottom:1px solid #f9fafb;vertical-align:top;line-height:1.4;}
+.sf-table tr:last-child td{border-bottom:none;}
+.sf-name{font-weight:600;color:#1e293b;}
+.sf-api{font-size:8px;color:var(--org);display:block;font-family:monospace;margin-top:1px;}
+.sf-req{font-size:7.5px;font-weight:700;color:#dc2626;background:#fef2f2;padding:1px 4px;border-radius:3px;white-space:nowrap;}
+.sf-note{font-size:9px;color:#94a3b8;margin-top:1px;display:block;line-height:1.35;}
+
+/* STALLS */
+.stall-item{background:#fef2f2;border:1px solid #fecaca;border-radius:7px;padding:9px 11px;margin-bottom:7px;}
+.stall-item:last-child{margin-bottom:0;}
+.stall-t{font-size:11px;font-weight:600;color:#7f1d1d;margin-bottom:4px;display:flex;gap:6px;line-height:1.4;}
+.stall-t::before{content:'⚠';flex-shrink:0;}
+.stall-f{font-size:10.5px;color:#991b1b;line-height:1.5;padding-left:18px;}
+.stall-f::before{content:'→ ';color:#dc2626;font-weight:700;}
+
+/* OBJECTIONS */
+.obj-item{background:#fffbeb;border:1px solid #fde68a;border-radius:7px;padding:9px 11px;margin-bottom:7px;}
+.obj-item:last-child{margin-bottom:0;}
+.obj-q{font-size:10.5px;font-weight:600;color:#78350f;font-style:italic;margin-bottom:5px;line-height:1.4;}
+.obj-q::before{content:'" ';}
+.obj-q::after{content:' "';}
+.obj-a{font-size:10.5px;color:#92400e;line-height:1.6;}
+.obj-a::before{content:'▶ ';color:#d97706;font-weight:700;}
+
+/* FOOTER NAV */
+#foot{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;background:#fff;border-top:1px solid #e2e8f0;flex-shrink:0;}
+.nav-btn{display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:7px;border:1px solid #e2e8f0;background:#fff;cursor:pointer;font-size:11.5px;font-weight:600;color:#475569;transition:all .15s;font-family:inherit;}
+.nav-btn:hover:not(:disabled){background:#f8fafc;border-color:#cbd5e1;}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed;}
+.nav-btn.primary{background:var(--nav);color:#fff;border-color:var(--nav);}
+.nav-btn.primary:hover:not(:disabled){background:#253a63;}
+.foot-ctr{font-size:11px;color:#94a3b8;}
+
+@media(max-width:640px){
+  #body{flex-direction:column;}
+  .col-right{flex:none;}
+}
+</style>
+</head>
+<body>
+
+<div id="hdr">
+  <div class="brand">
+    <div class="logo">ly<span>t</span>x</div>
+    <div class="brand-tag">DEAL PLAYBOOK</div>
+  </div>
+  <div class="stage-prog" id="prog"></div>
+</div>
+
+<div id="stabs"></div>
+
+<div id="body">
+  <div class="col-left" id="col-left"></div>
+  <div class="col-right" id="col-right"></div>
+</div>
+
+<div id="foot">
+  <button class="nav-btn" id="btn-prev" onclick="nav(-1)">← Prev</button>
+  <span class="foot-ctr" id="foot-ctr"></span>
+  <button class="nav-btn primary" id="btn-next" onclick="nav(1)">Next →</button>
+</div>
+
+<script>
+const STAGES = [
+  {
+    num:0, name:'Qualify', color:'#4f46e5',
+    desc:'Stage 0 confirms minimum fleet qualification and secures the first AE discovery meeting.',
+    sales:[
+      {b:'AE accepts SQL and reviews BDR handoff notes',t:' — fleet size, safety trigger, current solution'},
+      {b:'Confirm minimum fleet size',t:' (50+ vehicles) and fleet type (commercial, not personal)'},
+      {b:'Verify safety trigger',t:': recent accident, rising insurance premium, new safety mandate, or driver behavior initiative'},
+      {b:'Identify budget cycle',t:' — fleet safety budgets typically finalized Q3/Q4'},
+      {b:'Prep for discovery',t:': review account\'s industry, safety incident history (public), and current telematics vendor'},
+    ],
+    xfn:[],
+    milestones:[
+      'Fleet size confirmed ≥ 50 vehicles',
+      'Safety trigger or urgency identified',
+      'First AE discovery call scheduled within 30 days',
+    ],
+    sf:[
+      {f:'Fleet Size Confirmed',api:'Fleet_Size_Confirmed__c',d:'on Opportunity record',req:true},
+      {f:'Meeting Booked',api:'Meeting_Booked__c',d:'logged as activity',req:true},
+      {f:'Close Date',api:'CloseDate',d:'estimate established',req:true},
+      {f:'Sales Notes',api:'Description',d:'BDR handoff context — safety trigger, fleet profile'},
+    ],
+    stalls:[
+      {t:'BDR handed off an SQL with an incomplete fleet profile',f:'AE reviews BDR notes and calls back to confirm fleet size, vehicle type, and current solution before scheduling discovery'},
+      {t:'First discovery call keeps rescheduling',f:'Use Chili Piper to send a direct booking link; if 3+ reschedules, re-qualify urgency with the champion before investing more time'},
+    ],
+    objections:[
+      {q:"We're not sure we have the budget for this right now",a:"'Most fleets we work with find the ROI conversation changes that calculus. The average commercial accident costs $70,000+. If you\'re having even one preventable incident per quarter, we can usually show payback within 12 months. Would a quick ROI estimate be worth 30 minutes?'"},
+      {q:"We already have GPS tracking — why would we need cameras?",a:"'GPS tells you where your driver was. Video tells you what actually happened. Most of our customers had GPS before Lytx — the cameras are what let them exonerate drivers from false claims and coach before the next incident.'"},
+    ],
+  },
+  {
+    num:1, name:'Discovery', color:'#0891b2',
+    desc:'Stage 1 quantifies safety risk, maps the buying committee, and documents the true cost of inaction.',
+    sales:[
+      {b:'Lead discovery with Fleet Safety Director',t:' — current accident rate, near-miss frequency, incident severity'},
+      {b:'Quantify total cost of fleet risk',t:': insurance premium, accident repair costs, litigation exposure, driver turnover from safety concerns'},
+      {b:'Understand current safety program',t:': dashcam brand (if any), coaching process, driver scorecard, incident review workflow'},
+      {b:'Map the buying committee',t:': Safety Director (champion), Operations VP (user), CFO/Risk (economic buyer), HR (driver relations), IT (integration)'},
+      {b:'Identify union or driver privacy considerations',t:' — proactively surface and address early'},
+      {b:'Document fleet profile',t:': vehicle mix (trucks, vans, heavy equipment), GPS/telematics currently in use, ELD provider'},
+      {section:'Best Practices'},
+      {t:'Ask for actual insurance premium increase data — this is the most powerful ROI anchor'},
+      {t:'Get last 12 months of incident report data if possible'},
+      {t:'Begin stakeholder map in Account Plan file'},
+    ],
+    xfn:[
+      {role:'SC',text:'Solutions Consultant coordinates with AE to schedule Solution Discovery call for technical requirements (telematics integration, fleet mgmt system, ELD compatibility)'},
+    ],
+    milestones:[
+      'Accident rate and insurance premium cost quantified',
+      'Buying committee identified (champion + economic buyer confirmed)',
+      'Current safety solution documented',
+      'Next step committed (Solution Presentation or Solution Discovery call)',
+      'AE documented safety ROI hypothesis',
+    ],
+    sf:[
+      {f:'Identify Pain',api:'Identify_Pain__c',d:'accident rate, cost of risk, driver behavior issues',req:true},
+      {f:'Why Now',api:'Why_Now__c',d:'urgency: accident, insurance hike, mandate',req:true},
+      {f:'Fleet Size (Confirmed)',api:'Fleet_Size_Confirmed__c',d:'from prospect — not self-reported',req:true},
+      {f:'Current Safety Solution',api:'Current_Safety_Solution__c',d:'None/GPS/Dashcam-Competitor/Manual'},
+      {f:'Union Environment',api:'Union_Environment__c',d:'Boolean — drives objection handling'},
+      {f:'Buying Committee',api:'Buying_Committee_Map__c',d:'Safety Dir / Ops VP / CFO / IT / HR',req:true},
+      {f:'Annual Accident Cost',api:'Annual_Accident_Cost_Opp__c',d:'ROI baseline from customer data'},
+      {f:'Insurance Premium',api:'Insurance_Premium_Opp__c',d:'Current premium; anchors savings ROI'},
+    ],
+    stalls:[
+      {t:'Champion is engaged but economic buyer (CFO or Risk) won\'t join a meeting',f:'Use champion to arrange a 15-minute "insurance ROI preview" framed specifically for the economic buyer — focus on premium reduction, not product features'},
+      {t:'Fleet has a recent accident but legal has put a hold on safety program decisions',f:'Engage Risk Manager or in-house counsel as the new entry point — frame Lytx as exoneration/liability protection, not surveillance'},
+      {t:'Customer says their drivers will push back on cameras',f:'Acknowledge it directly. Ask about their current incident review process. "Most of our customers found that drivers who had nothing to hide became advocates once they experienced exoneration from a false claim."'},
+    ],
+    objections:[
+      {q:"Our drivers will refuse cameras — we've had union issues before",a:"'That\'s one of the first things we address. Lytx has worked with hundreds of unionized fleets. We have a driver communication playbook and can connect you with references who successfully deployed in union environments. The key is framing it as driver protection, not surveillance.'"},
+      {q:"We're already evaluating Samsara",a:"'Good — you should evaluate. Here\'s what to ask them: what\'s their event trigger sensitivity rate? What\'s their false positive rate on coaching events? Lytx has the industry-lowest false positive rate and the deepest coaching library. Let\'s put them side by side on those metrics.'"},
+    ],
+  },
+  {
+    num:2, name:'Solution Fit', color:'#7c3aed',
+    desc:'Stage 2 aligns the Lytx platform to the fleet\'s specific safety challenges and confirms technical feasibility.',
+    sales:[
+      {b:'AE presents Lytx platform',t:' mapped to the fleet\'s top 3 safety challenges identified in discovery'},
+      {b:'Address driver privacy and union considerations',t:' with Lytx\'s driver-facing value story and union reference customers'},
+      {b:'Present executive ROI model',t:' with fleet\'s own data: insurance premium reduction, incident cost avoidance, coaching program efficiency'},
+      {b:'Enterprise deals (>$150K ARR)',t:': AE facilitates executive alignment call (CRO/VP Sales with customer CXO)'},
+      {b:'Mutual Action Plan created',t:' with pilot scope, timeline, and success criteria'},
+      {b:'Customer & Lytx execute NDA',t:' if required for data sharing during pilot scoping'},
+    ],
+    xfn:[
+      {role:'SC',text:'Solutions Consultant delivers first demo using fleet\'s specific use cases (e.g. long-haul safety vs. last-mile delivery vs. construction equipment)'},
+      {role:'SC',text:'SC assesses integration complexity: GPS/telematics overlay, fleet mgmt API, ELD data correlation'},
+      {role:'Deal Desk',text:'Deal Desk reviews non-standard pricing if customer negotiating on per-vehicle price or contract term'},
+    ],
+    milestones:[
+      'Champion introduced ≥ 1 additional stakeholder (EB or IT)',
+      'Economic buyer identified and value drivers confirmed',
+      'Customer participated in Solution Discovery call',
+      'Customer participated in first demo',
+      'ROI model presented and directionally accepted by champion',
+      'NDA executed (if required)',
+    ],
+    sf:[
+      {f:'Champion',api:'Champion__c',d:'contact confirmed and coaching AE',req:true},
+      {f:'Economic Buyer',api:'Economic_Buyer__c',d:'CFO, VP Risk, or VP Operations',req:true},
+      {f:'Primary Competitor',api:'Primary_Competitor__c',d:'Samsara/Motive/Netradyne/GPS-only/None',req:true},
+      {f:'Why Lytx',api:'Why_Lytx__c',d:'our differentiation vs. competitor or status quo',req:true},
+      {f:'ROI Estimate',api:'ROI_Estimate__c',d:'accident cost avoidance + insurance premium reduction'},
+      {f:'Rep Forecast',api:'ForecastCategoryName',d:'Commit / Best Case / Pipeline'},
+    ],
+    stalls:[
+      {t:'Technical integration is more complex than expected (legacy telematics, proprietary fleet mgmt)',f:'SC scopes integration effort with a formal Technical Assessment document; set realistic timeline expectations; if integration is a blocker, propose a standalone pilot fleet segment that doesn\'t require integration'},
+      {t:'Champion aligned but Economic Buyer has concerns about upfront hardware cost',f:'Reframe with TCO: hardware cost amortized over 3-year contract vs. single preventable accident at $70K+; offer phased rollout or leasing option; get CFO engaged directly with ROI model'},
+    ],
+    objections:[
+      {q:"The upfront camera hardware cost is a barrier for our CFO",a:"'Let\'s look at it as a fleet safety investment, not a hardware purchase. One prevented major accident more than pays for the hardware for your entire fleet. We also have lease and payment options that move the cost to operating expense. Can I share a 3-year TCO model with your CFO directly?'"},
+      {q:"We'd need this to integrate with [existing telematics/fleet management system]",a:"'That\'s a standard integration for us. Our SC will do a formal technical assessment — it typically takes one call. The majority of our customers run Lytx alongside existing GPS without replacing it.'"},
+    ],
+  },
+  {
+    num:3, name:'Proof of Value', color:'#059669',
+    desc:'Stage 3 executes a scoped pilot on a defined fleet segment to validate safety ROI before full deployment.',
+    sales:[
+      {b:'Design pilot scope with customer',t:': 10–25% of fleet, 30–90 days, geographically or functionally defined subset'},
+      {b:'Define binary success criteria',t:': e.g. X% reduction in risky driving events, Y coaching sessions per driver per month'},
+      {b:'Capture baseline data',t:': current accident rate, insurance premium, driver scorecard before pilot launch'},
+      {b:'Facilitate driver communication and manager training',t:' sessions with CS and SC'},
+      {b:'Present Order Form before pilot ends',t:' to keep commercial momentum'},
+      {b:'Document pilot results vs. success criteria',t:' with formal ROI report'},
+      {b:'Identify executive champions for case study',t:' if pilot results are strong'},
+    ],
+    xfn:[
+      {role:'SC',text:'SC leads pilot configuration: camera install coordination, platform setup, alert thresholds, coaching program activation'},
+      {role:'CS',text:'Customer Success Manager introduced early — shadows pilot to build relationship before formal handoff'},
+      {role:'SC',text:'SC presents technical sign-off document confirming integration spec and security requirements (SOC2, data retention, privacy policy)'},
+    ],
+    milestones:[
+      'Pilot fleet segment defined and approved by customer',
+      'Success criteria jointly agreed and documented in Opportunity',
+      'Baseline safety metrics captured before pilot launch',
+      'Technical configuration complete (cameras installed, platform live)',
+      'Customer\'s IT/security contact engaged and signed off',
+      'Customer participated in pilot review call (minimum at 30 days)',
+    ],
+    sf:[
+      {f:'Pilot Scope',api:'Pilot_Scope__c',d:'vehicle count, fleet segment, geography',req:true},
+      {f:'Pilot Start Date',api:'Pilot_Start_Date__c',d:'confirmed',req:true},
+      {f:'Pilot Success Criteria',api:'Pilot_Success_Criteria__c',d:'specific measurable outcomes agreed',req:true},
+      {f:'Vendor of Choice',api:'Vendor_of_Choice__c',d:'customer indicated Lytx after pilot',req:true},
+      {f:'IT/Security Contact',api:'IT_Security_Contact__c',d:'engaged for data security review'},
+      {f:'Decision Process',api:'Decision_Process__c',d:'step-by-step with names, roles, and dates'},
+    ],
+    stalls:[
+      {t:'Pilot dragging beyond 90 days with no full deployment decision',f:'Re-anchor to success criteria agreed at pilot launch; present formal ROI report; if criteria met, ask directly: "Based on these results, what would prevent moving to full deployment?"'},
+      {t:'IT security review blocking pilot launch',f:'SC proactively shares Lytx security documentation (SOC2 Type II, data retention policy, privacy FAQ) before IT asks; offer a direct call between Lytx Security and customer CISO'},
+    ],
+    objections:[
+      {q:"Our pilot results look good but we need to present to the board before full deployment",a:"'That\'s a great problem to have. We have an executive presentation template built specifically for board-level safety investment justification — ROI, liability reduction, insurance benchmarks. Let me share it and we can customize it for your fleet\'s specific results.'"},
+      {q:"The drivers in the pilot complained about the cameras — we're worried about morale",a:"'That\'s common in the first 30 days. What typically happens at day 45–60 is that the same drivers become the loudest advocates after their first exoneration from a false claim. The complaints are almost always about alert sensitivity, which is easily tunable.'"},
+    ],
+  },
+  {
+    num:4, name:'Proposal', color:'#d97706',
+    desc:'Stage 4 finalizes commercial terms, navigates procurement, and drives mutual close plan to contract execution.',
+    sales:[
+      {b:'Present full-fleet commercial proposal',t:': hardware pricing (per camera), SaaS subscription (per vehicle/month), implementation services, training'},
+      {b:'Present 3 commercial options',t:': Essentials (basic dashcam + event review), Professional (full coaching + analytics), Enterprise (full platform + API + custom reporting)'},
+      {b:'Navigate procurement process',t:': identify DRI, PO requirements, vendor registration, insurance certificate'},
+      {b:'Work Deal Desk for non-standard terms',t:': multi-year pricing, phased rollout, payment terms'},
+      {b:'Validate safety ROI with customer\'s own pilot data',t:' — quantify full-fleet ROI projection at scale'},
+      {b:'Mutual close plan with champion and economic buyer',t:': contract execution date tied to fleet deployment schedule'},
+    ],
+    xfn:[
+      {role:'Deal Desk',text:'Deal Desk supports non-standard commercial terms: volume pricing tiers, multi-year discount, hardware financing'},
+      {role:'Legal',text:'Legal engaged on MSA and DPA — Lytx handles driver data carefully given regulatory environment'},
+      {role:'SC',text:'SC finalizes implementation scope: camera model selection, install vendor coordination, fleet management integration spec'},
+    ],
+    milestones:[
+      'Customer and Lytx execute Order Form and MSA',
+      'Hardware model and quantity confirmed',
+      'Implementation timeline approved by customer\'s fleet operations team',
+    ],
+    sf:[
+      {f:'Primary Quote',api:'Primary_Quote__c',d:'hardware + SaaS + services quote approved',req:true},
+      {f:'Contract Term',api:'Contract_Term__c',d:'1-year / 3-year (3-year strongly preferred)',req:true},
+      {f:'Payment Terms',api:'Payment_Terms__c',d:'Net 30 / Net 60 / financed'},
+      {f:'Auto-Renew',api:'Auto_Renew__c',d:'agreed in contract'},
+      {f:'Accounting Contact',api:'Accounting_Contact__c',d:'AP contact confirmed',req:true},
+      {f:'Billing Schedule',api:'Billing_Schedule__c',d:'annual / quarterly'},
+    ],
+    stalls:[
+      {t:'Procurement process slower than expected — PO stuck in approvals',f:'Map procurement process upfront in Stage 3. Go back to champion: "What\'s the typical PO approval cycle for a capital purchase of this size?" Use urgency anchor: hardware lead time and fleet deployment window'},
+      {t:'Customer negotiating aggressively on per-vehicle price vs. Samsara quote',f:'Do not match Samsara on price alone. Come back with value: TCO including false claim exoneration and coaching ROI. Require VP approval for >15% discount'},
+    ],
+    objections:[
+      {q:"Samsara quoted us 20% cheaper — can you match it?",a:"'Let\'s look at the full picture. Per-vehicle price is one input. Lytx has a 25+ year track record in fleet safety, the lowest false positive rate in the industry, and a coaching library no competitor matches. Three years of avoided incidents will dwarf the price difference. What if we modeled the full 3-year ROI side by side?'"},
+      {q:"We need a 3-year contract but we're not sure we'll have the same fleet size",a:"'We can structure the contract with an annual fleet size true-up — you pay for actual vehicles each year, not a locked commitment. That protects you if the fleet shrinks and gives you pricing certainty if it grows.'"},
+    ],
+  },
+  {
+    num:5, name:'Close', color:'#F96A27',
+    desc:'Stage 5 books the deal, completes the CS handoff, and launches the fleet deployment.',
+    sales:[
+      {b:'AE introduces Customer Success Manager',t:' and coordinates implementation kickoff with CS and deployment team'},
+      {b:'Complete CS handoff document',t:': fleet profile, pilot results, key contacts, safety goals, deployment timeline'},
+      {b:'Confirm hardware order',t:': camera model, quantity, shipping address, installation vendor'},
+      {b:'Announce the win',t:' in Slack #wins with fleet size, ARR, and vertical'},
+    ],
+    xfn:[
+      {role:'Deal Desk',text:'Deal Desk / Finance complete "Deal Perfection" review and book ARR in revenue system'},
+      {role:'CS',text:'CS Manager begins relationship with Fleet Safety Director and schedules implementation kickoff'},
+      {role:'Impl',text:'Implementation team coordinates camera install with customer\'s fleet maintenance team and third-party install vendor'},
+      {role:'SC',text:'SC transfers Solution Design document to implementation team'},
+    ],
+    milestones:[
+      'Signed Order Form and MSA on file',
+      'Hardware order confirmed with deployment team',
+      'Deal Perfection review completed',
+      'CSM introduced to Fleet Safety Director',
+      'Implementation kickoff scheduled within 5 business days',
+    ],
+    sf:[
+      {f:'Booking Recorded',api:'—',d:'in Salesforce and revenue system',req:true},
+      {f:'CSM Owner',api:'CSM_Owner__c',d:'assigned in Gainsight',req:true},
+      {f:'Fleet Deployment Start Date',api:'Fleet_Deployment_Start__c',d:'confirmed with implementation team',req:true},
+      {f:'ARR',api:'ARR__c',d:'booked; hardware revenue recognized per delivery',req:true},
+      {f:'Loss Reason',api:'Loss_Reason__c',d:'if lost: Samsara/Motive/Cost/No Budget/Timing'},
+    ],
+    stalls:[
+      {t:'Implementation team capacity delayed hardware delivery',f:'RevOps escalates to implementation ops; offer customer alternative installation vendor; communicate proactively with champion — do not let the deal feel forgotten post-signature'},
+      {t:'CS handoff not completed before implementation kickoff',f:'AE stays engaged as bridge until formal handoff is complete; implementation should never start without the handoff doc signed off by CS'},
+    ],
+    objections:[
+      {q:"We signed but our ops team is pushing back on the installation timeline",a:"'Let\'s get the implementation team and your fleet maintenance team on a call together this week. We\'ve done hundreds of deployments like this — we\'ll build a schedule around your maintenance windows and minimize any downtime.'"},
+      {q:"We want to delay the start date by 60 days",a:"'Absolutely — we can align the deployment to your schedule. Does this affect the contract start date, or just the physical installation? We want to make sure your team is set up for success from day one.'"},
+    ],
+  },
+];
+
+let cur = 0;
+const checked = {};
+
+function setStage(i) {
+  cur = i;
+  render();
+}
+function nav(d) {
+  const n = cur + d;
+  if (n >= 0 && n < STAGES.length) setStage(n);
+}
+
+function renderTabs() {
+  const el = document.getElementById('stabs');
+  el.innerHTML = STAGES.map((s, i) => `
+    <div class="stab ${i === cur ? 'active' : ''}" onclick="setStage(${i})" style="${i === cur ? `border-bottom-color:${s.color}` : ''}">
+      <span class="stab-num" style="${i === cur ? `color:${s.color}` : ''}">STAGE ${s.num}</span>
+      <span class="stab-name">${s.name}</span>
+    </div>`).join('');
+}
+
+function renderProg() {
+  const el = document.getElementById('prog');
+  el.innerHTML = STAGES.map((s, i) =>
+    `<div class="prog-dot ${i < cur ? 'done' : i === cur ? 'active' : ''}" title="Stage ${i}: ${s.name}"></div>`
+  ).join('');
+}
+
+function renderLeft(s) {
+  const actItems = s.sales.map(a => {
+    if (a.section) return `<span class="act-section">${a.section}</span>`;
+    if (!a.b) return `<div class="act-item"><div class="act-dot" style="background:${s.color}88"></div><span class="act-text">${a.t}</span></div>`;
+    return `<div class="act-item"><div class="act-dot" style="background:${s.color}"></div><span class="act-text"><b>${a.b}</b>${a.t || ''}</span></div>`;
+  }).join('');
+
+  const xfnBlock = s.xfn.length ? `
+    <div class="card">
+      <div class="card-hdr"><span class="card-icon">🤝</span><span class="card-title">Cross-Functional</span></div>
+      <div class="card-body">
+        ${s.xfn.map(x => `<div class="xfn-item"><span class="xfn-badge">${x.role}</span><span class="xfn-text">${x.text}</span></div>`).join('')}
+      </div>
+    </div>` : '';
+
+  const stallBlock = s.stalls.length ? `
+    <div class="card">
+      <div class="card-hdr"><span class="card-icon">🚧</span><span class="card-title">Common Stalls & Fixes</span></div>
+      <div class="card-body">
+        ${s.stalls.map(st => `<div class="stall-item"><div class="stall-t">${st.t}</div><div class="stall-f">${st.f}</div></div>`).join('')}
+      </div>
+    </div>` : '';
+
+  const objBlock = s.objections.length ? `
+    <div class="card">
+      <div class="card-hdr"><span class="card-icon">💬</span><span class="card-title">Objection Handling</span></div>
+      <div class="card-body">
+        ${s.objections.map(o => `<div class="obj-item"><div class="obj-q">${o.q}</div><div class="obj-a">${o.a}</div></div>`).join('')}
+      </div>
+    </div>` : '';
+
+  document.getElementById('col-left').innerHTML = `
+    <div class="stage-hero" style="background:${s.color};">
+      <div class="sh-eyebrow">Stage ${s.num} · ${s.name}</div>
+      <div class="sh-title">${s.name}</div>
+      <div class="sh-desc">${s.desc}</div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="card-icon">✅</span><span class="card-title">AE Activities</span></div>
+      <div class="card-body">${actItems}</div>
+    </div>
+    ${xfnBlock}
+    ${stallBlock}
+    ${objBlock}
+  `;
+}
+
+function renderRight(s) {
+  const msItems = s.milestones.map((m, i) => {
+    const key = `${cur}-ms-${i}`;
+    const ck = checked[key];
+    return `<div class="ms-item">
+      <div class="ms-check ${ck ? 'checked' : ''}" onclick="toggleCheck('${key}', this)" style="${ck ? '' : `border-color:${s.color}44`}"></div>
+      <span class="ms-text">${m}</span>
+    </div>`;
+  }).join('');
+
+  const sfRows = s.sf.map(f => `<tr>
+    <td>
+      <span class="sf-name">${f.f}</span>
+      <span class="sf-api">${f.api}</span>
+      ${f.note ? `<span class="sf-note">${f.note}</span>` : ''}
+    </td>
+    <td>${f.req ? '<span class="sf-req">REQ</span>' : ''}</td>
+    <td><span style="font-size:9.5px;color:#64748b;">${f.d}</span></td>
+  </tr>`).join('');
+
+  document.getElementById('col-right').innerHTML = `
+    <div class="card">
+      <div class="card-hdr"><span class="card-icon">🎯</span><span class="card-title">Stage Milestones</span></div>
+      <div class="card-body">${msItems}</div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="card-icon">☁️</span><span class="card-title">Required SFDC Fields</span></div>
+      <div class="card-body" style="padding:8px 10px 10px;">
+        <table class="sf-table">
+          <thead><tr><th>Field</th><th></th><th>Notes</th></tr></thead>
+          <tbody>${sfRows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderFoot(s) {
+  document.getElementById('btn-prev').disabled = cur === 0;
+  document.getElementById('btn-next').disabled = cur === STAGES.length - 1;
+  document.getElementById('btn-next').textContent = cur === STAGES.length - 1 ? 'Close ✓' : 'Next →';
+  document.getElementById('foot-ctr').textContent = `Stage ${cur + 1} of ${STAGES.length}`;
+}
+
+function toggleCheck(key, el) {
+  checked[key] = !checked[key];
+  el.classList.toggle('checked', checked[key]);
+  if (checked[key]) el.style.background = STAGES[cur].color;
+  else { el.style.background = ''; el.style.borderColor = ''; }
+}
+
+function render() {
+  const s = STAGES[cur];
+  renderTabs();
+  renderProg();
+  renderLeft(s);
+  renderRight(s);
+  renderFoot(s);
+  document.getElementById('body').scrollTop = 0;
+}
+
+render();
+</script>
+</body>
+</html>

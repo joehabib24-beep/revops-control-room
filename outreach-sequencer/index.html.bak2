@@ -1,0 +1,367 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "03 · Territory · Outreach Sequencer",
+  "schemaVersion": 1,
+  "description": "03 · Territory · Outreach Sequencer — multi-touch cadence tracker showing accounts in sequence, step completion, reply rates, and meetings booked by rep."
+}
+</script>
+<html lang="en" class="lytx-fleet"><head><meta charset="UTF-8"><title>Outreach Sequencer</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+<style>
+:root{color-scheme:dark;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#050a14;color:#f0f6ff;font-size:13px;line-height:1.5;}
+.top{background:#0D1E5C;color:rgba(12,22,40,.92);padding:12px 16px;}
+.top-row{display:flex;align-items:center;gap:10px;margin-bottom:3px;}
+.top-title{font-size:14px;font-weight:700;}
+.lytx-dot{width:8px;height:8px;border-radius:50%;background:#009FD9;flex-shrink:0;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.45);}
+.new-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#009FD9;color:rgba(12,22,40,.92);padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;}
+.content{padding:14px 16px;max-width:1100px;margin:0 auto;}
+.stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px;}
+.stat{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:9px;padding:10px 12px;text-align:center;}
+.stat-val{font-size:18px;font-weight:800;}
+.stat-lbl{font-size:10px;color:#8aaccc;margin-top:1px;}
+.view-tabs{display:flex;gap:0;margin-bottom:14px;border:0.5px solid rgba(30,53,88,.85);border-radius:8px;overflow:hidden;background:rgba(12,22,40,.92);width:fit-content;}
+.vt{font-size:11px;font-weight:600;padding:6px 14px;cursor:pointer;color:#8aaccc;border-right:0.5px solid rgba(30,53,88,.85);}
+.vt:last-child{border-right:none;}
+.vt.active{background:#0D1E5C;color:rgba(12,22,40,.92);}
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+.fb{font-size:10px;font-weight:600;padding:4px 11px;border-radius:99px;border:0.5px solid rgba(30,53,88,.85);background:rgba(12,22,40,.92);color:#8aaccc;cursor:pointer;user-select:none;}
+.fb.active{background:#0D1E5C;color:rgba(12,22,40,.92);border-color:#0D1E5C;}
+.search-box{margin-left:auto;font-size:11px;padding:4px 10px;border-radius:99px;border:0.5px solid rgba(30,53,88,.85);background:rgba(12,22,40,.92);color:#f0f6ff;outline:none;width:150px;}
+
+/* ACCOUNT LIST VIEW */
+.acct-list{display:flex;flex-direction:column;gap:8px;}
+.acct-card{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:10px;overflow:hidden;cursor:pointer;}
+.acct-card:hover{border-color:#009FD9;}
+.acct-card.open{border-color:#0D1E5C;}
+.acct-top{display:grid;grid-template-columns:1fr auto auto auto auto;gap:12px;align-items:center;padding:11px 14px;}
+.acct-name{font-size:13px;font-weight:700;color:#f0f6ff;}
+.acct-seg{font-size:10px;color:#8aaccc;margin-top:1px;}
+.step-dots{display:flex;gap:3px;}
+.dot{width:16px;height:16px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;}
+.dot-done{background:#dcfce7;color:#15803d;}
+.dot-active{background:#dbeafe;color:#1e40af;border:1.5px solid #93c5fd;}
+.dot-pending{background:rgba(30,53,88,.35);color:#8aaccc;}
+.dot-reply{background:#fef9c3;color:#92400e;}
+.status-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:5px;white-space:nowrap;}
+.s-active{background:#dbeafe;color:#1e40af;}
+.s-replied{background:#dcfce7;color:#15803d;}
+.s-booked{background:#ede9fe;color:#5b21b6;}
+.s-paused{background:rgba(30,53,88,.35);color:#8aaccc;}
+.s-converted{background:#fef9c3;color:#92400e;}
+.owner-badge{font-size:9px;font-weight:700;color:#5b21b6;background:#ede9fe;padding:2px 7px;border-radius:5px;}
+
+/* INTELLIGENCE PANEL */
+.intel-panel{border-top:0.5px solid rgba(30,53,88,.85);display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;}
+.intel-col{padding:14px;}
+.intel-col:not(:last-child){border-right:0.5px solid rgba(30,53,88,.85);}
+.intel-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#009FD9;margin-bottom:8px;padding-bottom:4px;border-bottom:0.5px solid #dbeafe;}
+
+/* Signal hook */
+.signal-trigger{background:rgba(251,191,36,.10);border:0.5px solid rgba(251,191,36,.28);border-radius:7px;padding:8px 10px;margin-bottom:6px;}
+.st-top{display:flex;align-items:center;gap:5px;margin-bottom:3px;}
+.st-badge{font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;}
+.st-date{font-size:9px;color:#8aaccc;margin-left:auto;}
+.st-desc{font-size:11px;color:rgba(240,246,255,.85);line-height:1.4;}
+.personalization-hook{font-size:10px;color:#5b21b6;font-weight:600;background:#ede9fe;padding:5px 8px;border-radius:5px;margin-top:5px;line-height:1.4;}
+
+/* Next step */
+.next-step-card{background:#f0f7ff;border:0.5px solid #bfdbfe;border-radius:8px;padding:10px 12px;margin-bottom:6px;}
+.ns-step{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#1e40af;margin-bottom:3px;}
+.ns-action{font-size:12px;font-weight:700;color:#f0f6ff;margin-bottom:5px;}
+.ns-due{font-size:10px;font-weight:700;color:#dc2626;}
+.ns-message{font-size:11px;color:rgba(240,246,255,.85);line-height:1.55;border-left:3px solid #009FD9;padding-left:8px;margin-top:6px;font-style:italic;}
+.win-pattern{background:#f0fdf4;border:0.5px solid #bbf7d0;border-radius:7px;padding:8px 10px;margin-top:6px;}
+.wp-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#15803d;margin-bottom:4px;}
+.wp-text{font-size:10px;color:rgba(240,246,255,.85);line-height:1.4;}
+
+/* Coaching */
+.coaching-item{background:#050a14;border-radius:7px;padding:8px 10px;margin-bottom:5px;border:0.5px solid rgba(30,53,88,.85);}
+.ci-top{display:flex;align-items:center;gap:6px;margin-bottom:3px;}
+.ci-step{font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;}
+.ci-icon{font-size:12px;}
+.ci-label{font-size:11px;font-weight:600;color:#f0f6ff;}
+.ci-sub{font-size:10px;color:#8aaccc;line-height:1.4;margin-top:2px;}
+.ci-tip{font-size:10px;color:#5b21b6;margin-top:4px;font-weight:500;}
+
+/* PATTERN VIEW */
+.pattern-view{display:none;}
+.pattern-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.pattern-card{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:10px;overflow:hidden;}
+.pc-hdr{padding:10px 14px;font-size:12px;font-weight:700;color:rgba(12,22,40,.92);}
+.pc-body{padding:12px 14px;display:flex;flex-direction:column;gap:8px;}
+.pattern-stat{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:rgba(240,246,255,.85);padding:4px 0;border-bottom:0.5px solid rgba(30,53,88,.35);}
+.pattern-stat:last-of-type{border-bottom:none;}
+.ps-val{font-weight:700;font-size:13px;}
+.pattern-tip{background:#050a14;border-radius:6px;padding:7px 10px;font-size:11px;color:rgba(240,246,255,.85);border-left:3px solid #009FD9;}
+.pattern-tip strong{color:#0D1E5C;}
+
+/* STEP COACH VIEW */
+.step-view{display:none;}
+.step-grid{display:flex;flex-direction:column;gap:10px;}
+.step-coach-card{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:10px;overflow:hidden;}
+.sc-hdr{padding:10px 14px;display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:#050a14;border-bottom:0.5px solid rgba(30,53,88,.85);}
+.sc-day{font-size:20px;font-weight:800;color:#0D1E5C;}
+.sc-name{font-size:12px;font-weight:700;color:#f0f6ff;}
+.sc-type{font-size:10px;color:#8aaccc;}
+.perf-bar{display:flex;align-items:center;gap:8px;}
+.pb-track{width:80px;height:6px;background:rgba(30,53,88,.35);border-radius:3px;overflow:hidden;}
+.pb-fill{height:100%;border-radius:3px;}
+.pb-pct{font-size:11px;font-weight:700;}
+.sc-body{padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.sc-section-lbl{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#8aaccc;margin-bottom:6px;}
+.message-box{background:#050a14;border-radius:7px;padding:9px 11px;font-size:11px;color:rgba(240,246,255,.85);line-height:1.55;border-left:3px solid #009FD9;font-style:italic;}
+.coach-box{background:#fffbeb;border-radius:7px;padding:9px 11px;font-size:11px;color:#92400e;line-height:1.5;border-left:3px solid #f59e0b;}
+.do-tag{font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;background:#dcfce7;color:#15803d;margin-right:4px;}
+.dont-tag{font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;background:#fee2e2;color:#991b1b;margin-right:4px;}
+</style><style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head><body>
+<div class="top">
+  <div class="top-row"><div class="lytx-dot"></div><div class="top-title">Outreach Sequencer <span class="new-tag">New</span></div></div>
+  <div class="top-sub">Not just step tracking — signal-driven personalization, fleet-specific message intelligence, and coaching on what's working. The layer Gong Engage doesn't have.</div>
+</div>
+<div class="content">
+  <div class="stat-row">
+    <div class="stat"><div class="stat-val" style="color:#1e40af;" id="cnt-active">—</div><div class="stat-lbl">📬 In Sequence</div></div>
+    <div class="stat"><div class="stat-val" style="color:#15803d;" id="cnt-replied">—</div><div class="stat-lbl">💬 Replied</div></div>
+    <div class="stat"><div class="stat-val" style="color:#5b21b6;" id="cnt-booked">—</div><div class="stat-lbl">📅 Meetings Booked</div></div>
+    <div class="stat"><div class="stat-val" style="color:#d97706;" id="cnt-due">—</div><div class="stat-lbl">⏰ Due Today</div></div>
+    <div class="stat"><div class="stat-val" style="color:#8aaccc;" id="cnt-rate">—%</div><div class="stat-lbl">📊 Reply Rate</div></div>
+  </div>
+  <div class="view-tabs">
+    <div class="vt active" onclick="setView('accounts',this)">📋 Accounts in Sequence</div>
+    <div class="vt" onclick="setView('patterns',this)">🧠 Win Patterns by Segment</div>
+    <div class="vt" onclick="setView('steps',this)">🎯 Step-by-Step Coaching</div>
+  </div>
+
+  <!-- ACCOUNTS VIEW -->
+  <div id="accountsView">
+    <div class="filters">
+      <div class="fb active" onclick="setFilter('all',this)">All</div>
+      <div class="fb" onclick="setFilter('due',this)">Due Today</div>
+      <div class="fb" onclick="setFilter('new-signal',this)">🔴 New Signal</div>
+      <div class="fb" onclick="setFilter('replied',this)">Replied</div>
+      <div class="fb" onclick="setFilter('booked',this)">Booked</div>
+      <input class="search-box" id="searchBox" placeholder="Search accounts…" oninput="renderAccounts()">
+    </div>
+    <div class="acct-list" id="acctList"></div>
+  </div>
+
+  <!-- WIN PATTERNS VIEW -->
+  <div id="patternsView" class="pattern-view">
+    <div class="pattern-grid" id="patternGrid"></div>
+  </div>
+
+  <!-- STEP COACHING VIEW -->
+  <div id="stepsView" class="step-view">
+    <div class="step-grid" id="stepGrid"></div>
+  </div>
+</div>
+<script>
+const STEPS=[
+  {day:1,type:'email',name:'Signal-Triggered Intro',icon:'✉️',replyRate:18,benchmark:12,
+   message:'Hi [name], [personalization hook from signal]. We helped [comp fleet] cut preventable accidents 60% in 8 months — worth a 15-min call to see if the math works for [fleet]?',
+   coaching:'Open with the signal, not the product. The signal tells them you did your homework. If no strong signal, lead with a fleet-size-specific pain stat.',
+   dos:['Name the specific signal ("I saw you posted 3 safety manager roles")','Use a named customer from their segment or fleet type','One clear ask — a 15-min call, nothing more'],
+   donts:['Don\'t lead with product features','Don\'t attach anything in email 1','Don\'t ask "is this a good time?" — just make the ask']},
+  {day:3,type:'li',name:'LinkedIn Connect + Note',icon:'🔗',replyRate:22,benchmark:15,
+   message:'Hi [name] — [mutual connection or shared context]. Working with a few fleets in [region/segment] on driver coaching — happy to share what\'s working if useful.',
+   coaching:'LinkedIn works when you lead with value, not ask. Reference something real — a post they made, a company milestone, a shared connection. Keep note under 200 characters.',
+   dos:['Reference something specific about their profile or company','Offer value without asking for a call','Connect request + note = more effective than InMail'],
+   donts:['Don\'t use the default "I\'d like to add you to my network"','Don\'t pitch in the connection note','Don\'t send InMail to 2nd-degree connections — request first']},
+  {day:5,type:'call',name:'Cold Call — Signal Angle',icon:'📞',replyRate:31,benchmark:22,
+   message:'Hi [name], I\'m calling because [signal reason — fleet posting, G2 visit, news]. We help fleets like yours [outcome]. Would 15 minutes make sense this week or next?',
+   coaching:'Day 5 call is your highest-converting step — don\'t skip it. Your opening 10 seconds determines everything. Name the reason for the call in the first sentence. Voicemail: 25 seconds max, one clear action.',
+   dos:['State the reason for calling in the first breath','Use the prospect\'s name once — not repeatedly','Voicemail: leave your number slowly, twice'],
+   donts:['Don\'t start with "How are you doing today?"','Don\'t deliver a 2-minute monologue','Don\'t forget to leave a voicemail — it primes email open rates']},
+  {day:7,type:'email',name:'Insight + Proof Email',icon:'📎',replyRate:11,benchmark:9,
+   message:'[Name], following up on my call. Pulled together a quick snapshot of what [similar fleet type] fleets are doing on driver safety right now — [specific stat]. Happy to walk through what it means for [company] if useful.',
+   coaching:'Email 2 should teach, not pitch. One specific insight + one relevant customer outcome. No attachments — link to a landing page. Subject line must be different from email 1.',
+   dos:['Lead with an insight, not a follow-up ask','One specific data point from their segment','Short — 4 sentences max'],
+   donts:['Don\'t say "just following up"','Don\'t attach PDFs — link to web','Don\'t re-introduce yourself']},
+  {day:9,type:'call',name:'Pattern Interrupt Call',icon:'📞',replyRate:28,benchmark:18,
+   message:'Hi [name], [your name] again from Lytx. I\'ve called once and emailed twice — clearly my message hasn\'t landed yet. Quick question: is driver safety just not a priority for [company] right now, or is the timing off?',
+   coaching:'Day 9 call uses a pattern interrupt — asking why they haven\'t responded. This creates dialogue. Honest curiosity beats persistent pitching. Most reps don\'t do this — it converts.',
+   dos:['Acknowledge the lack of response directly','Ask a genuine question — not rhetorical','Be genuinely okay with "not a priority" — it saves time'],
+   donts:['Don\'t be passive-aggressive about not hearing back','Don\'t use guilt — "I\'ve tried to reach you 3 times"','Don\'t pitch if they say bad timing — ask when to follow up']},
+  {day:11,type:'email',name:'Break-Up + Referral Ask',icon:'👋',replyRate:14,benchmark:8,
+   message:'[Name] — I\'ll stop reaching out after this. If driver safety and coaching isn\'t a fit for [company] right now, totally understood. If you know another fleet leader who might find it useful, I\'d appreciate the intro. Either way, good luck this year.',
+   coaching:'Break-up emails work because they\'re honest and create urgency through departure. The referral ask is a legitimate alternative win — 1 in 8 generate a warm intro. Keep it genuinely warm, not passive-aggressive.',
+   dos:['Make the break-up feel real — you\'re actually stopping','The referral ask should feel natural, not transactional','Leave on a positive, human note'],
+   donts:['Don\'t threaten to "check back in 6 months" — that\'s not a break-up','Don\'t make it emotional or guilt-inducing','Don\'t pitch one more time before signing off']},
+];
+
+const ACCOUNTS=[
+  {account:'Werner Enterprises',segment:'P1 · Truckload',currentStep:4,status:'active',daysUntil:0,owner:'M. Rivera',replies:['step3'],
+   signal:{type:'Intent Data + G2',badge:'sig-intent',fresh:true,desc:'Searched "fleet dash cam ROI" 4× + G2 comparison with Samsara this week.'},
+   hook:'They\'re comparing you to Samsara on G2. Your Day 7 email angle: "Most fleets who run the Samsara comparison tell me coaching AI is the thing — here\'s what that looked like at Heartland…"',
+   winPattern:'P1 Truckload / 5,000+ vehicles: Win rate 67% when insurance angle is introduced by step 3. Avg close: 4.2 months.'},
+  {account:'Anderson Trucking',segment:'P2 · Truckload',currentStep:2,status:'active',daysUntil:0,owner:'T. Walsh',replies:[],
+   signal:{type:'Web + Intent',badge:'sig-web',fresh:true,desc:'3 visits to /insurance-savings + intent spike on "small fleet camera insurance discount."'},
+   hook:'Financial pain, not safety culture. Open Day 3 LinkedIn note: "Working with small fleets that got hit on insurance after Q1 incidents — happy to share what\'s helping." Don\'t mention safety until they bite.',
+   winPattern:'P2 Truckload / 100-300 vehicles: Win rate highest (72%) when CEO is engaged by step 3. These are owner-operators — go direct.'},
+  {account:'Old Dominion Freight',segment:'P1 · LTL',currentStep:5,status:'booked',daysUntil:2,owner:'D. Park',replies:['step3','step5'],
+   signal:{type:'G2 + Intent',badge:'sig-g2',fresh:false,desc:'G2 comparison activity + sustained intent signal — "fleet safety platform replacement."'},
+   hook:'They replied to the pattern interrupt call (step 5). They said "we\'re evaluating vendors." Next step: ask "what does good look like to you?" before any demo.',
+   winPattern:'P1 LTL: Win rate 58%. LTL fleets care most about backing accidents and high-stop density — use USF Holland case study. Implementation complexity is the #1 objection.'},
+  {account:'Crete Carrier Corp',segment:'P1 · Truckload',currentStep:1,status:'active',daysUntil:0,owner:'S. Chen',replies:[],
+   signal:{type:'Funding + Web',badge:'sig-fund',fresh:true,desc:'$45M Series B announced 5 days ago + 3 visits to /solutions/driver-safety.'},
+   hook:'Lead every touch with the Series B until they get tired of hearing it. Fresh capital + safety page visits = active mandate. Subject line for email 1: "Series B + fleet safety — quick thought."',
+   winPattern:'Recently funded fleets: Win rate 74%. Move fast — buying decisions get made in the first 60 days post-funding while budget is loose. Don\'t slow-play this one.'},
+  {account:'Heartland Express',segment:'P2 · Truckload',currentStep:3,status:'replied',daysUntil:1,owner:'M. Rivera',replies:['step3'],
+   signal:{type:'Hiring',badge:'sig-hire',fresh:false,desc:'Posted Director of Driver Experience role — culture shift signal.'},
+   hook:'They replied to step 3. They said "interested but not the right time." Response: "Totally — when does the new Director of Driver Experience start? That\'s usually when these conversations get legs."',
+   winPattern:'Mid-market Truckload with new safety hire: Win rate 61% when you wait for the new hire to start and reach them first. Patience + timing = win here.'},
+  {account:'KLLM Transport',segment:'P2 · Refrigerated',currentStep:6,status:'active',daysUntil:0,owner:'T. Walsh',replies:[],
+   signal:{type:'Intent',badge:'sig-intent',fresh:false,desc:'Single intent spike — early research, no other signals.'},
+   hook:'Single signal = education-first approach. Break-up email (step 6) should include a referral ask specifically: "If you know another fleet leader in refrigerated who\'s thinking about compliance tech, I\'d appreciate the intro."',
+   winPattern:'Refrigerated / P2: Lowest reply rates of any segment (11%). Referral asks in break-up emails generate 22% of downstream pipeline in this segment — always include it.'},
+  {account:'Covenant Logistics',segment:'P1 · Truckload',currentStep:5,status:'replied',daysUntil:1,owner:'D. Park',replies:['step5'],
+   signal:{type:'Intent + Web',badge:'sig-intent',fresh:false,desc:'Intent data + pricing page visit — budget awareness stage.'},
+   hook:'They visited pricing but haven\'t asked about it. Pattern interrupt (step 5): "Quick question — is pricing the thing holding you back, or is it something else?" This opens the real objection.',
+   winPattern:'P1 Truckload with pricing page visit: 68% convert to demo when pricing is addressed directly on step 5 call. Don\'t avoid the money conversation.'},
+  {account:'Marten Transport',segment:'P2 · Refrigerated',currentStep:6,status:'converted',daysUntil:0,owner:'T. Walsh',replies:['step3','step5'],
+   signal:{type:'Replied step 3',badge:'sig-web',fresh:false,desc:'Converted to active pipeline — moved to Sales Navigator.'},
+   hook:'Converted ✓ — meeting booked, handed to Sales Navigator. Referral ask successfully generated 1 intro to Covenant Cold Storage (pending).',
+   winPattern:'Step 3 reply → conversion in 11 days. Fastest conversion in refrigerated segment this quarter. Template: how they framed the coaching angle on the cold call.'},
+];
+
+const PATTERNS=[
+  {segment:'P1 · Truckload (5K+ vehicles)',color:'#0D1E5C',stats:[{l:'Reply rate',v:'19%'},{l:'Win rate',v:'67%'},{l:'Avg cycle',v:'4.2 mo'},{l:'Best step',v:'Step 5 call'}],tips:['Insurance ROI angle converts best — quantify the savings first, not the features.','Exec sponsor must be engaged by step 5 or deal stalls. Use champion to schedule.','Samsara is the incumbent in 60% of deals — acknowledge it early, don\'t wait for them to bring it up.']},
+  {segment:'P2 · Truckload (100–3K vehicles)',color:'#1e40af',stats:[{l:'Reply rate',v:'23%'},{l:'Win rate',v:'72%'},{l:'Avg cycle',v:'2.8 mo'},{l:'Best step',v:'Step 1 email'}],tips:['Owner-operator segment — go direct to CEO/owner from step 1. Don\'t start with fleet managers.','Shorter cycles: if no reply by step 4, they\'re not a fit. Don\'t overdial.','Driver retention + insurance are the two buttons. Accident count language resonates more than "safety culture."']},
+  {segment:'P1 · LTL',color:'#5b21b6',stats:[{l:'Reply rate',v:'14%'},{l:'Win rate',v:'58%'},{l:'Avg cycle',v:'6.1 mo'},{l:'Best step',v:'Step 3 call'}],tips:['LTL fleets care about backing accidents specifically — mention this in step 1.','Longest sales cycles of any segment. Expect multi-stakeholder deal from the start.','Implementation complexity is the #1 objection — address it proactively, before they ask.']},
+  {segment:'P2 · Refrigerated',color:'#0891b2',stats:[{l:'Reply rate',v:'11%'},{l:'Win rate',v:'51%'},{l:'Avg cycle',v:'3.5 mo'},{l:'Best step',v:'Referral ask'}],tips:['Lowest reply rates of any segment. Referral asks in step 6 drive 22% of downstream pipeline here.','Compliance language converts better than coaching language in this segment.','Seasonal fleet cycles matter — avoid outreach in peak season (Nov–Jan). Engage in Feb/Mar.']},
+];
+
+let acctFilter='all', openAcct=null, currentView='accounts';
+
+function setView(v,el){
+  currentView=v;
+  document.querySelectorAll('.vt').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('accountsView').style.display=v==='accounts'?'block':'none';
+  document.getElementById('patternsView').style.display=v==='patterns'?'block':'none';
+  document.getElementById('stepsView').style.display=v==='steps'?'block':'none';
+  if(v==='patterns')renderPatterns();
+  if(v==='steps')renderSteps();
+}
+
+function setFilter(f,el){acctFilter=f;document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderAccounts();}
+
+function renderStats(){
+  document.getElementById('cnt-active').textContent=ACCOUNTS.filter(r=>r.status==='active').length;
+  document.getElementById('cnt-replied').textContent=ACCOUNTS.filter(r=>r.status==='replied'||r.status==='booked').length;
+  document.getElementById('cnt-booked').textContent=ACCOUNTS.filter(r=>r.status==='booked'||r.status==='converted').length;
+  document.getElementById('cnt-due').textContent=ACCOUNTS.filter(r=>r.daysUntil===0&&r.status==='active').length;
+  const replied=ACCOUNTS.filter(r=>r.replies.length>0).length;
+  document.getElementById('cnt-rate').textContent=Math.round(replied/ACCOUNTS.length*100)+'%';
+}
+
+function renderAccounts(){
+  const q=document.getElementById('searchBox').value.toLowerCase();
+  let rows=ACCOUNTS.filter(r=>{
+    if(q&&!r.account.toLowerCase().includes(q))return false;
+    if(acctFilter==='due')return r.daysUntil===0&&r.status==='active';
+    if(acctFilter==='new-signal')return r.signal.fresh;
+    if(acctFilter==='replied')return r.status==='replied';
+    if(acctFilter==='booked')return r.status==='booked';
+    return true;
+  });
+  const stepColors=['#dbeafe','#fef9c3','#fef3c7','#dcfce7','#ede9fe','#fee2e2'];
+  const statusMap={active:{cls:'s-active',lbl:'In Sequence'},replied:{cls:'s-replied',lbl:'Replied ✓'},booked:{cls:'s-booked',lbl:'Meeting Booked'},paused:{cls:'s-paused',lbl:'Paused'},converted:{cls:'s-converted',lbl:'Converted →'}};
+  document.getElementById('acctList').innerHTML=rows.map(r=>{
+    const isOpen=openAcct===r.account;
+    const sm=statusMap[r.status];
+    const dots=STEPS.map((s,i)=>{const n=i+1;const replied=r.replies.includes(`step${n}`);if(n<r.currentStep)return`<div class="dot ${replied?'dot-reply':'dot-done'}" title="${s.name}">${replied?'💬':'✓'}</div>`;if(n===r.currentStep)return`<div class="dot dot-active" title="${s.name} — Current">${n}</div>`;return`<div class="dot dot-pending">·</div>`;}).join('');
+    const signalAlert=r.signal.fresh?`<span style="font-size:9px;font-weight:700;background:#fee2e2;color:#991b1b;padding:1px 6px;border-radius:4px;">🔴 NEW SIGNAL</span>`:'';
+    const nextStep=r.currentStep<=STEPS.length?STEPS[r.currentStep-1]:null;
+    const nextLabel=r.status==='converted'?'→ In Pipeline':nextStep?`${nextStep.icon} ${nextStep.name}${r.daysUntil===0?' — Today':r.daysUntil===1?' — Tomorrow':` in ${r.daysUntil}d`}`:'Complete';
+    return`<div class="acct-card ${isOpen?'open':''}" onclick="toggleAcct('${r.account}')">
+      <div class="acct-top">
+        <div><div class="acct-name">${r.account} ${signalAlert}</div><div class="acct-seg">${r.segment}</div></div>
+        <div class="step-dots">${dots}</div>
+        <span class="status-badge ${sm.cls}">${sm.lbl}</span>
+        <div style="font-size:10px;color:${r.daysUntil===0?'#dc2626':'#8aaccc'};font-weight:${r.daysUntil===0?700:400};white-space:nowrap;">${nextLabel}</div>
+        <span class="owner-badge">${r.owner}</span>
+      </div>
+      ${isOpen?`<div class="intel-panel">
+        <div class="intel-col">
+          <div class="intel-label">🔴 Signal & Personalization Hook</div>
+          <div class="signal-trigger">
+            <div class="st-top"><span class="st-badge" style="background:rgba(251,191,36,.10);color:#92400e;">${r.signal.type}</span>${r.signal.fresh?'<span style="font-size:9px;color:#dc2626;font-weight:700;margin-left:auto;">Fresh signal</span>':''}</div>
+            <div class="st-desc">${r.signal.desc}</div>
+          </div>
+          <div class="personalization-hook">💡 Use this in your next touch: ${r.hook}</div>
+        </div>
+        <div class="intel-col">
+          <div class="intel-label">🎯 Next Step Intelligence</div>
+          ${nextStep&&r.status!=='converted'?`<div class="next-step-card">
+            <div class="ns-step">Step ${r.currentStep} · Day ${nextStep.day} · ${nextStep.name}</div>
+            <div class="ns-action">${nextStep.name === 'Cold Call — Signal Angle' ? 'Call — lead with the signal' : nextStep.name}</div>
+            ${r.daysUntil===0?'<div class="ns-due">⏰ DUE TODAY</div>':''}
+            <div class="ns-message">${nextStep.message.replace('[name]',r.account.split(' ')[0]).replace('[personalization hook from signal]',r.hook.split(':')[1]||'').replace('[comp fleet]','Heartland Express').replace('[fleet]',r.account).replace('[company]',r.account).replace('[signal reason — fleet posting, G2 visit, news]',r.signal.desc)}</div>
+          </div>`:`<div style="background:#f0fdf4;border-radius:7px;padding:10px;font-size:11px;color:#15803d;font-weight:600;">✓ ${r.status==='converted'?'Converted to pipeline — see Sales Navigator':'Meeting booked — prep your discovery'}</div>`}
+          <div class="win-pattern"><div class="wp-label">Win Pattern: ${r.segment}</div><div class="wp-text">${r.winPattern}</div></div>
+        </div>
+        <div class="intel-col">
+          <div class="intel-label">🧠 Step Coaching</div>
+          ${nextStep?[{label:'Do',items:nextStep.dos,color:'#dcfce7',tc:'#15803d'},{label:'Don\'t',items:nextStep.donts,color:'#fee2e2',tc:'#991b1b'}].map(g=>`<div style="margin-bottom:6px;"><div style="font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:${g.tc};margin-bottom:4px;">${g.label}</div>${g.items.map(i=>`<div style="font-size:10px;color:rgba(240,246,255,.85);padding:3px 7px;border-radius:4px;background:${g.color};margin-bottom:3px;line-height:1.4;">${i}</div>`).join('')}</div>`).join(''):'-'}
+        </div>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function toggleAcct(a){openAcct=openAcct===a?null:a;renderAccounts();}
+
+function renderPatterns(){
+  document.getElementById('patternGrid').innerHTML=PATTERNS.map(p=>`
+    <div class="pattern-card">
+      <div class="pc-hdr" style="background:${p.color};">${p.segment}</div>
+      <div class="pc-body">
+        ${p.stats.map(s=>`<div class="pattern-stat"><span>${s.l}</span><span class="ps-val">${s.v}</span></div>`).join('')}
+        <div style="height:0.5px;background:rgba(30,53,88,.85);margin:6px 0;"></div>
+        ${p.tips.map(t=>`<div class="pattern-tip">${t}</div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function renderSteps(){
+  const perfColor=r=>r>20?'#15803d':r>12?'#d97706':'#dc2626';
+  document.getElementById('stepGrid').innerHTML=STEPS.map(s=>`
+    <div class="step-coach-card">
+      <div class="sc-hdr">
+        <div class="sc-day">${s.day}</div>
+        <div><div class="sc-name">${s.icon} ${s.name}</div><div class="sc-type">Day ${s.day} · ${s.type.charAt(0).toUpperCase()+s.type.slice(1)}</div></div>
+        <div class="perf-bar">
+          <div class="pb-track"><div class="pb-fill" style="width:${s.replyRate*3}%;background:${perfColor(s.replyRate)};"></div></div>
+          <span class="pb-pct" style="color:${perfColor(s.replyRate)};">${s.replyRate}% reply</span>
+          <span style="font-size:9px;color:#8aaccc;margin-left:4px;">vs ${s.benchmark}% avg</span>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div>
+          <div class="sc-section-lbl">Message Framework</div>
+          <div class="message-box">${s.message}</div>
+          <div style="margin-top:8px;"><div class="sc-section-lbl">Coaching Note</div><div class="coach-box">${s.coaching}</div></div>
+        </div>
+        <div>
+          <div class="sc-section-lbl">Do / Don't</div>
+          <div style="margin-bottom:6px;">${s.dos.map(d=>`<div style="font-size:10px;color:rgba(240,246,255,.85);padding:3px 7px;border-radius:4px;background:#dcfce7;margin-bottom:3px;"><span class="do-tag">DO</span>${d}</div>`).join('')}</div>
+          ${s.donts.map(d=>`<div style="font-size:10px;color:rgba(240,246,255,.85);padding:3px 7px;border-radius:4px;background:#fee2e2;margin-bottom:3px;"><span class="dont-tag">DON'T</span>${d}</div>`).join('')}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+renderStats();renderAccounts();
+</script>
+</body></html>

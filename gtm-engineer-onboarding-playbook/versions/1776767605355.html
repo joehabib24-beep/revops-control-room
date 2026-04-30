@@ -1,0 +1,1021 @@
+<!doctype html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Gtm Engineer Onboarding Playbook",
+  "schemaVersion": 1,
+  "description": "A re-openable onboarding playbook for a GTM Engineer's first 90 days, synthesized from ~72 RevOps dashboards, Salesforce flows, validation rules, and end-to-end process diagrams in the Charts folder. Covers 15 pain-point templates with detection queries and fix templates, a lifecycle map, tech stack reference, and a 30/60/90 plan."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GTM Engineer Onboarding Playbook</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  background: #fafaf9;
+  color: #1c1917;
+  line-height: 1.55;
+  font-size: 15px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; padding: 32px 28px 80px; }
+
+/* Header */
+header.hero {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #f8fafc;
+  border-radius: 14px;
+  padding: 32px 32px 28px;
+  margin-bottom: 28px;
+}
+header.hero .eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  margin-bottom: 8px;
+}
+header.hero h1 {
+  margin: 0 0 10px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+header.hero p {
+  margin: 0;
+  color: #cbd5e1;
+  max-width: 760px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 22px;
+}
+.stat {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.stat .n { font-size: 22px; font-weight: 700; color: #f8fafc; }
+.stat .l { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+
+/* Section title */
+h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 36px 0 14px;
+  letter-spacing: -0.005em;
+}
+h2 .count { color: #78716c; font-weight: 500; font-size: 14px; margin-left: 6px; }
+.lede { color: #57534e; margin: 0 0 16px; max-width: 740px; }
+
+/* Lifecycle bar — stage-centric */
+.lifecycle {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #e7e5e4;
+  border-radius: 10px;
+  padding: 14px;
+}
+.lc-step {
+  position: relative;
+  text-align: left;
+  padding: 10px 10px 12px;
+  border-radius: 8px;
+  background: #f5f5f4;
+  font-size: 12px;
+  cursor: default;
+  min-height: 78px;
+}
+.lc-step .s-num {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  color: #78716c;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lc-step .s-name { display: block; font-weight: 600; color: #1c1917; font-size: 13px; margin-top: 1px; }
+.lc-step .s-meta { font-size: 11px; color: #78716c; margin-top: 4px; display: block; }
+.lc-step.s0 { background: #f1f5f9; }
+.lc-step.s1 { background: #eff6ff; }
+.lc-step.s2 { background: #eef2ff; }
+.lc-step.s3 { background: #f5f3ff; }
+.lc-step.s4 { background: #fdf4ff; }
+.lc-step.s5 { background: #fff7ed; }
+.lc-step.closed { background: #ecfdf5; }
+
+.lc-step .tooltip {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  bottom: calc(100% + 6px);
+  left: 0;
+  width: 280px;
+  background: #111827;
+  color: #f3f4f6;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+}
+.lc-step .tooltip strong { color: #fde68a; font-weight: 600; }
+.lc-step .tooltip ul { margin: 4px 0 0; padding-left: 16px; }
+.lc-step:hover .tooltip { display: block; }
+
+/* Stack grid */
+.stack {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.stack .cat {
+  background: #fff;
+  border: 1px solid #e7e5e4;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.stack .cat h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #78716c;
+  font-weight: 600;
+}
+.stack .cat ul { margin: 0; padding: 0; list-style: none; font-size: 13px; color: #44403c; }
+.stack .cat li { padding: 2px 0; }
+
+/* Filter bar */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0 8px;
+}
+.filter-bar .label {
+  font-size: 12px;
+  color: #78716c;
+  margin-right: 4px;
+}
+.chip {
+  background: #fff;
+  border: 1px solid #e7e5e4;
+  color: #44403c;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.12s;
+}
+.chip:hover { background: #f5f5f4; }
+.chip.active { background: #1c1917; color: #fafaf9; border-color: #1c1917; }
+.chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.chip .dot.p0 { background: #dc2626; }
+.chip .dot.p1 { background: #ea580c; }
+.chip .dot.p2 { background: #0891b2; }
+
+/* Pain cards */
+.pain-grid { display: grid; gap: 10px; }
+.pain {
+  background: #fff;
+  border: 1px solid #e7e5e4;
+  border-radius: 10px;
+  transition: box-shadow 0.15s;
+}
+.pain:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+.pain.hidden { display: none; }
+
+.pain summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  gap: 14px;
+}
+.pain summary::-webkit-details-marker { display: none; }
+.pain summary::after {
+  content: '+';
+  font-size: 22px;
+  color: #a8a29e;
+  font-weight: 300;
+  transition: transform 0.15s;
+}
+.pain[open] summary::after { content: '–'; }
+.pain .num {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #f5f5f4;
+  color: #57534e;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+.pain .title-row h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1c1917;
+}
+.pain .tags { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.badge.p0 { background: #fee2e2; color: #991b1b; }
+.badge.p1 { background: #ffedd5; color: #9a3412; }
+.badge.p2 { background: #cffafe; color: #155e75; }
+.badge.cat {
+  background: #f5f5f4;
+  color: #57534e;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.badge.stg {
+  background: #e0e7ff;
+  color: #3730a3;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 10px;
+  padding: 2px 6px;
+}
+.badge.stg.all { background: #f3f4f6; color: #374151; }
+
+.pain .body {
+  padding: 0 20px 20px 82px;
+  border-top: 1px solid #f5f5f4;
+  margin-top: -1px;
+}
+.pain .body h4 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #78716c;
+  margin: 16px 0 6px;
+  font-weight: 600;
+}
+.pain .body p, .pain .body ul { margin: 0; color: #44403c; font-size: 14px; }
+.pain .body ul { padding-left: 18px; }
+.pain .body ul li { padding: 2px 0; }
+.pain .body code {
+  background: #f5f5f4;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 12.5px;
+  color: #1c1917;
+  font-family: "SF Mono", Menlo, monospace;
+}
+.pain .evidence {
+  background: #fafaf9;
+  border-left: 3px solid #d6d3d1;
+  padding: 10px 14px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #57534e;
+}
+.pain .sfdc {
+  background: #f0f9ff;
+  border-left: 3px solid #7dd3fc;
+  padding: 10px 14px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #075985;
+}
+.pain .sfdc strong { color: #0c4a6e; }
+
+/* Plan timeline */
+.plan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.plan .phase {
+  background: #fff;
+  border: 1px solid #e7e5e4;
+  border-radius: 10px;
+  padding: 18px;
+}
+.plan .phase .ph-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #78716c;
+  font-weight: 600;
+}
+.plan .phase h3 {
+  margin: 4px 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.plan .phase ol {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  color: #44403c;
+}
+.plan .phase ol li { padding: 3px 0; }
+
+/* Cadence */
+.cadence {
+  background: #fff;
+  border: 1px solid #e7e5e4;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.cadence table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cadence th {
+  background: #f5f5f4;
+  text-align: left;
+  padding: 10px 14px;
+  font-weight: 600;
+  color: #44403c;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid #e7e5e4;
+}
+.cadence td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #f5f5f4;
+  color: #44403c;
+  vertical-align: top;
+}
+.cadence tr:last-child td { border-bottom: none; }
+
+footer.foot {
+  margin-top: 40px;
+  color: #78716c;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 860px) {
+  .lifecycle { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 760px) {
+  .wrap { padding: 20px 16px 60px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stack { grid-template-columns: repeat(2, 1fr); }
+  .plan { grid-template-columns: 1fr; }
+  .lifecycle { grid-template-columns: repeat(2, 1fr); }
+  .pain summary { grid-template-columns: 34px 1fr auto; padding: 12px 14px; gap: 10px; }
+  .pain .body { padding-left: 14px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">GTM Engineer · Onboarding Playbook</div>
+  <h1>15 pain points to hunt for in your first 90 days</h1>
+  <p>Synthesized from 72 RevOps artifacts — Salesforce Flows (Attribution, Activity Timestamps V14, Territory backfill), validation rules, Lead-to-Cash and End-to-End Revenue Cycle diagrams, pipeline / hygiene / scoreboard dashboards, and the Sales Process Playbook stage gates. Each card is a template: evidence, day-one detection, and the fix to drop in.</p>
+  <div class="stats">
+    <div class="stat"><div class="n">15</div><div class="l">Pain templates</div></div>
+    <div class="stat"><div class="n">7</div><div class="l">Stages mapped</div></div>
+    <div class="stat"><div class="n">27</div><div class="l">Tools cataloged</div></div>
+    <div class="stat"><div class="n">16</div><div class="l">Lead-to-cash steps</div></div>
+  </div>
+</header>
+
+<h2>Your stage model &amp; exit criteria <span class="count">(hover any stage)</span></h2>
+<p class="lede">The stages from your Sales Process Playbook — what reps must do, and the Salesforce fields that prove they did it. Every pain card below is tagged with the stages it impacts so you can filter the playbook to the stage you're debugging.</p>
+<div class="lifecycle">
+
+  <div class="lc-step s0">
+    <span class="s-num">Stage 0</span>
+    <span class="s-name">Handoff</span>
+    <span class="s-meta">SDR → AE, initial meeting booked</span>
+    <div class="tooltip">
+      <strong>Required milestone:</strong> Schedule initial meeting within 30 days of handoff.
+      <br><strong>SFDC fields:</strong>
+      <ul><li>Close Date</li><li>Meeting Booked</li><li>Sales Notes</li></ul>
+    </div>
+  </div>
+
+  <div class="lc-step s1">
+    <span class="s-num">Stage 1</span>
+    <span class="s-name">Qualify</span>
+    <span class="s-meta">Discovery + ROI hypothesis</span>
+    <div class="tooltip">
+      <strong>Required:</strong> Discovery held, ROI hypothesis, account plan started.
+      <br><strong>SFDC fields:</strong>
+      <ul><li>Identify Pain</li><li>Why Now · Why Change</li><li>Meeting Held</li><li>Next Step + Due Date</li><li>Account Plan Doc Link</li><li>Close Date · Sales Notes</li></ul>
+    </div>
+  </div>
+
+  <div class="lc-step s2">
+    <span class="s-num">Stage 2</span>
+    <span class="s-name">Business Case</span>
+    <span class="s-meta">Champion · MAP · first quote</span>
+    <div class="tooltip">
+      <strong>Required:</strong> Champion confirmed, MAP drafted, Decision Process mapped, MNDA, budget verified, first quote, exec intros on &gt;$100k.
+      <br><strong>SFDC fields:</strong>
+      <ul><li>Why Firstup</li><li>Champion</li><li>Primary / Secondary Competitor</li><li>Economic Buyer</li><li>After Scenario</li></ul>
+    </div>
+  </div>
+
+  <div class="lc-step s3">
+    <span class="s-num">Stage 3</span>
+    <span class="s-name">Validate Solution</span>
+    <span class="s-meta">Procurement · InfoSec · VoC</span>
+    <div class="tooltip">
+      <strong>Required:</strong> Decision Criteria confirmed, Success Metrics agreed, procurement + infosec started, Vendor of Choice, Solution Validation call completed.
+      <br><strong>SFDC fields:</strong>
+      <ul><li>Decision Criteria</li><li>Decision Process</li><li>Paper Process</li><li>Economic Buyer</li><li>Champion Score</li><li>Metrics</li><li>IT / Security Contact</li></ul>
+    </div>
+  </div>
+
+  <div class="lc-step s4">
+    <span class="s-num">Stage 4</span>
+    <span class="s-name">Propose</span>
+    <span class="s-meta">Legal · MSA · DPA</span>
+    <div class="tooltip">
+      <strong>Required:</strong> Legal redlines, MSA + DPA in motion, procurement approvals, final quote delivered.
+      <br><strong>SFDC fields:</strong>
+      <ul><li>Accounting Contact</li><li>Accounts Payable Contact</li><li>Auto-Renew</li><li>Payment Terms · Billing Schedule</li><li>Primary Quote</li><li>Primary Time Zone</li></ul>
+    </div>
+  </div>
+
+  <div class="lc-step s5">
+    <span class="s-num">Stage 5</span>
+    <span class="s-name">Close</span>
+    <span class="s-meta">CSM intro · Deal Perfection</span>
+    <div class="tooltip">
+      <strong>Required:</strong> CSM intro, Deal Perfection review, first QBR booked, SD&amp;HD (Sales-to-Delivery &amp; Handoff Doc) review.
+      <br><strong>SFDC:</strong> All prior stage fields verified, Forecast Category = Commit on Won (enforced by flow).
+    </div>
+  </div>
+
+  <div class="lc-step closed">
+    <span class="s-num">Closed</span>
+    <span class="s-name">Won / Lost</span>
+    <span class="s-meta">Commit locked · loss reason</span>
+    <div class="tooltip">
+      <strong>On Won:</strong> Rep + Manager Forecast force-set to Commit (Flow). CSM record created. Handoff to CX &amp; Finance.
+      <br><strong>On Lost:</strong> Loss Reason + Primary Competitor required. Slipped Deal record written if CloseDate changed.
+    </div>
+  </div>
+
+</div>
+
+<h2>GTM tech stack reference <span class="count">(common pieces to expect)</span></h2>
+<div class="stack">
+  <div class="cat"><h3>CRM / Quoting</h3><ul><li>Salesforce</li><li>Salesforce CPQ</li><li>Conga (Order forms)</li><li>Evisort (Legal)</li></ul></div>
+  <div class="cat"><h3>Marketing</h3><ul><li>Marketo</li><li>6Sense (Intent)</li><li>HockeyStack</li><li>ON24 / GoldCast</li></ul></div>
+  <div class="cat"><h3>Routing / Data</h3><ul><li>RingLead</li><li>LeanData</li><li>ZoomInfo</li><li>LinkedIn Sales Nav</li></ul></div>
+  <div class="cat"><h3>Sales engagement</h3><ul><li>Clari Groove (cadences)</li><li>Clari Copilot (calls)</li><li>Clari Core (forecast)</li><li>Seismic (content)</li></ul></div>
+  <div class="cat"><h3>Customer</h3><ul><li>Planhat</li><li>Rocketlane</li><li>Zendesk</li><li>Loopio (RFPs)</li></ul></div>
+  <div class="cat"><h3>Finance</h3><ul><li>Netsuite</li><li>Boomi (Integrations)</li><li>Tropic (Procurement)</li></ul></div>
+  <div class="cat"><h3>Collab / Other</h3><ul><li>Gmail / GCal</li><li>Slack</li><li>Tableau</li><li>Reachdesk (Gifting)</li></ul></div>
+  <div class="cat"><h3>Competitive</h3><ul><li>Crayon</li></ul></div>
+</div>
+
+<h2>Pain point templates <span class="count" id="pain-count"></span></h2>
+<p class="lede">Filter by priority, category, or the stage where the pain shows up. Click a card to expand.</p>
+
+<div class="filter-bar">
+  <span class="label">Priority:</span>
+  <button class="chip active" data-pri="all">All</button>
+  <button class="chip" data-pri="p0"><span class="dot p0"></span>P0</button>
+  <button class="chip" data-pri="p1"><span class="dot p1"></span>P1</button>
+  <button class="chip" data-pri="p2"><span class="dot p2"></span>P2</button>
+</div>
+<div class="filter-bar">
+  <span class="label">Category:</span>
+  <button class="chip active" data-cat="all">All</button>
+  <button class="chip" data-cat="attribution">Attribution</button>
+  <button class="chip" data-cat="hygiene">Data hygiene</button>
+  <button class="chip" data-cat="process">Process</button>
+  <button class="chip" data-cat="forecast">Forecast</button>
+  <button class="chip" data-cat="governance">Governance</button>
+</div>
+<div class="filter-bar">
+  <span class="label">Stage:</span>
+  <button class="chip active" data-stg="all">All</button>
+  <button class="chip" data-stg="0">0 Handoff</button>
+  <button class="chip" data-stg="1">1 Qualify</button>
+  <button class="chip" data-stg="2">2 Business Case</button>
+  <button class="chip" data-stg="3">3 Validate Solution</button>
+  <button class="chip" data-stg="4">4 Propose</button>
+  <button class="chip" data-stg="5">5 Close</button>
+</div>
+
+<div class="pain-grid" id="pain-grid">
+
+<details class="pain" data-pri="p0" data-cat="attribution" data-stages="0,1">
+  <summary>
+    <div class="num">01</div>
+    <div class="title-row">
+      <h3>Attribution chaos — who actually sourced the pipe?</h3>
+      <div class="tags"><span class="badge p0">P0</span><span class="badge cat">Attribution</span><span class="badge stg">Stages 0, 1</span></div>
+    </div>
+  </summary>
+  <div class="body">
+    <h4>Why it shows up everywhere</h4>
+    <p>When marketing, SDRs, and sales all touch a deal, nobody agrees who gets credit. Reps set "source" manually; the number is fiction. You'll see attribution flows at V4+ and bespoke formulas on Contact because the org keeps re-litigating it.</p>
+    <div class="evidence"><strong>Evidence:</strong> <em>Opp Attribution Source – V4</em> flow (branches Customer Referral / Marketing / SDR / Sales / Other). <em>Attribution Source</em> formula field on Contact using <code>Last_Campaign_Association_Date__c</code> + <code>Last_Sales_or_SDR_Touch_Contact__c</code>. <em>Campaign Member – Fill Contact Last Campaign Info – V16.</em></div>
+    <div class="sfdc"><strong>Where it bites in your stage model:</strong> Source is committed at handoff (Stage 0) and referenced by Stage 1 qualification narrative ("Why Now / Why Change" context). Wrong at 0 means wrong forever.</div>
+    <h4>Week-1 detection</h4>
+    <ul>
+      <li>Report: <code>Opp.Attribution_Source</code> group-by with null/"Other" %. If &gt;20%, the field is rep-controlled garbage.</li>
+      <li>Pull 20 random closed-won deals. Ask marketing and the AE separately who sourced them. Count disagreements.</li>
+      <li>Check if Contact Role order on Opp is being set deterministically (it almost never is).</li>
+    </ul>
+    <h4>Fix template</h4>
+    <ul>
+      <li>Single record-triggered flow on Opp creation writes <code>Attribution_Source</code> using a priority stack: Customer Referral → SDR (if SDR touch before marketing campaign) → Marketing (if campaign member within X days pre-opp) → Sales (AE self-sourced) → Other.</li>
+      <li>Make the field <strong>read-only for reps</strong>. Re-run the flow on a daily schedule to repair stragglers.</li>
+      <li>Mirror logic to Contact via formula so MQL scoring has it upstream.</li>
+    </ul>
+  </div>
+</details>
+
+<details class="pain" data-pri="p0" data-cat="forecast" data-stages="2,3,4">
+  <summary>
+    <div class="num">02</div>
+    <div class="title-row">
+      <h3>Slipped deals hiding behind quiet close-date pushes</h3>
+      <div class="tags"><span class="badge p0">P0</span><span class="badge cat">Forecast</span><span class="badge stg">Stages 2, 3, 4</span></div>
+    </div>
+  </summary>
+  <div class="body">
+    <h4>The tell</h4>
+    <p>Reps push close dates one week at a time. By the time you notice, a deal has slid three quarters with no documented reason. This is the single biggest forecast-accuracy killer — and it always hits mid-funnel (Business Case → Propose), where the deal is real enough to forecast but soft enough to push.</p>
+    <div class="evidence"><strong>Evidence:</strong> Three coordinated artifacts: VR <em>Require_Slipped_Reason</em> (fires when CloseDate crosses a quarter boundary), VR <em>Slipped_Reason_With_Closed_Date</em> (can't edit Slipped Reason silently), Flow <em>Create Slipped Deal Record – V2</em> (snapshots each slip event with ARR, old/new close date, stage).</div>
+    <div class="sfdc"><strong>Stage-gate tie-in:</strong> Pair with Stage 2 Decision Process + Stage 3 Paper Process fields. A slip past the predicted paper-process date without an updated <code>Decision_Process__c</code> is a de-facto hopium signal.</div>
+    <h4>Week-1 detection</h4>
+    <ul>
+      <li>Query: Opps where CloseDate was pushed across a quarter &gt;1 time in last 180 days AND <code>Slipped_Reason__c IS NULL</code>. If &gt;10% of late-stage pipeline, you have the problem.</li>
+      <li>Check if there's an audit table at all. Usually there isn't.</li>
+    </ul>
+    <h4>Fix template (the 3-piece pattern)</h4>
+    <ul>
+      <li><strong>VR 1:</strong> Require Slipped Reason when <code>CEILING(MONTH(CloseDate)/3)</code> changes and <code>!ISCHANGED(Slipped_Reason__c)</code>.</li>
+      <li><strong>VR 2:</strong> Block <code>Slipped_Reason__c</code> edits unless <code>ISCHANGED(CloseDate)</code> — no quiet re-coding.</li>
+      <li><strong>Flow:</strong> On Slipped Reason change, create child <code>Slipped_Deal__c</code> record with ARR at slip, stage at slip, old/new close date. Now you can report on slip history.</li>
+    </ul>
+  </div>
+</details>
+
+<details class="pain" data-pri="p0" data-cat="hygiene" data-stages="0,1,2,3,4,5">
+  <summary>
+    <div class="num">03</div>
+    <div class="title-row">
+      <h3>No "Zero Board" — the shouldn't-exist dashboard</h3>
+      <div class="tags"><span class="badge p0">P0</span><span class="badge cat">Data hygiene</span><span class="badge stg all">All stages</span></div>
+    </div>
+  </summary>
+  <div class="body">
+    <h4>What it is</h4>
+    <p>A single dashboard of counts that <em>should</em> trend toward zero. It's the RevOps equivalent of a green CI build. If nothing like it exists, build it in week one — it's how you find all the other pain points.</p>
+    <div class="evidence"><strong>Evidence:</strong> <em>Zero Board</em> (P1/P2 inactive accounts, unactioned MQLs, open handoffs &gt;7d, inactive holding-account contacts, out-of-territory accounts, Stage 0 aging, duck-in-stage deals). <em>Rev Ops Blind Spots</em> (late-stage opps without approvals, orphaned mis-aligned opp territories, domain-ICP mismatch, manager-owned accounts/opps).</div>
+    <h4>Week-1 detection</h4>
+    <ul>
+      <li>Build a dashboard of 12-16 "near-zero" tiles. Likely hits: inactive P1 accounts &gt;60d, stage-0 deals aging, open handoff tasks &gt;7d, duplicate domains, unactioned MQLs &gt;72h, manager-owned records, opp territory ≠ account territory.</li>
+    </ul>
+    <h4>Fix template</h4>
+    <ul>
+      <li>One dashboard, one owner (RevOps lead), weekly reviewed in the RevOps sync. Every tile links to the list view of offending records.</li>
+      <li>Every new Flow you build <em>adds</em> a tile to represent the thing it's preventing.</li>
+      <li><strong>Stage-wise tiles:</strong> one per stage exit criteria — Stage 1 with null <code>Identify_Pain__c</code>, Stage 2 with null <code>Champion</code>, Stage 3 with null <code>Decision_Criteria__c</code>, Stage 4 with null <code>Primary_Quote__c</code>, Won with Forecast ≠ Commit.</li>
+    </ul>
+  </div>
+</details>
+
+<details class="pain" data-pri="p0" data-cat="governance" data-stages="0,5">
+  <summary>
+    <div class="num">04</div>
+    <div class="title-row">
+      <h3>Lead-to-Cash handoffs are mostly email + trust</h3>
+      <div class="tags"><span class="badge p0">P0</span><span class="badge cat">Governance</span><span class="badge stg">Stages 0, 5</span></div>
+    </div>
+  </summary>
+  <div class="body">
+    <h4>The handoff map</h4>
+    <p>Every transition is a failure surface: Marketing→SDR, SDR→AE (Stage 0), AE→Deal Desk, Deal Desk→Finance, Sales→CX (Stage 5), CX→Renewals. The ones done by email (not a Salesforce record with required fields) will leak data and leave reps pointing fingers.</p>
+    <div class="evidence"><strong>Evidence:</strong> 16-step Lead-to-Cash Lucidchart (Marketo → RingLead → Clari Groove → Opp → Quote → Conga → Signature → Netsuite/Boomi → Rocketlane). Sales-to-CX handoff doc lists 20+ fields split into "can automate / might automate / can NOT automate" — signaling known gaps.</div>
+    <div class="sfdc"><strong>Mapped to your stage model:</strong> Stage 0 handoff requires <em>Meeting Booked, Sales Notes, Close Date</em>. Stage 5 handoff requires <em>Deal Perfection review, CSM intro, first QBR scheduled, SD&amp;HD doc</em> — Stage 5 is where the doc gets written, but most orgs leave it as a Google Doc instead of a Salesforce child record.</div>
+    <h4>Week-1 detection</h4>
+    <ul>
+      <li>Draw the handoff map on a whiteboard with the VPs of each function. For each arrow, ask: "What's the record? What validates it? Who gets notified?"</li>
+      <li>Any arrow that answers "Slack" or "email" is a P1 ticket.</li>
+    </ul>
+    <h4>Fix template</h4>
+    <ul>
+      <li>Replace each email-handoff with a Salesforce object (Handoff Task, Slipped Deal, CX Handoff, Renewal Created). Required fields + VR + notification flow.</li>
+      <li>Log the hand-off time so you can report cycle time per transition.</li>
+    </ul>
+  </div>
+</details>
+
+<details class="pain" data-pri="p1" data-cat="hygiene" data-stages="0,1,2,3,4,5">
+  <summary>
+    <div class="num">05</div>
+    <div class="title-row">
+      <h3>Territory fields drift between Account and Opportunity</h3>
+      <div class="tags"><span class="badge p1">P1</span><span class="badge cat">Data hygiene</span><span class="badge stg all">All stages</span></div>
+    </div>
+  </summary>
+  <div class="body">
+    <h4>Why it breaks</h4>
+    <p>Opp is created copying territory from Account. Three months later Account moves segment (new ICP or reorg). Opp keeps the old territory. Territory reporting quietly drifts — and the drift persists across every stage, inflating some territories' pipeline and starving others.</p>
+    <div class="evidence"><strong>Evidence:</strong> <em>Fill Opp Territory with Account Territory – V3</em> backfills <code>GTM_Segment</code>, <code>Sales_Territory</code>, <code>Renewal_Territory</code> on Opp from Account. Territory Alignment 2023 → 2024 dashboards showing historical drift.</div>
+    <h4>Week-1 detection</h4>
+    <ul><li>Report: Opps where <code>Opp.Sales_Territory__c &lt;&gt; Account.Sales_Territory__c</code>. More than a few dozen = drift.</li></ul>
+    <h4>Fix template</h4>
+    <ul>
+      <li>Record-triggered flow on Opp create/update: pull all territory fields from Account.</li>
+      <li>Daily scheduled flow to sweep open Opps for drift.</li>
+      <li>Put "Opp/Account territory mismatch" on the Zero Board.</li>
+    </ul>
+  </div>
+</details>
+
+<details class="pain" data-pri="p1" data-cat="hygiene" data-stages="0,1">
+  <summary>
+    <div class="num">06</div>
+    <div class="title-row">
+      <h3>Activity tracking treats Sales and SDR touches as the same thing</h3>
+      <div class="tags"><span class="badge p1">P1</span><span class="badge cat">Data hygiene</span><span class="badge stg">Stages 0, 1</span></div>
+    </div>
+  </summary>
+  <div class="body">
+    <h4>What it enables</h4>
+    <p>Sales and SDR touches mean different things for attribution, MQL re-engagement, renewal risk. If you only have <code>LastActivityDate</code>, every downstream report is an average of apples and oranges. Matters most at Stage 0 (did SDR actually work this before handoff?) and Stage 1 (is the AE working it, or leaning on the SDR?).</p>
+    <div class="evidence"><strong>Evidence:</strong> <em>Sales &amp; SDR Activity Timestamps – V14</em> — branches on "Sales or SDR Assigned" and writes <code>Last_Sales_Touch__c</code> / <code>Last_SDR_Touch__c</code> separately on Account and Contact, per channel (Email / Call / LinkedIn).</div>
+    <h4>Week-1 detection</h4>
+    <ul>
+      <li>Check Account/Contact for separate Last Sales Touch vs Last SDR Touch fields. If only <code>LastActivityDate</code> exists, build it.</li>
+      <li>Check Gong/Clari Groove usage: any dashboard filtering by "SDR activity only" is impossible without the split.</li>
+    </ul>
+    <h4>Fix template</h4>
+    <ul>
+      <li>Record-triggered flow on Task completion that checks <code>OwnerId.Role</code>, then updates 4–6 timestamp fields on both Account and Contact (Last Sales / Last SDR / Last Email / Last Call / Last LinkedIn / Last Reply).</li>
+      <li>Use them to drive Contact Status cadence (Nurture after 30d no activity, etc.).</li>
+    </ul>
+  </div>
+</details>
+
+<details class="pain" data-pri="p1" data-cat="hygiene" data-stages="0,1,2,3,4,5">
+  <summary>
+    <div class="num">07</div>
+    <div class="title-row">
+      <h3>Accounts and Contacts pile up as dead weight</h3>
+      <div class="tags"><span class="badge p1">P1</span><span class="badge cat">Data hygiene</span><span class="badge stg all">All stages</span></div>
+    </div>
+  </summary>
+  <div class="body">
+    <h4>The reality</h4>
+    <p>Most orgs have hundreds of thousands of contacts. A significant fraction have no email, no ZoomInfo ID, no activity in 2+ years. They poison deliverability, inflate storage, and make every "reachable audience" number a lie.</p>
+    <div class="evidence"><strong>Evidence:</strong> <em>Contact Hygiene Analysis</em> (57k Sales/SDR-touched vs 77k Marketo vs 107k combined; 25k / 38k / 1.9k "last touch" buckets). <em>Contact Deletion Order of Operations</em> — 92k in deletion queue, 6-phase staged process. <em>Contact Cleanup</em>. Zero Board tiles: 830 P1/P2 inactive accounts, 303 inactive P1/P2 accounts (+15 EE), 1K out-of-territory accounts.</div>
+    <h4>Week-1 detection</h4>
+    <ul>
+      <li>Run <code>COUNT(Contact)</code> where: email is null OR bounced; no Campaign Member in 2y; no activity in 2y. Almost always a 5-6 figure number.</li>
+    </ul>
+    <h4>Fix template — 6-phase deletion (least-risky first)</h4>
+    <ul>
+      <li>Phase 1: PHM (person has moved) + no activity — safest bucket.</li>
+      <li>Phase 2: PHM + no 2-year activity.</li>
+      <li>Phase 3: TBD accounts — placeholder / junk-import detritus.</li>
+      <li>Phase 4: No opp, no ZI match, never replied, no LoveArc activity (or your activity rollup), not created in last 10k.</li>
+      <li>Phase 5: NAM territory + no customer (keep INTL for coverage).</li>
+      <li>Phase 6: No campaign/sales activity ever.</li>
+      <li>Guardrail: never delete any contact on an Account with an active contract or renewal opp, and always sync back to Marketo before deleting.</li>
+    </ul>
+  </div>
+</details>
+
+<details class="pain" data-pri="p1" data-cat="process" data-stages="0">
+  <summary>
+    <div class="num">08</div>
+    <div class="title-row">
+      <h3>Inbound routing is a giant rules matrix — and nobody's tested the cells</h3>
+      <div class="tags"><span class="badge p1">P1</span><span class="badge cat">Process</span><span class="badge stg">Pre-Stage 0</span></div>
+    </div>
+  </summary>
+  <div class="body">
+    <h4>The matrix</h4>
+    <p>Inbound lead routing is actually a multi-dimensional decision: High/Low intent × Has SDR / No SDR × In ICP / Out / Customer × New Account / Existing × Event source / Form / List. 2–3 dozen cells. Most orgs implement 6 and leave the rest broken. Every break here means a lead never reaches the Stage 0 handoff step.</p>
+    <div class="evidence"><strong>Evidence:</strong> Firstup Funnel Audit PDF documents the explicit grid: New Inbound → (Low/High Intent) → (Has/No SDR) → (Nurture / Leave Status / MQL / Demo). End-to-End Rev Cycle PDF adds the parallel grid for Account routing with 8 gating questions (ult parent exists, ICP fit, INTL &gt;25k emp, webinar &gt;5k, etc).</div>
+    <h4>Week-1 detection</h4>
+    <ul>
+      <li>Build 10 test leads representing 10 cells. Submit them. Watch where they land. Expect 3–4 broken paths.</li>
+      <li>Report: count of inbound Leads per route per week. Any cell at zero is either dead or broken.</li>
+    </ul>
+    <h4>Fix template</h4>
+    <ul>
+      <li>Document the matrix in Lucidchart alongside the existing sales process map. Make it the single source of truth.</li>
+      <li>Implement in LeanData/RingLead with per-cell tagging so you can report volume per route.</li>
+      <li>Add a "routed to nobody / default bucket" tile to the Zero Board.</li>
+    </ul>
+  </div>
+</details>
+
+<details class="pain" data-pri="p1" data-cat="process" data-stages="0,1">
+  <summary>
+    <div class="num">09</div>
+    <div class="title-row">
+      <h3>Stage 0 / Stage 1 hygiene — the "hopium parking lot"</h3>
+      <div class="tags"><span class="badge p1">P1</span><span class="badge cat">Process</span><span class="badge stg">Stages 0, 1</span></div>
+    </div>
+  </summary>
+  <div class="body">
+    <h4>What to look for</h4>
+    <p>Stage 1 average age &gt; 60 days, or &gt;25% of Stage 1 deals sitting past 90 days. Reps park weak opps in Stage 1 to fluff pipeline — they hit CSI coverage without committing to a business case. Your playbook says Stage 0 has a <strong>30-day window to book the initial meeting</strong>; any Stage 0 older than 30 days is by definition a broken handoff.</p>
+    <div class="evidence"><strong>Evidence:</strong> <em>Stage 1 Hygiene</em> dashboard (#/$ deals in Stage 1, Avg Age 68 days, Weekly Gen by Owner, Weekly Stage 1 Progression, Days in Stage 1 Last Week). <em>Stage Analytics – CY/PY</em> comparing Stage Progression Rate and Avg Duration by Outcome. <em>Pipeline Leakage</em> by stage and reason (127 CY / 57 CQ lost opps broken out by reason).</div>
+    <div class="sfdc"><strong>Stage-gate enforcement (from playbook):</strong> Stage 1 requires <em>Identify Pain, Why Now, Why Change, Meeting Held, Next Steps, Sales Notes, Account Plan Doc Link, Close Date</em>. Anything missing = deal shouldn't be in Stage 1.</div>
+    <h4>Week-1 detection</h4>
+    <ul>
+      <li>Pull Stage 1 deals with <code>CreatedDate &gt; 90 days ago</code>. Group by owner. Who has the biggest stack?</li>
+      <li>Cross-reference with last activity date. Parking-lot signal = old Stage 1 + no activity &gt;21d.</li>
+      <li>Query Stage 0 deals where <code>Meeting_Booked__c = null</code> AND <code>CreatedDate &gt; 30 days</code>. These should not exist.</li>
+    </ul>
+    <h4>Fix template</h4>
+    <ul>
+      <li>Scheduled flow: flag Stage 1 opps with no progression in X days → post to owner's manager.</li>
+      <li>Validation: require <code>Identify_Pain__c</code>, <code>Why_Now__c</code>, <code>Why_Change__c</code>, <code>Next_Step__c</code>, <code>Next_Step_Date__c</code> to advance past Stage 1.</li>
+      <li>Add "stale Stage 1" and "stale Stage 0 with no meeting" tiles to the Zero Board. Pair with Stage Progression Rate report for the weekly sync.</li>
+    </ul>
+  </div>
+</details>
+
+<details class="pain" data-pri="p1" data-cat="governance" data-stages="0,1">
+  <summary>
+    <div class="num">10</div>
+    <div class="title-row">
+      <h3>ICP approval bypassed via rep end-runs</h3>
+      <div class="tags"><span class="badge p1">P1</span><span class="badge cat">Governance</span><span class="badge stg">Stages 0, 1</span></div>
+    </div>
+  </summary>
+  <div class="body">
+    <h4>Why it matters</h4>
+    <p>Reps chase non-ICP logos on gut feel. Deals close, fit is poor, they churn in year 2, NRR tanks. ICP gating has to live in the system, not in a slide deck — and the right place to gate is between Stage 0 and Stage 1, before the org invests discovery hours.</p>
+    <div class="evidence"><strong>Evidence:</strong> End-to-End Rev Cycle PDF ICP Approval process — SDR/AE adds Account → SF checks ICP criteria → if fail, auto-create Approval record, assign Manager + RevOps → Handoff Tasks blocked until Approved.</div>
+    <h4>Week-1 detection</h4>
+    <ul>
+      <li>Count: Opps on Accounts with <code>ICP_Status != Approved</code>. Should be 0 beyond Stage 1.</li>
+      <li>Cross-reference churn data: what % of last-year's churn came from never-approved ICP accounts?</li>
+    </ul>
+    <h4>Fix template</h4>
+    <ul>
+      <li>Validation rule: Opp cannot progress past Stage 1 if Account ICP_Status is Pending or Rejected.</li>
+      <li>Approval process record auto-created on non-ICP Account creation → Manager + RevOps assigned.</li>
+      <li>Delete stale rejected Accounts after X weeks.</li>
+    </ul>
+  </div>
+</details>
+
+<details class="pain" data-pri="p1" data-cat="process" data-stages="4,5">
+  <summary>
+    <div class="num">11</div>
+    <div class="title-row">
+      <h3>Renewal / upsell motion runs on the new-biz process</h3>
+      <div class="tags"><span class="badge p1">P1</span><span class="badge cat">Process</span><span class="badge stg">Stages 4, 5 (+ post-close)</span></div>
+    </div>
+  </summary>
+  <div class="body">
+    <h4>The mismatch</h4>
+    <p>Renewals need different fields (At-Risk Reason, Expansion Product, Renewal Territory), different stages (often flat or two-stage), different forecast categories, different owners (AM vs. new-biz AE). Running them through the new-biz stages garbles every retention metric — and forces the renewal AE to fake "Stage 2 Business Case" fields that don't apply.</p>
+    <div class="evidence"><strong>Evidence:</strong> <em>CY ATR — GRR/NRR by CSM/BVC</em>. <em>In Quarter + Rolling 3 Quarters Renewals</em>. <em>Stage Analytics – New_Upsell</em> (parallel to CY/PY dash but sliced differently). <em>NB Deep Dive Metrics</em>.</div>
+    <h4>Week-1 detection</h4>
+    <ul>
+      <li>Check Opp Record Types. If there's only one, you can't separate GRR vs NRR vs New.</li>
+      <li>Check if Renewal Opps auto-create at some lead time before contract end.</li>
+    </ul>
+    <h4>Fix template</h4>
+    <ul>
+      <li>Three Opp Record Types: New, Upsell, Renewal. Different page layouts + stages.</li>
+      <li>Scheduled flow to create flat-renewal quote via CPQ at T-90 days.</li>
+      <li>Separate Renewal Territory + Renewal Manager lookups on Account and Opp.</li>
+      <li>Cohort retention dashboard (GRR / NRR by CSM, by segment, by tenure).</li>
+    </ul>
+  </div>
+</details>
+
+<details class="pain" data-pri="p2" data-cat="process" data-stages="1,2,3,4">
+  <summary>
+    <div class="num">12</div>
+    <div class="title-row">
+      <h3>"Next Step" on opps is a free-text field — no memory, no accountability</h3>
+      <div class="tags"><span class="badge p2">P2</span><span class="badge cat">Process</span><span class="badge stg">Stages 1–4</span></div>
+    </div>
+  </summary>
+  <div class="body">
+    <div class="evidence"><strong>Evidence:</strong> <em>Create Next Step Record – V3</em> flow on Opp update — creates a child <code>Next_Step__c</code> record per change so history is preserved. Companion field <code>Next_Step_Last_Updated</code>.</div>
+    <div class="sfdc"><strong>Stage fields it supports:</strong> Stage 1 requires <em>Next Steps</em>; Stage 2–4 require continuous Next-Step evolution for Decision Process + Paper Process updates. Without history, you can't tell whether the deal is actually advancing.</div>
+    <h4>Week-1 detection</h4>
+    <ul>
+      <li>% of active pipeline with blank Next Step or Next Step updated &gt;14 days ago. Expect 40–60%.</li>
+    </ul>
+    <h4>Fix template</h4>
+    <ul>
+      <li>Child <code>Next_Step__c</code> record on every update → historical trail.</li>
+      <li>Validation rule: require Next Step + Next Step Due Date on Stage 2+.</li>
+      <li>Dashboard tile: stale Next Step count by owner.</li>
+    </ul>
+  </div>
+</details>
+
+<details class="pain" data-pri="p2" data-cat="forecast" data-stages="4,5">
+  <summary>
+    <div class="num">13</div>
+    <div class="title-row">
+      <h3>Forecast category lies — won deals still marked "Most Likely"</h3>
+      <div class="tags"><span class="badge p2">P2</span><span class="badge cat">Forecast</span><span class="badge stg">Stages 4, 5</span></div>
+    </div>
+  </summary>
+  <div class="body">
+    <div class="evidence"><strong>Evidence:</strong> <em>Mark Won Deals as Commit – V2</em> fast-field-update flow — on Closed Won, force <code>Manager_Forecast_New</code>, <code>Manager_Forecast_Renewal</code>, <code>Rep_Forecast_New</code>, <code>Rep_Forecast_Renewal</code> to "Commit".</div>
+    <h4>Week-1 detection</h4>
+    <ul><li>% of Closed Won in last quarter with Forecast Category = Most Likely or Best Case (should be 0%; usually 5–15%).</li></ul>
+    <h4>Fix template</h4>
+    <ul>
+      <li>Before-save flow to force-commit on Closed Won.</li>
+      <li>Validation: prevent moving a Closed Won Opp back out of Commit (audit trail bug otherwise).</li>
+      <li>Two forecast fields (Manager + Rep) so you can report variance.</li>
+    </ul>
+  </div>
+</details>
+
+<details class="pain" data-pri="p2" data-cat="governance" data-stages="0,1,2,3,4,5">
+  <summary>
+    <div class="num">14</div>
+    <div class="title-row">
+      <h3>Tool sprawl — no tech stack gating in place</h3>
+      <div class="tags"><span class="badge p2">P2</span><span class="badge cat">Governance</span><span class="badge stg all">All stages</span></div>
+    </div>
+  </summary>
+  <div class="body">
+    <div class="evidence"><strong>Evidence:</strong> End-to-End Rev Cycle PDF — explicit "Tech Stack Committee" pressure-test process (Problem Identified → Discovery → Existing-tool check → Budget/Resourcing → RevOps approval → Tropic submit → Legal review). 27+ tools cataloged: Salesforce, Marketo, Clari Groove, Clari Copilot, Clari Core, Gong, RingLead, LeanData, ZoomInfo, 6Sense, LinkedIn Sales Nav, HockeyStack, Seismic, Loopio, Crayon, Reachdesk, ON24, GoldCast, Planhat, Rocketlane, Zendesk, Conga, Evisort, Netsuite, Boomi, Aha, Tableau.</div>
+    <h4>Week-1 detection</h4>
+    <ul>
+      <li>Pull the Tropic/procurement list. Count SaaS tools touching revenue workflow. &gt;25 = sprawl likely.</li>
+      <li>Ask any SDR how many tools they log into daily. If &gt;8, you have a problem.</li>
+    </ul>
+    <h4>Fix template</h4>
+    <ul>
+      <li>Intake form → Pressure Test (severity, existing-tool fit, in-house capacity, timeline) → Budget check → Tech Committee review.</li>
+      <li>RevOps named on any request that integrates with Salesforce / Gong / Clari / Planhat.</li>
+      <li>Track in the PM tool alongside RevOps projects.</li>
+    </ul>
+  </div>
+</details>
+
+<details class="pain" data-pri="p2" data-cat="governance" data-stages="0,1,2,3,4,5">
+  <summary>
+    <div class="num">15</div>
+    <div class="title-row">
+      <h3>Flow debt — V14 means nobody's consolidated</h3>
+      <div class="tags"><span class="badge p2">P2</span><span class="badge cat">Governance</span><span class="badge stg all">All stages</span></div>
+    </div>
+  </summary>
+  <div class="body">
+    <div class="evidence"><strong>Evidence:</strong> Version numbers on active flows: <em>Sales &amp; SDR Activity Timestamps – V14</em>, <em>Campaign Member Fill Last Campaign Info – V16</em>, <em>Task Fill Blank Due Dates – V4</em>, <em>Opp Attribution Source – V4</em>. Also two nearly-identical record-triggered flows on Opp within minutes of each other (Create Slipped Deal vs. Create Next Step).</div>
+    <h4>Week-1 detection</h4>
+    <ul>
+      <li>Flow inventory audit: any active flow &gt; V5, any flow with &gt;15 nodes, any Opp with &gt;3 record-triggered flows firing on same trigger.</li>
+      <li>Pull Flow execution logs — look for loops and redundant DML.</li>
+    </ul>
+    <h4>Fix template</h4>
+    <ul>
+      <li>One consolidated "Opp Before Save" flow and one "Opp After Save" flow per object, with sub-flows for each concern.</li>
+      <li>Quarterly flow-debt review. Archive retired versions.</li>
+      <li>Flow inventory as a Notion/Confluence page: trigger, object, purpose, owner, last touched.</li>
+    </ul>
+  </div>
+</details>
+
+</div>
+
+<h2>Your 30 / 60 / 90</h2>
+<p class="lede">Keep it small, visible, and pain-point-aligned.</p>
+<div class="plan">
+  <div class="phase">
+    <div class="ph-label">Days 0 – 30</div>
+    <h3>Landscape + Zero Board</h3>
+    <ol>
+      <li>Shadow 1 SDR, 1 AE, 1 AM, 1 CSM for half a day each.</li>
+      <li>Map the Lead-to-Cash handoffs with VPs on a whiteboard.</li>
+      <li>Inventory existing Flows + Validation Rules. Flag anything &gt;V5.</li>
+      <li>Ship the <strong>Zero Board</strong> — 12 near-zero tiles (#3), including one per stage exit-criterion.</li>
+      <li>Run the 10-lead inbound routing test (#8).</li>
+      <li>Audit Stage 0 deals older than 30 days (playbook says impossible; reality will disagree).</li>
+    </ol>
+  </div>
+  <div class="phase">
+    <div class="ph-label">Days 31 – 60</div>
+    <h3>Top-of-funnel + forecast truth</h3>
+    <ol>
+      <li>Ship the 3-piece Slipped Deal pattern (#2).</li>
+      <li>Ship Sales-vs-SDR activity timestamps (#6).</li>
+      <li>Backfill Opp territory from Account + daily sweep (#5).</li>
+      <li>Force-commit-on-won flow + VR guard (#13).</li>
+      <li>Stand up the ICP approval gate between Stage 0 and Stage 1 (#10).</li>
+      <li>Stage-1 exit-criteria VR: require Identify Pain, Why Now, Why Change, Next Step.</li>
+      <li>First contact deletion phase (safest bucket) live (#7).</li>
+    </ol>
+  </div>
+  <div class="phase">
+    <div class="ph-label">Days 61 – 90</div>
+    <h3>Attribution + renewals + governance</h3>
+    <ol>
+      <li>Ship deterministic Opp Attribution Source flow (#1).</li>
+      <li>Stand up renewal record type + auto-create flow (#11).</li>
+      <li>Next Step record history flow (#12).</li>
+      <li>Stage 2/3/4 exit-criteria VRs: Champion, Decision Criteria, Paper Process, Primary Quote.</li>
+      <li>Tech Stack Committee intake form (#14).</li>
+      <li>First Flow debt review (#15).</li>
+      <li>Publish the team's playbook: handoffs, flows, dashboards, cadences, stage gates.</li>
+    </ol>
+  </div>
+</div>
+
+<h2>Operating cadence reference</h2>
+<p class="lede">What dashboards belong to what meeting. If one's missing, build it.</p>
+<div class="cadence">
+  <table>
+    <thead><tr><th>Cadence</th><th>Audience</th><th>Dashboard</th><th>Primary signals</th></tr></thead>
+    <tbody>
+      <tr><td>Momentum Monday</td><td>Sales leadership</td><td>Momentum Monday</td><td>Days left in quarter · Pipeline closing this week/month · YTD won · New vs renewal leaderboard</td></tr>
+      <tr><td>Win Wednesday</td><td>Whole revenue team</td><td>Win Wednesday · WW Pipe Gen</td><td>New-logo wins · source of wins · rep call-outs</td></tr>
+      <tr><td>Forecast call</td><td>AEs + sales managers</td><td>Pipeline Coverage &amp; Pacing · Pipeline Performance vs Board/Sales Plan</td><td>Coverage ratio · commit vs most-likely · pacing curve</td></tr>
+      <tr><td>RevOps weekly</td><td>RevOps + leaders of each team</td><td>Zero Board · Rev Ops Blind Spots</td><td>Near-zero tiles trending · blocked handoffs · data hygiene</td></tr>
+      <tr><td>SDR standup</td><td>SDR team</td><td>SDR Scoreboard · SDR Head2Head · SDR Trendlines</td><td>FMS / FMO / SQO progress · individual pacing</td></tr>
+      <tr><td>Pipeline hygiene</td><td>AE + manager 1:1</td><td>Pipeline Hygiene · Stage 1 Hygiene</td><td>Stage 0/1 aging · missing next step · duck-in-stage · exit-criteria fields null</td></tr>
+      <tr><td>QBR</td><td>Exec team</td><td>Company Scorecard · Sales Ops QBR Metrics · Sales Velocity</td><td>ARR vs budget · churn vs budget · win rate · ASP · cycle length · segment mix</td></tr>
+      <tr><td>Territory review</td><td>AE + manager</td><td>Territory Onboarding · Territory Penetration · Territory Waterfall</td><td>P1/P2 account coverage · untouched territory · pipeline generated in-territory</td></tr>
+      <tr><td>CS QBR</td><td>CX leadership</td><td>CY ATR – GRR/NRR · In Quarter + Rolling Renewals · NB Deep Dive</td><td>GRR / NRR by CSM · at-risk accounts · expansion pipeline</td></tr>
+      <tr><td>Factory Floor</td><td>Sales + SDR plays</td><td>Factory Floor GTM Dash · CoS Play Checkin</td><td>Accounts enrolled in plays · penetration % · step progress · contacts per account</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer class="foot">
+  Compiled from 72 files in <code>~/Desktop/Charts</code> (Mar 31 – Apr 14, 2026) + your Firstup Sales Process Playbook (Apr 2026 WIP). Re-open any time from the Cowork sidebar.
+</footer>
+
+</div>
+
+<script>
+(function () {
+  const cards = Array.from(document.querySelectorAll('.pain'));
+  const counter = document.getElementById('pain-count');
+  const state = { pri: 'all', cat: 'all', stg: 'all' };
+
+  function stageMatch(card, stg) {
+    if (stg === 'all') return true;
+    const stages = (card.dataset.stages || '').split(',').map(s => s.trim());
+    return stages.includes(stg);
+  }
+
+  function apply() {
+    let shown = 0;
+    cards.forEach(c => {
+      const okPri = state.pri === 'all' || c.dataset.pri === state.pri;
+      const okCat = state.cat === 'all' || c.dataset.cat === state.cat;
+      const okStg = stageMatch(c, state.stg);
+      if (okPri && okCat && okStg) { c.classList.remove('hidden'); shown++; }
+      else { c.classList.add('hidden'); }
+    });
+    counter.textContent = '(' + shown + ' of ' + cards.length + ')';
+  }
+
+  function wire(attr, key) {
+    document.querySelectorAll('.chip[data-' + attr + ']').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chip[data-' + attr + ']').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state[key] = btn.dataset[key];
+        apply();
+      });
+    });
+  }
+
+  wire('pri', 'pri');
+  wire('cat', 'cat');
+  wire('stg', 'stg');
+
+  apply();
+})();
+</script>
+</body>
+</html>

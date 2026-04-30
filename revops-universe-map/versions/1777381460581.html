@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "08 · GTM Ops · RevOps Universe Map",
+  "schemaVersion": 1,
+  "description": "Complete RevOps universe flowchart showing all 22 phases across 8 clusters (ELT Strategy through GTM Systems), with existing artifact tags on each step, plus a weekly/monthly/quarterly/annual reporting cadence heatmap."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RevOps Universe Map</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #0f172a; min-height: 100vh; }
+
+/* HEADER */
+.hdr { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 18px 24px; }
+.hdr h1 { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+.hdr p { font-size: 12px; color: #94a3b8; }
+
+/* TABS */
+.tab-bar { display: flex; gap: 2px; background: #fff; border-bottom: 2px solid #e2e8f0; padding: 0 24px; }
+.tb { padding: 10px 20px; font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all .15s; white-space: nowrap; }
+.tb.act { color: #1e293b; border-bottom-color: #3b82f6; }
+.tb:hover:not(.act) { color: #334155; background: #f8fafc; }
+
+/* CONTENT */
+.tab-pane { display: none; padding: 20px 24px; max-width: 1100px; margin: 0 auto; }
+.tab-pane.act { display: block; }
+
+/* LEGEND */
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; }
+.leg-title { width: 100%; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #94a3b8; margin-bottom: 4px; }
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #475569; }
+.leg-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+/* CLUSTER */
+.cluster { margin-bottom: 8px; }
+.cluster-hdr { display: flex; align-items: center; gap: 10px; margin: 24px 0 10px; }
+.cluster-badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #fff; }
+.cluster-line { flex: 1; height: 1px; background: #e2e8f0; }
+
+/* PHASE CONNECTOR */
+.phase-conn { display: flex; justify-content: center; padding: 4px 0; }
+.phase-conn svg { color: #cbd5e1; }
+
+/* CLUSTER CONNECTOR */
+.cluster-conn { display: flex; flex-direction: column; align-items: center; margin: 4px 0; gap: 2px; }
+.cluster-conn-arrow { font-size: 18px; color: #94a3b8; line-height: 1; }
+.cluster-conn-label { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: #94a3b8; background: #e2e8f0; padding: 2px 8px; border-radius: 10px; }
+
+/* PHASE CARD */
+.phase-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+.phase-head { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-left: 4px solid var(--accent); }
+.phase-num { font-size: 10px; font-weight: 700; color: #94a3b8; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; margin-top: 1px; }
+.phase-icon { font-size: 16px; flex-shrink: 0; line-height: 1.4; }
+.phase-meta { flex: 1; }
+.phase-title { font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 2px; }
+.phase-desc { font-size: 11px; color: #64748b; line-height: 1.4; }
+
+.phase-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid #f1f5f9; }
+.phase-col { padding: 10px 14px; }
+.phase-col:first-child { border-right: 1px solid #f1f5f9; }
+.col-title { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #94a3b8; margin-bottom: 6px; }
+
+.step-row { display: flex; align-items: flex-start; gap: 5px; margin-bottom: 4px; }
+.step-arrow { color: #94a3b8; font-size: 10px; flex-shrink: 0; margin-top: 1px; }
+.step-text { font-size: 11px; color: #334155; line-height: 1.35; }
+
+.art-chips { display: flex; flex-direction: column; gap: 4px; }
+.art-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 5px; font-size: 10px; font-weight: 600; color: #fff; width: fit-content; max-width: 100%; }
+.art-chip-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.6); flex-shrink: 0; }
+
+/* ---- CADENCE TAB ---- */
+.cad-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.cad-leg { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #475569; font-weight: 500; }
+.cad-swatch { width: 20px; height: 12px; border-radius: 3px; }
+
+.cad-section { margin-bottom: 28px; }
+.cad-sec-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #64748b; margin-bottom: 8px; padding: 6px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; }
+
+.cad-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.cad-table thead tr { background: #f8fafc; }
+.cad-table th { padding: 8px 12px; text-align: left; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #94a3b8; border: 1px solid #e2e8f0; }
+.cad-table th:not(:first-child) { text-align: center; min-width: 95px; }
+.cad-table td { padding: 7px 12px; border: 1px solid #f1f5f9; vertical-align: middle; color: #334155; font-weight: 500; }
+.cad-table td:not(:first-child) { text-align: center; }
+.cad-table tr:hover td { background: #fafbff; }
+.cad-pill { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 10px; font-weight: 700; color: #fff; }
+.cad-w { background: #2563eb; }
+.cad-m { background: #0891b2; }
+.cad-q { background: #059669; }
+.cad-a { background: #7c3aed; }
+.cad-no { color: #e2e8f0; font-size: 14px; }
+
+/* ARTIFACT KEY */
+.art-key { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; margin-bottom: 20px; }
+.art-key-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #94a3b8; margin-bottom: 10px; }
+.art-key-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px; }
+.art-key-item { display: flex; align-items: center; gap: 6px; font-size: 10px; color: #475569; }
+.art-key-swatch { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="hdr">
+  <h1>🗺 RevOps Universe Map</h1>
+  <p>Complete reach of Revenue Operations — from ELT strategy to GTM systems — with artifact coverage tags and reporting cadences</p>
+</div>
+
+<div class="tab-bar">
+  <div class="tb act" onclick="switchTab('flow', this)">📊 RevOps Flow Chart</div>
+  <div class="tb" onclick="switchTab('cadence', this)">🗓 Reporting Cadence</div>
+</div>
+
+<div id="tab-flow" class="tab-pane act"></div>
+<div id="tab-cadence" class="tab-pane"></div>
+
+<script>
+const CAT = {
+  '00': { color: '#818cf8', label: '00 · Reference' },
+  '01': { color: '#a78bfa', label: '01 · Foundation' },
+  '02': { color: '#f472b6', label: '02 · ICP & Targeting' },
+  '03': { color: '#fb923c', label: '03 · Territory' },
+  '04': { color: '#f87171', label: '04 · Sales Execution' },
+  '05': { color: '#3b82f6', label: '05 · Pipeline' },
+  '06': { color: '#10b981', label: '06 · Performance' },
+  '07': { color: '#f59e0b', label: '07 · Insights' },
+  '08': { color: '#94a3b8', label: '08 · GTM Ops' },
+  'SA': { color: '#2dd4bf', label: 'Standalone' },
+};
+
+const FLOW = [
+  {
+    cluster: 'A · STRATEGY & ANNUAL PLANNING',
+    color: '#7c3aed',
+    phases: [
+      {
+        num:'01', icon:'🎯', title:'ELT Strategy & Goal Setting',
+        desc:'Top-down revenue targets, GTM motion design, market segmentation, and investment allocation',
+        steps:['Annual Revenue Target Setting','GTM Motion Design (Direct / Channel / PLG)','Segment & Market Definition','Investment Allocation (Mktg / Sales / CS)','OKR & KPI Cascade to Teams','Board & Investor Reporting Framework'],
+        artifacts:[{n:'GTM Planning Studio',c:'07'},{n:'Revenue Analytics',c:'07'},{n:'Revenue Insights',c:'07'},{n:'Revenue Process Map',c:'01'},{n:'Boss Tour Talk Track',c:'00'}]
+      },
+      {
+        num:'02', icon:'👥', title:'Capacity & Headcount Planning',
+        desc:'Model rep capacity, attrition, ramp curves, and hiring timelines required to achieve targets',
+        steps:['Rep Capacity Model (FTEs needed to hit #)','Attrition Rate Forecasting','Hiring Plan & Timeline','Ramp Curve Assumptions (30/60/90/full)','Regional / Segment Coverage Model','Overlay & Specialist Headcount Planning'],
+        artifacts:[{n:'Territory Planner',c:'03'},{n:'Rep Ramp Tracker',c:'SA'},{n:'GTM Planning Studio',c:'07'},{n:'Charts Role Map',c:'00'}]
+      },
+      {
+        num:'03', icon:'🗺️', title:'Territory Design & Quota Setting',
+        desc:'Carve territories equitably, set attainable quotas, and define account assignment rules',
+        steps:['Market Segmentation (ENT / MM / SMB)','TAM / SAM / SOM Sizing by Segment','Territory Carving & Account Assignment','Quota Setting & Distribution Waterfall','Overlay / Specialist Coverage Model','Ramp Schedule by Hire Date & Role'],
+        artifacts:[{n:'Territory Planner',c:'03'},{n:'Rep Activation Guide',c:'03'},{n:'Account Scoring Matrix',c:'02'},{n:'SF Target Toolkit',c:'08'},{n:'GTM Planning Studio',c:'07'}]
+      }
+    ]
+  },
+  {
+    cluster: 'B · ICP, TARGETING & DEMAND GENERATION',
+    color: '#ec4899',
+    phases: [
+      {
+        num:'04', icon:'🎯', title:'ICP Definition & Account Scoring',
+        desc:'Define the ideal customer profile, score and tier accounts, and surface competitive displacement targets',
+        steps:['ICP Firmographic Definition','Technographic & Behavioral Signal Mapping','Account Scoring Model Design & Weights','Account Tiering (T1 / T2 / T3 / Untiered)','Competitive Displacement Target Lists','TAM Prioritization & White Space Mapping'],
+        artifacts:[{n:'Account Scoring Matrix',c:'02'},{n:'Scoring Cal. Workbook',c:'02'},{n:'Competitor Displ. Tracker',c:'02'},{n:'Rep Activation Guide',c:'03'}]
+      },
+      {
+        num:'05', icon:'📢', title:'Marketing Strategy & Demand Generation',
+        desc:'Campaign planning, ABM programs, content, events, and multi-touch attribution to drive inbound pipeline',
+        steps:['Campaign Calendar & Budget Planning','ABM / 1:1 Target Account Strategy','Content Syndication & SEO Programs','Event / Webinar / Field Strategy','Paid Media, Retargeting & Social','Marketing Attribution Model & MQL Targets'],
+        artifacts:[{n:'Demand Signal Tracker',c:'SA'},{n:'GTM Planning Studio',c:'07'},{n:'Account Scoring Matrix',c:'02'}]
+      },
+      {
+        num:'06', icon:'📥', title:'MQL Management & Lead Routing',
+        desc:'Score, route, and enforce SLAs on every inbound lead before it reaches sales',
+        steps:['MQL Definition & Scoring Thresholds','Lead Source Tagging & Attribution','Lead Routing Logic (Round Robin / AE-Owned / Geo)','SLA Enforcement (5-min follow-up target)','MQL → SAL Handoff Criteria','Disqualification, Recycle & Nurture Rules'],
+        artifacts:[{n:'Demand Signal Tracker',c:'SA'},{n:'Scoring Cal. Workbook',c:'02'},{n:'SDR Pipeline Dashboard',c:'SA'},{n:'Funnel Intelligence',c:'05'}]
+      }
+    ]
+  },
+  {
+    cluster: 'C · OUTBOUND ACTIVITY & PIPELINE CREATION',
+    color: '#f97316',
+    phases: [
+      {
+        num:'07', icon:'📞', title:'SDR / BDR Outbound Activity',
+        desc:'Prospecting motions, sequence design, daily activity tracking, and connect rate optimization',
+        steps:['Account Prioritization by Territory & Tier','Outbound Sequence Design (Email + Phone + LinkedIn)','Daily Call Volume & Connect Rate Targets','Personalization Strategy & Messaging Variants','MQL Follow-Up SLA Tracking','Inbound vs. Outbound Activity Ratio'],
+        artifacts:[{n:'Outreach Sequencer',c:'SA'},{n:'SDR Pipeline Dashboard',c:'SA'},{n:'Rep Activation Guide',c:'03'},{n:'Sales Navigator',c:'04'},{n:'Demand Signal Tracker',c:'SA'}]
+      },
+      {
+        num:'08', icon:'🔍', title:'SQL Qualification & Opportunity Creation',
+        desc:'Qualify meetings using MEDDIC, enforce opp entry standards, and build credible early-stage pipeline',
+        steps:['Discovery Call Execution (Initial Qualification)','MEDDIC / MEDDPICC Early Scoring','SQL Acceptance Criteria (Sales ↔ SDR Agreement)','Opportunity Entry Standards & Required Fields','Pipeline Source Tracking (Inbound / Outbound / Partner)','New Logo vs. Expansion Pipeline Split'],
+        artifacts:[{n:'Discovery Framework',c:'SA'},{n:'SDR Pipeline Dashboard',c:'SA'},{n:'Funnel Intelligence',c:'05'},{n:'Pipeline Hub',c:'05'},{n:'Revenue Command Ctr',c:'05'}]
+      }
+    ]
+  },
+  {
+    cluster: 'D · SALES EXECUTION & PIPELINE MANAGEMENT',
+    color: '#ef4444',
+    phases: [
+      {
+        num:'09', icon:'🤝', title:'Discovery, Demo & Deal Management',
+        desc:'Run structured discovery, execute value-driven demos, map stakeholders, and advance stage gates',
+        steps:['Structured Discovery (Pain / Impact / Decision Process)','Demo Customization & Value Hypothesis Mapping','Champion Identification & Development','Multi-threading / Economic Buyer Access','Stage Gate Criteria Enforcement','Competitive Positioning & Objection Handling'],
+        artifacts:[{n:'Discovery Framework',c:'SA'},{n:'Sales Navigator',c:'04'},{n:'Sales Process Map',c:'04'},{n:'Deal Intervention Tracker',c:'05'}]
+      },
+      {
+        num:'10', icon:'💰', title:'CPQ, Pricing & Proposal Generation',
+        desc:'Configure quotes accurately, manage discount governance, and deliver compelling business case proposals',
+        steps:['Solution Configuration (CPQ Build)','Pricing Tier Selection & Bundle Logic','Discount Approval Workflow & Guardrails','ROI / Business Case Modeling','Proposal, SOW & Order Form Creation','Legal Redline & Contract Management'],
+        artifacts:[{n:'CPQ Builder',c:'04'},{n:'Close Plan Builder',c:'SA'},{n:'Commission Calculator',c:'04'}]
+      },
+      {
+        num:'11', icon:'🔭', title:'Pipeline Inspection & Forecast Management',
+        desc:'Run rigorous weekly pipeline reviews, manage forecast categories, and surface coverage gaps',
+        steps:['Weekly Pipeline Review Cadence','Forecast Category Management (Commit / Best Case / Pipeline)','3x Pipeline Coverage Target vs. Actual','Deal Velocity, Age & Stall Detection','Sandbagging & Overforecasting Detection','ELT Forecast Roll-Up & Confidence Scoring'],
+        artifacts:[{n:'Pipeline Hub',c:'05'},{n:'Revenue Command Ctr',c:'05'},{n:'Gap Keep or Kill',c:'SA'},{n:'Deal Intervention Tracker',c:'05'},{n:'Funnel Intelligence',c:'05'},{n:'Win/Loss Intelligence',c:'05'}]
+      },
+      {
+        num:'12', icon:'🚨', title:'Deal Risk, Intervention & Close',
+        desc:'Identify at-risk deals, escalate strategic interventions, navigate procurement, and book clean',
+        steps:['Deal Risk Scoring (MEDDIC Gap Analysis)','Mutual Close Plan Execution','Legal / Finance / Security Review Coordination','Procurement & Order Form Execution','Booking Accuracy & CRM Hygiene at Close','Win / Loss Root Cause Capture'],
+        artifacts:[{n:'Close Plan Builder',c:'SA'},{n:'Deal Intervention Tracker',c:'05'},{n:'Win/Loss Intelligence',c:'05'},{n:'Gap Keep or Kill',c:'SA'},{n:'CPQ Builder',c:'04'}]
+      }
+    ]
+  },
+  {
+    cluster: 'E · POST-SALE, RENEWAL & EXPANSION',
+    color: '#10b981',
+    phases: [
+      {
+        num:'13', icon:'🤝', title:'CS Handoff & Customer Onboarding',
+        desc:'Structured Sales-to-CS handoff, onboarding execution, and early health score baselining',
+        steps:['Internal CS Handoff (Sales data packet)','Customer Kickoff Meeting','Onboarding Milestone & Timeline Tracking','Health Score Baseline Setting','Product Adoption Metric Monitoring','Executive Sponsor & Champion Mapping'],
+        artifacts:[{n:'CS Handoff Protocol',c:'SA'},{n:'Renewal & Exp. Tracker',c:'SA'}]
+      },
+      {
+        num:'14', icon:'🔄', title:'Renewal Tracking & Expansion Pipeline',
+        desc:'Forecast renewals at risk, build expansion pipeline, and track NRR across the installed base',
+        steps:['Renewal Forecast by Segment / ARR Band','Churn Risk Scoring & Early Warning System','QBR Preparation & Delivery','Upsell / Cross-sell Opportunity Identification','Expansion Pipeline Building & Tracking','Net Revenue Retention (NRR) Tracking'],
+        artifacts:[{n:'Renewal & Exp. Tracker',c:'SA'},{n:'QBR Prep Workbook',c:'SA'},{n:'Pipeline Hub',c:'05'},{n:'Revenue Command Ctr',c:'05'}]
+      }
+    ]
+  },
+  {
+    cluster: 'F · PERFORMANCE, COACHING & ENABLEMENT',
+    color: '#3b82f6',
+    phases: [
+      {
+        num:'15', icon:'📊', title:'Rep Performance & Coaching',
+        desc:'Score rep activity and outcomes, identify performance gaps, and drive targeted coaching actions',
+        steps:['Activity vs. Outcome Scorecard (Calls / Meetings / Pipe Created)','Quota Attainment Tracking vs. Pace','Stage Conversion Rate by Rep','Coaching Action Plan Creation & Follow-through','Deal Review & Call Recording Review','Leaderboard & Peer Benchmarking'],
+        artifacts:[{n:'Sales Rep Scorecard',c:'06'},{n:'Coaching Action Loop',c:'06'},{n:'Rep Ramp Tracker',c:'SA'},{n:'SDR Pipeline Dashboard',c:'SA'}]
+      },
+      {
+        num:'16', icon:'💸', title:'Commission, Comp & Incentive Management',
+        desc:'Ensure commission accuracy, align comp plans to GTM strategy, and model plan changes',
+        steps:['Monthly Commission Calculation & Statements','Comp Plan Dispute Resolution Process','SPIFFs, Accelerators & Kicker Tracking','Comp Plan Modeling & Annual Design','Commission Cap, Draw & Clawback Policies','Finance Sign-Off & Payout Processing'],
+        artifacts:[{n:'Commission Calculator',c:'04'},{n:'Sales Rep Scorecard',c:'06'}]
+      },
+      {
+        num:'17', icon:'🚀', title:'Ramp, Enablement & Onboarding',
+        desc:'Track new hire ramp to productivity, identify enablement gaps, and accelerate time-to-first-deal',
+        steps:['New Hire 30/60/90-Day Milestone Tracking','Ramp Attainment vs. Ramp Quota','Enablement Gap Analysis by Competency','Playbook & Process Documentation Maintenance','Product Knowledge & Competitive Assessment','Time-to-First-Deal & Ramp Completion Rates'],
+        artifacts:[{n:'Rep Ramp Tracker',c:'SA'},{n:'Coaching Action Loop',c:'06'},{n:'GTM Onboarding Playbook',c:'01'},{n:'Sales Process Map',c:'04'}]
+      }
+    ]
+  },
+  {
+    cluster: 'G · ANALYTICS, REPORTING & INTELLIGENCE',
+    color: '#f59e0b',
+    phases: [
+      {
+        num:'18', icon:'📈', title:'Revenue Analytics & Funnel Intelligence',
+        desc:'Continuous measurement of funnel conversion, deal patterns, win/loss drivers, and revenue trends',
+        steps:['Funnel Conversion Analysis (Stage-by-Stage)','Win / Loss Pattern & Root Cause Analysis','ASP Trends & Discount Variance','Lead Source Attribution (MQL → Closed Won)','Cohort Analysis (Rep / Segment / Geo / Source)','Leading vs. Lagging Indicator Dashboards'],
+        artifacts:[{n:'Revenue Analytics',c:'07'},{n:'Revenue Insights',c:'07'},{n:'Funnel Intelligence',c:'05'},{n:'Win/Loss Intelligence',c:'05'},{n:'Daily RevOps AI Brief',c:'07'},{n:'Revenue Process Map',c:'01'}]
+      },
+      {
+        num:'19', icon:'📋', title:'QBR, MBR & ELT Reporting',
+        desc:'Prepare and deliver business reviews at every cadence — daily AI briefs through board-level reporting',
+        steps:['Daily AI-Powered RevOps Brief','Weekly Pipeline Review Deck (ELT)','Monthly Business Review (MBR) Prep','Quarterly Business Review (QBR) — Customer & Internal','ELT Revenue Dashboard & Scorecard','Board & Investor Revenue Reporting'],
+        artifacts:[{n:'Daily RevOps AI Brief',c:'07'},{n:'QBR Prep Workbook',c:'SA'},{n:'Revenue Command Ctr',c:'05'},{n:'GTM Planning Studio',c:'07'},{n:'Revenue Analytics',c:'07'}]
+      }
+    ]
+  },
+  {
+    cluster: 'H · GTM SYSTEMS & INFRASTRUCTURE',
+    color: '#64748b',
+    phases: [
+      {
+        num:'20', icon:'🗄️', title:'CRM Hygiene & Data Governance',
+        desc:'Enforce data standards, field completeness, and CRM accuracy across all revenue stages',
+        steps:['Required Field Enforcement by Stage Gate','Duplicate Detection & Merge Rules','Data Quality Scoring & Weekly Audit','Lead / Contact / Account Ownership Rules','Territory Alignment in CRM','Audit Trails & Change Logging'],
+        artifacts:[{n:'SF RevOps Schema',c:'08'},{n:'SF Target Toolkit',c:'08'},{n:'GTM Eng. Dashboard',c:'08'},{n:'Pain Point Tracker',c:'08'}]
+      },
+      {
+        num:'21', icon:'⚙️', title:'Tech Stack Architecture & Automation',
+        desc:'Design the revenue tech stack, manage integrations, and build workflow automations',
+        steps:['Tech Stack Map & Vendor Evaluation','CRM ↔ MAP ↔ CS Tool Integration Design','Workflow Automation Design & Maintenance','Sequence / Cadence Tool Management','BI / Data Warehouse Architecture','AI & Predictive Scoring Tool Integration'],
+        artifacts:[{n:'Rev Tech Stack Explorer',c:'08'},{n:'SF RevOps Schema',c:'08'},{n:'RevOps AI Field Guide',c:'08'},{n:'GTM Eng. Dashboard',c:'08'},{n:'Second Brain Tracker',c:'08'}]
+      },
+      {
+        num:'22', icon:'📚', title:'Process Documentation & AI Integration',
+        desc:'Codify revenue processes, maintain playbooks, and embed AI into GTM motions at scale',
+        steps:['Sales Process SOPs & Stage Definitions','Playbook Creation & Quarterly Maintenance','AI Prompt Library for GTM Motions','RevOps Knowledge Management & Wiki','Change Management & Team Training','GTM Engineering Standards & Code Reviews'],
+        artifacts:[{n:'RevOps AI Field Guide',c:'08'},{n:'GTM Onboarding Playbook',c:'01'},{n:'Revenue Process Map',c:'01'},{n:'Pain Point Tracker',c:'08'},{n:'Second Brain Tracker',c:'08'},{n:'Charts Role Map',c:'00'}]
+      }
+    ]
+  }
+];
+
+const CADENCE = [
+  { section:'🎯 Strategy & Annual Planning', rows:[
+    { label:'Revenue Target vs. Actual', w:1, m:1, q:1, a:1, note:'' },
+    { label:'GTM Strategy Review', w:0, m:0, q:1, a:1 },
+    { label:'Board / Investor Reporting', w:0, m:0, q:1, a:1 },
+    { label:'Capacity & Headcount Planning', w:0, m:0, q:1, a:1 },
+    { label:'Territory Design & Carving', w:0, m:0, q:0, a:1 },
+    { label:'Quota Setting & Distribution', w:0, m:0, q:0, a:1 },
+  ]},
+  { section:'🎯 ICP, Targeting & Demand Gen', rows:[
+    { label:'ICP / Account Scoring Model Review', w:0, m:0, q:1, a:1 },
+    { label:'Competitive Intelligence Updates', w:1, m:1, q:1, a:0 },
+    { label:'MQL Volume & Quality Audit', w:1, m:1, q:1, a:0 },
+    { label:'Lead Routing SLA Compliance', w:1, m:1, q:0, a:0 },
+    { label:'Marketing Campaign Attribution', w:0, m:1, q:1, a:0 },
+    { label:'ABM Target List Refresh', w:0, m:0, q:1, a:1 },
+  ]},
+  { section:'📞 Outbound Activity', rows:[
+    { label:'SDR Daily Activity (Calls / Emails / LinkedIn)', w:1, m:0, q:0, a:0 },
+    { label:'Connect Rate & Reply Rate', w:1, m:1, q:0, a:0 },
+    { label:'Meeting Set / Accepted Rate', w:1, m:1, q:1, a:0 },
+    { label:'SDR-to-SQL Conversion Rate', w:0, m:1, q:1, a:0 },
+    { label:'Sequence Performance & A/B Results', w:1, m:1, q:0, a:0 },
+    { label:'Inbound vs. Outbound Contribution', w:0, m:1, q:1, a:0 },
+  ]},
+  { section:'🔍 Pipeline Creation', rows:[
+    { label:'New Opportunity Creation Rate', w:1, m:1, q:1, a:0 },
+    { label:'Pipeline Coverage (3x target)', w:1, m:1, q:1, a:0 },
+    { label:'Pipeline by Source (Inbound / Outbound / Partner)', w:0, m:1, q:1, a:0 },
+    { label:'New Logo vs. Expansion Pipeline Split', w:0, m:1, q:1, a:0 },
+    { label:'Pipeline Entry Quality (MEDDIC completeness)', w:1, m:1, q:0, a:0 },
+  ]},
+  { section:'🤝 Sales Execution & Deal Management', rows:[
+    { label:'Forecast / Commit Management', w:1, m:1, q:1, a:0 },
+    { label:'Stage Conversion Rates', w:0, m:1, q:1, a:0 },
+    { label:'Deal Velocity & Average Deal Age', w:1, m:1, q:1, a:0 },
+    { label:'Win Rate & Loss Rate', w:0, m:1, q:1, a:0 },
+    { label:'ASP / ACV & Discount Variance', w:0, m:1, q:1, a:0 },
+    { label:'Deal Risk & Intervention Alerts', w:1, m:0, q:0, a:0 },
+    { label:'Proposal-to-Close Rate', w:0, m:1, q:1, a:0 },
+  ]},
+  { section:'🔄 Post-Sale, Renewal & Expansion', rows:[
+    { label:'CS Handoff Compliance Rate', w:0, m:1, q:1, a:0 },
+    { label:'Renewal Health & Churn Risk Score', w:0, m:1, q:1, a:0 },
+    { label:'Net Revenue Retention (NRR)', w:0, m:1, q:1, a:1 },
+    { label:'Expansion Pipeline Review', w:1, m:1, q:1, a:0 },
+    { label:'QBR Delivery (Customer-Facing)', w:0, m:0, q:1, a:0 },
+    { label:'Logo Churn Rate', w:0, m:1, q:1, a:1 },
+  ]},
+  { section:'📊 Performance, Coaching & Enablement', rows:[
+    { label:'Rep Attainment vs. Quota Pace', w:1, m:1, q:1, a:0 },
+    { label:'Coaching Action Plan Reviews', w:1, m:1, q:0, a:0 },
+    { label:'New Hire Ramp Progress', w:0, m:1, q:1, a:0 },
+    { label:'Commission Accuracy Review', w:0, m:1, q:0, a:0 },
+    { label:'Enablement Gap Analysis', w:0, m:0, q:1, a:1 },
+    { label:'Leaderboard & Peer Benchmarking', w:1, m:1, q:0, a:0 },
+  ]},
+  { section:'📈 Analytics, Reporting & Intelligence', rows:[
+    { label:'Daily RevOps AI Brief', w:1, m:0, q:0, a:0 },
+    { label:'Weekly Pipeline Review (ELT)', w:1, m:0, q:0, a:0 },
+    { label:'Monthly Business Review (MBR)', w:0, m:1, q:0, a:0 },
+    { label:'Quarterly Business Review (QBR — Internal)', w:0, m:0, q:1, a:0 },
+    { label:'ELT Revenue Dashboard', w:1, m:1, q:1, a:1 },
+    { label:'Funnel Conversion Deep-Dive', w:0, m:1, q:1, a:0 },
+    { label:'Win/Loss Pattern Analysis', w:0, m:1, q:1, a:0 },
+  ]},
+  { section:'⚙️ GTM Systems & Infrastructure', rows:[
+    { label:'CRM Data Quality Score', w:1, m:1, q:0, a:0 },
+    { label:'Tech Stack Audit & ROI Review', w:0, m:0, q:1, a:1 },
+    { label:'Workflow Automation Health Check', w:0, m:1, q:1, a:0 },
+    { label:'Process Documentation Updates', w:0, m:0, q:1, a:0 },
+    { label:'AI Tool Performance Review', w:0, m:1, q:1, a:0 },
+  ]},
+];
+
+function switchTab(id, el) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('act'));
+  document.querySelectorAll('.tb').forEach(t => t.classList.remove('act'));
+  document.getElementById('tab-' + id).classList.add('act');
+  el.classList.add('act');
+}
+
+function renderFlow() {
+  const el = document.getElementById('tab-flow');
+  let html = '';
+
+  // Legend
+  html += '<div class="legend"><div class="leg-title">Artifact Category Legend</div>';
+  Object.entries(CAT).forEach(([k,v]) => {
+    html += `<div class="leg-item"><div class="leg-dot" style="background:${v.color}"></div>${v.label}</div>`;
+  });
+  html += '</div>';
+
+  FLOW.forEach((cluster, ci) => {
+    if (ci > 0) {
+      html += `<div class="cluster-conn">
+        <div class="cluster-conn-arrow">⬇</div>
+        <div class="cluster-conn-label">downstream flow</div>
+        <div class="cluster-conn-arrow">⬇</div>
+      </div>`;
+    }
+    html += `<div class="cluster">
+      <div class="cluster-hdr">
+        <div class="cluster-badge" style="background:${cluster.color}">${cluster.cluster}</div>
+        <div class="cluster-line"></div>
+      </div>`;
+
+    cluster.phases.forEach((p, pi) => {
+      if (pi > 0) {
+        html += `<div class="phase-conn"><svg width="16" height="20" viewBox="0 0 16 20" fill="none"><path d="M8 0 L8 14 M3 9 L8 14 L13 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+      }
+      const steps = p.steps.map(s => `<div class="step-row"><span class="step-arrow">›</span><span class="step-text">${s}</span></div>`).join('');
+      const arts = p.artifacts.map(a => {
+        const cat = CAT[a.c];
+        return `<div class="art-chip" style="background:${cat.color}"><div class="art-chip-dot"></div>${a.n}</div>`;
+      }).join('');
+
+      html += `<div class="phase-card" style="--accent:${cluster.color}">
+        <div class="phase-head">
+          <div class="phase-num">Phase ${p.num}</div>
+          <div class="phase-icon">${p.icon}</div>
+          <div class="phase-meta">
+            <div class="phase-title">${p.title}</div>
+            <div class="phase-desc">${p.desc}</div>
+          </div>
+        </div>
+        <div class="phase-body">
+          <div class="phase-col">
+            <div class="col-title">Key Activities</div>
+            ${steps}
+          </div>
+          <div class="phase-col">
+            <div class="col-title">Artifacts Supporting This Phase</div>
+            <div class="art-chips">${arts || '<span style="font-size:11px;color:#94a3b8">No artifact yet</span>'}</div>
+          </div>
+        </div>
+      </div>`;
+    });
+
+    html += '</div>';
+  });
+
+  el.innerHTML = html;
+}
+
+function renderCadence() {
+  const el = document.getElementById('tab-cadence');
+  let html = '';
+
+  html += `<div class="cad-legend">
+    <div class="cad-leg"><div class="cad-swatch" style="background:#2563eb"></div>Weekly</div>
+    <div class="cad-leg"><div class="cad-swatch" style="background:#0891b2"></div>Monthly</div>
+    <div class="cad-leg"><div class="cad-swatch" style="background:#059669"></div>Quarterly</div>
+    <div class="cad-leg"><div class="cad-swatch" style="background:#7c3aed"></div>Annually</div>
+  </div>`;
+
+  CADENCE.forEach(section => {
+    html += `<div class="cad-section"><div class="cad-sec-title">${section.section}</div>`;
+    html += `<table class="cad-table">
+      <thead><tr>
+        <th>RevOps Activity / Metric</th>
+        <th>Weekly</th>
+        <th>Monthly</th>
+        <th>Quarterly</th>
+        <th>Annually</th>
+      </tr></thead><tbody>`;
+
+    section.rows.forEach(r => {
+      const cell = (v, cls, label) => v
+        ? `<td><span class="cad-pill ${cls}">${label}</span></td>`
+        : `<td><span class="cad-no">—</span></td>`;
+      html += `<tr>
+        <td>${r.label}</td>
+        ${cell(r.w,'cad-w','Weekly')}
+        ${cell(r.m,'cad-m','Monthly')}
+        ${cell(r.q,'cad-q','Quarterly')}
+        ${cell(r.a,'cad-a','Annual')}
+      </tr>`;
+    });
+
+    html += '</tbody></table></div>';
+  });
+
+  el.innerHTML = html;
+}
+
+renderFlow();
+renderCadence();
+</script>
+</body>
+</html>

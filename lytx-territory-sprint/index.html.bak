@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Lytx Territory Sprint",
+  "schemaVersion": 1,
+  "description": "Lytx Territory Sprint — fleet account execution guide with P1/P2/P3 outreach angles, FMCSA signals, MEDDPICC actions, week-by-week checklist, and manager team view. Companion to the Territory Planner."
+}
+</script>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>lytx. Territory Sprint</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#080f1e;--surface:#102035;--card:#172840;--border:#1e3558;--blue:#009CDE;--teal:#4BBEE3;--purple:#7C9FD4;--orange:#f59e0b;--green:#34d399;--red:#f87171;--yellow:#fbbf24;--text:#f0f6ff;--muted:#8aaccc;--dim:#4f728a;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.5;}
+.topbar{background:rgba(8,15,30,.97);border-bottom:1px solid var(--border);padding:0 1.25rem;display:flex;align-items:center;gap:.75rem;height:50px;position:sticky;top:0;z-index:200;overflow-x:auto;}
+.logo{font-weight:800;font-size:.9rem;color:var(--green);white-space:nowrap;flex-shrink:0;}
+.logo span{color:var(--muted);font-weight:400;}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.ch{padding:.875rem 1.1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.ct{font-weight:600;font-size:.88rem;}
+.tag{font-size:.65rem;font-weight:600;padding:.15rem .5rem;border-radius:999px;display:inline-flex;align-items:center;}
+.tgreen{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.25);}
+.torange{background:rgba(245,158,11,.12);color:var(--orange);border:1px solid rgba(245,158,11,.25);}
+.tblue{background:rgba(0,156,222,.12);color:var(--blue);border:1px solid rgba(0,156,222,.25);}
+.tred{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.25);}
+.tteal{background:rgba(75,190,227,.12);color:var(--teal);border:1px solid rgba(75,190,227,.25);}
+.tyellow{background:rgba(251,191,36,.12);color:var(--yellow);border:1px solid rgba(251,191,36,.25);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;}
+.phase-btn{flex:1;padding:.6rem .5rem;font-size:.75rem;font-weight:600;cursor:pointer;color:var(--muted);background:transparent;border:none;border-bottom:3px solid transparent;transition:all .15s;font-family:inherit;text-align:center;}
+.phase-btn.active{color:var(--green);border-bottom-color:var(--green);background:rgba(52,211,153,.04);}
+.phase-btn:hover:not(.active){color:var(--text);}
+@media(max-width:800px){.g2{grid-template-columns:1fr;}}
+</style></head><body>
+<div class="topbar">
+  <div class="logo">🎯 lytx. <span>Territory Sprint</span></div>
+  <div style="margin-left:.5rem;display:flex;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;" id="rep-sel"></div>
+  <div style="margin-left:.5rem;display:flex;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+    <button id="sv-rep" style="padding:.35rem .75rem;font-size:.72rem;font-weight:600;cursor:pointer;color:#0f172a;background:var(--blue);border:none;font-family:inherit;" onclick="sprintView('rep',this)">👤 My Plan</button>
+    <button id="sv-mgr" style="padding:.35rem .75rem;font-size:.72rem;font-weight:600;cursor:pointer;color:var(--muted);background:transparent;border:none;font-family:inherit;" onclick="sprintView('mgr',this)">👥 Team View</button>
+  </div>
+  <div style="margin-left:auto;font-size:.72rem;color:var(--dim);">Q2 2026 · Lytx Fleet Territory Execution</div>
+</div>
+<div style="padding:1.25rem;max-width:1400px;margin:0 auto;">
+  <div id="sprint-rep-view"></div>
+  <div id="sprint-mgr-view" style="display:none;"></div>
+</div>
+<script>
+const BLUE='#009CDE',TEAL='#4BBEE3',PURPLE='#7C9FD4',ORANGE='#f59e0b',GREEN='#34d399',RED='#f87171',YELLOW='#fbbf24',MUTED='#8aaccc',DIM='#4f728a';
+const INITS=['MR','TL','SC','JW','AK'];
+const territories=[
+  {id:'t1',name:'Northeast Enterprise Fleet',rep:'Marcus R.',segment:'Enterprise (750+ veh)',accounts:287,maxAccounts:300,pipeline:2.1,winRate:18,health:82,quickWins:18,signal:'Enterprise-heavy, high-ACV territory',color:BLUE},
+  {id:'t2',name:'Southeast & Mid-Atlantic',rep:'Tanya L.',segment:'Mid-Market (200–749 veh)',accounts:341,maxAccounts:300,pipeline:2.8,winRate:15,health:51,quickWins:19,signal:'Overloaded — split recommended',color:TEAL},
+  {id:'t3',name:'West Coast Strategic',rep:'Sam C.',segment:'Strategic (A-tier, 750+ veh)',accounts:198,maxAccounts:250,pipeline:2.2,winRate:18,health:88,quickWins:8,signal:'Strongest performer — protect & expand',color:PURPLE},
+  {id:'t4',name:'Central & Midwest Freight',rep:'Jake W.',segment:'Mid-Market (200–749 veh)',accounts:261,maxAccounts:280,pipeline:0.9,winRate:15,health:62,quickWins:47,signal:'High volume — conversion fix needed',color:ORANGE},
+  {id:'t5',name:'Southwest Growth',rep:'Anika K.',segment:'Small–Mid (50–199 veh)',accounts:161,maxAccounts:250,pipeline:0.4,winRate:13,health:44,quickWins:38,signal:'High upside — needs investment',color:GREEN},
+];
+const sprintData={
+  t1:{q:'Q2 is peak for enterprise distribution fleets — Sysco and XPO both run April fiscal year-ends. $280K deal one step from close, 18 untouched quick-win accounts, highest-converting sub-territory in the portfolio.',
+    accountAngles:{
+      'Sysco Corp (NE)':{a:'$280K Negotiation — ROI model accepted, Safety Director is champion. Be a legal concierge. Every day in procurement is risk. Get the draft MSA moving.',cs:['VP Fleet Safety','CFO','VP Operations'],ac:'Offer to join procurement call, expedite MSA redlines',ti:'Today',st:'active'},
+      'XPO Logistics NE':{a:'$185K Proposal vs. Samsara. Lead with AI coaching depth — Lytx has the deepest coaching library for freight carriers. "Who else needs to see this before you can move forward?"',cs:['Director of Fleet Safety','VP Operations','Risk Manager'],ac:'Champion call — understand Samsara gap, build comparison one-pager',ti:'This week',st:'active'},
+      'Waste Connections NE':{a:'420-vehicle environmental services fleet, $92K Proposal. Champion identified. "Companies with your violation profile typically see a 35% premium increase at renewal — here is how your peers avoided that."',cs:['VP Safety','Fleet Manager','VP Operations'],ac:'Send insurance savings benchmark from comparable 400-vehicle fleet',ti:'Week 2'},
+      'Aramark Fleet NE':{a:'580-vehicle fleet, no opp — just expanded to 2 new service markets. "New vehicles + new drivers = highest-risk window. How are you managing it?"',cs:['VP Fleet Operations','Director of Safety'],ac:'LinkedIn: new vehicle expansion angle',ti:'Start Monday',st:'quickwin'},
+      'Clean Earth Cap.':{a:'240-vehicle environmental fleet, dark 90 days. FMCSA data shows 2 new violations this quarter. "I noticed recent SAFER activity on your fleet — are you working on an action plan?"',cs:['VP Safety','Fleet Manager','COO'],ac:'FMCSA violation alert sequence — Day 1 LinkedIn + email',ti:'Week 2',st:'quickwin'},
+    },
+    phases:{
+      w1:{title:'Territory Setup & Hot Deals',goal:'Sysco in legal, XPO advancing',tasks:['Re-read Territory DNA — understand your Q2 distribution fleet advantage (April fiscal year-ends)','Sysco: offer to join procurement call or expedite MSA redlines — do not let this stall','XPO: champion call — understand Samsara competitive gap, build one-page comparison','Pull FMCSA SAFER data for 18 dark CT/PA accounts — violations = urgency signal','Book 1:1 with manager — Sysco deal risk, confirm territory split conversation timeline','Review NE Manufacturing Fleet sub: 64 accounts, 28 inbound/yr — build P1/P2 priority list']},
+      w2:{title:'Fleet Profile Discovery & Outreach',goal:'5 new discovery calls booked from P1/P2 accounts',tasks:['Build FMCSA-triggered 4-email sequence for 18 dark NE Construction & Field Services accounts','Waste Connections: send insurance savings benchmark — comparable 400-vehicle fleet data','Aramark Fleet NE: LinkedIn outreach to VP Fleet Operations — new vehicle expansion angle','Book 3 fleet profile assessments from NE Manufacturing sub — lead with free ROI calculation','Attend Northeast Fleet Safety Forum if available — bring 3 target account names']},
+      w3:{title:'Pipeline Building',goal:'$400K+ new pipeline created',tasks:['Sysco: should be signed. If stalled in legal, escalate to VP Safety + CFO alignment call','XPO: should be advancing — push Proposal to Validation stage with pilot fleet proposal','FMCSA sequence replies: qualify fast — confirm fleet size, MEDDPICC entry for any $100K+ accounts','Waste Connections: advance to Validation — propose a 15-vehicle pilot fleet to lower commitment','Mid-quarter review: pipeline coverage at 150%+ before end of week — check against territory quota']},
+      w4:{title:'Q3 Setup',goal:'Q2 locked, Q3 pipeline seeded with P1 targets',tasks:['XPO: push for signature — Q2 pricing offer, implementation start date as urgency lever','Identify 5 Q3 P1 targets — accounts with 750+ vehicles and FMCSA violations this year','Update territory DNA notes — which outreach angle drove the most responses this quarter?','Review FMCSA compliance webinar MQL list with manager — adjust inbound scoring criteria']},
+    }},
+  t2:{q:'You have the biggest deal in the portfolio — Werner Enterprises at $188K in Negotiation. Territory at 114% capacity. Q2: close Werner, get Mid-Atlantic firing, run split conversation with manager.',
+    accountAngles:{
+      'Werner Enterprises SE':{a:'$188K Negotiation — legal review underway. Daily champion check-ins. Be the concierge. Closing a regional carrier of this size unlocks 3-5 peer referrals across SE freight.',cs:['VP Safety','General Counsel','CFO','Fleet Operations Director'],ac:'Daily legal status check-in, offer procurement support',ti:'Today',st:'active'},
+      'D.R. Horton Fleet':{a:'$88K Proposal — VP Safety is champion, CFO reviewing insurance ROI. "Your Q3 build season starts in 8 weeks — you want drivers coached before that, not after."',cs:['VP Fleet Safety','CFO','VP Risk Management'],ac:'CFO ROI alignment call — insurance savings for 425-vehicle fleet',ti:'This week',st:'active'},
+      'Clean Harbors SE':{a:'3 FMCSA violations in 12 months — that is your opening. Environmental services fleet, 340 vehicles. "Companies with your violation profile typically see a 35% premium increase at renewal."',cs:['Director of Safety','VP Operations','Risk Manager'],ac:'FMCSA violation angle cold call to Director of Safety',ti:'Week 2'},
+      'MRC Global SE':{a:'310-vehicle industrial distribution fleet — dark 90 days. Recent Q1 earnings showed logistics cost increase. "Your drivers are your biggest variable cost — $1,200/vehicle/year in savings."',cs:['VP Operations','Fleet Manager','VP Supply Chain'],ac:'LinkedIn outreach: logistics cost reduction angle',ti:'Start Monday',st:'quickwin'},
+      'Comfort Systems SE':{a:'260-vehicle HVAC field services fleet — no opp. Summer HVAC season = maximum driver exposure. "Field services fleets have the highest per-mile incident rate in your industry. Q2 is the time to act before summer surge."',cs:['VP Operations','Director of Fleet','CFO'],ac:'Summer fleet safety urgency sequence — Day 1 email',ti:'Week 2',st:'quickwin'},
+    },
+    phases:{
+      w1:{title:'Close Werner + Protect the Pipeline',goal:'Werner in final legal, D.R. Horton advancing',tasks:['Werner: daily legal check-in with champion — procurement timeline and redline status','D.R. Horton: schedule CFO insurance savings call — show 425-vehicle fleet insurance benchmark','Audit FL Freight Carriers sub: identify Geotab overlap accounts before wasting outreach cycles','Request territory split meeting with manager — bring Executive tab data showing 114% capacity','Review Mid-Atlantic Field Services sub: 131 accounts, $1.13M pipeline — your best sub-territory']},
+      w2:{title:'Mid-Atlantic Sprint & Quick Wins',goal:'3 new P1/P2 opps from Mid-Atlantic',tasks:['Send 10-account FMCSA outreach sequence to Mid-Atlantic field services fleets in Charlotte/Raleigh','MRC Global: LinkedIn outreach to VP Operations — logistics cost reduction angle','Clean Harbors: discovery call — quantify their violation-to-insurance-cost exposure','Comfort Systems: summer fleet safety urgency sequence — 260-vehicle HVAC fleet','Rollins: advance from Discovery — schedule fleet safety assessment (280-vehicle pest control fleet)']},
+      w3:{title:'Pipeline Coverage Check',goal:'2× quota pipeline coverage before end of week',tasks:['Werner: should be signed. If stalled, CFO-to-CFO executive alignment call','Mid-Atlantic pipeline: 3+ new opps created from week 2 outbound? Review and qualify all','SE Construction sub: book 2 discovery calls from 19 dark construction fleet accounts','Territory split: if approved, flag Werner and D.R. Horton as deals that cannot move during migration']},
+      w4:{title:'Q3 Setup & Split Planning',goal:'Split planned, Q3 Mid-Atlantic pipeline seeded',tasks:['D.R. Horton: push to Validation — propose 15-vehicle homebuilder pilot before Q3 build season','Document all FL Geotab overlap accounts for handoff if territory split proceeds','Identify top 5 Q3 P1 targets in Mid-Atlantic — field services fleets with 200+ vehicles','Review: which Mid-Atlantic sub-territory had the best ROI on outbound time this quarter?']},
+    }},
+  t3:{q:'You are the portfolio anchor — 18% win rate (A-tier benchmark), $730K across Amazon and ABM simultaneously. Protect the whales, expand Pacific NW, build PG&E into a Q3 close.',
+    accountAngles:{
+      'Amazon Logistics West':{a:'$420K Negotiation — Safety and Operations aligned, MSA under legal. Remove every friction point. Be available 24/7. Offer pilot fleet implementation support. 48-hour redline turnaround.',cs:['Director of Fleet Safety','VP Last-Mile Operations','Legal Counsel'],ac:'Legal concierge: offer 48-hr redline turnaround',ti:'Today',st:'active'},
+      'ABM Industries':{a:'$310K Proposal — multi-year, 1,100-vehicle self-insured fleet. VP Safety is champion. Build 3-year compound ROI model: incident frequency × self-insured cost × 1,100. The person who built that model owns the deal.',cs:['VP Fleet Safety','Chief Risk Officer','CFO','SVP Operations'],ac:'3-year ROI model + exec walkthrough scheduled',ti:'This week',st:'active'},
+      'Republic Services West':{a:'$140K Proposal — 520-vehicle fleet already using basic GPS telematics. "You have GPS. We give you AI coaching that reduces collision frequency by 50%. The difference is in how your drivers actually change behavior."',cs:['VP Fleet Safety','Director of Operations','VP Risk'],ac:'Differentiation call: Lytx AI coaching vs. basic GPS telematics',ti:'Week 2'},
+      'PG&E Fleet':{a:'1,350-vehicle utility fleet — wildfire liability made fleet safety a board-level topic. Frame Lytx as infrastructure protection: "One prevented incident protects your operation, your drivers, and your license to operate."',cs:['Director of Fleet Safety','VP Risk Management','General Counsel'],ac:'Executive fleet safety assessment — wildfire mandate context',ti:'Week 2'},
+      'Recology Inc.':{a:'380-vehicle recycling fleet, dark account. "Recycling fleets have the second-highest incident rate in the waste sector — are you ahead of this or reacting to it?"',cs:['VP Operations','Fleet Safety Manager','CFO'],ac:'Cold outreach: recycling fleet incident rate benchmark angle',ti:'Week 2',st:'quickwin'},
+    },
+    phases:{
+      w1:{title:'Protect the A-tier Whales',goal:'Amazon in final legal, ABM ROI model delivered',tasks:['Amazon: daily legal check-in — offer redline support, offer pilot implementation start date as close lever','ABM: build 3-year compound ROI model (incident frequency × self-insured cost × 1,100 vehicles)','Map Pacific NW Enterprise fleet landscape — 56 accounts, 22 inbound/yr, 32% conv. Huge whitespace.','PG&E: research post-wildfire safety mandate — prepare an exec fleet safety brief before first call','CA Strategic sub: flag any accounts with recent FMCSA violations or leadership changes this quarter']},
+      w2:{title:'Pacific NW Expansion Push',goal:'5 new WA/OR fleet discovery calls booked',tasks:['Launch WA/OR enterprise fleet outbound: target distribution and utility fleets 500+ vehicles','Recology: LinkedIn outreach to VP Operations — recycling fleet incident rate benchmark angle','PG&E: executive fleet safety assessment call — wildfire liability + FMCSA compliance framing','Republic Services West: differentiation call — Lytx AI coaching vs. basic GPS telematics they use now','Amazon: close call with exec sponsor on Sam\'s side — have pilot fleet start date ready']},
+      w3:{title:'Pipeline Velocity',goal:'Amazon closed + $600K new pipeline created',tasks:['Amazon: should be signed. If stalled, CFO-to-CFO call as final escalation — implementation date as lever','ABM: advance to Validation — propose a 50-vehicle pilot fleet in one division','WA/OR follow-up: 3 of 5 discovery calls should advance — qualify on fleet size and MEDDPICC entry','PG&E: compress discovery — get to ROI model and Metrics validated within 2 weeks']},
+      w4:{title:'Q3 Foundation',goal:'ABM closed, $1M+ Q3 pipeline seeded',tasks:['ABM: push for signature — multi-year deal, offer implementation start date before Q3 wildfire season','Identify 5 WA/OR accounts for Q3 P1 priority — utility and distribution fleets 750+ vehicles','Document win pattern: what made the Amazon deal accelerate? Apply it to ABM close strategy.','Share CA enterprise playbook with team — fleet safety ROI framing for A-tier accounts']},
+    }},
+  t4:{q:'95 inbound leads, 14% conversion — 82 qualified fleet managers walked in and walked out. Sprint is one thing: speed. Fix the response time, activate 47 dark fleet accounts, close Heartland Express.',
+    accountAngles:{
+      'Heartland Express':{a:'$82K Proposal — VP Safety championing, insurance broker involved in ROI review. "Q2 implementation means your Q3 safety metrics improve before your next insurance renewal conversation."',cs:['VP Fleet Safety','Insurance Broker Advisor','CFO','VP Operations'],ac:'Insurance renewal urgency talk track — Q2 implementation angle',ti:'This week',st:'active'},
+      'Gordon Food Service':{a:'880-vehicle food distribution fleet, MEDDPICC in progress, borderline A-tier. Q2 fiscal year-end. "With 880 vehicles across 3 distribution regions, your incident exposure is concentrated in 3 pockets — let me show you exactly where."',cs:['VP Fleet Safety','Director of Operations','CFO','Risk Manager'],ac:'Fleet profile deep dive — map 3 distribution region incident exposure',ti:'This week'},
+      'Granite Construction':{a:'380-vehicle heavy construction fleet — responded to FMCSA outreach. Move fast. "I saw your recent SAFER data — can I show you what a 30-day driver coaching program did for a comparable construction fleet?"',cs:['Director of Fleet Safety','VP Operations','Risk Manager'],ac:'Fast discovery call — FMCSA violation angle within 4 hours of reply',ti:'Today'},
+      'US LBM Holdings':{a:'340-vehicle building materials fleet, dark 90 days. Spring/summer = peak accident risk. "Your delivery drivers are on high-volume routes through active job sites right now — is your coaching program keeping up?"',cs:['VP Operations','Fleet Manager','VP Safety'],ac:'Spring/summer fleet risk season outreach sequence',ti:'Start Monday',st:'quickwin'},
+      'Great Plains Energy':{a:'210-vehicle utility fleet, no opp. Utilities buy on safety mandate. "Utility fleets in your peer group have added dashcams ahead of the new DOE guidelines — are you prepared?"',cs:['Director of Fleet Operations','VP Safety','Compliance Officer'],ac:'DOE fleet safety regulation angle — utility sector sequence',ti:'Week 2',st:'quickwin'},
+    },
+    phases:{
+      w1:{title:'Fix the Funnel + Close Heartland',goal:'Inbound SLA to 4 hours, Heartland on close track',tasks:['Set up Salesforce inbound alert: notify within 1 hour of any new fleet lead in this territory','Heartland Express: Q2 implementation urgency talk track on next call — insurance renewal angle','Granite Construction: reply to FMCSA outreach within 4 hours — book discovery call today','Audit last 10 inbound leads: what was the average response time? Where did each go cold?','Build dark account shortlist: rank 47 accounts by fleet size + FMCSA violation recency']},
+      w2:{title:'Dark Fleet Account Activation',goal:'20 dark accounts in active sequence',tasks:['"Fleet safety assessment" 4-email sequence to top 20 dark Central Valley fleet accounts','US LBM Holdings: spring/summer construction season fleet risk outreach to VP Operations','Great Plains Energy: DOE fleet safety regulation sequence to Director of Fleet Operations','Gordon Food Service: fleet profile mapping call — identify 3 high-risk distribution regions','Mountain West sub: 10-account outbound to trucking/construction fleets in CO, AZ, NV']},
+      w3:{title:'Convert & Qualify',goal:'Heartland closed + 5 new qualified fleet opps',tasks:['Heartland: push for signature — Q2 implementation start date as the urgency lever, not just pricing','Dark account replies: qualify fast — confirm fleet size (200+ for P2), book fleet assessment within 24hr','Review inbound response time audit — have you hit the 4-hour SLA consistently for 2 weeks?','Gordon + Granite: advance both to next stage — ensure MEDDPICC entry if either is $100K+']},
+      w4:{title:'Q3 Planning',goal:'Conversion rate trend improving, Q3 P1 list ready',tasks:['Run the math: 95 inbound × 24% avg conversion = how much more ARR vs. current 14%?','Request dedicated BDR support for Q3 — build the case using inbound volume vs. coverage gap data','Build Q3 P1 target list: 10 accounts with 750+ vehicles, FMCSA violations, and no current telematics','Document the 3 outreach angles that drove fleet responses — FMCSA, insurance, or season urgency?']},
+    }},
+  t5:{q:'Construction and utility fleet boom. 12 accounts posted fleet hiring surges. Territory is underpenetrated — not under-potential. CEMEX beachhead, build fast, show leadership this market deserves its own territory.',
+    accountAngles:{
+      'CEMEX USA SW':{a:'380-vehicle construction materials fleet — VP Operations intro secured. "CEMEX\'s peer fleets see 40% collision reduction in year 1. Your biggest risk window is the next 90 days of active build season."',cs:['VP Operations','Director of Fleet Safety','Risk Manager','CFO'],ac:'Fleet safety ROI analysis specific to construction materials vertical',ti:'This week',st:'active'},
+      'Sundt Construction':{a:'275-vehicle commercial construction fleet — responded to FMCSA LinkedIn outreach. "What is your current incident rate per million miles? We help construction fleets get that number down by 50%."',cs:['VP Safety','Director of Fleet','COO'],ac:'Fast discovery call — incident rate per million miles as opening question',ti:'This week'},
+      'Arizona Pub. Service':{a:'220-vehicle utility fleet — wildfire mandate created board-level urgency. "APS\'s wildfire risk assessment identified fleet operations as a top 5 exposure area — are you ahead of the new requirements?"',cs:['Director of Fleet Safety','VP Risk Management','Compliance Officer'],ac:'Wildfire mandate compliance brief — exec-to-exec outreach',ti:'Week 2'},
+      'Southwest Gas':{a:'190-vehicle utility fleet, dark account. "Gas utility fleets have 2× the inspection frequency of other utilities — how are you preparing your drivers for that?"',cs:['VP Fleet Operations','Safety Manager','VP Operations'],ac:'Pipeline safety mandate sequence to VP Fleet Operations',ti:'Week 2',st:'quickwin'},
+      'McCarthy Building':{a:'210-vehicle construction fleet — added 35 drivers Q1. "New drivers have 4× the incident rate in first 90 days. When did your onboarding coaching program last update?"',cs:['VP Operations','Director of Safety','Fleet Manager'],ac:'New driver onboarding risk sequence — 35 new hires angle',ti:'Week 2',st:'quickwin'},
+    },
+    phases:{
+      w1:{title:'Texas & Arizona Beachhead',goal:'CEMEX + 5 SW construction outbound calls',tasks:['CEMEX: prepare construction materials fleet ROI analysis — peer fleet collision reduction benchmarks','Pull FMCSA SAFER data for 12 TX accounts with hiring surges — violations = buying urgency signal','Sundt Construction: book discovery call — open with incident rate per million miles question','Research Houston, Austin, San Antonio — identify 20 new ICP fleet accounts in Salesforce','Request in-person TX visit budget from manager — 3 in-person fleet site visits = highest close rate']},
+      w2:{title:'Pipeline from Scratch',goal:'5 fleet discovery calls booked',tasks:['APS and Southwest Gas: wildfire/pipeline mandate dual outreach — utility fleet compliance angle','McCarthy Building: new driver onboarding risk sequence — 35 new hires in Q1','Midwest sub: 10-account outbound to OH/IN/IL manufacturing fleets with 200+ vehicles','Add 20 new TX construction/energy accounts from research to Salesforce with territory assigned','CEMEX: advance to Proposal if fleet profile confirmed and ROI model accepted']},
+      w3:{title:'First Deals + Territory Proof',goal:'3 qualified opportunities, territory case for leadership',tasks:['Qualify all week 2 discovery calls — fleet size 50+ minimum, FMCSA violations or insurance pain confirmed','CEMEX: Proposal — anchor on build season timing, "live in 30 days before your peak risk window"','Sundt + APS: advance to Discovery stage in Salesforce, log all activity before War Room review','Present territory build case to manager: TX construction + AZ utility = dedicated territory argument']},
+      w4:{title:'Q3 Setup',goal:'Quota model updated, TX territory case made',tasks:['Calculate revised seeded quota with new pipeline — show TX alone at 70% of current full-territory quota','Propose TX-only sub-territory split — present fleet density and FMCSA violation concentration data','Build Q3 P2 target list: 30 TX construction fleets + 10 AZ/NV utility fleets = 40-account plan','Document which angles drove replies: FMCSA violation, insurance cost, build season, or new driver risk?']},
+    }},
+};
+let state={rep:'t1',phase:'w1',view:'rep',checked:{}};
+const fmt$=v=>v>=1?`$${v.toFixed(1)}M`:`$${Math.round(v*1000)}K`;
+const capColor=p=>p>=100?RED:p>=80?ORANGE:GREEN;
+const healthColor=h=>h>=75?GREEN:h>=50?YELLOW:RED;
+function toast(m){const el=document.createElement('div');el.textContent=m;Object.assign(el.style,{position:'fixed',bottom:'1.25rem',right:'1.25rem',background:'var(--surface)',border:'1px solid var(--border)',borderRadius:'8px',padding:'.5rem .875rem',fontSize:'.8rem',color:'var(--text)',zIndex:'999',boxShadow:'0 4px 20px rgba(0,0,0,.4)',transition:'opacity .3s'});document.body.appendChild(el);setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),300);},2500);}
+function init(){
+  document.getElementById('rep-sel').innerHTML=territories.map((t,i)=>`<button onclick="selectRep('${t.id}')" style="padding:.35rem .75rem;font-size:.72rem;font-weight:600;cursor:pointer;color:${state.rep===t.id?'#0f172a':'var(--muted)'};background:${state.rep===t.id?t.color:'transparent'};border:none;font-family:inherit;transition:all .15s;">${INITS[i]}</button>`).join('');
+  renderRep();
+}
+function selectRep(tid){state.rep=tid;state.phase='w1';init();}
+function toggleCheck(id){state.checked[id]=!state.checked[id];renderRep();}
+function sprintView(v,btn){state.view=v;['sv-rep','sv-mgr'].forEach(id=>{const el=document.getElementById(id);if(el){el.style.color=id==='sv-'+v?'#0f172a':'var(--muted)';el.style.background=id==='sv-'+v?'var(--blue)':'transparent';}});document.getElementById('sprint-rep-view').style.display=v==='rep'?'block':'none';document.getElementById('sprint-mgr-view').style.display=v==='mgr'?'block':'none';if(v==='mgr')renderMgr();}
+function getPhaseProgress(tid,ph){const sp=sprintData[tid];if(!sp)return 0;const tasks=sp.phases[ph]?.tasks||[];if(!tasks.length)return 0;return Math.round(tasks.filter((_,j)=>state.checked[tid+ph+j]).length/tasks.length*100);}
+function getTotalProgress(tid){const sp=sprintData[tid];if(!sp)return 0;const all=Object.values(sp.phases).flatMap(p=>p.tasks);const done=Object.keys(sp.phases).reduce((acc,ph)=>{return acc+sp.phases[ph].tasks.filter((_,j)=>state.checked[tid+ph+j]).length;},0);return Math.round(done/all.length*100);}
+function renderRep(){
+  const tid=state.rep,t=territories.find(x=>x.id===tid),sp=sprintData[tid];
+  if(!sp){document.getElementById('sprint-rep-view').innerHTML='<div style="padding:2rem;text-align:center;color:var(--dim)">No sprint data</div>';return;}
+  const i=territories.indexOf(t),pct=getTotalProgress(tid),cap=Math.round(t.accounts/t.maxAccounts*100);
+  const phases=[{k:'w1',l:'Week 1',s:'Setup'},{k:'w2',l:'Week 2',s:'Outreach'},{k:'w3',l:'Week 3',s:'Pipeline'},{k:'w4',l:'Week 4',s:'Close & Prep'}];
+  const currentPhase=sp.phases[state.phase];
+  const phaseDone=currentPhase.tasks.filter((_,j)=>state.checked[tid+state.phase+j]).length;
+  const phasePct=Math.round(phaseDone/currentPhase.tasks.length*100);
+
+  const tier=(items,badge,col,lbl)=>items.length?`<div style="margin-bottom:.875rem;"><div style="display:flex;gap:.5rem;margin-bottom:.5rem;align-items:center;"><span style="font-size:.68rem;font-weight:700;padding:.18rem .5rem;border-radius:999px;background:${col}12;color:${col};border:1px solid ${col}25;">${badge}</span><span style="font-size:.72rem;color:var(--muted);">${lbl}</span></div>`+
+    Object.entries(items).map(([name,a])=>`<div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.75rem;margin-bottom:.4rem;display:grid;grid-template-columns:1fr auto;gap:.5rem;align-items:start;"><div><div style="font-weight:600;font-size:.83rem;margin-bottom:.25rem;">${name}</div><div style="font-size:.78rem;color:var(--muted);line-height:1.5;margin-bottom:.35rem;">${a.a}</div><div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.3rem;">${a.cs.map(c=>`<span style="font-size:.67rem;background:rgba(124,159,212,.1);color:var(--purple);border-radius:5px;padding:.12rem .45rem;">👤 ${c}</span>`).join('')}</div><span style="font-size:.68rem;color:${col};font-weight:600;">▶ ${a.ac}</span> <span style="font-size:.67rem;color:var(--dim);">⏰ ${a.ti}</span></div><button style="background:rgba(0,156,222,.1);border:1px solid rgba(0,156,222,.25);color:var(--blue);border-radius:7px;padding:.4rem .75rem;font-size:.72rem;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;" onclick="event.stopPropagation();toast('✓ Logged: ${name.replace(/'/g,'')}')">Log</button></div>`).join('')+`</div>`:``;;
+
+  const active=Object.fromEntries(Object.entries(sp.accountAngles).filter(([,a])=>a.st==='active'));
+  const pipe=Object.fromEntries(Object.entries(sp.accountAngles).filter(([,a])=>!a.st));
+  const qw=Object.fromEntries(Object.entries(sp.accountAngles).filter(([,a])=>a.st==='quickwin'));
+
+  document.getElementById('sprint-rep-view').innerHTML=`
+  <div style="background:${t.color}10;border:1px solid ${t.color}25;border-radius:14px;padding:1.25rem;margin-bottom:1.25rem;">
+    <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.6rem;">
+      <div class="av" style="background:${t.color}20;color:${t.color}">${INITS[i]}</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:.95rem;">${t.rep} · ${t.name}</div>
+        <div style="font-size:.72rem;color:var(--muted)">${t.accounts} accounts · ${fmt$(t.pipeline)} pipeline · ${t.winRate}% win rate · Health <span style="color:${healthColor(t.health)}">${t.health}/100</span> · Cap <span style="color:${capColor(cap)}">${cap}%</span></div>
+      </div>
+      <div style="text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.75rem 1rem;flex-shrink:0;">
+        <div style="font-size:1.6rem;font-weight:800;color:${pct>=50?GREEN:pct>=25?YELLOW:MUTED}">${pct}%</div>
+        <div style="font-size:.62rem;color:var(--dim)">Sprint Done</div>
+      </div>
+    </div>
+    <div style="font-size:.88rem;color:var(--muted);line-height:1.6;margin-bottom:.75rem;">${sp.q}</div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.75rem;">
+      ${[['⚡ Quick Wins',t.quickWins,GREEN],['Inbound/yr',42,BLUE],['Win Rate',t.winRate+'%',t.winRate>=18?GREEN:ORANGE],['Signal',t.signal,t.health>=75?GREEN:t.health>=50?YELLOW:RED]].map(([l,v,c])=>`<span style="font-size:.75rem;font-weight:600;padding:.2rem .6rem;border-radius:6px;background:${c}12;color:${c};border:1px solid ${c}25;">${l}: ${v}</span>`).join('')}
+    </div>
+    <!-- Phase selector -->
+    <div style="display:flex;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:.25rem;">
+      ${phases.map(p=>{const pp=getPhaseProgress(tid,p.k);return`<button class="phase-btn ${state.phase===p.k?'active':''}" onclick="state.phase='${p.k}';renderRep()" style="color:${state.phase===p.k?t.color:'var(--muted)'};border-bottom-color:${state.phase===p.k?t.color:'transparent'};background:${state.phase===p.k?t.color+'08':'transparent'};">
+        <div style="font-size:.62rem;color:${state.phase===p.k?t.color:DIM};text-transform:uppercase;letter-spacing:.06em;margin-bottom:.1rem;">${p.l}</div>
+        <div style="font-size:.78rem;font-weight:600;">${p.s}</div>
+        <div style="height:3px;background:var(--card);border-radius:2px;margin-top:.4rem;overflow:hidden;"><div style="height:100%;width:${pp}%;background:${pp===100?GREEN:t.color};border-radius:2px;"></div></div>
+      </button>`;}).join('')}
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:320px 1fr;gap:1.1rem;">
+    <div class="card">
+      <div class="ch">
+        <div><div class="ct">${currentPhase.title}</div><div style="font-size:.73rem;color:var(--muted);margin-top:.1rem;">Goal: ${currentPhase.goal}</div></div>
+        <span style="font-size:.65rem;font-weight:600;padding:.15rem .5rem;border-radius:999px;background:${phasePct>=100?'rgba(52,211,153,.12)':'rgba(0,156,222,.12)'};color:${phasePct>=100?GREEN:BLUE};border:1px solid ${phasePct>=100?'rgba(52,211,153,.25)':'rgba(0,156,222,.25)'};">${phaseDone}/${currentPhase.tasks.length}</span>
+      </div>
+      <div style="height:3px;background:var(--card);"><div style="height:100%;width:${phasePct}%;background:${t.color};transition:width .3s;"></div></div>
+      <div style="padding:.5rem 0;">
+        ${currentPhase.tasks.map((task,j)=>{const id=tid+state.phase+j,done=!!state.checked[id];return`<div style="display:flex;align-items:flex-start;gap:.625rem;padding:.6rem 1rem;cursor:pointer;transition:background .12s;border-bottom:1px solid rgba(30,53,88,.3);" onclick="toggleCheck('${id}')"><div style="width:18px;height:18px;border-radius:4px;border:1.5px solid ${done?t.color:'var(--border)'};display:flex;align-items:center;justify-content:center;font-size:.65rem;background:${done?t.color:'transparent'};flex-shrink:0;margin-top:.1rem;">${done?'✓':''}</div><div style="font-size:.8rem;line-height:1.45;${done?'text-decoration:line-through;color:var(--dim);':''}">${task}</div></div>`;}).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">Account Action Board</div><div style="font-size:.73rem;color:var(--muted);margin-top:.1rem;">P1 Active · P2 Pipeline · ⚡ Quick Win Targets</div></div>
+      <div style="padding:.875rem;">
+        ${tier(active,'🔥 Tier 1 — Active Deals',GREEN,'In flight — protect and advance')}
+        ${tier(pipe,'📋 Tier 2 — Building Pipeline',BLUE,'Discovery → qualified opportunity')}
+        ${tier(qw,'⚡ Tier 3 — Quick Win Targets',ORANGE,'No open opp yet — high ICP, activate now')}
+      </div>
+    </div>
+  </div>`;
+}
+function renderMgr(){
+  document.getElementById('sprint-mgr-view').innerHTML=`
+  <div style="background:rgba(0,156,222,.06);border:1px solid rgba(0,156,222,.2);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;">
+    <div style="font-size:.88rem;font-weight:600;">Team Sprint Status — Q2 2026</div>
+    <div style="display:flex;gap:1rem;">${[['Total Tasks',territories.reduce((a,t)=>{const sp=sprintData[t.id];return a+(sp?Object.values(sp.phases).reduce((b,p)=>b+p.tasks.length,0):0);},0),BLUE],['Completed',territories.reduce((a,t)=>{const sp=sprintData[t.id];if(!sp)return a;return a+Object.keys(sp.phases).reduce((b,ph)=>b+sp.phases[ph].tasks.filter((_,j)=>state.checked[t.id+ph+j]).length,0);},0),GREEN]].map(([l,v,c])=>`<div style="text-align:center;"><div style="font-size:1rem;font-weight:700;color:${c}">${v}</div><div style="font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;">${l}</div></div>`).join('')}</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;">
+    ${territories.map((t,i)=>{
+      const sp=sprintData[t.id];
+      const pct=getTotalProgress(t.id);
+      const cap=Math.round(t.accounts/t.maxAccounts*100);
+      const allTasks=sp?Object.values(sp.phases).reduce((a,p)=>a+p.tasks.length,0):0;
+      const doneTasks=sp?Object.keys(sp.phases).reduce((a,ph)=>a+sp.phases[ph].tasks.filter((_,j)=>state.checked[t.id+ph+j]).length,0):0;
+      return`<div class="card" style="cursor:pointer;" onclick="selectRep('${t.id}');sprintView('rep',document.getElementById('sv-rep'))">
+        <div style="padding:.875rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.625rem;">
+          <div class="av" style="width:32px;height:32px;background:${t.color}20;color:${t.color};font-size:.7rem;">${INITS[i]}</div>
+          <div style="flex:1"><div style="font-weight:600;font-size:.85rem;">${t.rep}</div><div style="font-size:.7rem;color:var(--muted)">${t.name}</div></div>
+          <span style="font-size:1rem;font-weight:800;color:${pct>=50?GREEN:pct>=25?YELLOW:DIM}">${pct}%</span>
+        </div>
+        <div style="padding:.75rem 1rem;">
+          <div style="height:5px;background:var(--card);border-radius:3px;overflow:hidden;margin-bottom:.75rem;"><div style="height:100%;width:${pct}%;background:${t.color};border-radius:3px;"></div></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:.5rem;">
+            ${['w1','w2','w3','w4'].map(ph=>{const pp=getPhaseProgress(t.id,ph);return`<div style="text-align:center;background:var(--card);border-radius:4px;padding:.3rem;"><div style="font-size:.68rem;font-weight:700;color:${pp===100?GREEN:pp>0?t.color:DIM}">${pp}%</div><div style="font-size:.55rem;color:var(--dim)">Wk ${ph.slice(1)}</div></div>`;}).join('')}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem;">
+            ${[[doneTasks+'/'+allTasks,'Tasks'],[t.winRate+'%','Win Rate'],[Math.round(t.accounts/t.maxAccounts*100)+'%','Cap']].map(([v,l])=>`<div style="text-align:center;background:var(--card);border-radius:6px;padding:.4rem;"><div style="font-weight:700;font-size:.82rem">${v}</div><div style="font-size:.58rem;color:var(--dim)">${l}</div></div>`).join('')}
+          </div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:.5rem;font-style:italic;">${t.signal}</div>
+          ${cap>=100?`<div style="font-size:.7rem;color:${RED};margin-top:.4rem;">⚠ Overloaded territory</div>`:t.health<50?`<div style="font-size:.7rem;color:${ORANGE};margin-top:.4rem;">⚠ Low health score</div>`:''}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;}
+init();
+</script></body></html>

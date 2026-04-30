@@ -1,0 +1,353 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Revops Pain Point Tracker",
+  "schemaVersion": 1,
+  "description": "RevOps pain point ticket intake form and backlog tracker with priority scoring, effort sizing, and inline Claude analysis"
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+:root{color-scheme:light;--blue:#1B4F8A;--teal:#0E7C7B;--purple:#6B3FA0;--red:#A32D2D;--amber:#854F0B;--gray:#64748B;--border:#E2E8F0;--bg:#F5F7FA;--white:#fff;--text:#1A202C;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;}
+body{background:var(--bg);color:var(--text);font-size:14px;min-height:100vh;}
+.header{background:var(--white);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;}
+.header h1{font-size:15px;font-weight:700;color:var(--blue);}
+.tabs{display:flex;gap:3px;background:var(--bg);border-radius:8px;padding:3px;}
+.tab{padding:6px 14px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;color:var(--gray);border:none;background:transparent;}
+.tab.active{background:var(--white);color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,0.08);}
+.view{display:none;padding:18px;max-width:680px;margin:0 auto;}
+.view.active{display:block;}
+.section{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:12px;}
+.stitle{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gray);margin-bottom:12px;display:block;}
+.field{margin-bottom:11px;}
+.field:last-child{margin-bottom:0;}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.hint{font-weight:400;color:var(--gray);font-size:11px;margin-left:5px;}
+input[type=text],input[type=date],select,textarea{width:100%;padding:7px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:13px;color:var(--text);background:var(--white);outline:none;transition:border .15s;}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);}
+textarea{resize:vertical;line-height:1.5;min-height:66px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;}
+.chip{padding:4px 11px;border:1.5px solid var(--border);border-radius:99px;font-size:12px;color:var(--gray);cursor:pointer;background:var(--white);transition:all .15s;user-select:none;}
+.chip:hover{border-color:var(--blue);color:var(--blue);}
+.chip.ot{border-color:var(--teal);background:#D0EEEE;color:#085041;}
+.chip.oi{border-color:var(--blue);background:#D6E4F0;color:#0C447C;}
+.pg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+.pb{border:1.5px solid var(--border);border-radius:8px;padding:9px 5px;text-align:center;cursor:pointer;background:var(--white);transition:all .15s;}
+.pb:hover{background:var(--bg);}
+.pb .pl{font-size:13px;font-weight:700;}
+.pb .pd{font-size:10px;color:var(--gray);margin-top:2px;line-height:1.3;}
+.pb.p0{border-color:#A32D2D;background:#FCEBEB;}.pb.p0 .pl{color:#A32D2D;}
+.pb.p1{border-color:#BA7517;background:#FAEEDA;}.pb.p1 .pl{color:#854F0B;}
+.pb.p2{border-color:var(--blue);background:#D6E4F0;}.pb.p2 .pl{color:var(--blue);}
+.pb.p3{border-color:var(--gray);background:#F5F7FA;}.pb.p3 .pl{color:var(--gray);}
+.eg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+.eb{border:1.5px solid var(--border);border-radius:8px;padding:7px 5px;text-align:center;cursor:pointer;background:var(--white);transition:all .15s;}
+.eb:hover{background:var(--bg);}
+.eb .el{font-size:14px;font-weight:700;color:var(--text);}
+.eb .er{font-size:10px;color:var(--gray);}
+.eb.eon{border-color:var(--purple);background:#EDE0F7;}.eb.eon .el{color:var(--purple);}
+.btn-row{display:flex;gap:9px;margin-top:4px;}
+.btn{padding:9px 18px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:var(--white);color:var(--text);transition:all .15s;}
+.btn:hover{background:var(--bg);}
+.btnp{background:var(--blue);border-color:var(--blue);color:var(--white);}
+.btnp:hover{background:#163f70;}
+.frow{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;}
+.fc{padding:4px 13px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--white);color:var(--gray);}
+.fc.fa{background:var(--blue);border-color:var(--blue);color:var(--white);}
+.tc{background:var(--white);border:1.5px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px;border-left:4px solid var(--border);}
+.tc.lp0{border-left-color:#A32D2D;}.tc.lp1{border-left-color:#BA7517;}.tc.lp2{border-left-color:var(--blue);}.tc.lp3{border-left-color:var(--gray);}
+.tchead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.tctitle{font-size:14px;font-weight:700;color:var(--text);}
+.br{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;}
+.badge{padding:2px 7px;border-radius:99px;font-size:11px;font-weight:600;}
+.bp0{background:#FCEBEB;color:#A32D2D;}.bp1{background:#FAEEDA;color:#854F0B;}.bp2{background:#D6E4F0;color:#0C447C;}.bp3{background:#F1EFE8;color:var(--gray);}
+.be{background:#EDE0F7;color:var(--purple);}
+.bt{background:#D0EEEE;color:#085041;}
+.bi{background:#D6E4F0;color:#0C447C;}
+.tcdesc{font-size:12px;color:var(--gray);line-height:1.6;margin-bottom:8px;}
+.tcsec{margin-bottom:7px;}
+.tcsec .tsl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--gray);margin-bottom:2px;}
+.tcsec .tsv{font-size:12px;color:var(--text);line-height:1.5;}
+.tca{display:flex;gap:7px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.tcb{padding:5px 11px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:var(--white);color:var(--text);transition:all .15s;}
+.tcb:hover{background:var(--bg);}
+.tcb.spin{opacity:.55;pointer-events:none;}
+.abox{background:#EFF6FF;border:1px solid #BAD5F8;border-radius:7px;padding:11px;margin-top:9px;font-size:12px;line-height:1.65;color:#1e3a5f;display:none;}
+.empty{text-align:center;padding:44px 20px;color:var(--gray);}
+.cbadge{background:var(--blue);color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;margin-left:5px;}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>RevOps Pain Point Tracker</h1>
+  <div class="tabs">
+    <button class="tab active" onclick="sw('form',this)">New ticket</button>
+    <button class="tab" onclick="sw('backlog',this)" id="btab">Backlog<span id="cnt" class="cbadge" style="display:none">0</span></button>
+  </div>
+</div>
+
+<div class="view active" id="view-form">
+  <div class="section">
+    <span class="stitle">The pain</span>
+    <div class="field">
+      <label>Pain point title <span class="hint">required</span></label>
+      <input type="text" id="ft" placeholder="e.g. Reps skip CRM close dates — forecast is unreliable every quarter-end" maxlength="120">
+    </div>
+    <div class="field">
+      <label>What's actually happening? <span class="hint">symptoms, not the solution</span></label>
+      <textarea id="fd" placeholder="What breaks? Who notices? What workaround exists today?" maxlength="600"></textarea>
+    </div>
+    <div class="field">
+      <label>Who feels this most?</label>
+      <div class="chips" id="tms">
+        <span class="chip" onclick="tog(this,'ot')">Sales / AEs</span>
+        <span class="chip" onclick="tog(this,'ot')">SDRs / BDRs</span>
+        <span class="chip" onclick="tog(this,'ot')">Customer success</span>
+        <span class="chip" onclick="tog(this,'ot')">Marketing</span>
+        <span class="chip" onclick="tog(this,'ot')">Finance</span>
+        <span class="chip" onclick="tog(this,'ot')">RevOps</span>
+        <span class="chip" onclick="tog(this,'ot')">Leadership</span>
+        <span class="chip" onclick="tog(this,'ot')">Everyone</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <span class="stitle">Business impact</span>
+    <div class="field">
+      <label>Type of damage</label>
+      <div class="chips" id="imps">
+        <span class="chip" onclick="tog(this,'oi')">Revenue at risk</span>
+        <span class="chip" onclick="tog(this,'oi')">Hours wasted / week</span>
+        <span class="chip" onclick="tog(this,'oi')">Forecast inaccuracy</span>
+        <span class="chip" onclick="tog(this,'oi')">Data quality</span>
+        <span class="chip" onclick="tog(this,'oi')">Rep adoption failure</span>
+        <span class="chip" onclick="tog(this,'oi')">Lost trust / credibility</span>
+        <span class="chip" onclick="tog(this,'oi')">Compliance risk</span>
+        <span class="chip" onclick="tog(this,'oi')">Handoff breakdown</span>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="field">
+        <label>Quantify it <span class="hint">hrs/week, $, %</span></label>
+        <input type="text" id="fq" placeholder="e.g. 4 hrs/rep/week, ~$120K pipeline risk">
+      </div>
+      <div class="field">
+        <label>Frequency</label>
+        <select id="ff">
+          <option value="">Select...</option>
+          <option>Multiple times daily</option>
+          <option>Daily</option>
+          <option>Weekly</option>
+          <option>Monthly</option>
+          <option>Each quarter-end</option>
+          <option>Triggered by specific event</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <span class="stitle">Priority & scope</span>
+    <div class="field">
+      <label>Priority</label>
+      <div class="pg">
+        <div class="pb" id="pp0" onclick="selP('p0')"><div class="pl">P0</div><div class="pd">Blocking revenue or ops now</div></div>
+        <div class="pb" id="pp1" onclick="selP('p1')"><div class="pl">P1</div><div class="pd">High impact, fix this sprint</div></div>
+        <div class="pb" id="pp2" onclick="selP('p2')"><div class="pl">P2</div><div class="pd">On roadmap this quarter</div></div>
+        <div class="pb" id="pp3" onclick="selP('p3')"><div class="pl">P3</div><div class="pd">Nice to have — backlog</div></div>
+      </div>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label>Effort to fix</label>
+      <div class="eg">
+        <div class="eb" id="eeS" onclick="selE('S')"><div class="el">S</div><div class="er">Under 2 hrs</div></div>
+        <div class="eb" id="eeM" onclick="selE('M')"><div class="el">M</div><div class="er">Half day</div></div>
+        <div class="eb" id="eeL" onclick="selE('L')"><div class="el">L</div><div class="er">1–3 days</div></div>
+        <div class="eb" id="eeXL" onclick="selE('XL')"><div class="el">XL</div><div class="er">Sprint+</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <span class="stitle">Direction</span>
+    <div class="field">
+      <label>Definition of done <span class="hint">what does fixed look like — define before starting</span></label>
+      <textarea id="fdn" placeholder="e.g. All open opps have a close date. Forecast runs from live data with no manual cleanup." maxlength="400"></textarea>
+    </div>
+    <div class="field">
+      <label>Root cause hypothesis <span class="hint">your best guess — it's OK to be wrong</span></label>
+      <textarea id="fh" placeholder="e.g. No validation rule requires close date. Reps skip it because there's no consequence and it's not in their default view." maxlength="400"></textarea>
+    </div>
+    <div class="g2">
+      <div class="field"><label>Submitted by</label><input type="text" id="fw" placeholder="Your name"></div>
+      <div class="field"><label>Date</label><input type="date" id="fdt"></div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn" onclick="clr()">Clear</button>
+    <button class="btn btnp" onclick="submit()">Add to backlog</button>
+  </div>
+</div>
+
+<div class="view" id="view-backlog">
+  <div class="frow">
+    <span class="fc fa" onclick="sf('all',this)">All</span>
+    <span class="fc" onclick="sf('p0',this)">P0 Blocking</span>
+    <span class="fc" onclick="sf('p1',this)">P1 Urgent</span>
+    <span class="fc" onclick="sf('p2',this)">P2 Roadmap</span>
+    <span class="fc" onclick="sf('p3',this)">P3 Backlog</span>
+  </div>
+  <div id="blist"></div>
+</div>
+
+<script>
+var tickets=[],sp=null,se=null,af='all';
+document.getElementById('fdt').value=new Date().toISOString().split('T')[0];
+
+function sw(v,btn){
+  document.querySelectorAll('.view').forEach(function(e){e.classList.remove('active');});
+  document.querySelectorAll('.tab').forEach(function(e){e.classList.remove('active');});
+  document.getElementById('view-'+v).classList.add('active');
+  btn.classList.add('active');
+  if(v==='backlog') rb();
+}
+
+function tog(el,cls){el.classList.toggle(cls);}
+
+function selP(p){
+  sp=p;
+  ['p0','p1','p2','p3'].forEach(function(x){
+    var e=document.getElementById('pp'+x);
+    e.className='pb';
+    if(x===p)e.classList.add(p);
+  });
+}
+
+function selE(e){
+  se=e;
+  ['S','M','L','XL'].forEach(function(x){
+    var el=document.getElementById('ee'+x);
+    el.className='eb';
+    if(x===e)el.classList.add('eon');
+  });
+}
+
+function clr(){
+  ['ft','fd','fq','fdn','fh','fw'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('ff').value='';
+  document.getElementById('fdt').value=new Date().toISOString().split('T')[0];
+  document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('ot','oi');});
+  ['p0','p1','p2','p3'].forEach(function(x){document.getElementById('pp'+x).className='pb';});
+  ['S','M','L','XL'].forEach(function(x){document.getElementById('ee'+x).className='eb';});
+  sp=null;se=null;
+}
+
+function submit(){
+  var t=document.getElementById('ft').value.trim();
+  if(!t){alert('Add a pain point title first.');return;}
+  var teams=Array.from(document.querySelectorAll('#tms .ot')).map(function(c){return c.textContent;});
+  var imps=Array.from(document.querySelectorAll('#imps .oi')).map(function(c){return c.textContent;});
+  tickets.unshift({id:Date.now(),title:t,desc:document.getElementById('fd').value.trim(),teams:teams,imps:imps,quant:document.getElementById('fq').value.trim(),freq:document.getElementById('ff').value,pr:sp||'p3',ef:se||'?',done:document.getElementById('fdn').value.trim(),hyp:document.getElementById('fh').value.trim(),who:document.getElementById('fw').value.trim(),date:document.getElementById('fdt').value,analysis:null});
+  uc();clr();
+  sw('backlog',document.getElementById('btab'));
+}
+
+function uc(){
+  var b=document.getElementById('cnt');
+  if(tickets.length){b.textContent=tickets.length;b.style.display='inline';}
+  else b.style.display='none';
+}
+
+function sf(f,el){
+  af=f;
+  document.querySelectorAll('.fc').forEach(function(c){c.classList.remove('fa');});
+  el.classList.add('fa');
+  rb();
+}
+
+function pl(p){return{p0:'P0',p1:'P1',p2:'P2',p3:'P3'}[p]||p;}
+function bc(p){return{p0:'bp0',p1:'bp1',p2:'bp2',p3:'bp3'}[p]||'bp3';}
+function lc(p){return{p0:'lp0',p1:'lp1',p2:'lp2',p3:'lp3'}[p]||'lp3';}
+
+function rb(){
+  var list=document.getElementById('blist');
+  var fil=af==='all'?tickets:tickets.filter(function(t){return t.pr===af;});
+  if(!fil.length){
+    list.innerHTML='<div class="empty"><div style="font-size:28px;margin-bottom:10px">📋</div><strong>'+(tickets.length?'No tickets match this filter':'No pain points yet')+'</strong><p style="font-size:13px;margin-top:6px">'+(tickets.length?'Try "All"':'Use the New ticket tab to add your first one')+'</p></div>';
+    return;
+  }
+  list.innerHTML=fil.map(function(t){
+    return '<div class="tc '+lc(t.pr)+'" id="tc'+t.id+'">'
+      +'<div class="tchead"><div><div class="tctitle">'+e(t.title)+'</div>'
+      +'<div class="br"><span class="badge '+bc(t.pr)+'">'+pl(t.pr)+'</span>'
+      +(t.ef!=='?'?'<span class="badge be">'+t.ef+'</span>':'')
+      +t.teams.map(function(x){return '<span class="badge bt">'+e(x)+'</span>';}).join('')
+      +t.imps.map(function(x){return '<span class="badge bi">'+e(x)+'</span>';}).join('')
+      +'</div></div>'+(t.date?'<span style="font-size:11px;color:var(--gray);white-space:nowrap">'+t.date+'</span>':'')+'</div>'
+      +(t.desc?'<div class="tcdesc">'+e(t.desc)+'</div>':'')
+      +(t.quant||t.freq?'<div class="br" style="margin-bottom:8px">'+(t.quant?'<span style="font-size:12px;background:#F5F7FA;border:1px solid #E2E8F0;padding:2px 8px;border-radius:6px">'+e(t.quant)+'</span>':'')+(t.freq?'<span style="font-size:12px;color:var(--gray)">'+e(t.freq)+'</span>':'')+'</div>':'')
+      +(t.done?'<div class="tcsec"><div class="tsl">Definition of done</div><div class="tsv">'+e(t.done)+'</div></div>':'')
+      +(t.hyp?'<div class="tcsec"><div class="tsl">Root cause hypothesis</div><div class="tsv">'+e(t.hyp)+'</div></div>':'')
+      +(t.who?'<div style="font-size:11px;color:var(--gray);margin-top:5px">Submitted by '+e(t.who)+'</div>':'')
+      +(t.analysis?'<div class="abox" style="display:block">'+e(t.analysis)+'</div>':'<div class="abox" id="ab'+t.id+'"></div>')
+      +'<div class="tca"><button class="tcb" onclick="az('+t.id+')" id="anb'+t.id+'">Analyze with Claude</button>'
+      +'<button class="tcb" onclick="cp('+t.id+')">Copy ticket</button>'
+      +'<button class="tcb" onclick="del('+t.id+')" style="margin-left:auto;color:#A32D2D;border-color:#fcd5d5">Remove</button></div></div>';
+  }).join('');
+}
+
+async function az(id){
+  var t=tickets.find(function(x){return x.id===id;});
+  if(!t)return;
+  var btn=document.getElementById('anb'+id),box=document.getElementById('ab'+id);
+  btn.textContent='Analyzing...';btn.classList.add('spin');
+  var data=[
+    'Title: '+t.title,
+    t.desc?'Description: '+t.desc:'',
+    t.teams.length?'Teams affected: '+t.teams.join(', '):'',
+    t.imps.length?'Impact types: '+t.imps.join(', '):'',
+    t.quant?'Quantified impact: '+t.quant:'',
+    t.freq?'Frequency: '+t.freq:'',
+    'Priority: '+pl(t.pr)+' | Effort: '+t.ef,
+    t.done?'Definition of done: '+t.done:'',
+    t.hyp?'Root cause hypothesis: '+t.hyp:''
+  ].filter(Boolean);
+  var r=await window.cowork.sample('You are a RevOps expert. Review this pain point ticket and give 3-4 focused sentences: (1) validate or challenge the root cause hypothesis, (2) name the single most important thing to investigate first, (3) flag what is missing that would make this ticket stronger to act on. Be specific and direct.',data);
+  t.analysis=r.isError?'Analysis unavailable — copy this ticket and paste it into a Claude chat for a full review.':r.text;
+  box.textContent=t.analysis;box.style.display='block';
+  btn.textContent='Re-analyze';btn.classList.remove('spin');
+}
+
+function cp(id){
+  var t=tickets.find(function(x){return x.id===id;});
+  if(!t)return;
+  var lines=['REVOPS PAIN POINT TICKET','','Title: '+t.title];
+  if(t.desc)lines.push('','Description:\n'+t.desc);
+  if(t.teams.length)lines.push('','Teams affected: '+t.teams.join(', '));
+  if(t.imps.length)lines.push('Impact types: '+t.imps.join(', '));
+  if(t.quant)lines.push('Quantified impact: '+t.quant);
+  if(t.freq)lines.push('Frequency: '+t.freq);
+  lines.push('','Priority: '+pl(t.pr)+' | Effort: '+t.ef);
+  if(t.done)lines.push('','Definition of done:\n'+t.done);
+  if(t.hyp)lines.push('','Root cause hypothesis:\n'+t.hyp);
+  if(t.who)lines.push('','Submitted by: '+t.who+(t.date?' on '+t.date:''));
+  if(t.analysis)lines.push('','Claude analysis:\n'+t.analysis);
+  navigator.clipboard.writeText(lines.join('\n')).catch(function(){});
+  var btn=event.target,orig=btn.textContent;
+  btn.textContent='Copied!';setTimeout(function(){btn.textContent=orig;},1800);
+}
+
+function del(id){
+  tickets=tickets.filter(function(t){return t.id!==id;});
+  uc();rb();
+}
+
+function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+</script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Coaching Action Loop",
+  "schemaVersion": 1,
+  "description": "Manager coaching workflow tied to Rep Scorecard performance gaps. Committed 1:1 actions with due dates, follow-up tracking, and auto-generated next 1:1 agenda. Fills Gap 3 from Boss Tour Tool Map."
+}
+</script>
+<html lang="en" class="lytx-fleet"><head><meta charset="UTF-8"><title>Coaching Action Loop</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+<style>
+:root{color-scheme:dark;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#050a14;color:#f0f6ff;font-size:13px;line-height:1.5;}
+.top{background:#0f172a;color:#f0f6ff;padding:12px 16px;}
+.top-title{font-size:14px;font-weight:700;margin-bottom:2px;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.4);}
+.gap-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#dc2626;color:#f0f6ff;padding:2px 8px;border-radius:99px;margin-left:8px;vertical-align:middle;}
+.content{padding:14px 16px;max-width:720px;margin:0 auto;}
+.rep-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:10px;padding:10px 14px;}
+.rep-row label{font-size:11px;font-weight:600;color:#8aaccc;white-space:nowrap;}
+.rep-row select{flex:1;font-size:13px;font-family:inherit;border:none;background:transparent;color:#f0f6ff;font-weight:600;cursor:pointer;outline:none;}
+.sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#8aaccc;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.sec::after{content:'';flex:1;height:0.5px;background:rgba(30,53,88,.85);}
+.perf-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px;}
+.pc{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:9px;padding:9px 10px;text-align:center;}
+.pc-lbl{font-size:9px;color:#8aaccc;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+.pc-val{font-size:13px;font-weight:700;}
+.pc-note{font-size:9px;color:#8aaccc;margin-top:2px;}
+.notes-box{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:10px;padding:12px 13px;margin-bottom:8px;}
+.notes-hdr{font-size:10px;font-weight:600;color:#8aaccc;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.notes-date{font-size:10px;color:#8aaccc;font-weight:400;}
+textarea.notes{width:100%;font-size:12px;font-family:inherit;border:none;resize:none;color:rgba(240,246,255,.85);line-height:1.6;outline:none;min-height:72px;}
+.save-row{display:flex;justify-content:flex-end;margin-bottom:14px;}
+.save-btn{font-size:11px;font-weight:600;background:#0f172a;color:#f0f6ff;border:none;border-radius:7px;padding:6px 16px;cursor:pointer;font-family:inherit;}
+.save-btn:hover{background:#f0f6ff;}
+.save-btn.saved{background:#16a34a;}
+.action-section{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:10px;margin-bottom:10px;overflow:hidden;}
+.action-section-hdr{padding:9px 13px;font-size:11px;font-weight:700;color:#f0f6ff;display:flex;align-items:center;gap:6px;border-bottom:0.5px solid rgba(30,53,88,.35);}
+.action-section-hdr .badge{font-size:9px;font-weight:600;padding:1px 7px;border-radius:99px;}
+.rep-badge{background:#eef2ff;color:#4338ca;}
+.mgr-badge{background:#f0fdf4;color:#166534;}
+.al{display:flex;flex-direction:column;gap:0;}
+.ai{display:flex;align-items:flex-start;gap:8px;padding:8px 13px;border-bottom:0.5px solid #050a14;}
+.ai:last-of-type{border-bottom:none;}
+.ai-cb{margin-top:2px;flex-shrink:0;accent-color:#6366f1;cursor:pointer;}
+.ai-body{flex:1;}
+.ai-txt{font-size:12px;color:rgba(240,246,255,.85);line-height:1.45;}
+.ai-txt.done{text-decoration:line-through;color:#8aaccc;}
+.ai-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:3px;}
+.ai-owner{font-size:9px;font-weight:700;color:#6366f1;background:#eef2ff;padding:1px 6px;border-radius:4px;}
+.ai-owner.mgr{color:#166534;background:#dcfce7;}
+.ai-area{font-size:9px;color:#8aaccc;background:rgba(30,53,88,.35);padding:1px 6px;border-radius:4px;}
+.ai-due{font-size:9px;color:#8aaccc;}
+.ai-due.od{color:#dc2626;font-weight:700;}
+.del{font-size:10px;color:#cbd5e1;cursor:pointer;padding:2px 4px;border-radius:3px;flex-shrink:0;}
+.del:hover{background:#fee2e2;color:#dc2626;}
+.add-row{display:flex;gap:6px;padding:8px 13px;flex-wrap:wrap;border-top:0.5px solid rgba(30,53,88,.35);}
+.add-in{flex:1;min-width:140px;font-size:12px;font-family:inherit;border:0.5px solid rgba(30,53,88,.85);border-radius:6px;padding:5px 9px;color:#f0f6ff;outline:none;}
+.add-in:focus{border-color:#6366f1;}
+.add-sel{font-size:11px;font-family:inherit;border:0.5px solid rgba(30,53,88,.85);border-radius:6px;padding:4px 7px;color:rgba(240,246,255,.85);cursor:pointer;background:rgba(12,22,40,.92);}
+.add-btn{font-size:11px;font-weight:600;background:#6366f1;color:#f0f6ff;border:none;border-radius:6px;padding:5px 13px;cursor:pointer;}
+.add-btn:hover{background:#4f46e5;}
+.agenda-box{background:#eef2ff;border:0.5px solid #c7d2fe;border-radius:10px;padding:12px 14px;margin-bottom:14px;}
+.ag-title{font-size:10px;font-weight:700;color:#4338ca;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;}
+.ag-item{font-size:11px;color:#312e81;display:flex;gap:8px;margin-bottom:5px;line-height:1.5;}
+.ag-num{font-weight:700;flex-shrink:0;color:#6366f1;min-width:14px;}
+.hist-section{margin-bottom:14px;}
+.hist-empty{font-size:11px;color:#8aaccc;font-style:italic;padding:10px 13px;background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:9px;}
+.hist-entry{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:9px;margin-bottom:6px;overflow:hidden;}
+.hist-hd{display:flex;align-items:center;gap:8px;padding:9px 13px;cursor:pointer;user-select:none;}
+.hist-hd:hover{background:#fafafa;}
+.hist-date{font-size:11px;font-weight:600;color:#f0f6ff;}
+.hist-rep{font-size:10px;color:#8aaccc;flex:1;}
+.hist-badges{display:flex;gap:4px;}
+.hb-red{font-size:9px;font-weight:700;background:#fee2e2;color:#991b1b;padding:1px 6px;border-radius:4px;}
+.hb-open{font-size:9px;font-weight:700;background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:4px;}
+.hb-done{font-size:9px;font-weight:700;background:#dcfce7;color:#166534;padding:1px 6px;border-radius:4px;}
+.hist-chev{font-size:10px;color:#cbd5e1;transition:transform .15s;}
+.hist-chev.open{transform:rotate(180deg);}
+.hist-bd{display:none;padding:10px 13px;border-top:0.5px solid rgba(30,53,88,.35);}
+.hist-bd.open{display:block;}
+.hist-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#8aaccc;margin-bottom:4px;}
+.hist-notes{font-size:11px;color:rgba(240,246,255,.85);line-height:1.55;margin-bottom:8px;font-style:italic;}
+.hist-actions{font-size:11px;color:rgba(240,246,255,.85);line-height:1.55;}
+</style><style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head><body>
+<div class="top">
+  <div class="top-title">Coaching Action Loop <span class="gap-tag">Gap 3 Fix</span></div>
+  <div class="top-sub">Rep and manager commitments tracked separately. Save each 1:1 to history — spot patterns across sessions over time.</div>
+</div>
+<div class="content">
+  <div class="rep-row">
+    <label>Select Rep:</label>
+    <select onchange="loadRep(this.value)">
+      <option value="0">Alex Rivera — West Enterprise</option>
+      <option value="1">Morgan Lee — Central Mid-Market</option>
+      <option value="2">Taylor Kim — East SMB</option>
+      <option value="3">Jordan Chen — South Enterprise</option>
+    </select>
+  </div>
+  <div class="sec">📊 Scorecard Performance Areas</div>
+  <div class="perf-grid" id="perfGrid"></div>
+  <div class="sec">📝 Coaching Notes — This 1:1</div>
+  <div class="notes-box">
+    <div class="notes-hdr">Notes <span class="notes-date" id="noteDate"></span></div>
+    <textarea class="notes" id="notesTxt" placeholder="What patterns are you seeing? What did the rep commit to? What's your coaching hypothesis?"></textarea>
+  </div>
+  <div class="save-row">
+    <button class="save-btn" id="saveBtn" onclick="saveSession()">💾 Save This 1:1 to History</button>
+  </div>
+  <div class="sec">✅ Rep Committed Actions</div>
+  <div class="action-section" id="repSection">
+    <div class="action-section-hdr">Rep Actions <span class="badge rep-badge">Rep commits to these</span></div>
+    <div class="al" id="repList"></div>
+    <div class="add-row">
+      <input class="add-in" id="newRepAct" type="text" placeholder="New rep action...">
+      <select class="add-sel" id="newRepArea"><option>Activity</option><option>Pipeline Creation</option><option>Deal Health</option><option>Close Rate</option><option>Process</option></select>
+      <input class="add-sel" type="date" id="newRepDue">
+      <button class="add-btn" onclick="addRepAction()">+ Add</button>
+    </div>
+  </div>
+  <div class="sec" style="margin-top:14px;">🤝 Manager Committed Actions</div>
+  <div class="action-section" id="mgrSection">
+    <div class="action-section-hdr">Manager Actions <span class="badge mgr-badge">Manager commits to these</span></div>
+    <div class="al" id="mgrList"></div>
+    <div class="add-row">
+      <input class="add-in" id="newMgrAct" type="text" placeholder="New manager action...">
+      <select class="add-sel" id="newMgrArea"><option>Remove Blocker</option><option>Provide Resource</option><option>Escalate</option><option>Intro / Referral</option><option>Coaching Follow-up</option></select>
+      <input class="add-sel" type="date" id="newMgrDue">
+      <button class="add-btn" style="background:#16a34a;" onclick="addMgrAction()">+ Add</button>
+    </div>
+  </div>
+  <div class="sec" style="margin-top:14px;">📋 Next 1:1 Agenda</div>
+  <div class="agenda-box" id="agendaBox"></div>
+  <div class="sec">🕐 Session History</div>
+  <div class="hist-section" id="histSection"></div>
+  <div style="height:20px;"></div>
+</div>
+<script>
+const reps=[
+  {n:"Alex Rivera",perf:[
+    {l:"Activity",v:"87%",s:"g",note:"On track"},{l:"Pipeline",v:"68%",s:"y",note:"Below target"},
+    {l:"Deal Health",v:"2 at risk",s:"r",note:"Needs attention"},{l:"Close Rate",v:"24%",s:"y",note:"Slightly below"},
+    {l:"Attainment",v:"91%",s:"g",note:"On pace"}
+  ],notes:"Alex strong on activity but two deals stuck in proposal with no movement. Discussed building exec access at Pacific Freight. Main coaching focus: getting to economic buyer sooner.",noteDate:"Apr 21, 2026",
+  actions:[
+    {id:0,txt:"Reach VP Operations at Pacific Freight — request 15-min exec briefing",area:"Deal Health",due:"2026-04-28",done:false},
+    {id:1,txt:"Map economic buyer at Summit Hauling before next follow-up",area:"Deal Health",due:"2026-04-29",done:false},
+    {id:2,txt:"Add 3 new pipeline opportunities from P1 accounts this week",area:"Pipeline Creation",due:"2026-05-01",done:false},
+    {id:3,txt:"Submit revised close plan for top 2 deals",area:"Process",due:"2026-04-25",done:true}
+  ]},
+  {n:"Morgan Lee",perf:[
+    {l:"Activity",v:"72%",s:"y",note:"Slightly below"},{l:"Pipeline",v:"55%",s:"r",note:"Below target"},
+    {l:"Deal Health",v:"3 at risk",s:"r",note:"Multiple stuck"},{l:"Close Rate",v:"31%",s:"g",note:"Above avg"},
+    {l:"Attainment",v:"78%",s:"r",note:"Behind pace"}
+  ],notes:"Strong close rate but pipeline creation is the bottleneck. Discovery calls happening but not converting fast enough. Morgan agreed to use MEDDPICC scorecard on every discovery call.",noteDate:"Apr 20, 2026",
+  actions:[
+    {id:0,txt:"Use MEDDPICC scorecard on every discovery call — share score with manager",area:"Process",due:"2026-04-28",done:false},
+    {id:1,txt:"Add 2 new P1 accounts to active outreach this week",area:"Pipeline Creation",due:"2026-04-30",done:false},
+    {id:2,txt:"Review Heartland deal — identify legal blocker and escalation path",area:"Deal Health",due:"2026-04-27",done:false},
+    {id:3,txt:"Share call recording of last discovery for coaching review",area:"Activity",due:"2026-04-25",done:true}
+  ]},
+  {n:"Taylor Kim",perf:[
+    {l:"Activity",v:"95%",s:"g",note:"Excellent"},{l:"Pipeline",v:"82%",s:"g",note:"Strong"},
+    {l:"Deal Health",v:"1 at risk",s:"y",note:"Watch Atlantic"},{l:"Close Rate",v:"19%",s:"r",note:"Below avg"},
+    {l:"Attainment",v:"84%",s:"y",note:"On pace"}
+  ],notes:"Top activity performer — gap is close rate. High volume but deals not converting at proposal. Working on ROI-anchored proposal template for SMB accounts.",noteDate:"Apr 22, 2026",
+  actions:[
+    {id:0,txt:"Use new ROI-anchored proposal template on next 3 proposals",area:"Close Rate",due:"2026-05-05",done:false},
+    {id:1,txt:"Review Atlantic Delivery deal — root cause of timeline slippage",area:"Deal Health",due:"2026-04-28",done:false},
+    {id:2,txt:"Share Atlantic close plan with manager before next touchpoint",area:"Process",due:"2026-04-29",done:false},
+    {id:3,txt:"Completed Lytx SMB objection handling certification",area:"Process",due:"2026-04-23",done:true}
+  ]},
+  {n:"Jordan Chen",perf:[
+    {l:"Activity",v:"61%",s:"r",note:"Significantly below"},{l:"Pipeline",v:"74%",s:"y",note:"Decent"},
+    {l:"Deal Health",v:"2 watch",s:"y",note:"Monitor"},{l:"Close Rate",v:"28%",s:"g",note:"Above avg"},
+    {l:"Attainment",v:"82%",s:"y",note:"On pace"}
+  ],notes:"Strong close rate but activity is the red flag. Jordan committed to blocking Mon/Wed/Fri 8–10am for outbound only and sharing weekly activity log.",noteDate:"Apr 21, 2026",
+  actions:[
+    {id:0,txt:"Block Mon/Wed/Fri 8–10am for outbound only — no internal meetings",area:"Activity",due:"2026-04-28",done:false},
+    {id:1,txt:"Share weekly activity log with manager every Friday by 5pm",area:"Activity",due:"2026-05-01",done:false},
+    {id:2,txt:"Map new VP Ops at Gulf Coast — build contact before next touchpoint",area:"Deal Health",due:"2026-04-29",done:false},
+    {id:3,txt:"Completed Gulf Coast exec brief prep",area:"Process",due:"2026-04-22",done:true}
+  ]}
+];
+let cur=0;
+const repExtra={0:[],1:[],2:[],3:[]};
+const mgrExtra={0:[],1:[],2:[],3:[]};
+const sessions={0:[],1:[],2:[],3:[]};
+let nextId=100;
+
+function loadRep(i){
+  cur=parseInt(i);
+  const r=reps[cur];
+  document.getElementById('notesTxt').value=r.notes;
+  document.getElementById('noteDate').textContent='Last updated: '+r.noteDate;
+  document.getElementById('perfGrid').innerHTML=r.perf.map(p=>`
+    <div class="pc">
+      <div class="pc-lbl">${p.l}</div>
+      <div class="pc-val" style="color:${p.s==='g'?'#16a34a':p.s==='y'?'#d97706':'#dc2626'}">${p.v}</div>
+      <div class="pc-note">${p.s==='g'?'✓':p.s==='y'?'⚠':'⛔'} ${p.note}</div>
+    </div>`).join('');
+  renderActions();
+  renderHistory();
+}
+
+function renderActions(){
+  const t=new Date().toISOString().split('T')[0];
+  const r=reps[cur];
+  const repAll=[...r.actions,...(repExtra[cur]||[])];
+  const mgrAll=[...(mgrExtra[cur]||[])];
+
+  document.getElementById('repList').innerHTML=repAll.map(a=>`
+    <div class="ai">
+      <input type="checkbox" class="ai-cb" ${a.done?'checked':''} onchange="toggleRep(${a.id},this)">
+      <div class="ai-body">
+        <div class="ai-txt ${a.done?'done':''}" id="rt-${a.id}">${a.txt}</div>
+        <div class="ai-meta">
+          <span class="ai-owner">${r.n.split(' ')[0]}</span>
+          <span class="ai-area">${a.area}</span>
+          ${a.due?`<span class="ai-due ${!a.done&&a.due<t?'od':''}">Due: ${a.due}</span>`:''}
+        </div>
+      </div>
+      <span class="del" onclick="delRep(${a.id})">✕</span>
+    </div>`).join('');
+
+  document.getElementById('mgrList').innerHTML=mgrAll.length?mgrAll.map(a=>`
+    <div class="ai">
+      <input type="checkbox" class="ai-cb" style="accent-color:#16a34a;" ${a.done?'checked':''} onchange="toggleMgr(${a.id},this)">
+      <div class="ai-body">
+        <div class="ai-txt ${a.done?'done':''}" id="mt-${a.id}">${a.txt}</div>
+        <div class="ai-meta">
+          <span class="ai-owner mgr">Manager</span>
+          <span class="ai-area">${a.area}</span>
+          ${a.due?`<span class="ai-due ${!a.done&&a.due<t?'od':''}">Due: ${a.due}</span>`:''}
+        </div>
+      </div>
+      <span class="del" onclick="delMgr(${a.id})">✕</span>
+    </div>`).join(''):`<div style="padding:10px 13px;font-size:11px;color:#8aaccc;font-style:italic;">No manager actions added yet — add things you commit to doing for this rep.</div>`;
+
+  buildAgenda();
+}
+
+function toggleRep(id,cb){
+  const r=reps[cur];
+  const a=r.actions.find(x=>x.id===id)||repExtra[cur].find(x=>x.id===id);
+  if(a){a.done=cb.checked;const el=document.getElementById('rt-'+id);if(el)el.classList.toggle('done',cb.checked);}
+  buildAgenda();
+}
+function toggleMgr(id,cb){
+  const a=mgrExtra[cur].find(x=>x.id===id);
+  if(a){a.done=cb.checked;const el=document.getElementById('mt-'+id);if(el)el.classList.toggle('done',cb.checked);}
+}
+function delRep(id){reps[cur].actions=reps[cur].actions.filter(a=>a.id!==id);repExtra[cur]=repExtra[cur].filter(a=>a.id!==id);renderActions();}
+function delMgr(id){mgrExtra[cur]=mgrExtra[cur].filter(a=>a.id!==id);renderActions();}
+
+function addRepAction(){
+  const txt=document.getElementById('newRepAct').value.trim();if(!txt)return;
+  repExtra[cur].push({id:nextId++,txt,area:document.getElementById('newRepArea').value,due:document.getElementById('newRepDue').value,done:false});
+  document.getElementById('newRepAct').value='';renderActions();
+}
+function addMgrAction(){
+  const txt=document.getElementById('newMgrAct').value.trim();if(!txt)return;
+  mgrExtra[cur].push({id:nextId++,txt,area:document.getElementById('newMgrArea').value,due:document.getElementById('newMgrDue').value,done:false});
+  document.getElementById('newMgrAct').value='';renderActions();
+}
+
+function buildAgenda(){
+  const r=reps[cur];
+  const repAll=[...r.actions,...(repExtra[cur]||[])];
+  const mgrAll=[...(mgrExtra[cur]||[])];
+  const openRep=repAll.filter(a=>!a.done);
+  const openMgr=mgrAll.filter(a=>!a.done);
+  const red=r.perf.filter(p=>p.s==='r').map(p=>p.l);
+  const yel=r.perf.filter(p=>p.s==='y').map(p=>p.l);
+  const items=[];
+  if(openRep.length)items.push(`Review ${openRep.length} open rep action${openRep.length>1?'s':''} — status check on each`);
+  if(openMgr.length)items.push(`Manager check-in: ${openMgr.length} committed manager action${openMgr.length>1?'s':''} to report back on`);
+  if(red.length)items.push(`Deep dive: <strong>${red.join(' + ')}</strong> — diagnose root cause, agree on specific next step`);
+  if(yel.length)items.push(`Watch areas: ${yel.join(', ')} — trend check since last session`);
+  items.push("Deal review: walk top 3 active deals with MEDDPICC scorecard");
+  items.push("Close: rep self-assessment — what's working, what's getting in the way?");
+  document.getElementById('agendaBox').innerHTML=`<div class="ag-title">📋 Suggested Next 1:1 — ${r.n.split(' ')[0]}</div>`+
+    items.map((item,i)=>`<div class="ag-item"><span class="ag-num">${i+1}.</span><span>${item}</span></div>`).join('');
+}
+
+function saveSession(){
+  const r=reps[cur];
+  const repAll=[...r.actions,...(repExtra[cur]||[])];
+  const mgrAll=[...(mgrExtra[cur]||[])];
+  const open=repAll.filter(a=>!a.done).length;
+  const done=repAll.filter(a=>a.done).length;
+  const redAreas=r.perf.filter(p=>p.s==='r').map(p=>p.l);
+  const notes=document.getElementById('notesTxt').value;
+  const date=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  sessions[cur].unshift({date,redAreas,open,done,notes:notes.substring(0,150),mgrActions:mgrAll.filter(a=>!a.done).map(a=>a.txt)});
+  const btn=document.getElementById('saveBtn');
+  btn.textContent='✓ Session Saved';btn.classList.add('saved');
+  setTimeout(()=>{btn.textContent='💾 Save This 1:1 to History';btn.classList.remove('saved');},2000);
+  renderHistory();
+}
+
+function renderHistory(){
+  const hist=sessions[cur];
+  const el=document.getElementById('histSection');
+  if(!hist.length){
+    el.innerHTML='<div class="hist-empty">No sessions saved yet. Fill in your notes and actions above, then click "Save This 1:1 to History."</div>';
+    return;
+  }
+  el.innerHTML=hist.map((s,i)=>`
+    <div class="hist-entry">
+      <div class="hist-hd" onclick="togHist(this)">
+        <span class="hist-date">${s.date}</span>
+        <span class="hist-rep">${reps[cur].n.split(' ')[0]}</span>
+        <div class="hist-badges">
+          ${s.redAreas.length?`<span class="hb-red">⛔ ${s.redAreas.join(', ')}</span>`:''}
+          ${s.open?`<span class="hb-open">${s.open} open</span>`:''}
+          ${s.done?`<span class="hb-done">${s.done} done</span>`:''}
+        </div>
+        <span class="hist-chev">▼</span>
+      </div>
+      <div class="hist-bd">
+        ${s.notes?`<div class="hist-label">Notes</div><div class="hist-notes">"${s.notes}${s.notes.length>=150?'…':''}"</div>`:''}
+        ${s.mgrActions.length?`<div class="hist-label">Manager Commitments</div><div class="hist-actions">${s.mgrActions.map(a=>`• ${a}`).join('<br>')}</div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function togHist(hd){
+  const bd=hd.nextElementSibling,cv=hd.querySelector('.hist-chev');
+  const o=bd.classList.toggle('open');cv.classList.toggle('open',o);
+}
+loadRep(0);
+</script></body></html>

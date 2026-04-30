@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Salesforce Revops Schema",
+  "schemaVersion": 1,
+  "description": "Interactive Salesforce RevOps custom object schema diagram. Click any object to explore its fields, rollup fields, and automation (Flows, alerts, validation rules)."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Salesforce RevOps Schema</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8f9fb; color: #1a1a2e;
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .app-header {
+    background: white; border-bottom: 1px solid #e5e7eb;
+    padding: 9px 18px; display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+  }
+  .app-header h1 { font-size: 14px; font-weight: 800; color: #1a1a2e; }
+  .app-header p  { font-size: 10px; color: #999; margin-top: 1px; }
+  .legend { display: flex; gap: 14px; margin-left: auto; font-size: 10px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.4px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot  { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .dot-std{background:#4361ee} .dot-cust{background:#7209b7} .dot-calc{background:#f77f00} .dot-new{background:#0891b2}
+
+  .schema-panel {
+    flex: 1 1 auto; overflow: auto; padding: 10px 14px 6px 20px;
+    min-height: 0; border-bottom: 1px solid #e5e7eb; background: #f8f9fb;
+  }
+  .hint { font-size: 10px; color: #ccc; text-align: right; margin-bottom: 4px; font-style: italic; }
+  .diagram-wrap { position: relative; width: 100%; }
+  .diagram-wrap svg.conn-svg { position: absolute; top:0; left:0; pointer-events:none; overflow:visible; }
+
+  .node {
+    position: absolute; border-radius: 8px; cursor: pointer;
+    transition: transform 0.13s, box-shadow 0.13s;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 5px 6px; user-select: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  .node:hover  { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.18); }
+  .node.active { outline: 3px solid rgba(255,255,255,0.9); box-shadow: 0 0 0 5px rgba(99,102,241,0.35), 0 6px 20px rgba(0,0,0,0.22); transform: translateY(-2px); }
+  .node-title { font-size: 10.5px; font-weight: 700; color: white; line-height: 1.25; }
+  .node-sub   { font-size: 8px; color: rgba(255,255,255,0.7); margin-top: 2px; line-height: 1.2; }
+  .node.std  { background: #4361ee; }
+  .node.cust { background: #7209b7; }
+  .node.calc { background: #f77f00; }
+  .node.new  { background: #0891b2; }
+
+  .layer-label {
+    position: absolute; font-size: 7.5px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 1px; writing-mode: vertical-rl; transform: rotate(180deg); opacity: 0.4;
+  }
+
+  /* ── Detail panel — bottom ── */
+  .detail-panel { flex: 0 0 252px; display: flex; flex-direction: column; overflow: hidden; background: white; border-top: 2px solid #e5e7eb; }
+  .detail-empty { display: flex; align-items: center; justify-content: center; flex: 1; gap: 12px; color: #bbb; font-size: 12px; padding: 0 24px; }
+  .detail-empty .icon { font-size: 26px; opacity: 0.45; flex-shrink: 0; }
+
+  .detail-topbar { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid #e5e7eb; background: #fafafa; flex-shrink: 0; height: 42px; }
+  .obj-name { font-size: 14px; font-weight: 800; color: #1a1a2e; white-space: nowrap; }
+  .obj-type-badge { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 8px; border-radius: 99px; color: white; white-space: nowrap; }
+  .badge-std{background:#4361ee} .badge-cust{background:#7209b7} .badge-calc{background:#f77f00} .badge-new{background:#0891b2}
+
+  .tabs-inline { display: flex; gap: 2px; margin-left: auto; }
+  .tab { padding: 6px 14px; font-size: 10.5px; font-weight: 700; color: #999; cursor: pointer; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.5px; transition: background 0.12s, color 0.12s; white-space: nowrap; }
+  .tab:hover  { color: #4361ee; background: #f0f2ff; }
+  .tab.active { color: #4361ee; background: #e8ecff; }
+
+  .tab-content { flex: 1; overflow-y: auto; padding: 10px 16px; }
+  .fields-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+  .field-row { display: flex; align-items: flex-start; gap: 6px; padding: 5px 0; border-bottom: 1px solid #f3f4f6; font-size: 11px; }
+  .field-row:last-child { border-bottom: none; }
+  .field-name { font-weight: 700; color: #1a1a2e; min-width: 110px; flex-shrink: 0; font-size: 10.5px; }
+  .field-type { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; padding: 2px 5px; border-radius: 99px; color: white; flex-shrink: 0; margin-top: 1px; white-space: nowrap; }
+  .ft-text{background:#6b7280} .ft-number{background:#2563eb} .ft-date{background:#0891b2}
+  .ft-lookup{background:#7c3aed} .ft-formula{background:#d97706} .ft-rollup{background:#f77f00}
+  .ft-checkbox{background:#059669} .ft-picklist{background:#db2777} .ft-currency{background:#0f766e}
+  .ft-percent{background:#9333ea} .ft-url{background:#1d4ed8}
+  .field-desc { color: #666; font-size: 10px; flex: 1; line-height: 1.4; }
+
+  .auto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .auto-card { background: #f8f9fb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 9px 11px; }
+  .auto-card-header { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 5px; }
+  .auto-icon  { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .auto-title { font-size: 11px; font-weight: 700; color: #1a1a2e; }
+  .auto-trigger { font-size: 9px; color: #999; font-weight: 600; margin-top: 1px; }
+  .auto-desc  { font-size: 10px; color: #555; line-height: 1.45; }
+  .auto-type-badge { font-size: 8px; font-weight: 700; text-transform: uppercase; padding: 2px 6px; border-radius: 99px; color: white; margin-left: auto; flex-shrink: 0; }
+  .at-flow{background:#2563eb} .at-rollup{background:#f77f00} .at-formula{background:#d97706}
+  .at-alert{background:#dc2626} .at-validation{background:#059669}
+  .empty-tab { color: #bbb; font-size: 11px; text-align: center; padding: 24px 0; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div>
+    <h1>Salesforce RevOps Schema</h1>
+    <p>Click any object to explore its fields, rollups &amp; automation</p>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot dot-std"></div> Standard</div>
+    <div class="legend-item"><div class="legend-dot dot-cust"></div> Custom</div>
+    <div class="legend-item"><div class="legend-dot dot-calc"></div> Calculated</div>
+    <div class="legend-item"><div class="legend-dot dot-new"></div> New Addition</div>
+  </div>
+</div>
+
+<div class="schema-panel">
+  <div class="hint">← click any object</div>
+  <div class="diagram-wrap" id="diagramWrap">
+    <svg class="conn-svg" id="connSvg"></svg>
+  </div>
+</div>
+
+<div class="detail-panel">
+  <div class="detail-empty" id="detailEmpty">
+    <div class="icon">🗂️</div>
+    <div>Select any object above to explore its fields, rollup summary fields, and automation</div>
+  </div>
+  <div id="detailContent" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+    <div class="detail-topbar">
+      <div class="obj-name" id="dName"></div>
+      <span class="obj-type-badge" id="dBadge"></span>
+      <div class="tabs-inline">
+        <div class="tab active" data-tab="fields">Fields</div>
+        <div class="tab" data-tab="rollups">Rollups</div>
+        <div class="tab" data-tab="automation">Automation</div>
+      </div>
+    </div>
+    <div class="tab-content" id="tabContent"></div>
+  </div>
+</div>
+
+<script>
+const OBJECTS = {
+  user:{label:'User (Rep)',type:'std',sub:'Standard Object',
+    fields:[
+      {name:'Name',type:'text',desc:'Rep full name'},
+      {name:'Role',type:'lookup',desc:'Salesforce Role hierarchy for visibility & rollup reporting'},
+      {name:'Manager',type:'lookup',desc:'Direct manager — drives alert recipients and rollup dashboards'},
+      {name:'Start Date',type:'date',desc:'Hire date — used by Ramp Schedule trigger'},
+      {name:'Territory (via CM)',type:'lookup',desc:'Primary territory — set through Coverage Model, not directly'},
+    ],
+    rollups:[
+      {name:'Open Pipeline ($)',type:'rollup',desc:'Sum of Opportunity Amount where Stage ≠ Closed and Owner = this Rep'},
+      {name:'Closed Won YTD ($)',type:'rollup',desc:'Sum of Closed Won Opportunities in current fiscal year'},
+      {name:'Attainment %',type:'formula',desc:'Closed Won YTD ÷ Active Adjusted Quota × 100'},
+    ],
+    automation:[
+      {icon:'⚡',title:'Auto-create Onboarding Records',trigger:'Record Created',type:'flow',desc:'When a new User is created with Role = AE or SDR, Flow auto-creates a Coverage Model placeholder, Ramp Schedule lookup, and first Activity Goal record.'},
+      {icon:'🔔',title:'Manager Alert: Rep Inactive',trigger:'Scheduled Daily',type:'alert',desc:'If a rep has logged zero activities in 7 days, send email alert to their manager with a link to the rep\'s Activity Goal and recent pipeline.'},
+    ]
+  },
+  territory:{label:'Territory',type:'cust',sub:'Custom Object',
+    fields:[
+      {name:'Territory Name',type:'text',desc:'E.g. "West ENT", "EMEA Mid-Market"'},
+      {name:'Region',type:'picklist',desc:'North America / EMEA / APAC / LATAM'},
+      {name:'Segment',type:'picklist',desc:'Enterprise / Mid-Market / SMB / Named Accounts'},
+      {name:'Geo (States/Countries)',type:'text',desc:'Comma-separated — used as matching criteria by Routing Rules'},
+      {name:'Fiscal Year',type:'picklist',desc:'FY2025 / FY2026 — allows multi-year territory records'},
+      {name:'TAM ($)',type:'currency',desc:'Total Addressable Market estimate for headcount planning'},
+      {name:'Status',type:'picklist',desc:'Active / Inactive / Planned'},
+      {name:'Territory Lead',type:'lookup',desc:'User — primary AE lead or team lead for this territory'},
+    ],
+    rollups:[
+      {name:'Total Quota ($)',type:'rollup',desc:'Sum of Quota.Quota Amount where Coverage Model.Territory = this record'},
+      {name:'Active Rep Count',type:'rollup',desc:'Count of Coverage Model records in Active status for this territory'},
+      {name:'Open Pipeline ($)',type:'rollup',desc:'Sum of Opportunity Amount for all Accounts in this Territory'},
+      {name:'Coverage Gap ($)',type:'formula',desc:'Target Revenue − Total Quota — signals where hiring is needed'},
+    ],
+    automation:[
+      {icon:'⚡',title:'Auto-create Target Record',trigger:'Record Created',type:'flow',desc:'When a new Territory is created, auto-create a linked Target record for the current Fiscal Year with blank amounts for the ops team to fill in.'},
+      {icon:'🔔',title:'Gap Alert to VP Sales',trigger:'Field Change',type:'alert',desc:'When Coverage Gap ($) exceeds 20% of Territory Target, send a Chatter notification to Territory Lead and VP Sales with a link to the Capacity Plan.'},
+    ]
+  },
+  account:{label:'Account',type:'std',sub:'Standard Object',
+    fields:[
+      {name:'Account Name',type:'text',desc:'Company name'},
+      {name:'Territory__c',type:'lookup',desc:'Custom lookup to Territory — set automatically by Routing Rule Flow'},
+      {name:'Segment',type:'picklist',desc:'Enterprise / Mid-Market / SMB — drives routing and capacity logic'},
+      {name:'Annual Revenue',type:'currency',desc:'Used as routing criteria and TAM sizing input'},
+      {name:'Industry',type:'picklist',desc:'Primary matching field for Routing Rules'},
+      {name:'Owner',type:'lookup',desc:'Set automatically by the Routing Rule Flow on create/update'},
+    ],
+    rollups:[
+      {name:'Open Opportunities ($)',type:'rollup',desc:'Sum of open Opportunity amounts on this Account'},
+      {name:'Closed Won Lifetime ($)',type:'rollup',desc:'Total revenue ever closed on this Account'},
+      {name:'Active Stakeholders',type:'rollup',desc:'Count of Stakeholder Map records linked to this Account'},
+      {name:'Has Account Plan',type:'formula',desc:'Checkbox — TRUE if an Account Plan record exists for current FY'},
+    ],
+    automation:[
+      {icon:'⚡',title:'Auto-assign Territory & Owner',trigger:'Record Created / Updated',type:'flow',desc:'On Account create or when Industry, Annual Revenue, or Geo changes, Flow evaluates Routing Rules in priority order and sets Territory__c and Owner.'},
+      {icon:'⚡',title:'Prompt Account Plan Creation',trigger:'Field Change',type:'flow',desc:'When total Opportunity value exceeds $50K and Has Account Plan = FALSE, create a Task for the owner to build an Account Plan.'},
+    ]
+  },
+  lead:{label:'Lead',type:'std',sub:'Standard Object',
+    fields:[
+      {name:'Lead Source',type:'picklist',desc:'Inbound / Outbound / Event / Partner — for attribution reporting'},
+      {name:'Industry',type:'picklist',desc:'Primary routing criteria field'},
+      {name:'Annual Revenue',type:'currency',desc:'Secondary routing criteria — determines segment'},
+      {name:'State / Country',type:'text',desc:'Geo-based routing criteria'},
+      {name:'Routed Territory',type:'lookup',desc:'Custom — Territory this Lead was assigned to (audit trail)'},
+      {name:'Routing Rule Applied',type:'lookup',desc:'Custom — which Routing Rule fired, for debugging and audit'},
+    ],
+    rollups:[],
+    automation:[
+      {icon:'⚡',title:'Auto-route on Lead Create',trigger:'Record Created',type:'flow',desc:'On Lead creation, Flow evaluates all active Routing Rules sorted by Priority. First match sets Owner, Routed Territory, and stamps Routing Rule Applied for full audit trail.'},
+      {icon:'✅',title:'Require Fields Before Convert',trigger:'Before Save',type:'validation',desc:'Lead Source and Industry must be populated before a Lead can be converted — keeps routing data clean for reporting.'},
+    ]
+  },
+  opportunity:{label:'Opportunity',type:'std',sub:'Standard Object',
+    fields:[
+      {name:'Amount',type:'currency',desc:'Contract value — primary input to Attainment rollup'},
+      {name:'Close Date',type:'date',desc:'Determines which Quota period this Opp\'s Attainment counts toward'},
+      {name:'Stage',type:'picklist',desc:'Discovery / Demo / Proposal / Negotiation / Closed Won / Closed Lost'},
+      {name:'Competitor__c',type:'lookup',desc:'Custom lookup to Competitive Intel — tracks who you\'re fighting'},
+      {name:'Win/Loss Reason',type:'picklist',desc:'Required on close — feeds Competitive Intel win rate calculations'},
+      {name:'Territory__c',type:'lookup',desc:'Inherited from Account — enables territory-level pipeline reporting'},
+      {name:'Approved Discount %',type:'percent',desc:'Written by Deal Desk Flow when a discount is approved'},
+      {name:'Active Sales Play',type:'lookup',desc:'Custom lookup to Sales Play — which motion is being run on this deal'},
+    ],
+    rollups:[
+      {name:'Attainment Credit ($)',type:'formula',desc:'Amount if Stage = Closed Won AND Close Date within quota period — otherwise $0'},
+    ],
+    automation:[
+      {icon:'⚡',title:'Update Attainment on Close',trigger:'Stage → Closed Won',type:'flow',desc:'When Stage changes to Closed Won, Flow finds the matching Quota record (Rep + Period) and updates Attainment $ and recalculates Attainment %.'},
+      {icon:'⚡',title:'Calculate Commission Estimate',trigger:'Stage → Closed Won',type:'flow',desc:'Look up Rep\'s Incentive Plan, apply commission rate (with accelerator if Attainment > threshold), write estimated payout to Commission Estimate record.'},
+      {icon:'🔔',title:'Prompt Competitor Logging',trigger:'Stage Changed',type:'alert',desc:'If Opportunity moves past Demo stage and Competitor__c is blank, create a Task for the rep to log the competitive situation.'},
+      {icon:'✅',title:'Require Win/Loss Reason',trigger:'Before Save',type:'validation',desc:'Win/Loss Reason must be populated when Stage = Closed Won or Closed Lost — no exceptions.'},
+    ]
+  },
+  coverageModel:{label:'Coverage Model',type:'cust',sub:'Custom Object',
+    fields:[
+      {name:'Rep',type:'lookup',desc:'Lookup to User — the rep being assigned to a territory'},
+      {name:'Territory',type:'lookup',desc:'Lookup to Territory — what they\'re responsible for covering'},
+      {name:'Role',type:'picklist',desc:'Primary AE / Overlay / SDR / SE / CSM'},
+      {name:'Quota Split %',type:'percent',desc:'For shared territories — what % of the territory quota this rep owns'},
+      {name:'Effective Start Date',type:'date',desc:'When this coverage assignment begins'},
+      {name:'Effective End Date',type:'date',desc:'When this assignment ends (leave blank for current)'},
+      {name:'Status',type:'formula',desc:'Active / Expired — IF(Effective End Date < TODAY(), "Expired", "Active")'},
+      {name:'Is Ramping',type:'checkbox',desc:'TRUE if rep is within their Ramp Schedule window — set by Flow'},
+    ],
+    rollups:[],
+    automation:[
+      {icon:'⚡',title:'Auto-create Quota Record',trigger:'Record Created',type:'flow',desc:'When a Coverage Model is created, Flow auto-creates Quota records for each period in the fiscal year, applying the Quota Split % adjustment.'},
+      {icon:'⚡',title:'Apply Ramp Schedule',trigger:'Record Created',type:'flow',desc:'Looks up rep\'s Ramp Schedule based on User Start Date. Sets Is Ramping = TRUE and writes adjusted quota amounts to each Quota record.'},
+      {icon:'⚡',title:'Deactivate on End Date',trigger:'Scheduled Daily',type:'flow',desc:'Each morning, check all Coverage Models. If Effective End Date = yesterday, flip Status and trigger re-routing of the territory\'s Accounts.'},
+    ]
+  },
+  routingRule:{label:'Routing Rule',type:'cust',sub:'Custom Object',
+    fields:[
+      {name:'Rule Name',type:'text',desc:'Human-readable label, e.g. "West Enterprise — Revenue > $10M"'},
+      {name:'Priority',type:'number',desc:'Lower number = evaluated first. Flow stops at the first matching rule.'},
+      {name:'Territory',type:'lookup',desc:'Target Territory to assign if this rule fires'},
+      {name:'Assigned Owner',type:'lookup',desc:'User to set as Owner on the matched Lead or Account'},
+      {name:'Criteria: Industry',type:'picklist',desc:'Match on Lead/Account Industry (blank = match any)'},
+      {name:'Criteria: State/Geo',type:'text',desc:'Comma-separated states or countries'},
+      {name:'Criteria: Min Revenue',type:'currency',desc:'Minimum Annual Revenue to qualify for this rule'},
+      {name:'Criteria: Max Revenue',type:'currency',desc:'Maximum Annual Revenue ceiling for this rule'},
+      {name:'Applies To',type:'picklist',desc:'Lead / Account / Both'},
+      {name:'Active',type:'checkbox',desc:'Only Active = TRUE rules are evaluated by the routing Flow'},
+    ],
+    rollups:[
+      {name:'Leads Routed (30d)',type:'rollup',desc:'Count of Leads where Routing Rule Applied = this AND Created Date in last 30 days'},
+      {name:'Accounts Assigned',type:'rollup',desc:'Count of Accounts where Territory was set by this rule'},
+    ],
+    automation:[
+      {icon:'⚡',title:'Lead Routing Flow',trigger:'Lead Created / Updated',type:'flow',desc:'Record-triggered Flow on Lead. Queries all active Routing Rules ordered by Priority. Loops through each rule, evaluates criteria, and on first match sets Owner, Territory, and Routing Rule Applied.'},
+      {icon:'⚡',title:'Account Re-routing Flow',trigger:'Account Changed',type:'flow',desc:'When Account Annual Revenue, Industry, or Billing State changes, re-run routing evaluation and update Owner and Territory if a different rule now applies.'},
+    ]
+  },
+  target:{label:'Target',type:'cust',sub:'Custom Object',
+    fields:[
+      {name:'Territory',type:'lookup',desc:'The Territory this target applies to'},
+      {name:'Fiscal Year',type:'picklist',desc:'FY2025, FY2026, etc.'},
+      {name:'Fiscal Quarter',type:'picklist',desc:'Q1–Q4 (leave blank for full-year targets)'},
+      {name:'Revenue Target ($)',type:'currency',desc:'Top-line ARR or revenue goal for the period'},
+      {name:'Pipeline Target ($)',type:'currency',desc:'Pipeline coverage goal — typically 3–4× Revenue Target'},
+      {name:'Activity Target',type:'number',desc:'Total qualified meetings or demos for the territory in the period'},
+      {name:'Type',type:'picklist',desc:'Revenue / Pipeline / Activity / New Logo'},
+    ],
+    rollups:[
+      {name:'Total Quota Assigned ($)',type:'rollup',desc:'Sum of Quota.Quota Amount where Territory matches'},
+      {name:'Attainment to Target %',type:'formula',desc:'Sum of Closed Won in Territory ÷ Revenue Target × 100'},
+      {name:'Pipeline Coverage Ratio',type:'formula',desc:'Territory Open Pipeline ÷ Revenue Target — key leading indicator'},
+    ],
+    automation:[
+      {icon:'⚡',title:'Clone Targets for New FY',trigger:'Scheduled (Dec 1)',type:'flow',desc:'On December 1st, Flow clones all active Territory Target records for the new Fiscal Year with blank amounts for ops team to fill in.'},
+      {icon:'🔔',title:'Pipeline Coverage Alert',trigger:'Scheduled Weekly',type:'alert',desc:'Every Monday, check Pipeline Coverage Ratio. If < 2.5× for any Territory, send Chatter alert to Territory Lead and their manager.'},
+    ]
+  },
+  capacityPlan:{label:'Capacity Plan',type:'cust',sub:'Custom Object',
+    fields:[
+      {name:'Territory',type:'lookup',desc:'The Territory being capacity-planned'},
+      {name:'Fiscal Year',type:'picklist',desc:'Planning horizon year'},
+      {name:'Fiscal Quarter',type:'picklist',desc:'Q1 through Q4'},
+      {name:'Current Headcount',type:'number',desc:'Number of reps currently active in this territory'},
+      {name:'Target Headcount',type:'number',desc:'Reps needed to hit the Territory Target at full productivity'},
+      {name:'Open Reqs (#)',type:'number',desc:'Active job requisitions filling toward Target Headcount'},
+      {name:'Avg Ramp Duration (mo)',type:'number',desc:'Expected months to full productivity for new hires'},
+      {name:'Quota per Rep ($)',type:'currency',desc:'Expected fully-ramped quota per rep in this territory'},
+      {name:'Capacity at Full Ramp ($)',type:'formula',desc:'Target Headcount × Quota per Rep'},
+    ],
+    rollups:[
+      {name:'Current Coverage ($)',type:'rollup',desc:'Sum of active Quota records for this Territory in the current period'},
+      {name:'Coverage Gap ($)',type:'formula',desc:'Territory Target − Capacity at Full Ramp'},
+      {name:'Gap in Headcount',type:'formula',desc:'CEILING(Coverage Gap ÷ Quota per Rep)'},
+    ],
+    automation:[
+      {icon:'🔔',title:'Hiring Signal Alert',trigger:'Field Change',type:'alert',desc:'When Coverage Gap ($) > 15% of Territory Target, send notification to VP Sales and HR Business Partner with headcount recommendation.'},
+      {icon:'⚡',title:'Sync Headcount from Coverage Model',trigger:'Coverage Model Changed',type:'flow',desc:'When a Coverage Model is created or deactivated, Flow updates the Capacity Plan Current Headcount for that Territory and Quarter.'},
+    ]
+  },
+  competitiveIntel:{label:'Competitive Intel',type:'cust',sub:'Custom Object',
+    fields:[
+      {name:'Competitor Name',type:'text',desc:'E.g. "Salesforce", "HubSpot", "Outreach"'},
+      {name:'Primary Category',type:'picklist',desc:'CRM / SEP / CDP / BI / etc.'},
+      {name:'Win Rate (%)',type:'formula',desc:'Closed Won ÷ (Won + Lost) where this competitor was tagged on Opps'},
+      {name:'Key Differentiators',type:'text',desc:'Where you win — rich text field for reps to reference'},
+      {name:'Known Weaknesses',type:'text',desc:'Where they struggle — sourced from PMM and win/loss interviews'},
+      {name:'Battle Card URL',type:'url',desc:'Link to Confluence, Google Doc, or Highspot page'},
+      {name:'Last Reviewed',type:'date',desc:'Date PMM last verified this record is current and accurate'},
+      {name:'Status',type:'picklist',desc:'Active Threat / Emerging / Legacy / Irrelevant'},
+    ],
+    rollups:[
+      {name:'Opps Competed (#)',type:'rollup',desc:'Count of Opportunities where Competitor__c = this record'},
+      {name:'Closed Won vs. (#)',type:'rollup',desc:'Count of Closed Won Opps where this competitor was tagged'},
+      {name:'Closed Lost vs. (#)',type:'rollup',desc:'Count of Closed Lost Opps where this competitor was tagged'},
+    ],
+    automation:[
+      {icon:'🔔',title:'Win Rate Spike Alert',trigger:'Scheduled Weekly',type:'alert',desc:'If a competitor\'s Loss Rate increases by >10 points week-over-week, notify the PMM team in Chatter to update the Battle Card.'},
+      {icon:'🔔',title:'Stale Record Warning',trigger:'Scheduled Monthly',type:'alert',desc:'If Last Reviewed date is > 90 days old, create a Task for the PMM owner to review. Formula field also displays "STALE" on record page.'},
+    ]
+  },
+  quota:{label:'Quota',type:'cust',sub:'Custom Object',
+    fields:[
+      {name:'Rep',type:'lookup',desc:'User — the quota holder for this record'},
+      {name:'Coverage Model',type:'lookup',desc:'The parent Coverage Model assignment that generated this quota'},
+      {name:'Territory',type:'lookup',desc:'Inherited from Coverage Model — enables territory rollup reporting'},
+      {name:'Period Type',type:'picklist',desc:'Monthly / Quarterly / Annual'},
+      {name:'Period Start Date',type:'date',desc:'First day of the quota period'},
+      {name:'Period End Date',type:'date',desc:'Last day of the quota period'},
+      {name:'Quota Amount ($)',type:'currency',desc:'Base assigned quota before any ramp adjustment'},
+      {name:'Adjusted Quota ($)',type:'currency',desc:'Quota × Ramp % from Ramp Schedule — the number used for attainment'},
+      {name:'Attainment ($)',type:'rollup',desc:'Sum of Closed Won Opp amounts in this period for this rep'},
+      {name:'Attainment (%)',type:'formula',desc:'Attainment $ ÷ Adjusted Quota × 100'},
+    ],
+    rollups:[
+      {name:'Attainment ($)',type:'rollup',desc:'SUM Opportunity.Amount WHERE Owner = Rep AND Stage = Closed Won AND Close Date within period'},
+      {name:'Pipeline ($)',type:'rollup',desc:'SUM Opportunity.Amount WHERE Owner = Rep AND Stage ≠ Closed AND Close Date within period'},
+      {name:'Pipeline Coverage Ratio',type:'formula',desc:'Pipeline $ ÷ Adjusted Quota'},
+    ],
+    automation:[
+      {icon:'⚡',title:'Created from Coverage Model',trigger:'Coverage Model Created',type:'flow',desc:'Parent Flow on Coverage Model creation automatically creates Quota records for each period in the fiscal year, applying Quota Split % and writing correct period dates.'},
+      {icon:'⚡',title:'Ramp Adjustment Applied',trigger:'Record Created',type:'flow',desc:'After Quota record is created, secondary Flow looks up the Rep\'s Ramp Schedule and writes the appropriate ramp % × Quota Amount into Adjusted Quota ($).'},
+      {icon:'🔔',title:'Low Attainment Warning',trigger:'Scheduled Mid-Period',type:'alert',desc:'At the midpoint of each period, if Attainment % < 40%, send alert to the rep\'s manager with pipeline and activity gap analysis.'},
+    ]
+  },
+  rampSchedule:{label:'Ramp Schedule',type:'cust',sub:'Custom Object',
+    fields:[
+      {name:'Rep',type:'lookup',desc:'The specific rep this ramp schedule applies to'},
+      {name:'Ramp Template',type:'text',desc:'Optional — e.g. "Standard AE 6-month"'},
+      {name:'Start Date',type:'date',desc:'When ramp begins — equals Coverage Model Effective Start Date'},
+      {name:'Month 1 %',type:'percent',desc:'Typically 0–25% — learning and onboarding period'},
+      {name:'Month 2 %',type:'percent',desc:'Typically 25–50%'},
+      {name:'Month 3 %',type:'percent',desc:'Typically 50–75%'},
+      {name:'Month 4–6 %',type:'percent',desc:'Typically 75–100%'},
+      {name:'Full Ramp %',type:'percent',desc:'Default 100% — applied after ramp window ends'},
+      {name:'Ramp Duration (mo)',type:'number',desc:'How many months until considered fully productive'},
+      {name:'Full Ramp Date',type:'formula',desc:'Start Date + Ramp Duration months'},
+    ],
+    rollups:[],
+    automation:[
+      {icon:'⚡',title:'Write Adjusted Quota on Creation',trigger:'Quota Record Created',type:'flow',desc:'Flow reads this Ramp Schedule and applies the appropriate monthly % to Quota Amount, writing the result into Adjusted Quota on each Quota record.'},
+      {icon:'⚡',title:'Flag Full Ramp Achievement',trigger:'Scheduled Daily',type:'flow',desc:'On Full Ramp Date, update Coverage Model Is Ramping = FALSE, set future Quota records to 100%, and notify manager via Chatter.'},
+    ]
+  },
+  activityGoal:{label:'Activity Goal',type:'cust',sub:'Custom Object',
+    fields:[
+      {name:'Rep',type:'lookup',desc:'User this goal belongs to'},
+      {name:'Period Type',type:'picklist',desc:'Weekly / Monthly'},
+      {name:'Start Date',type:'date',desc:'First day of the goal period'},
+      {name:'End Date',type:'date',desc:'Last day of the goal period'},
+      {name:'Call Target (#)',type:'number',desc:'Target outbound calls for the period'},
+      {name:'Email Target (#)',type:'number',desc:'Target outbound emails for the period'},
+      {name:'Meeting Target (#)',type:'number',desc:'Target discovery or intro meetings held'},
+      {name:'Demo Target (#)',type:'number',desc:'Target product demonstrations delivered'},
+      {name:'Call Attainment %',type:'formula',desc:'Actual Calls ÷ Call Target × 100'},
+    ],
+    rollups:[
+      {name:'Actual Calls (#)',type:'rollup',desc:'Count of Task records WHERE Owner = Rep AND Type = Call AND ActivityDate within period'},
+      {name:'Actual Emails (#)',type:'rollup',desc:'Count of Task records WHERE Owner = Rep AND Type = Email AND ActivityDate within period'},
+      {name:'Actual Meetings (#)',type:'rollup',desc:'Count of Event records WHERE Owner = Rep AND ActivityDate within period'},
+    ],
+    automation:[
+      {icon:'⚡',title:'Auto-create Goals on Coverage Model',trigger:'Coverage Model Created',type:'flow',desc:'When a Coverage Model is created, Flow generates Activity Goal records for each month in the fiscal year using standard target templates from Custom Metadata by Role.'},
+      {icon:'🔔',title:'Weekly Activity Summary',trigger:'Scheduled Friday 5pm',type:'alert',desc:'Every Friday, send each rep a Chatter summary of calls, emails, and meetings vs. targets. CC manager if any metric is below 50%.'},
+    ]
+  },
+  incentivePlan:{label:'Incentive Plan',type:'cust',sub:'Custom Object',
+    fields:[
+      {name:'Plan Name',type:'text',desc:'E.g. "AE Enterprise FY26 Q1" — unique per rep per period'},
+      {name:'Rep',type:'lookup',desc:'User this compensation plan belongs to'},
+      {name:'Effective Date',type:'date',desc:'When this plan starts — usually fiscal period start date'},
+      {name:'Plan Type',type:'picklist',desc:'Quota-based / MBO / Hybrid'},
+      {name:'Base Commission %',type:'percent',desc:'Commission rate at exactly 100% quota attainment'},
+      {name:'Accelerator Threshold %',type:'percent',desc:'Attainment % at which accelerator rate kicks in'},
+      {name:'Accelerator Rate',type:'percent',desc:'Higher commission rate above the accelerator threshold'},
+      {name:'SPIF Details',type:'text',desc:'Description of period-specific SPIFs, bonuses, or MBO components'},
+      {name:'Commission Cap ($)',type:'currency',desc:'Maximum payout for this period (blank = uncapped)'},
+    ],
+    rollups:[
+      {name:'Est. Commission YTD ($)',type:'rollup',desc:'Sum of Commission Estimate records for this Rep in current fiscal year'},
+    ],
+    automation:[
+      {icon:'⚡',title:'Calculate Commission on Opp Close',trigger:'Opportunity Closed Won',type:'flow',desc:'Flow looks up the Rep\'s active Incentive Plan, reads current Attainment %, applies Base or Accelerator rate, then creates or updates the Commission Estimate record.'},
+      {icon:'🔔',title:'Accelerator Threshold Alert',trigger:'Attainment % Updated',type:'alert',desc:'When a rep\'s Attainment % crosses the Accelerator Threshold, send a congratulatory Chatter message to the rep and their manager.'},
+    ]
+  },
+  accountPlan:{label:'Account Plan',type:'cust',sub:'Custom Object',
+    fields:[
+      {name:'Account',type:'lookup',desc:'The Account this plan covers — one plan per account per fiscal year'},
+      {name:'Plan Year',type:'picklist',desc:'FY2025, FY2026 — enforced as one active plan per account per year'},
+      {name:'Executive Sponsor',type:'lookup',desc:'Lookup to Contact — primary executive relationship at this Account'},
+      {name:'Internal Champion',type:'lookup',desc:'Lookup to Contact — your internal advocate at this Account'},
+      {name:'Whitespace Estimate ($)',type:'currency',desc:'Estimated expansion opportunity beyond the current contract'},
+      {name:'Key Initiatives',type:'text',desc:'Customer\'s top 3 strategic priorities this fiscal year'},
+      {name:'Our Strategy',type:'text',desc:'How you plan to grow, retain, or expand this account'},
+      {name:'Status',type:'picklist',desc:'Draft / Active / At Risk / Closed'},
+      {name:'Last Reviewed Date',type:'date',desc:'Stamped by Flow whenever the record is saved'},
+    ],
+    rollups:[
+      {name:'Open Opportunities ($)',type:'rollup',desc:'Sum of open Opportunity amounts on the linked Account'},
+      {name:'Closed Won YTD ($)',type:'rollup',desc:'Sum of Closed Won Opportunities in the current fiscal year'},
+      {name:'Active Stakeholders (#)',type:'rollup',desc:'Count of Stakeholder Map records on this Account'},
+      {name:'Days Since Reviewed',type:'formula',desc:'TODAY() − Last Reviewed Date — staleness signal'},
+    ],
+    automation:[
+      {icon:'⚡',title:'Stamp Last Reviewed Date',trigger:'Record Saved',type:'flow',desc:'Every time an Account Plan is saved, Flow stamps Last Reviewed Date = TODAY().'},
+      {icon:'🔔',title:'Stale Plan Alert (90 days)',trigger:'Scheduled Weekly',type:'alert',desc:'If Days Since Reviewed > 90, create a Task for the Account Owner to update the plan.'},
+      {icon:'🔔',title:'No Plan on Enterprise Account',trigger:'Account Updated',type:'alert',desc:'If Account Segment = Enterprise and no Account Plan exists for current FY, alert the rep and manager via Chatter.'},
+    ]
+  },
+
+  // ── NEW OBJECTS ──────────────────────────────────────────────────────────
+  forecast:{label:'Forecast',type:'new',sub:'New Addition',
+    fields:[
+      {name:'Rep',type:'lookup',desc:'User — the rep submitting this forecast call'},
+      {name:'Territory',type:'lookup',desc:'Territory this forecast rolls up to — for manager view'},
+      {name:'Quota',type:'lookup',desc:'The Quota record for this period — establishes the target context'},
+      {name:'Period',type:'picklist',desc:'E.g. "Q1 FY26" — matches the Quota period'},
+      {name:'Commit ($)',type:'currency',desc:'Number the rep is committing to close — high confidence, barring a catastrophe'},
+      {name:'Best Case ($)',type:'currency',desc:'Stretch number if all pipeline converts — optimistic upside'},
+      {name:'Pipeline ($)',type:'rollup',desc:'Total open pipeline in period — auto-pulled from Quota record'},
+      {name:'Called Amount ($)',type:'currency',desc:'Manager\'s call for this rep — may differ from rep\'s own Commit'},
+      {name:'Prior Week Commit ($)',type:'currency',desc:'Last week\'s commit — used to calculate delta and flag volatility'},
+      {name:'Commit Delta ($)',type:'formula',desc:'Commit − Prior Week Commit — shows forecast movement week over week'},
+      {name:'Confidence Notes',type:'text',desc:'Qualitative context: key risks, push deals, early closers'},
+      {name:'Forecast Updated',type:'date',desc:'Date of last update — stamped by Flow on every save'},
+    ],
+    rollups:[
+      {name:'Pipeline ($)',type:'rollup',desc:'SUM Opportunity.Amount WHERE Owner = Rep AND Stage ≠ Closed AND Close Date within period — pulled from Quota object'},
+      {name:'Closed Won to Date ($)',type:'rollup',desc:'SUM Closed Won Opportunity.Amount for this rep in this period'},
+      {name:'% to Commit',type:'formula',desc:'Closed Won to Date ÷ Commit × 100 — how much of the commit has already landed'},
+    ],
+    automation:[
+      {icon:'⚡',title:'Auto-create Weekly Forecast Record',trigger:'Scheduled (Monday AM)',type:'flow',desc:'Every Monday, Flow creates a new Forecast record for each rep in an active Coverage Model, pre-populating Pipeline ($) from the Quota rollup so reps only need to fill in Commit and Best Case.'},
+      {icon:'🔔',title:'Forecast Submission Reminder',trigger:'Scheduled (Thursday 3pm)',type:'alert',desc:'If Forecast Updated < this week\'s Monday for any rep, send a Chatter reminder to the rep and their manager: "Please submit your forecast call by EOD."'},
+      {icon:'🔔',title:'Commit Volatility Alert',trigger:'Field Change',type:'alert',desc:'When Commit Delta ($) is negative and > 15% of prior week Commit, send immediate alert to manager: "[Rep] dropped forecast by $X this week — review pipeline for push deals."'},
+      {icon:'⚡',title:'Roll Up to Territory Forecast',trigger:'Record Saved',type:'flow',desc:'When a rep saves their Forecast, Flow aggregates all rep-level Commits and Best Cases for the Territory and writes a summary to a Territory-level Forecast record for VP visibility.'},
+    ]
+  },
+  dealDesk:{label:'Deal Desk',type:'new',sub:'New Addition',
+    fields:[
+      {name:'Opportunity',type:'lookup',desc:'The deal requiring approval — parent record'},
+      {name:'Request Type',type:'picklist',desc:'Discount / Custom Terms / Bundling / Payment Terms / Non-standard Contract'},
+      {name:'Discount % Requested',type:'percent',desc:'How much the rep is asking to discount from list price'},
+      {name:'Justification',type:'text',desc:'Rep\'s written rationale: competitive pressure, deal size, strategic account, etc.'},
+      {name:'Competitive Pressure',type:'checkbox',desc:'TRUE if a competitor is the primary reason for the discount request'},
+      {name:'Approver',type:'lookup',desc:'User responsible for reviewing and deciding — set by Flow based on discount tier'},
+      {name:'Status',type:'picklist',desc:'Pending / Approved / Denied / Escalated'},
+      {name:'Approved Discount %',type:'percent',desc:'The actual discount approved — may differ from what was requested'},
+      {name:'Decision Notes',type:'text',desc:'Approver\'s reasoning — surfaces in future requests for consistency'},
+      {name:'SLA Due Date',type:'date',desc:'Auto-set to 48h from record creation — Flow escalates if missed'},
+      {name:'Decision Date',type:'date',desc:'When the approval decision was made'},
+    ],
+    rollups:[
+      {name:'Avg Discount Approved %',type:'formula',desc:'Average Approved Discount % across all this rep\'s Deal Desk requests — useful for comp and coaching context'},
+      {name:'Requests This Quarter',type:'rollup',desc:'Count of Deal Desk records WHERE Opportunity.Owner = Rep AND Created Date in current quarter'},
+      {name:'Approval Rate %',type:'formula',desc:'Count Approved ÷ Total Requests × 100 — helps reps calibrate future asks'},
+    ],
+    automation:[
+      {icon:'⚡',title:'Route to Approver by Tier',trigger:'Record Created',type:'flow',desc:'Flow evaluates Discount % Requested against tiered thresholds (e.g. <10% → direct manager, 10-20% → VP Sales, >20% → CFO) and sets Approver accordingly. Creates a Task for the Approver with SLA Due Date.'},
+      {icon:'🔔',title:'Escalate on SLA Breach',trigger:'Scheduled (Every 2 hours)',type:'alert',desc:'If Status = Pending AND SLA Due Date < NOW(), send an escalation alert to the Approver\'s manager and cc the rep. Flags urgency without requiring manual follow-up.'},
+      {icon:'⚡',title:'Write Discount to Opportunity',trigger:'Status → Approved',type:'flow',desc:'When Status changes to Approved, Flow writes Approved Discount % to Opportunity.Approved_Discount__c and recalculates the net Amount for downstream commission calculations.'},
+      {icon:'⚡',title:'Recalculate Commission on Approval',trigger:'Status → Approved',type:'flow',desc:'Triggers re-run of the Commission Estimate flow using the discounted deal amount — ensures the rep sees accurate estimated payout immediately after approval.'},
+    ]
+  },
+  salesPlay:{label:'Sales Play',type:'new',sub:'New Addition',
+    fields:[
+      {name:'Play Name',type:'text',desc:'E.g. "Competitive Displacement — Legacy CRM" or "Land & Expand — Mid-Market"'},
+      {name:'Play Type',type:'picklist',desc:'Competitive Displacement / Upsell / Cross-sell / Renewal Save / New Logo / Land & Expand'},
+      {name:'Target Segment',type:'picklist',desc:'Enterprise / Mid-Market / SMB — which reps this play is designed for'},
+      {name:'Target Industry',type:'picklist',desc:'Optional — plays that are industry-specific (e.g. Financial Services, Healthcare)'},
+      {name:'Key Motion',type:'text',desc:'3-5 step summary of how to run this play — what to do in each stage'},
+      {name:'Resources URL',type:'url',desc:'Link to the full play guide (Confluence, Google Doc, Notion, etc.)'},
+      {name:'Success Criteria',type:'text',desc:'What winning looks like — close rate, deal size, time to close benchmarks'},
+      {name:'Active',type:'checkbox',desc:'Only Active = TRUE plays are suggested by the recommendation Flow'},
+      {name:'Owner (PMM)',type:'lookup',desc:'Product Marketing Manager responsible for keeping this play current'},
+      {name:'Last Updated',type:'date',desc:'Date PMM last reviewed and updated the play'},
+    ],
+    rollups:[
+      {name:'Opps Using Play (#)',type:'rollup',desc:'Count of Opportunity records where Active Sales Play = this record'},
+      {name:'Win Rate %',type:'formula',desc:'Closed Won Opps with this play ÷ Total Closed Opps with this play × 100'},
+      {name:'Avg Deal Size ($)',type:'rollup',desc:'Average Opportunity Amount across Opps where this play was used — validates play targeting'},
+    ],
+    automation:[
+      {icon:'⚡',title:'Suggest Play on Opportunity Stage Change',trigger:'Opportunity Stage Changed',type:'flow',desc:'When an Opportunity moves to Demo stage, Flow queries active Sales Plays matching the Opportunity\'s Segment and Competitor__c. If a match is found, creates a Task: "Consider running [Play Name] on this deal" with a link to the play.'},
+      {icon:'⚡',title:'Prompt Play Selection at Proposal',trigger:'Opportunity Stage → Proposal',type:'flow',desc:'If Active Sales Play is still blank when Opportunity reaches Proposal stage, Flow creates a blocking Task for the rep to select a play — ensures play adoption data is captured for PMM analytics.'},
+      {icon:'🔔',title:'Monthly Play Performance Report',trigger:'Scheduled (1st of Month)',type:'alert',desc:'On the first of each month, send PMM owners a Chatter summary of their play\'s usage: # of Opps, Win Rate, and Avg Deal Size vs. prior month. Drives data-backed play refinement.'},
+      {icon:'🔔',title:'Stale Play Alert',trigger:'Scheduled Monthly',type:'alert',desc:'If Last Updated date is > 60 days old, notify the PMM Owner: "[Play Name] hasn\'t been reviewed in 60+ days — validate it\'s still accurate before reps use it in the field."'},
+    ]
+  },
+
+  // ── Outputs ──────────────────────────────────────────────────────────────
+  attainment:{label:'Attainment',type:'calc',sub:'Calculated / Derived',
+    fields:[
+      {name:'Rep',type:'lookup',desc:'User — the rep whose attainment this record tracks'},
+      {name:'Quota (lookup)',type:'lookup',desc:'Parent Quota record — establishes the target for this period'},
+      {name:'Period',type:'text',desc:'Human-readable period label, e.g. "Q1 FY26"'},
+      {name:'Quota Amount ($)',type:'currency',desc:'Mirrored from Quota.Adjusted Quota for standalone reporting'},
+      {name:'Closed Won ($)',type:'rollup',desc:'Sum of Opportunity Amount meeting closed/won/period criteria'},
+      {name:'Attainment %',type:'formula',desc:'Closed Won ÷ Quota Amount × 100'},
+      {name:'Open Pipeline ($)',type:'rollup',desc:'In-period pipeline — leading indicator'},
+      {name:'Pipeline Coverage Ratio',type:'formula',desc:'Open Pipeline ÷ (Quota − Closed Won)'},
+    ],
+    rollups:[
+      {name:'Closed Won ($)',type:'rollup',desc:'SUM Opportunity.Amount WHERE Owner = Rep AND Stage = Closed Won AND Close Date within period'},
+      {name:'Open Pipeline ($)',type:'rollup',desc:'SUM Opportunity.Amount WHERE Owner = Rep AND Stage ≠ Closed AND Close Date within period'},
+    ],
+    automation:[
+      {icon:'⚡',title:'Updated on Every Opp Close',trigger:'Opportunity Closed Won',type:'flow',desc:'The core Flow: finds the right Attainment record by Rep + Period, adds Opportunity Amount to Closed Won, recalculates Attainment %, then chains into Commission Estimate calculation.'},
+      {icon:'⚡',title:'Period Snapshot on Last Day',trigger:'Scheduled (Period End)',type:'flow',desc:'On the last day of each quota period, Flow creates a read-only snapshot record for historical reporting so future pipeline changes don\'t alter historical attainment.'},
+    ]
+  },
+  commissionEst:{label:'Commission Est.',type:'calc',sub:'Calculated / Derived',
+    fields:[
+      {name:'Rep',type:'lookup',desc:'User the commission line belongs to'},
+      {name:'Opportunity',type:'lookup',desc:'The specific deal that generated this commission line'},
+      {name:'Incentive Plan',type:'lookup',desc:'The plan whose rules were applied to calculate this estimate'},
+      {name:'Period',type:'text',desc:'Quota period this commission counts toward'},
+      {name:'Deal Amount ($)',type:'currency',desc:'The Opportunity amount at time of close (post-discount)'},
+      {name:'Commission Rate %',type:'percent',desc:'Base or Accelerator rate applied — sourced from Incentive Plan'},
+      {name:'Commission Est. ($)',type:'formula',desc:'Deal Amount × Commission Rate % — the estimated payout'},
+      {name:'At Accelerator',type:'checkbox',desc:'TRUE if the Accelerator rate was applied'},
+      {name:'Status',type:'picklist',desc:'Estimated / Approved / Paid'},
+    ],
+    rollups:[
+      {name:'Total Est. Commission YTD ($)',type:'formula',desc:'Rolled up to Incentive Plan and Rep profile — sum of all Commission Est. records in current FY'},
+    ],
+    automation:[
+      {icon:'⚡',title:'Created on Opportunity Close',trigger:'Opportunity Closed Won',type:'flow',desc:'Flow reads Rep\'s current Attainment %, finds their active Incentive Plan, determines Base or Accelerator rate, then creates this record with full audit trail.'},
+      {icon:'🔔',title:'Monthly Commission Summary',trigger:'Scheduled (Month End)',type:'alert',desc:'On last day of each month, send each rep a summary of their Commission Estimate records: deals, rates, month total, and YTD.'},
+    ]
+  },
+  stakeholderMap:{label:'Stakeholder Map',type:'cust',sub:'Custom Object',
+    fields:[
+      {name:'Account',type:'lookup',desc:'The Account this stakeholder relationship belongs to'},
+      {name:'Contact',type:'lookup',desc:'The specific Contact (person) being mapped'},
+      {name:'Opportunity',type:'lookup',desc:'Optional — link to a specific deal if deal-specific intel'},
+      {name:'Role',type:'picklist',desc:'Economic Buyer / Champion / Technical Buyer / Blocker / Influencer / End User'},
+      {name:'Relationship Strength',type:'picklist',desc:'Strong / Warm / Neutral / Cold / Opposed'},
+      {name:'Engagement Level',type:'picklist',desc:'High / Medium / Low / Disengaged'},
+      {name:'Notes',type:'text',desc:'Qualitative context — priorities, concerns, preferred communication style'},
+      {name:'Last Engaged',type:'date',desc:'Date of last meaningful interaction'},
+    ],
+    rollups:[
+      {name:'Champions (#)',type:'rollup',desc:'Count of Stakeholder Map records where Role = Champion for this Account'},
+      {name:'Economic Buyers (#)',type:'rollup',desc:'Count of records where Role = Economic Buyer'},
+      {name:'Blockers (#)',type:'rollup',desc:'Count of records where Role = Blocker — risk signal'},
+    ],
+    automation:[
+      {icon:'🔔',title:'No Champion at Proposal Stage',trigger:'Opportunity Stage Changed',type:'alert',desc:'When an Opportunity moves to Proposal/Pricing and no Champion exists on the Account\'s Stakeholder Map, create a Task for the rep and alert their manager.'},
+      {icon:'🔔',title:'Blocker Detected',trigger:'Record Created/Updated',type:'alert',desc:'When a Stakeholder Map record is set to Role = Blocker, send a Chatter alert to the rep and manager with the contact name and a coaching prompt.'},
+    ]
+  },
+  coverageGap:{label:'Coverage Gap',type:'calc',sub:'Calculated / Derived',
+    fields:[
+      {name:'Territory',type:'lookup',desc:'Which Territory this gap analysis covers'},
+      {name:'Capacity Plan',type:'lookup',desc:'The parent Capacity Plan record driving the calculation'},
+      {name:'Period',type:'text',desc:'Fiscal Quarter or Year this gap applies to'},
+      {name:'Revenue Target ($)',type:'currency',desc:'Pulled from the linked Territory Target record'},
+      {name:'Capacity at Full Ramp ($)',type:'formula',desc:'From Capacity Plan: Target Headcount × Quota per Rep'},
+      {name:'Gap ($)',type:'formula',desc:'Revenue Target − Capacity at Full Ramp'},
+      {name:'Gap %',type:'formula',desc:'Gap ÷ Revenue Target × 100'},
+      {name:'Recommended Hires (#)',type:'formula',desc:'CEILING(Gap ÷ Quota per Rep)'},
+      {name:'Urgency',type:'formula',desc:'IF Gap% > 20% → "High". IF > 10% → "Medium". Else "Low"'},
+    ],
+    rollups:[],
+    automation:[
+      {icon:'⚡',title:'Recalculate on Target or Capacity Change',trigger:'Target or Capacity Plan Updated',type:'flow',desc:'Any update to Territory Target or Capacity Plan triggers a Flow to recalculate Gap ($), Gap %, Recommended Hires, and Urgency on this record.'},
+      {icon:'🔔',title:'Urgent Gap Escalation',trigger:'Field Change',type:'alert',desc:'When Urgency flips to "High", notify VP Sales and HR Business Partner via Chatter with territory name, gap amount, recommended hire count, and a link to the Capacity Plan.'},
+    ]
+  }
+};
+
+// ── Node layout — 5 rows, wide vertical spread ───────────────────────────────
+// Aspect ratio: W * 0.90  |  Row height: 9%  |  Gaps: ~12–13% between rows
+const NODES = [
+  // Row 1 — Foundation (y=2)
+  {id:'user',           x:1,  y:2,  w:17, h:9},
+  {id:'territory',      x:21, y:2,  w:17, h:9},
+  {id:'account',        x:41, y:2,  w:17, h:9},
+  {id:'lead',           x:61, y:2,  w:17, h:9},
+  {id:'opportunity',    x:81, y:2,  w:17, h:9},
+  // Row 2 — Planning (y=24)
+  {id:'coverageModel',  x:1,  y:24, w:17, h:9},
+  {id:'routingRule',    x:21, y:24, w:17, h:9},
+  {id:'target',         x:41, y:24, w:17, h:9},
+  {id:'capacityPlan',   x:61, y:24, w:17, h:9},
+  {id:'competitiveIntel',x:81,y:24, w:17, h:9},
+  // Row 3 — Rep Layer (y=46)
+  {id:'quota',          x:1,  y:46, w:17, h:9},
+  {id:'rampSchedule',   x:21, y:46, w:17, h:9},
+  {id:'activityGoal',   x:41, y:46, w:17, h:9},
+  {id:'incentivePlan',  x:61, y:46, w:17, h:9},
+  {id:'accountPlan',    x:81, y:46, w:17, h:9},
+  // Row 4 — Process / New additions (y=66)
+  {id:'forecast',       x:2,  y:66, w:28, h:9},
+  {id:'dealDesk',       x:34, y:66, w:28, h:9},
+  {id:'salesPlay',      x:68, y:66, w:28, h:9},
+  // Row 5 — Outputs (y=86)
+  {id:'attainment',     x:1,  y:86, w:22, h:9},
+  {id:'commissionEst',  x:26, y:86, w:22, h:9},
+  {id:'stakeholderMap', x:51, y:86, w:22, h:9},
+  {id:'coverageGap',    x:76, y:86, w:22, h:9},
+];
+
+const CONNECTIONS = [
+  // Foundation → Planning
+  ['user','coverageModel'],['territory','coverageModel'],
+  ['territory','routingRule'],['territory','target'],['territory','capacityPlan'],
+  ['routingRule','lead'],['routingRule','account'],
+  ['opportunity','competitiveIntel'],
+  // Planning → Rep Layer
+  ['coverageModel','quota'],['coverageModel','rampSchedule'],
+  ['user','activityGoal'],['user','incentivePlan'],
+  ['target','activityGoal'],
+  ['account','accountPlan'],
+  // Rep Layer → Process
+  ['quota','forecast'],['territory','forecast'],
+  ['opportunity','dealDesk'],
+  ['opportunity','salesPlay'],['account','salesPlay'],
+  ['accountPlan','salesPlay'],
+  // Process → Outputs
+  ['forecast','attainment'],
+  ['dealDesk','commissionEst'],
+  ['salesPlay','stakeholderMap'],
+  // Rep Layer → Outputs (direct)
+  ['quota','attainment'],['opportunity','attainment'],
+  ['attainment','commissionEst'],['incentivePlan','commissionEst'],
+  ['accountPlan','stakeholderMap'],['account','stakeholderMap'],
+  ['target','coverageGap'],['capacityPlan','coverageGap'],
+];
+
+const LAYERS = [
+  {label:'Foundation', y:2,  h:9,  color:'#4361ee'},
+  {label:'Planning',   y:24, h:9,  color:'#7209b7'},
+  {label:'Rep Layer',  y:46, h:9,  color:'#7209b7'},
+  {label:'Process',    y:66, h:9,  color:'#0891b2'},
+  {label:'Outputs',    y:86, h:9,  color:'#f77f00'},
+];
+
+let activeId = null, currentTab = 'fields';
+const wrap = document.getElementById('diagramWrap');
+const connSvg = document.getElementById('connSvg');
+
+function render() {
+  const W = wrap.clientWidth;
+  const H = W * 0.90;
+  wrap.style.height = H + 'px';
+  connSvg.setAttribute('width', W);
+  connSvg.setAttribute('height', H);
+  connSvg.style.width  = W + 'px';
+  connSvg.style.height = H + 'px';
+
+  NODES.forEach(n => {
+    let el = document.getElementById('node-' + n.id);
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'node-' + n.id;
+      el.className = 'node ' + OBJECTS[n.id].type;
+      el.innerHTML = `<div class="node-title">${OBJECTS[n.id].label}</div><div class="node-sub">${OBJECTS[n.id].sub}</div>`;
+      el.addEventListener('click', () => selectNode(n.id));
+      wrap.appendChild(el);
+    }
+    el.style.left   = (n.x / 100 * W) + 'px';
+    el.style.top    = (n.y / 100 * H) + 'px';
+    el.style.width  = (n.w / 100 * W) + 'px';
+    el.style.height = (n.h / 100 * H) + 'px';
+  });
+
+  document.querySelectorAll('.layer-label').forEach(e => e.remove());
+  LAYERS.forEach(l => {
+    const el = document.createElement('div');
+    el.className = 'layer-label';
+    el.textContent = l.label;
+    el.style.color  = l.color;
+    el.style.top    = (l.y / 100 * H) + 'px';
+    el.style.height = (l.h / 100 * H) + 'px';
+    el.style.left   = '-2px';
+    el.style.lineHeight = (l.h / 100 * H) + 'px';
+    wrap.appendChild(el);
+  });
+
+  const ns = 'http://www.w3.org/2000/svg';
+  connSvg.innerHTML = `<defs>
+    <marker id="arr"    markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#d1d5db"/></marker>
+    <marker id="arr-hi" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#4361ee"/></marker>
+  </defs>`;
+
+  CONNECTIONS.forEach(([a, b]) => {
+    const na = NODES.find(n => n.id === a);
+    const nb = NODES.find(n => n.id === b);
+    if (!na || !nb) return;
+    const ax = (na.x + na.w / 2) / 100 * W;
+    const ay = (na.y + na.h) / 100 * H;
+    const bx = (nb.x + nb.w / 2) / 100 * W;
+    const by = nb.y / 100 * H;
+    const cy = ay + (by - ay) * 0.5;
+    const isHi = activeId === a || activeId === b;
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', `M${ax},${ay} C${ax},${cy} ${bx},${cy} ${bx},${by}`);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', isHi ? '#4361ee' : '#cbd5e1');
+    path.setAttribute('stroke-width', isHi ? '2.5' : '1.5');
+    path.setAttribute('stroke-dasharray', isHi ? 'none' : '5,4');
+    path.setAttribute('marker-end', isHi ? 'url(#arr-hi)' : 'url(#arr)');
+    path.setAttribute('opacity', isHi ? '1' : '0.6');
+    connSvg.appendChild(path);
+  });
+}
+
+function typeClass(t) {
+  const v={text:1,number:1,date:1,lookup:1,formula:1,rollup:1,checkbox:1,picklist:1,currency:1,percent:1,url:1};
+  return 'ft-'+(v[t]?t:'text');
+}
+
+function renderDetail(id) {
+  const obj = OBJECTS[id];
+  document.getElementById('dName').textContent = obj.label;
+  const badge = document.getElementById('dBadge');
+  badge.textContent = obj.sub;
+  badge.className = 'obj-type-badge badge-' + obj.type;
+  const tc = document.getElementById('tabContent');
+
+  if (currentTab === 'fields') {
+    if (!obj.fields.length) { tc.innerHTML = '<p class="empty-tab">No custom fields defined.</p>'; return; }
+    tc.innerHTML = `<div class="fields-grid">${obj.fields.map(f=>`
+      <div class="field-row">
+        <span class="field-name">${f.name}</span>
+        <span class="field-type ${typeClass(f.type)}">${f.type}</span>
+        <span class="field-desc">${f.desc}</span>
+      </div>`).join('')}</div>`;
+  } else if (currentTab === 'rollups') {
+    if (!obj.rollups.length) { tc.innerHTML = '<p class="empty-tab">No rollup or formula fields.<br>Values are written directly by Flows or lived on parent records.</p>'; return; }
+    tc.innerHTML = `<div class="fields-grid">${obj.rollups.map(f=>`
+      <div class="field-row">
+        <span class="field-name">${f.name}</span>
+        <span class="field-type ${typeClass(f.type)}">${f.type}</span>
+        <span class="field-desc">${f.desc}</span>
+      </div>`).join('')}</div>`;
+  } else {
+    if (!obj.automation.length) { tc.innerHTML = '<p class="empty-tab">No automation defined for this object.</p>'; return; }
+    tc.innerHTML = `<div class="auto-grid">${obj.automation.map(a=>`
+      <div class="auto-card">
+        <div class="auto-card-header">
+          <span class="auto-icon">${a.icon}</span>
+          <div style="flex:1"><div class="auto-title">${a.title}</div><div class="auto-trigger">Trigger: ${a.trigger}</div></div>
+          <span class="auto-type-badge at-${a.type}">${a.type}</span>
+        </div>
+        <div class="auto-desc">${a.desc}</div>
+      </div>`).join('')}</div>`;
+  }
+}
+
+function selectNode(id) {
+  activeId = id;
+  document.querySelectorAll('.node').forEach(n => n.classList.remove('active'));
+  document.getElementById('node-' + id).classList.add('active');
+  document.getElementById('detailEmpty').style.display = 'none';
+  const dc = document.getElementById('detailContent');
+  dc.style.display = 'flex';
+  renderDetail(id);
+  render();
+}
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    currentTab = t.dataset.tab;
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    if (activeId) renderDetail(activeId);
+  });
+});
+
+window.addEventListener('resize', render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Revenue Diagnostic Router",
+  "schemaVersion": 1,
+  "description": "Gap 11 fix. Maps 23 revenue system symptoms/diagnoses to the specific artifacts built to remediate them. Search or filter by category (Pipeline, ICP, Territory, Deal Quality, Rep Performance, Post-Sale, GTM Systems) to find the right tool for any GTM problem."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>Revenue Diagnostic Router</title>
+<style>
+:root{color-scheme:light;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;}
+.hdr{background:linear-gradient(135deg,#020817 0%,#0f2a5e 55%,#0c3d6b 100%);padding:18px 22px;}
+.hdr-eye{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:5px;}
+.hdr-title{font-size:20px;font-weight:900;color:#fff;letter-spacing:-.4px;}
+.hdr-sub{font-size:11px;color:rgba(255,255,255,.4);margin-top:4px;}
+.search-wrap{margin-top:12px;position:relative;}
+.search-wrap::before{content:'🔍';position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:12px;pointer-events:none;}
+.search{width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:9px;padding:8px 12px 8px 32px;font-size:12px;color:#fff;outline:none;font-family:inherit;transition:border .15s;}
+.search::placeholder{color:rgba(255,255,255,.35);}
+.search:focus{border-color:rgba(255,255,255,.45);}
+.filter-bar{display:flex;gap:5px;padding:10px 22px;background:#fff;border-bottom:1px solid #e2e8f0;overflow-x:auto;}
+.fp{font-size:11px;font-weight:600;padding:5px 12px;border-radius:99px;border:1px solid #e2e8f0;color:#64748b;background:#f8fafc;cursor:pointer;white-space:nowrap;transition:all .15s;user-select:none;}
+.fp:hover{border-color:#94a3b8;color:#334155;}
+.fp.on{background:#1e293b;color:#fff;border-color:#1e293b;}
+.stats-bar{display:flex;border-bottom:1px solid #e2e8f0;background:#fff;}
+.sb{flex:1;text-align:center;padding:9px 6px;border-right:1px solid #e2e8f0;}
+.sb:last-child{border-right:none;}
+.sv{font-size:16px;font-weight:800;color:#1e293b;line-height:1;}
+.sl{font-size:9px;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 22px 22px;}
+.dc{background:#fff;border:1px solid #e2e8f0;border-radius:11px;padding:12px 14px;transition:all .15s;cursor:default;border-left:3px solid transparent;}
+.dc:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.08);}
+.dc.hidden{display:none;}
+.dc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:5px;}
+.dc-symptom{font-size:12px;font-weight:700;line-height:1.35;flex:1;color:#1e293b;}
+.sev{font-size:8px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap;flex-shrink:0;margin-top:2px;}
+.sc{background:#fee2e2;color:#991b1b;}
+.sh{background:#fef3c7;color:#92400e;}
+.sm{background:#dbeafe;color:#1e40af;}
+.dc-desc{font-size:10.5px;color:#64748b;margin-bottom:8px;line-height:1.5;}
+.chips{display:flex;flex-wrap:wrap;gap:3px;}
+.chip{font-size:9px;font-weight:700;padding:3px 7px;border-radius:6px;color:#fff;white-space:nowrap;}
+.no-results{grid-column:1/-1;text-align:center;padding:40px;color:#94a3b8;font-size:13px;}
+</style></head><body>
+<div class="hdr">
+  <div class="hdr-eye">GTM Ops · Gap 11 Fix</div>
+  <div class="hdr-title">Revenue Diagnostic → Artifact Router</div>
+  <div class="hdr-sub">What's broken in your GTM motion? Find the exact artifact built to fix it.</div>
+  <div class="search-wrap"><input class="search" id="si" placeholder="Search symptoms — e.g. 'forecast accuracy', 'ramp', 'pipeline coverage'..." oninput="doFilter()"></div>
+</div>
+<div class="filter-bar" id="filterBar"></div>
+<div class="stats-bar" id="statsBar"></div>
+<div class="grid" id="grid"></div>
+
+<script>
+const CATS=[
+  {id:'all',label:'All · 23 Symptoms',accent:'#1e293b'},
+  {id:'pipeline',label:'📊 Pipeline & Forecast',accent:'#2563eb'},
+  {id:'icp',label:'🎯 ICP & Targeting',accent:'#10b981'},
+  {id:'territory',label:'🗺️ Territory',accent:'#f97316'},
+  {id:'deal',label:'⚡ Deal Quality',accent:'#8b5cf6'},
+  {id:'rep',label:'👥 Rep Performance',accent:'#ec4899'},
+  {id:'postsale',label:'🤝 Post-Sale',accent:'#14b8a6'},
+  {id:'systems',label:'⚙️ GTM Systems',accent:'#ef4444'},
+];
+const ITEMS=[
+  {cat:'pipeline',accent:'#2563eb',sev:'sc',sevL:'Critical',symptom:'Pipeline coverage below 3x quota',desc:'Not enough qualified deals to hit the number — sourcing is the root issue.',chips:[['Territory Planner','#0ea5e9'],['Account Scoring Matrix','#6366f1'],['Outreach Sequencer','#8b5cf6'],['Demand Signal Tracker','#10b981']]},
+  {cat:'pipeline',accent:'#2563eb',sev:'sc',sevL:'Critical',symptom:'Forecast variance greater than 15% week-over-week',desc:'Commit numbers aren\'t reliable — the gap between forecast and actual close is growing.',chips:[['Forecast Commit Tracker','#2563eb'],['Discovery Framework','#8b5cf6'],['Revenue Diagnostic Engine','#ec4899']]},
+  {cat:'pipeline',accent:'#2563eb',sev:'sh',sevL:'High',symptom:'MOJO pipeline trending negative',desc:'More pipeline is leaving each week (slippage, loss) than is being created — a sourcing and retention problem.',chips:[['Deal Intervention Tracker','#ef4444'],['Revenue Command Center','#10b981'],['Demand Signal Tracker','#f59e0b']]},
+  {cat:'pipeline',accent:'#2563eb',sev:'sh',sevL:'High',symptom:'In-quarter conversion below target',desc:'Deals in pipe aren\'t closing within the quarter — stage progression is stalling somewhere.',chips:[['Discovery Framework','#8b5cf6'],['Close Plan Builder','#6366f1'],['Deal Intervention Tracker','#ef4444']]},
+  {cat:'icp',accent:'#10b981',sev:'sh',sevL:'High',symptom:'Win rate declining despite high activity',desc:'Reps are working hard but closing fewer deals — likely wrong accounts being prioritized.',chips:[['Account Scoring Matrix','#6366f1'],['Scoring Calibration Workbook','#10b981'],['Win/Loss Intelligence','#f59e0b']]},
+  {cat:'icp',accent:'#10b981',sev:'sh',sevL:'High',symptom:'High-intent accounts not being worked',desc:'6sense signals firing but reps aren\'t engaging the flagged accounts — intent data isn\'t driving action.',chips:[['Demand Signal Tracker','#10b981'],['Outreach Sequencer','#8b5cf6'],['Rep Activation Guide','#0ea5e9']]},
+  {cat:'icp',accent:'#10b981',sev:'sm',sevL:'Medium',symptom:'Consistent losses to the same competitor',desc:'Losing the same competitive battle repeatedly without a structured counter-play.',chips:[['Competitor Displacement Tracker','#ef4444'],['Win/Loss Intelligence','#f59e0b'],['Discovery Framework','#8b5cf6']]},
+  {cat:'territory',accent:'#f97316',sev:'sh',sevL:'High',symptom:'Reps not activating assigned accounts',desc:'Accounts assigned but no outreach activity logged in 30+ days — territory sitting idle.',chips:[['Rep Activation Guide','#0ea5e9'],['Outreach Sequencer','#8b5cf6'],['Sales Rep Scorecard','#ec4899']]},
+  {cat:'territory',accent:'#f97316',sev:'sm',sevL:'Medium',symptom:'Uneven territory distribution across the team',desc:'Some reps have saturated books, others have whitespace they can\'t cover — capacity mismatch.',chips:[['Territory Planner','#f97316'],['Account Scoring Matrix','#6366f1']]},
+  {cat:'territory',accent:'#f97316',sev:'sm',sevL:'Medium',symptom:'Outbound activity declining team-wide',desc:'BDR/SDR sequences stalling — pipeline creation rate dropping month over month.',chips:[['SDR Pipeline Dashboard','#0ea5e9'],['Outreach Sequencer','#8b5cf6'],['Rep Ramp Tracker','#ec4899']]},
+  {cat:'deal',accent:'#8b5cf6',sev:'sc',sevL:'Critical',symptom:'High-value deals stalling in late stages',desc:'Deals going quiet after stage 3/4 — no clear close plan, no next steps, no executive engagement.',chips:[['Close Plan Builder','#6366f1'],['Discovery Framework','#8b5cf6'],['Deal Intervention Tracker','#ef4444']]},
+  {cat:'deal',accent:'#8b5cf6',sev:'sh',sevL:'High',symptom:'MEDDPICC fields consistently incomplete',desc:'Reps progressing deals without qualifying key criteria — forecast is unreliable as a result.',chips:[['Discovery Framework Workbook','#8b5cf6'],['Discovery Framework','#6366f1'],['Coaching Action Loop','#f59e0b']]},
+  {cat:'deal',accent:'#8b5cf6',sev:'sh',sevL:'High',symptom:'Economic Buyer not identified in late-stage deals',desc:'Deals reaching commit without confirmed EB engagement — high push or loss risk at close.',chips:[['Discovery Framework','#8b5cf6'],['Close Plan Builder','#6366f1']]},
+  {cat:'deal',accent:'#8b5cf6',sev:'sm',sevL:'Medium',symptom:'Deal velocity slowing quarter over quarter',desc:'Average sales cycle is lengthening — an efficiency bottleneck exists somewhere in the process.',chips:[['Revenue Diagnostic Engine','#ec4899'],['Funnel Intelligence','#0ea5e9'],['Sales Process Map','#10b981']]},
+  {cat:'rep',accent:'#ec4899',sev:'sc',sevL:'Critical',symptom:'Rep below quota two or more consecutive months',desc:'Sustained underperformance requiring structured intervention — a check-in is not enough.',chips:[['Sales Rep Scorecard','#ec4899'],['Coaching Action Loop','#f59e0b'],['Win/Loss Intelligence','#10b981']]},
+  {cat:'rep',accent:'#ec4899',sev:'sh',sevL:'High',symptom:'New rep not ramping on schedule',desc:'Week-by-week leading indicators (outbound, meetings, pipe) tracking behind the target ramp curve.',chips:[['Rep Ramp Tracker','#ec4899'],['Coaching Action Loop','#f59e0b'],['Rep Activation Guide','#0ea5e9']]},
+  {cat:'rep',accent:'#ec4899',sev:'sm',sevL:'Medium',symptom:'No structured coaching cadence in place',desc:'Manager 1:1s are happening but without data, commitments, or visible accountability.',chips:[['Coaching Action Loop','#f59e0b'],['Sales Rep Scorecard','#ec4899']]},
+  {cat:'postsale',accent:'#14b8a6',sev:'sc',sevL:'Critical',symptom:'Multiple renewal accounts flagged at risk',desc:'Health scores degrading across accounts with no structured intervention or save plan.',chips:[['Renewal & Expansion Tracker','#14b8a6'],['CS Handoff Protocol','#8b5cf6'],['QBR Builder','#f59e0b']]},
+  {cat:'postsale',accent:'#14b8a6',sev:'sh',sevL:'High',symptom:'Poor sales-to-CS handoff quality',desc:'CS is not getting context on why customers bought — success criteria and stakeholder map missing.',chips:[['CS Handoff Protocol','#8b5cf6'],['Discovery Framework Workbook','#6366f1']]},
+  {cat:'postsale',accent:'#14b8a6',sev:'sm',sevL:'Medium',symptom:'QBR prep consuming four-plus hours per account',desc:'CS/AM manually pulling data before each executive review every quarter — not scalable.',chips:[['QBR Prep Workbook','#f59e0b'],['QBR Builder','#14b8a6'],['Revenue Analytics','#2563eb']]},
+  {cat:'systems',accent:'#ef4444',sev:'sh',sevL:'High',symptom:'Salesforce data quality degrading',desc:'Fields missing, close dates stale, forecast categories misaligned with actual process.',chips:[['Salesforce RevOps Schema','#ef4444'],['GTM Engineer Dashboard','#f97316'],['Revenue Diagnostic Engine','#ec4899']]},
+  {cat:'systems',accent:'#ef4444',sev:'sh',sevL:'High',symptom:'Stakeholder requests overwhelming capacity',desc:'Incoming asks are outpacing delivery — no structured intake or prioritization system.',chips:[['Pain Point Tracker','#ef4444'],['Second Brain Tracker','#f97316'],['Gap Keep or Kill','#10b981']]},
+  {cat:'systems',accent:'#ef4444',sev:'sm',sevL:'Medium',symptom:'No visibility into GTM ops priorities',desc:'Stakeholders don\'t know what GTM Eng is working on or when their requests will land.',chips:[['GTM Engineer Dashboard','#f97316'],['Second Brain Tracker','#ef4444']]},
+];
+
+let cat='all';
+function renderFilter(){
+  document.getElementById('filterBar').innerHTML=CATS.map(c=>`<button class="fp${c.id===cat?' on':''}" onclick="setCat('${c.id}')">${c.label}</button>`).join('');
+}
+function setCat(id){cat=id;renderFilter();doFilter();}
+function doFilter(){
+  const q=document.getElementById('si').value.toLowerCase().trim();
+  let n=0;
+  document.querySelectorAll('.dc').forEach(d=>{
+    const catOk=cat==='all'||d.dataset.cat===cat;
+    const qOk=!q||d.dataset.txt.includes(q);
+    const show=catOk&&qOk;
+    d.classList.toggle('hidden',!show);
+    if(show)n++;
+  });
+  document.getElementById('no-results')&&(document.getElementById('no-results').style.display=n?'none':'block');
+  updateStats(n);
+}
+function updateStats(shown){
+  const crit=ITEMS.filter(i=>i.sev==='sc').length;
+  const high=ITEMS.filter(i=>i.sev==='sh').length;
+  document.getElementById('statsBar').innerHTML=[
+    [ITEMS.length,'Symptoms mapped'],
+    [crit+' Critical','Immediate action'],
+    [high+' High','This week'],
+    [shown,'Showing now'],
+  ].map(([v,l])=>`<div class="sb"><div class="sv">${v}</div><div class="sl">${l}</div></div>`).join('');
+}
+function renderGrid(){
+  document.getElementById('grid').innerHTML=ITEMS.map(item=>`
+    <div class="dc" data-cat="${item.cat}" data-txt="${(item.symptom+' '+item.desc+' '+item.chips.map(c=>c[0]).join(' ')).toLowerCase()}" style="border-left-color:${item.accent}">
+      <div class="dc-top">
+        <div class="dc-symptom">${item.symptom}</div>
+        <span class="sev ${item.sev}">${item.sevL}</span>
+      </div>
+      <div class="dc-desc">${item.desc}</div>
+      <div class="chips">${item.chips.map(([n,c])=>`<span class="chip" style="background:${c}">${n}</span>`).join('')}</div>
+    </div>`).join('')+`<div id="no-results" class="no-results" style="display:none">No symptoms matched — try a different search term or category.</div>`;
+}
+renderFilter();renderGrid();updateStats(ITEMS.length);
+</script></body></html>

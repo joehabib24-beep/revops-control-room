@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Account Scoring Matrix",
+  "schemaVersion": 1,
+  "description": "Interactive Lytx account scoring matrix — Lytx-specific fleet signals, brand colors, and ICP tier definitions pulled directly from the FY26 GTM Operating Playbook."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lytx Account Scoring Matrix</title>
+<style>
+:root {
+  color-scheme: light;
+  --navy: #1B2A4A;
+  --navy2: #1E3567;
+  --lytx-blue: #3AB5E5;
+  --lytx-blue-dk: #2196C4;
+  --lytx-blue-lt: #D5EFF8;
+  --mid: #2C4A7A;
+  --gray: #64748B;
+  --lgray: #E8EFF6;
+  --offwhite: #F5F8FB;
+  --dark: #0F1A2E;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Arial,sans-serif;background:#EEF3F8;color:#1E293B;font-size:13px;}
+#hdr{position:sticky;top:0;z-index:100;background:var(--navy);color:#fff;padding:10px 14px;box-shadow:0 2px 12px rgba(0,0,0,.4);}
+#hdr-brand{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.lytx-logo{font-size:22px;font-weight:900;color:#fff;letter-spacing:-1px;font-style:italic;}
+.lytx-logo span{color:var(--lytx-blue);}
+.lytx-tag{font-size:9px;font-weight:700;color:var(--lytx-blue);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+#hdr-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+#acctName{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;padding:5px 10px;border-radius:4px;font-size:13px;flex:1;min-width:140px;}
+#acctName::placeholder{color:rgba(255,255,255,.4);}
+#acctName:focus{outline:none;border-color:var(--lytx-blue);}
+.hbtn{padding:4px 10px;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:700;font-family:Arial;}
+.hbtn-ghost{background:rgba(255,255,255,.15);color:#fff;}
+.hbtn-ghost:hover{background:rgba(255,255,255,.25);}
+.hbtn-blue{background:var(--lytx-blue);color:var(--navy);}
+.hbtn-blue:hover{background:var(--lytx-blue-dk);color:#fff;}
+#hdr-score{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin-top:8px;}
+#score-left{text-align:center;}
+#bigScore{font-size:50px;font-weight:700;line-height:1;color:#fff;}
+#scoreSub{font-size:9.5px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.8px;margin-top:1px;}
+#tierBadge{display:inline-block;padding:4px 12px;border-radius:20px;font-weight:700;font-size:11.5px;margin-top:5px;color:#fff;background:#64748B;}
+#catBars{display:flex;flex-direction:column;gap:4px;}
+.cbrow{display:grid;grid-template-columns:110px 1fr 34px;align-items:center;gap:5px;}
+.cblabel{font-size:9.5px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cbtrack{height:6px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden;}
+.cbfill{height:100%;border-radius:3px;transition:width .2s;}
+.cbpct{font-size:9.5px;color:rgba(255,255,255,.65);text-align:right;}
+#progressBar{height:3px;background:rgba(0,0,0,.15);}
+#progressFill{height:100%;width:0%;transition:width .3s;background:linear-gradient(to right,#22C55E 0%,var(--lytx-blue) 50%,#F59E0B 75%,#EF4444 90%);}
+#toolbar{padding:8px 14px;background:#fff;border-bottom:1px solid #D1DCE8;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+#wtInfo{font-size:11px;color:#64748B;}
+#wtNum{font-weight:700;font-size:13px;color:var(--navy);}
+#wtNote{margin-left:4px;font-size:11px;}
+#main{padding:12px 14px;display:flex;flex-direction:column;gap:10px;}
+.sec{background:#fff;border-radius:8px;overflow:hidden;border:1px solid #D1DCE8;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.sec-hdr{padding:9px 13px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+.sec-left{display:flex;align-items:center;gap:8px;}
+.sec-num{background:rgba(255,255,255,.22);padding:2px 7px;border-radius:8px;font-size:10px;font-weight:700;color:#fff;}
+.sec-title{font-weight:700;font-size:13px;color:#fff;}
+.sec-right{display:flex;align-items:center;gap:8px;}
+.sec-pts{background:rgba(255,255,255,.18);padding:2px 9px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;}
+.sec-arrow{font-size:10px;color:rgba(255,255,255,.65);transition:transform .2s;}
+.sec.collapsed .sec-arrow{transform:rotate(-90deg);}
+.tbl-hdr{display:grid;grid-template-columns:1fr 80px 170px 52px;gap:6px;padding:5px 13px;background:#F0F5FA;border-bottom:1px solid #D1DCE8;font-size:9.5px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.4px;}
+.srow{display:grid;grid-template-columns:1fr 80px 170px 52px;gap:6px;padding:8px 13px;border-bottom:1px solid #EEF3F8;align-items:center;}
+.srow:last-child{border-bottom:none;}
+.srow:hover{background:#F5F9FC;}
+.srow.flag-row{background:#FFF8F5;}
+.sname{font-weight:600;font-size:11.5px;color:#1B2A4A;line-height:1.3;margin-bottom:2px;}
+.smeta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:2px;}
+.decay-tag{font-size:9px;padding:1px 5px;border-radius:6px;background:#EEF3F8;color:#64748B;border:1px solid #D1DCE8;white-space:nowrap;}
+.risk-tag{font-size:9px;padding:1px 6px;border-radius:6px;background:#FEE2E2;color:#991B1B;font-weight:700;}
+.comp-tag{font-size:9px;padding:1px 6px;border-radius:6px;background:#FEF3C7;color:#92400E;font-weight:700;}
+.gtm-tag{font-size:9px;padding:1px 6px;border-radius:6px;background:#EDE9FE;color:#4C1D95;font-weight:700;}
+.sdesc{font-size:10px;color:#94A3B8;line-height:1.3;}
+.wcell{display:flex;align-items:center;gap:2px;justify-content:center;}
+.wbtn{width:17px;height:17px;border:1px solid #CBD5E1;background:#fff;border-radius:3px;cursor:pointer;font-size:13px;line-height:1;color:#475569;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0;}
+.wbtn:hover{background:#EEF3F8;}
+.winput{width:30px;text-align:center;border:1px solid #CBD5E1;border-radius:3px;padding:2px 0;font-size:12px;font-family:Arial;font-weight:700;color:var(--navy);}
+.winput:focus{outline:none;border-color:var(--lytx-blue);}
+.sarea{display:flex;flex-direction:column;gap:3px;}
+.srow-inner{display:flex;align-items:center;gap:5px;}
+input[type=range]{flex:1;height:4px;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:2px;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);}
+.sval{width:24px;text-align:right;font-size:11px;font-weight:700;color:var(--navy);}
+.sbar-track{height:4px;background:#D1DCE8;border-radius:2px;overflow:hidden;}
+.sbar-fill{height:100%;border-radius:2px;transition:width .15s;}
+.earned{text-align:center;font-weight:700;font-size:15px;}
+.earn-max{font-size:9.5px;color:#94A3B8;font-weight:400;}
+.flag-label{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:11px;color:#991B1B;font-weight:600;}
+.flag-cb{width:14px;height:14px;cursor:pointer;accent-color:#991B1B;}
+#riskAlert,#revopsAlert,#closedLostAlert{display:none;border-radius:6px;padding:10px 13px;}
+#riskAlert.show,#revopsAlert.show,#closedLostAlert.show{display:block;}
+#riskAlert{background:#FEF2F2;border:1px solid #FECACA;}
+#revopsAlert{background:#FEF9EC;border:1px solid #FDE68A;}
+#closedLostAlert{background:#FFF1F2;border:1px solid #FDA4AF;}
+
+/* ROUTING PANEL */
+#routingPanel{background:#fff;border-radius:8px;border:1px solid #D1DCE8;overflow:hidden;}
+#routingPanel .rp-hdr{background:var(--navy);padding:9px 13px;color:#fff;font-weight:700;font-size:12px;display:flex;justify-content:space-between;align-items:center;}
+.rp-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;}
+.rp-cell{padding:10px 13px;border-right:1px solid #EEF3F8;border-bottom:1px solid #EEF3F8;}
+.rp-cell:last-child{border-right:none;}
+.rp-lbl{font-size:9.5px;color:#94A3B8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.rp-val{font-size:13px;font-weight:700;color:var(--navy);}
+.rp-sub{font-size:10px;color:#64748B;margin-top:2px;}
+.sol-select{width:100%;padding:4px 6px;border:1px solid #D1DCE8;border-radius:4px;font-size:12px;font-family:Arial;color:var(--navy);background:#fff;}
+
+/* TIER GRID */
+#tierGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.tcard{padding:10px 8px;border-radius:6px;}
+.tletter{font-size:26px;font-weight:700;color:#fff;}
+.trange{font-size:9px;color:rgba(255,255,255,.75);margin-top:1px;}
+.tpriority{font-size:10px;font-weight:700;color:rgba(255,255,255,.9);margin-top:3px;padding:2px 6px;background:rgba(255,255,255,.2);border-radius:8px;display:inline-block;}
+.tarr{font-size:9.5px;color:rgba(255,255,255,.8);margin-top:3px;line-height:1.4;}
+.taction{font-size:10px;font-weight:700;color:#fff;margin-top:4px;border-top:1px solid rgba(255,255,255,.2);padding-top:4px;}
+</style>
+</head>
+<body>
+
+<div id="hdr">
+  <div id="hdr-brand">
+    <div>
+      <div class="lytx-logo">lytx<span>.</span></div>
+      <div class="lytx-tag">Protecting a World in Motion</div>
+    </div>
+    <div style="width:1px;height:32px;background:rgba(255,255,255,.2);margin:0 4px"></div>
+    <div style="font-size:11px;color:rgba(255,255,255,.6);line-height:1.4;">FY26 Account<br>Scoring Matrix</div>
+  </div>
+  <div id="hdr-top">
+    <input id="acctName" type="text" placeholder="Account name…" />
+    <select id="solFit" class="sol-select" style="width:auto;flex-shrink:0;background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.28)" onchange="refresh()">
+      <option value="">Best Solution Fit…</option>
+      <option value="DriveCam">DriveCam (video safety)</option>
+      <option value="LytxOne">LytxOne (fleet + video)</option>
+      <option value="LytxOne AI">LytxOne with AI</option>
+      <option value="DSP">DSP</option>
+      <option value="TBD">TBD / Discovery</option>
+    </select>
+    <button class="hbtn hbtn-ghost" onclick="resetScores()">↺ Reset</button>
+    <button class="hbtn hbtn-ghost" onclick="resetWeights()">Reset Weights</button>
+    <button class="hbtn hbtn-blue" onclick="normalizeWeights()">Normalize → 100</button>
+  </div>
+  <div id="hdr-score">
+    <div id="score-left">
+      <div id="bigScore">--</div>
+      <div id="scoreSub">Composite Score</div>
+      <div id="tierBadge">Set signals below</div>
+    </div>
+    <div id="catBars"></div>
+  </div>
+</div>
+<div id="progressBar"><div id="progressFill"></div></div>
+
+<div id="toolbar">
+  <span id="wtInfo">Total weight: <span id="wtNum">0</span> pts</span>
+  <span id="wtNote"></span>
+</div>
+
+<div id="main">
+  <div id="riskAlert"></div>
+  <div id="revopsAlert"></div>
+  <div id="closedLostAlert"></div>
+
+  <!-- ROUTING PANEL -->
+  <div id="routingPanel">
+    <div class="rp-hdr">
+      <span>Territory &amp; Routing Recommendation</span>
+      <span style="font-size:10px;font-weight:400;color:rgba(255,255,255,.6)">Based on FY26 GTM Playbook · Updates live as you score</span>
+    </div>
+    <div class="rp-body" id="rp-body">
+      <div class="rp-cell"><div class="rp-lbl">ICP Tier</div><div class="rp-val" id="rp-tier">—</div><div class="rp-sub" id="rp-tier-sub">Set signals below</div></div>
+      <div class="rp-cell"><div class="rp-lbl">Territory Priority</div><div class="rp-val" id="rp-terr">—</div><div class="rp-sub" id="rp-terr-sub">P1 · P2 · P3</div></div>
+      <div class="rp-cell"><div class="rp-lbl">Time Allocation</div><div class="rp-val" id="rp-time">—</div><div class="rp-sub" id="rp-time-sub">AE weekly focus</div></div>
+      <div class="rp-cell"><div class="rp-lbl">Touchpoint SLA</div><div class="rp-val" id="rp-sla">—</div><div class="rp-sub" id="rp-sla-sub">Max days between contact</div></div>
+      <div class="rp-cell"><div class="rp-lbl">Account Plan</div><div class="rp-val" id="rp-plan">—</div><div class="rp-sub" id="rp-plan-sub">Salesforce requirement</div></div>
+      <div class="rp-cell"><div class="rp-lbl">Cadence Meeting</div><div class="rp-val" id="rp-cad">—</div><div class="rp-sub" id="rp-cad-sub">Which calls to prep for</div></div>
+      <div class="rp-cell"><div class="rp-lbl">Outreach Ownership</div><div class="rp-val" id="rp-own">—</div><div class="rp-sub" id="rp-own-sub">Per GTM rules of engagement</div></div>
+      <div class="rp-cell"><div class="rp-lbl">Solution Fit</div><div class="rp-val" id="rp-sol">—</div><div class="rp-sub" id="rp-sol-sub">Required SFDC field</div></div>
+    </div>
+  </div>
+
+  <div id="sigContainer"></div>
+
+  <!-- ICP TIER REFERENCE -->
+  <div style="background:#fff;border-radius:8px;border:1px solid #D1DCE8;overflow:hidden;">
+    <div style="background:var(--navy);padding:9px 13px;color:#fff;font-weight:700;font-size:12px;">ICP Tier Reference — FY26 Playbook Data</div>
+    <div style="padding:10px 13px;">
+      <div id="tierGrid">
+        <div class="tcard" style="background:#1B2A4A">
+          <div class="tletter">A</div>
+          <div class="trange">75–100 pts</div>
+          <div class="tpriority">P1 · AE-Led</div>
+          <div class="tarr">~325 vehicles · ~$188M rev<br>~$321K ARR · 18% win rate · 1.9mo cycle<br>8% of records → <strong>69% of EV</strong></div>
+          <div class="taction">Strategic Accounts<br>Mfg · Wholesale · Large Local Fleets</div>
+        </div>
+        <div class="tcard" style="background:#1E4D8C">
+          <div class="tletter">B</div>
+          <div class="trange">50–74 pts</div>
+          <div class="tpriority">P1/P2 · AE+BDR</div>
+          <div class="tarr">~167 vehicles · ~$60M rev<br>~$81K ARR · 15% win rate · 2.6mo cycle<br>14% of records → <strong>24% of EV</strong></div>
+          <div class="taction">Core Growth Accounts<br>Freight · Mfg · Field Services</div>
+        </div>
+        <div class="tcard" style="background:#0A6080">
+          <div class="tletter">C</div>
+          <div class="trange">25–49 pts</div>
+          <div class="tpriority">P2/P3 · BDR/KAM</div>
+          <div class="tarr">~52 vehicles · ~$17M rev<br>~$18K ARR · 13% win rate · 0.5mo cycle<br>31% of records → <strong>6% of EV</strong></div>
+          <div class="taction">Smaller Regional Operators<br>Trucking &amp; Construction</div>
+        </div>
+        <div class="tcard" style="background:#64748B">
+          <div class="tletter">D</div>
+          <div class="trange">0–24 pts</div>
+          <div class="tpriority">P3 · Automated</div>
+          <div class="tarr">~20 vehicles · ~$8M rev<br>~$9K ARR · 4% win rate · 0.2mo cycle<br>47% of records → <strong>1% of EV</strong></div>
+          <div class="taction">Long-Tail<br>General Freight · Construction</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATS = [
+  {id:"fleet",     num:"01", label:"Fleet ICP Fit",               color:"#1B2A4A"},
+  {id:"lookalike", num:"02", label:"Lookalike / Propensity",      color:"#1E3D70"},
+  {id:"marketing", num:"03", label:"Marketing &amp; 6sense",      color:"#0B5278"},
+  {id:"intent",    num:"04", label:"Intent &amp; Competitive Intel", color:"#0C6578"},
+  {id:"triggers",  num:"05", label:"Fleet Trigger Signals",       color:"#0D5E60"},
+  {id:"exec",      num:"06", label:"Persona &amp; Buyer Moves",   color:"#1A4590"},
+  {id:"opp",       num:"07", label:"Opportunity Health",          color:"#2D1B69"},
+];
+
+const SIGS = [
+  // 01 FLEET ICP FIT
+  {id:1,  cat:"fleet",     name:"Fleet Size Match",                    def:15, decay:"None",     desc:"Enterprise 750+ vehicles=15; Mid-Market 200–749=10; Small 50–199=5; Below 50 vehicles=0 — flag for RevOps Review and move to 'RevOps Review' in SFDC per GTM policy", isRevOps:true},
+  {id:2,  cat:"fleet",     name:"Industry Vertical Match",             def:12, decay:"None",     desc:"Core verticals (Transport & Logistics, Manufacturing, Trucking, Construction, Utilities, Govt/Transit)=12; Adjacent=7; Outside target=0"},
+  {id:3,  cat:"fleet",     name:"Current Telematics Vendor",           def:8,  decay:"None",     desc:"Greenfield (no solution)=8; On Samsara/Motive/Netradyne=6 (displacement opp); On legacy/unknown=3; Confirmed no fleet=0", isComp:true},
+  {id:4,  cat:"fleet",     name:"Revenue / Company Size Fit",          def:6,  decay:"None",     desc:"A-Tier profile (~$188M+ revenue, 800+ employees)=6; B-Tier (~$60–188M)=4; C-Tier (~$17–60M)=2; D-Tier (~<$17M)=1"},
+  {id:5,  cat:"fleet",     name:"Territory / Geography Coverage",      def:4,  decay:"None",     desc:"Primary AE/KAM territory with active coverage=4; Secondary territory=2; Out-of-territory=0"},
+
+  // 02 LOOKALIKE
+  {id:6,  cat:"lookalike", name:"Propensity Score vs. Closed-Won A/B", def:10, decay:"180 days", desc:"Top decile similarity to won A/B-tier fleet accounts=10; 2nd–3rd decile=7; Mid=4; Bottom half=1"},
+  {id:7,  cat:"lookalike", name:"Fleet Profile Cluster Match",         def:5,  decay:"None",     desc:"Matches A-tier median (325+ vehicles, Mfg/Wholesale/Local fleet)=5; Matches B-tier (167 veh, Freight/Field Svcs)=3; Other=1"},
+
+  // 03 MARKETING & 6SENSE
+  {id:8,  cat:"marketing", name:"6sense Engagement Tier",              def:8,  decay:"21 days",  desc:"6sense segment Hot=8; Warm=5; Active=3; Aware=1; Unknown=0"},
+  {id:9,  cat:"marketing", name:"Lytx Website Engagement",            def:5,  decay:"30 days",  desc:"5+ visits or high-value pages (ROI calc, DriveCam, LytxOne pages)=5; 2–4 visits=3; 1 visit=1"},
+  {id:10, cat:"marketing", name:"Safety ROI Content Download",         def:4,  decay:"60 days",  desc:"Safety ROI calculator or case study download=4; Webinar / mid-funnel=3; Blog / top-funnel=1"},
+  {id:11, cat:"marketing", name:"Industry Event Attendance",           def:5,  decay:"90 days",  desc:"Attended Lytx-hosted or co-sponsored event (ATA, NPTC, safety conf)=5; Competitor event=3; Lytx webinar=2"},
+  {id:12, cat:"marketing", name:"Email Click Engagement",             def:3,  decay:"30 days",  desc:"3+ clicks in 30 days=3; 1–2 clicks=2; None / unsubscribed=0"},
+
+  // 04 INTENT & COMPETITIVE INTEL
+  {id:13, cat:"intent",    name:"6sense Intent Surge (Fleet Safety)",  def:10, decay:"14 days",  desc:"Surge on fleet safety, video telematics, DriveCam topics=10; Telematics broadly=6; Adjacent safety topics=2"},
+  {id:14, cat:"intent",    name:"G2 / Review Site Engagement",         def:8,  decay:"10 days",  desc:"Viewed Lytx profile or compared vendors on G2/Capterra=8; Category browsing=5; One-time visit=2"},
+  {id:15, cat:"intent",    name:"Competitor Research Signal",          def:7,  decay:"21 days",  desc:"Actively researching Samsara, Motive, or Netradyne=7 (displacement opp); Telematics broadly=4; Adjacent=2", isComp:true},
+  {id:16, cat:"intent",    name:"Regulatory / Compliance Research",    def:5,  decay:"30 days",  desc:"Researching DOT, CSA scores, FMCSA, HOS compliance=5; Safety regs generally=3; Adjacent=1"},
+
+  // 05 FLEET TRIGGER SIGNALS
+  {id:17, cat:"triggers",  name:"Fleet Expansion / Contract Win",      def:10, decay:"45 days",  desc:"Announced fleet growth, new routes, or major contract award=10; Moderate expansion signal=6; Minor indication=2"},
+  {id:18, cat:"triggers",  name:"Safety Incident / Litigation News",   def:9,  decay:"30 days",  desc:"Public safety incident, fatality, or litigation filing=9 (urgent DriveCam play); DOT audit/inspection=6; Near-miss=3"},
+  {id:19, cat:"triggers",  name:"Safety / Fleet Role Hiring Surge",    def:7,  decay:"45 days",  desc:"Hiring Fleet Safety Manager, Driver Coach, Compliance Officer=7; Fleet Ops Manager=4; General fleet roles=2"},
+  {id:20, cat:"triggers",  name:"Funding Round / PE Investment",       def:8,  decay:"45 days",  desc:"Significant funding or PE acquisition enabling capex=8; Growth financing round=5; Bootstrapped/stable=1"},
+  {id:21, cat:"triggers",  name:"M&amp;A / Fleet Consolidation Event", def:5,  decay:"90 days",  desc:"Acquisition requiring fleet integration or telematics consolidation=5; Merger creating scale=3; Divestiture (risk)=flag"},
+
+  // 06 PERSONA & BUYER MOVES
+  {id:22, cat:"exec",      name:"New Fleet Safety Director / VP Hire", def:10, decay:"60 days",  desc:"New VP/Director of Fleet Safety, Risk, or Compliance=10; New Fleet Ops Manager=7; New Safety Officer=4"},
+  {id:23, cat:"exec",      name:"New CXO with Safety/Ops Mandate",    def:8,  decay:"60 days",  desc:"New COO/CFO with cost-reduction or fleet safety mandate=8; New VP Operations=5; Other CXO=2"},
+  {id:24, cat:"exec",      name:"Champion Moves to New Fleet Account", def:8,  decay:"90 days",  desc:"Prior Lytx champion joins a new fleet account=8; Lytx power user moves companies=5; Adjacent contact=2"},
+  {id:25, cat:"exec",      name:"Champion Departure (Risk Flag)",      def:0,  decay:"N/A",      desc:"Flag only — AE must action within 5 business days per GTM policy. Re-establish stakeholder coverage immediately. Update account plan and MEDDPICC Champion field.", isFlag:true},
+  {id:26, cat:"exec",      name:"Internal Promotion of Safety Advocate",def:5, decay:"60 days",  desc:"Fleet safety power user promoted to VP/Director=5; Promoted to influencer=3; Same-level promotion=1"},
+
+  // 07 OPPORTUNITY HEALTH (NEW — based on FY26 GTM playbook requirements)
+  {id:27, cat:"opp",       name:"Days Since Last Meaningful Activity", def:10, decay:"N/A",      desc:"Activity in last 14 days that progresses the opp=10; 15–30 days=7; 31–60 days=3; 60+ days=0 — Closed Lost risk per GTM policy (no relevant activity 60+ days = move to Closed Lost)", isGTM:true},
+  {id:28, cat:"opp",       name:"Next Step Scheduled with Prospect",   def:8,  decay:"N/A",      desc:"Confirmed next step scheduled within 30 days=8; 31–60 days=5; No next step scheduled=0 — Closed Lost risk per GTM policy (no next step within 60 days = move to Closed Lost)", isGTM:true},
+  {id:29, cat:"opp",       name:"Multi-threaded Stakeholder Coverage", def:8,  decay:"N/A",      desc:"3+ buying group personas engaged (EB, Champion, Evaluator)=8; 2 personas=5; Single-threaded only=1 — Required for P1 (multi-thread every persona) and P2 (multi-thread key contacts) per GTM policy", isGTM:true},
+  {id:30, cat:"opp",       name:"MEDDPICC Completeness ($100K+ ARR)",  def:9,  decay:"N/A",      desc:"All 8 MEDDPICC fields complete=9; 5–7 fields=6; 2–4 fields=2; <2 fields=0 — Required for all opportunities at or above $100K ARR per FY26 Opportunity Management policy", isGTM:true},
+  {id:31, cat:"opp",       name:"Stage-to-Timeline Alignment",         def:7,  decay:"N/A",      desc:"Stage reflects realistic close timeline (P1: AE ≤12mo/KAM ≤6mo; P2: AE ≤24mo/KAM ≤12mo)=7; Minor discrepancy=4; Stage or close date appears stale or prematurely advanced=0 — Fields flagged during pipeline calls", isGTM:true},
+  {id:32, cat:"opp",       name:"SFDC Hygiene (Required Fields Current)",def:5, decay:"N/A",     desc:"Close Date, ARR, Forecast Category, Stage, Next Steps, Best Solution Fit all current and accurate=5; 1–2 fields stale=3; 3+ fields incomplete=0 — All fields required per Opportunity Management policy", isGTM:true},
+];
+
+const S = {};
+SIGS.forEach(s=>{ S[s.id]={max:s.def,score:0,flagged:false}; });
+
+function catColor(catId){ return CATS.find(c=>c.id===catId)?.color||'#64748B'; }
+function sliderBg(val,max,color){const pct=max>0?(val/max)*100:0;return `linear-gradient(to right,${color} 0%,${color} ${pct}%,#D1DCE8 ${pct}%,#D1DCE8 100%)`;}
+
+function build(){
+  const el=document.getElementById('catBars');
+  el.innerHTML=CATS.map(c=>`<div class="cbrow"><div class="cblabel">${c.label}</div><div class="cbtrack"><div class="cbfill" id="cbfill-${c.id}" style="background:${c.color};width:0%"></div></div><div class="cbpct" id="cbpct-${c.id}">0%</div></div>`).join('');
+
+  const container=document.getElementById('sigContainer');
+  container.innerHTML='';
+
+  CATS.forEach(cat=>{
+    const sigs=SIGS.filter(s=>s.cat===cat.id);
+    const sec=document.createElement('div');
+    sec.className='sec'; sec.id=`sec-${cat.id}`;
+    sec.innerHTML=`<div class="sec-hdr" style="background:${cat.color}" onclick="toggleSec('${cat.id}')"><div class="sec-left"><span class="sec-num">${cat.num}</span><span class="sec-title">${cat.label}</span></div><div class="sec-right"><span class="sec-pts" id="secpts-${cat.id}">0 / 0 pts</span><span class="sec-arrow">▼</span></div></div><div class="sec-body" id="secbody-${cat.id}"><div class="tbl-hdr"><div>Signal</div><div style="text-align:center">Max Pts</div><div>Account Score</div><div style="text-align:center">Earned</div></div>${sigs.map(sig=>buildRow(sig,cat.color)).join('')}</div>`;
+    container.appendChild(sec);
+  });
+
+  SIGS.filter(s=>!s.isFlag).forEach(s=>{
+    const sl=document.getElementById(`sl-${s.id}`);
+    if(sl){sl.style.background=sliderBg(0,s.def,catColor(s.cat));sl.addEventListener('input',function(){updateScore(s.id,+this.value);});}
+    const wi=document.getElementById(`wi-${s.id}`);
+    if(wi) wi.addEventListener('change',function(){setWeight(s.id,this.value);});
+  });
+  refresh();
+}
+
+function buildRow(sig,color){
+  const compBadge=sig.isComp?'<span class="comp-tag">⚡ DISPLACEMENT OPP</span>':'';
+  const gtmBadge=sig.isGTM?'<span class="gtm-tag">📋 GTM POLICY</span>':'';
+  if(sig.isFlag){
+    return `<div class="srow flag-row"><div class="sinfo"><div class="sname">${sig.name}</div><div class="smeta"><span class="decay-tag">Decay: ${sig.decay}</span><span class="risk-tag">⚠ RISK FLAG</span></div><div class="sdesc">${sig.desc}</div></div><div style="text-align:center;color:#CBD5E1;font-size:11px">N/A</div><div style="display:flex;align-items:center;padding:0 4px"><label class="flag-label"><input type="checkbox" class="flag-cb" id="flag-${sig.id}" onchange="setFlag(${sig.id},this.checked)">Flag as departed</label></div><div style="text-align:center;color:#CBD5E1;font-size:12px">—</div></div>`;
+  }
+  const revopsNote=sig.isRevOps?' <span style="font-size:9px;color:#92400E;font-weight:600">(0 pts = RevOps Review)</span>':'';
+  return `<div class="srow" id="row-${sig.id}"><div class="sinfo"><div class="sname">${sig.name}</div><div class="smeta"><span class="decay-tag">Decay: ${sig.decay}</span>${compBadge}${gtmBadge}</div><div class="sdesc">${sig.desc}${revopsNote}</div></div><div class="wcell"><button class="wbtn" onclick="adjW(${sig.id},-1)">−</button><input class="winput" id="wi-${sig.id}" type="number" min="0" max="50" value="${sig.def}"><button class="wbtn" onclick="adjW(${sig.id},1)">+</button></div><div class="sarea"><div class="srow-inner"><input type="range" id="sl-${sig.id}" min="0" max="${sig.def}" value="0" step="1"><span class="sval" id="sv-${sig.id}">0</span></div><div class="sbar-track"><div class="sbar-fill" id="sbf-${sig.id}" style="background:${color};width:0%"></div></div></div><div class="earned" id="ep-${sig.id}" style="color:${color}">0<div class="earn-max">/ ${sig.def}</div></div></div>`;
+}
+
+function toggleSec(catId){document.getElementById(`secbody-${catId}`).classList.toggle('hidden');document.getElementById(`sec-${catId}`).classList.toggle('collapsed');}
+function updateScore(id,val){S[id].score=+val;refresh();}
+function setFlag(id,v){S[id].flagged=v;refresh();}
+function adjW(id,d){applyWeight(id,Math.max(0,Math.min(50,S[id].max+d)));}
+function setWeight(id,v){applyWeight(id,Math.max(0,Math.min(50,parseInt(v)||0)));}
+function applyWeight(id,nv){
+  S[id].max=nv;
+  const wi=document.getElementById(`wi-${id}`);if(wi) wi.value=nv;
+  const sl=document.getElementById(`sl-${id}`);
+  if(sl){sl.max=nv;if(S[id].score>nv){S[id].score=nv;sl.value=nv;}sl.style.background=sliderBg(S[id].score,nv,catColor(SIGS.find(s=>s.id===id).cat));}
+  refresh();
+}
+function resetScores(){SIGS.forEach(s=>{S[s.id].score=0;S[s.id].flagged=false;const sl=document.getElementById(`sl-${s.id}`);if(sl){sl.value=0;sl.style.background=sliderBg(0,S[s.id].max,catColor(s.cat));}const fl=document.getElementById(`flag-${s.id}`);if(fl) fl.checked=false;});refresh();}
+function resetWeights(){SIGS.forEach(s=>{S[s.id].max=s.def;const wi=document.getElementById(`wi-${s.id}`);if(wi) wi.value=s.def;const sl=document.getElementById(`sl-${s.id}`);if(sl){sl.max=s.def;if(S[s.id].score>s.def){S[s.id].score=s.def;sl.value=s.def;}sl.style.background=sliderBg(S[s.id].score,s.def,catColor(s.cat));}});refresh();}
+function normalizeWeights(){
+  const active=SIGS.filter(s=>!s.isFlag);
+  const tot=active.reduce((a,s)=>a+S[s.id].max,0);if(!tot)return;
+  const factor=100/tot;let used=0;
+  active.forEach((s,i)=>{const nv=i===active.length-1?Math.max(0,100-used):Math.max(0,Math.round(S[s.id].max*factor));if(i<active.length-1)used+=nv;applyWeight(s.id,nv);});
+}
+
+function refresh(){
+  const active=SIGS.filter(s=>!s.isFlag);
+  const totalMax=active.reduce((a,s)=>a+S[s.id].max,0);
+  const totalScore=active.reduce((a,s)=>a+S[s.id].score,0);
+  const comp=totalMax>0?Math.round((totalScore/totalMax)*100):0;
+
+  const fleetSig=S[1];const revopsFlag=fleetSig.max>0&&fleetSig.score===0;
+
+  // Closed lost signals (ids 27, 28)
+  const noActivity=S[27].max>0&&S[27].score===0;
+  const noNextStep=S[28].max>0&&S[28].score===0;
+  const closedLostRisk=noActivity||noNextStep;
+
+  active.forEach(s=>{
+    const mx=S[s.id].max,sc=S[s.id].score,pct=mx>0?(sc/mx)*100:0,col=catColor(s.cat);
+    const sv=document.getElementById(`sv-${s.id}`);if(sv) sv.textContent=sc;
+    const sbf=document.getElementById(`sbf-${s.id}`);if(sbf) sbf.style.width=pct+'%';
+    const ep=document.getElementById(`ep-${s.id}`);if(ep) ep.innerHTML=`${sc}<div class="earn-max">/ ${mx}</div>`;
+    const sl=document.getElementById(`sl-${s.id}`);if(sl) sl.style.background=sliderBg(sc,mx,col);
+  });
+
+  CATS.forEach(cat=>{
+    const cs=SIGS.filter(s=>s.cat===cat.id&&!s.isFlag);
+    const cmax=cs.reduce((a,s)=>a+S[s.id].max,0);
+    const csco=cs.reduce((a,s)=>a+S[s.id].score,0);
+    const cpct=cmax>0?Math.round((csco/cmax)*100):0;
+    const pts=document.getElementById(`secpts-${cat.id}`);if(pts) pts.textContent=`${csco} / ${cmax} pts`;
+    const fill=document.getElementById(`cbfill-${cat.id}`);if(fill) fill.style.width=cpct+'%';
+    const pct=document.getElementById(`cbpct-${cat.id}`);if(pct) pct.textContent=cpct+'%';
+  });
+
+  document.getElementById('wtNum').textContent=totalMax;
+  const wn=document.getElementById('wtNote');
+  if(totalMax===100){wn.textContent='✓ Normalized';wn.style.color='#166534';}
+  else{wn.textContent='(click Normalize → 100 to standardize)';wn.style.color='#92400E';}
+
+  document.getElementById('bigScore').textContent=comp;
+  document.getElementById('progressFill').style.width=comp+'%';
+
+  const flagged=SIGS.filter(s=>s.isFlag).some(s=>S[s.id].flagged);
+
+  let tier,tcolor,terrPri,timeAlloc,sla,plan,cadence,ownership;
+  if(comp>=75){
+    tier='A — Strategic Account';tcolor='#1B2A4A';
+    terrPri='P1';timeAlloc='70% of time';sla='30 days';plan='Detailed plan';
+    cadence='War Room · Top Opps · Pipeline Pulse';ownership='AE-Led + BDR (selective)';
+  } else if(comp>=50){
+    tier='B — Core Growth';tcolor='#1E4D8C';
+    terrPri='P1 / P2';timeAlloc='70–25% of time';sla='30–90 days';plan='Brief account plan';
+    cadence='Pipeline Pulse · Top Opps';ownership='AE + BDR joint';
+  } else if(comp>=25){
+    tier='C — Smaller Regional';tcolor='#0A6080';
+    terrPri='P2 / P3';timeAlloc='25–5% of time';sla='90 days+';plan='N/A';
+    cadence='Pipeline Pulse';ownership='BDR-Led / KAM';
+  } else {
+    tier='D — Long-Tail';tcolor='#64748B';
+    terrPri='P3';timeAlloc='5% of time';sla='Automated';plan='N/A';
+    cadence='Marketing Nurture only';ownership='Automated / KAM';
+  }
+
+  const sol=document.getElementById('solFit').value||'—';
+
+  // Update badge
+  const tb=document.getElementById('tierBadge');
+  tb.textContent=comp>0?tier+(flagged?' ⚠ Champion Risk':'')+(revopsFlag?' 🚩 RevOps Review':'')+(closedLostRisk?' ⛔ Closed Lost Risk':''):'Set signals below';
+  tb.style.background=comp>0?tcolor:'#64748B';
+
+  // Update routing panel
+  if(comp>0){
+    document.getElementById('rp-tier').textContent=tier.split('—')[0].trim();
+    document.getElementById('rp-tier-sub').textContent=tier.split('—')[1]?.trim()||'';
+    document.getElementById('rp-terr').textContent=terrPri;
+    document.getElementById('rp-terr-sub').textContent=comp>=75?'P1: 8–10 named accounts':comp>=50?'P1: 8–10 · P2: 11–20 (ENT) / 11–50 (MM)':comp>=25?'P2: 11–50 · P3: All other':'P3: All other';
+    document.getElementById('rp-time').textContent=timeAlloc;
+    document.getElementById('rp-time-sub').textContent=comp>=75?'Focus here first — 70% rule':'Per GTM time allocation policy';
+    document.getElementById('rp-sla').textContent=sla;
+    document.getElementById('rp-sla-sub').textContent=comp>=75?'Max 30 days between touchpoints':comp>=50?'Max 90 days between touchpoints':'Lower frequency / automated';
+    document.getElementById('rp-plan').textContent=plan;
+    document.getElementById('rp-plan-sub').textContent=comp>=75?'Link in Account Notes (SFDC)':comp>=50?'Link or note in Account Notes':'Not required at this tier';
+    document.getElementById('rp-cad').textContent=comp>=75?'War Room':'Pipeline Pulse';
+    document.getElementById('rp-cad-sub').textContent=cadence;
+    document.getElementById('rp-own').textContent=ownership;
+    document.getElementById('rp-own-sub').textContent=comp>=75?'AE leads · BDR supports selectively':comp>=50?'AE + BDR co-develop strategy':comp>=25?'BDR runs sequences · KAM monitors':'Automated sequences only';
+    document.getElementById('rp-sol').textContent=sol;
+    document.getElementById('rp-sol-sub').textContent=sol!=='—'?'Required SFDC field — keep current':'Select product fit above';
+  }
+
+  // Alerts
+  const ra=document.getElementById('riskAlert');
+  ra.innerHTML=flagged?'⚠️ <strong>Champion Departure Risk:</strong> A key champion or economic buyer has left. AE must reach out within 5 business days per GTM policy — update account plan, re-confirm stakeholder coverage, and update MEDDPICC Champion field.':'';
+  ra.classList.toggle('show',flagged);
+
+  const rva=document.getElementById('revopsAlert');
+  rva.innerHTML=revopsFlag?'🚩 <strong>RevOps Review Flag:</strong> Confirmed fleet size is below 50 vehicles. Per GTM policy, set Sales Priority = "RevOps Review" in Salesforce for potential removal from territory.':'';
+  rva.classList.toggle('show',revopsFlag);
+
+  const cla=document.getElementById('closedLostAlert');
+  let claMsg='';
+  if(noActivity&&noNextStep) claMsg='⛔ <strong>Closed Lost Risk — Two Criteria Met:</strong> No relevant activity in 60+ days AND no next step scheduled within 60 days. Per GTM policy, move to Closed Lost unless there is a compelling reason to hold.';
+  else if(noActivity) claMsg='⛔ <strong>Closed Lost Risk:</strong> No relevant activity in 60+ days that progresses this opportunity. Per GTM policy, move to Closed Lost if no activity can be scheduled.';
+  else if(noNextStep) claMsg='⛔ <strong>Closed Lost Risk:</strong> No next step scheduled within 60 days. Per GTM policy, an opportunity without a confirmed next step within 60 days should move to Closed Lost.';
+  cla.innerHTML=claMsg;
+  cla.classList.toggle('show',closedLostRisk);
+}
+
+build();
+</script>
+</body>
+</html>

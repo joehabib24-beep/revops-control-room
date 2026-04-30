@@ -1,0 +1,879 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "07 · Insights · GTM Planning Studio",
+  "schemaVersion": 1,
+  "description": "GTM Planning Studio — Quota & Comp Plan Scenario Designer + Ramp & Headcount Capacity Model. Replaces Xactly/Spiff + Anaplan for Lytx fleet telematics GTM planning."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTM Planning Studio - Lytx</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{--bg:#080f1e;--surface:#102035;--card:#172840;--border:#1e3558;--blue:#009CDE;--teal:#4BBEE3;--purple:#7C9FD4;--orange:#f59e0b;--green:#34d399;--red:#f87171;--yellow:#fbbf24;--text:#f0f6ff;--muted:#8aaccc;--dim:#4f728a;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.5;}
+.topbar{position:sticky;top:0;height:50px;background:rgba(8,15,30,.97);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.5rem;gap:2rem;z-index:100;}
+.logo{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:1.1rem;}
+.logo-text-primary{color:var(--blue);}.logo-text-secondary{color:var(--muted);font-weight:600;font-size:.9rem;}
+.tab-nav{display:flex;gap:1.5rem;flex:1;}
+.tab-nav button{background:none;border:none;color:var(--muted);font-size:.9rem;cursor:pointer;padding-bottom:.5rem;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;}
+.tab-nav button.active{color:var(--blue);border-bottom-color:var(--blue);}
+.tab-nav button:hover{color:var(--text);}
+.tab-nav button.coverage-tab{color:var(--purple);}
+.tab-nav button.coverage-tab.active{color:var(--purple);border-bottom-color:var(--purple);}
+.kpi-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:.9rem 1.5rem;display:flex;gap:2.5rem;font-size:.9rem;flex-wrap:wrap;}
+.kpi-item{display:flex;flex-direction:column;gap:.2rem;}
+.kpi-label{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.5px;}
+.kpi-value{color:var(--text);font-weight:600;font-size:1rem;}
+.page{display:none;max-width:1400px;margin:0 auto;padding:1.25rem;}
+.page.active{display:block;}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.5rem;margin-bottom:1.5rem;}
+.panel-title{font-size:1.05rem;font-weight:600;margin-bottom:1.25rem;color:var(--text);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;}
+.form-group{margin-bottom:1.1rem;}
+.form-label{display:block;font-size:.88rem;font-weight:500;color:var(--text);margin-bottom:.4rem;}
+.form-value{color:var(--blue);font-weight:600;margin-left:.5rem;}
+.form-input,.form-select{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.55rem;border-radius:4px;font-size:.88rem;}
+.form-input:focus,.form-select:focus{outline:none;border-color:var(--blue);}
+.button-primary{background:var(--blue);color:#000;border:none;padding:.6rem 1.2rem;border-radius:4px;font-weight:600;cursor:pointer;font-size:.9rem;transition:all .2s;width:100%;}
+.button-primary:hover{background:var(--teal);}
+.tiers-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;}
+.tier-card{background:var(--surface);border:1px solid var(--border);padding:.75rem;border-radius:4px;text-align:center;font-size:.85rem;}
+.tier-label{color:var(--muted);font-size:.75rem;margin-bottom:.3rem;}
+.tier-value{color:var(--text);font-weight:600;margin-bottom:.3rem;}
+.tier-payout{color:var(--green);font-weight:600;font-size:.8rem;}
+table{width:100%;border-collapse:collapse;font-size:.88rem;}
+th{background:var(--surface);padding:.7rem;text-align:left;font-weight:600;color:var(--text);border-bottom:2px solid var(--border);}
+td{padding:.7rem;border-bottom:1px solid var(--border);}
+tr:last-child td{border-bottom:none;}
+tr:hover{background:rgba(0,156,222,.04);}
+.scenario-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-bottom:1.5rem;}
+.scenario-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.25rem;}
+.scenario-card.recommended{background:var(--surface);border-color:var(--blue);box-shadow:0 0 0 2px rgba(0,156,222,.15);}
+.scenario-title{font-weight:600;color:var(--text);margin-bottom:.75rem;}
+.scenario-recommended{display:inline-block;background:rgba(0,156,222,.2);color:var(--blue);padding:.2rem .5rem;border-radius:3px;font-size:.72rem;font-weight:600;margin-left:.5rem;}
+.scenario-stat{display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid var(--border);font-size:.88rem;}
+.scenario-stat:last-child{border-bottom:none;}
+.scenario-label{color:var(--muted);}
+.scenario-value{color:var(--text);font-weight:600;}
+.status-green{color:var(--green);}.status-yellow{color:var(--yellow);}.status-red{color:var(--red);}
+.chart-container{position:relative;height:400px;margin-bottom:1.5rem;}
+.chart-container.sm{height:280px;}
+.hiring-table{font-size:.83rem;}
+.hiring-table td,.hiring-table th{padding:.55rem;}
+.comparison-table td{text-align:center;}
+.comparison-table td:first-child{text-align:left;}
+.comparison-table .current{background:rgba(0,156,222,.1);color:var(--blue);font-weight:600;}
+.rep-name{color:var(--text);font-weight:500;}
+.payout-on-track{background:rgba(52,211,153,.07);}
+.payout-behind{background:rgba(248,113,113,.07);}
+.toggle-group{display:flex;gap:.5rem;background:var(--surface);padding:.25rem;border-radius:4px;width:fit-content;margin-bottom:1.25rem;}
+.toggle-btn{background:transparent;border:none;color:var(--muted);padding:.45rem 1rem;cursor:pointer;font-size:.88rem;border-radius:3px;transition:all .2s;}
+.toggle-btn.active{background:var(--card);color:var(--blue);}
+.ramp-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:.75rem;margin-bottom:1rem;}
+.ramp-month{display:flex;flex-direction:column;gap:.3rem;}
+.ramp-month-label{font-size:.72rem;color:var(--muted);text-align:center;}
+.ramp-selector{display:flex;gap:.5rem;}
+.ramp-selector button{flex:1;background:var(--card);border:1px solid var(--border);color:var(--muted);padding:.5rem;border-radius:4px;font-size:.83rem;cursor:pointer;transition:all .2s;}
+.ramp-selector button.active{background:var(--blue);color:#000;border-color:var(--blue);}
+.cv-controls{background:var(--surface);border-bottom:1px solid var(--border);padding:.7rem 1.5rem;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;margin:-1.25rem -1.25rem 1.25rem;}
+.cv-section-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);font-weight:700;margin:1rem 0 .6rem;}
+.cv-sr{display:flex;justify-content:space-between;align-items:center;margin-bottom:.22rem;}
+.cv-sl{font-size:.82rem;color:var(--muted);}
+.cv-sv{font-size:.82rem;color:var(--blue);font-weight:700;min-width:52px;text-align:right;}
+.cv-mc{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.2rem;}
+.cv-ml{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.4rem;}
+.cv-mv{font-size:1.5rem;font-weight:800;line-height:1;}
+.cv-ms{font-size:.75rem;color:var(--muted);margin-top:.3rem;}
+.cv-bw{font-size:.82rem;width:100%;border-collapse:collapse;}
+.cv-bw th{background:var(--surface);padding:.5rem .7rem;font-weight:600;font-size:.75rem;color:var(--muted);border-bottom:1px solid var(--border);}
+.cv-bw td{padding:.45rem .7rem;border-bottom:1px solid rgba(30,53,88,.5);}
+.cv-bw tr:last-child td{border-bottom:none;}
+.action-badge{display:inline-block;padding:.22rem .6rem;border-radius:4px;font-size:.78rem;font-weight:700;}
+.action-add{background:rgba(0,156,222,.18);color:var(--blue);}
+.action-keep{background:rgba(52,211,153,.15);color:var(--green);}
+.acard{border-radius:8px;padding:1.1rem;margin-bottom:.8rem;border-left:3px solid var(--blue);}
+.acard.tc{border-left-color:var(--teal);}
+.acard.tp{border-left-color:var(--purple);}
+.acard.to{border-left-color:var(--orange);}
+.acard.tg{border-left-color:var(--green);}
+.acard.tr{border-left-color:var(--red);}
+.acard-title{font-weight:700;font-size:.88rem;color:var(--text);margin-bottom:.3rem;}
+.acard-body{font-size:.76rem;color:var(--muted);line-height:1.55;margin-bottom:.7rem;}
+.acard-divider{border-top:1px solid var(--border);margin:.6rem 0;}
+.acard-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.2rem;}
+.acard-lbl{font-size:.78rem;color:var(--muted);}
+.acard-val{font-size:.82rem;font-weight:700;color:var(--blue);}
+.acard-hint{font-size:.68rem;color:var(--dim);margin-top:.2rem;}
+.acard-impact{font-size:.74rem;font-weight:600;margin-top:.55rem;padding-top:.5rem;border-top:1px solid var(--border);}
+.acard-set{background:var(--surface);}
+.acard-unset{background:rgba(16,32,53,.6);border-style:dashed;}
+/* ── SIM LAB ── */
+.slider-row{display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;}
+.slider-value{color:var(--blue);font-weight:600;min-width:40px;}
+.checkbox-group{display:grid;gap:.5rem;}
+.checkbox-item{display:flex;align-items:center;gap:.5rem;font-size:.9rem;}
+.checkbox-item input{cursor:pointer;width:16px;height:16px;}
+.alerts-box{background:rgba(248,113,113,.1);border-left:4px solid var(--red);border-radius:6px;padding:1rem;margin-top:1rem;}
+.alert-item{font-size:.85rem;color:var(--text);margin-bottom:.5rem;}
+.alert-item:last-child{margin-bottom:0;}
+.scenario-buttons{display:flex;gap:.5rem;flex-wrap:wrap;}
+.btn-scenario{padding:.5rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--muted);cursor:pointer;font-size:.85rem;transition:.2s;}
+.btn-scenario:hover{background:var(--card);color:var(--text);}
+.btn-scenario.active{background:var(--blue);color:var(--bg);border-color:var(--blue);}
+.comparison-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:1rem;}
+.bar-item{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:1rem;}
+.bar-label{font-size:.85rem;color:var(--muted);margin-bottom:.5rem;}
+.bar-values{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;}
+.bar-value{font-weight:600;font-size:.9rem;}
+.bar-value.current{color:var(--blue);}
+.bar-visual{width:100%;height:6px;background:rgba(0,0,0,.3);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;background:var(--blue);border-radius:3px;}
+.score-cell{font-weight:700;}.score-high{color:var(--green);}.score-med{color:var(--yellow);}.score-low{color:var(--red);}
+.sim-table-wrap{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo"><span class="logo-text-primary">lytx.</span><span class="logo-text-secondary">GTM Planning Studio</span></div>
+  <div class="tab-nav">
+    <button class="tab-btn coverage-tab active" data-tab="coverage">⬡ Coverage Analyzer</button>
+    <button class="tab-btn" data-tab="comp">Comp Designer</button>
+    <button class="tab-btn" data-tab="quota">Quota Model</button>
+    <button class="tab-btn" data-tab="capacity">Capacity Planner</button>
+    <button class="tab-btn" data-tab="sim-lab">⚡ Sim Lab</button>
+  </div>
+</div>
+
+<!-- ===== COVERAGE ANALYZER ===== -->
+<div id="coverage" class="page active">
+  <div class="kpi-bar">
+    <div class="kpi-item"><span class="kpi-label">Revenue Target</span><span class="kpi-value" id="cv_kpi_target">$13.3M</span></div>
+    <div class="kpi-item"><span class="kpi-label">Current HC</span><span class="kpi-value" id="cv_kpi_hc">8</span></div>
+    <div class="kpi-item"><span class="kpi-label">HC Needed</span><span class="kpi-value" id="cv_kpi_needed">—</span></div>
+    <div class="kpi-item"><span class="kpi-label">HC Delta</span><span class="kpi-value" id="cv_kpi_delta">—</span></div>
+    <div class="kpi-item"><span class="kpi-label">Rev / Rep (Model)</span><span class="kpi-value" id="cv_kpi_rev">—</span></div>
+    <div class="kpi-item"><span class="kpi-label">Effective Win Rate</span><span class="kpi-value" id="cv_kpi_ewr">—</span></div>
+  </div>
+
+  <div class="cv-controls">
+    <span style="font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">ROLE:</span>
+    <div class="toggle-group" style="margin-bottom:0;">
+      <button class="toggle-btn cv-role active" data-role="ent">Enterprise AE</button>
+      <button class="toggle-btn cv-role" data-role="mm">Mid-Market AE</button>
+      <button class="toggle-btn cv-role" data-role="sdr">SDR</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:1rem;margin-left:auto;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:.5rem;"><span style="font-size:.82rem;color:var(--muted);">Team Target ($M):</span><input type="number" id="cv_teamTarget" value="13.3" step="0.5" min="1" class="form-input" style="width:85px;"></div>
+      <div style="display:flex;align-items:center;gap:.5rem;"><span style="font-size:.82rem;color:var(--muted);">Current HC:</span><input type="number" id="cv_teamHC" value="8" min="1" class="form-input" style="width:65px;"></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:360px 1fr;gap:1.5rem;">
+    <div class="panel" style="margin-bottom:0;height:fit-content;">
+      <div class="panel-title" style="margin-bottom:.75rem;">Funnel Metric Inputs</div>
+      <div class="cv-section-label">Territory Coverage</div>
+      <div class="cv-sr"><span class="cv-sl">Accounts Assigned</span><span class="cv-sv" id="lbl_accts">80</span></div>
+      <input type="range" id="cv_accts" min="20" max="500" value="80" step="5" style="width:100%;margin-bottom:.65rem;">
+      <div class="cv-sr"><span class="cv-sl">Account Penetration Rate</span><span class="cv-sv" id="lbl_pene">70%</span></div>
+      <input type="range" id="cv_pene" min="10" max="100" value="70" step="5" style="width:100%;margin-bottom:.65rem;">
+      <div class="cv-sr"><span class="cv-sl">Activities / Account / Quarter</span><span class="cv-sv" id="lbl_actQ">15</span></div>
+      <input type="range" id="cv_actQ" min="3" max="50" value="15" step="1" style="width:100%;">
+      <div style="border-top:1px solid var(--border);margin:.9rem 0;"></div>
+      <div class="cv-section-label">Lead Flow</div>
+      <div class="cv-sr"><span class="cv-sl">Daily Inbound Lead Volume</span><span class="cv-sv" id="lbl_leadVol">34/day</span></div>
+      <input type="range" id="cv_leadVol" min="0" max="200" value="34" step="1" style="width:100%;margin-bottom:.3rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;">
+        <span style="font-size:.72rem;color:var(--dim);" id="lbl_leadVolQ">2,210 / quarter</span>
+        <span style="font-size:.72rem;color:var(--dim);">adds to outbound responses</span>
+      </div>
+      <div id="leadCoverageBar" style="background:rgba(0,156,222,.08);border:1px solid rgba(0,156,222,.2);border-radius:4px;padding:.45rem .65rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:.2rem;">
+        <span style="font-size:.72rem;color:var(--muted);">Inbound coverage vs. need</span>
+        <span id="lbl_leadCoverage" style="font-size:.82rem;font-weight:700;color:var(--blue);">—</span>
+      </div>
+      <div style="border-top:1px solid var(--border);margin:.9rem 0;"></div>
+      <div class="cv-section-label">Outreach Conversion</div>
+      <div class="cv-sr"><span class="cv-sl">Response Rate</span><span class="cv-sv" id="lbl_resp">12%</span></div>
+      <input type="range" id="cv_resp" min="1" max="40" value="12" step="1" style="width:100%;margin-bottom:.65rem;">
+      <div class="cv-sr"><span class="cv-sl">Meeting Book Rate (of responses)</span><span class="cv-sv" id="lbl_book">35%</span></div>
+      <input type="range" id="cv_book" min="5" max="70" value="35" step="5" style="width:100%;margin-bottom:.65rem;">
+      <div class="cv-sr"><span class="cv-sl">Meeting Show Rate</span><span class="cv-sv" id="lbl_show">78%</span></div>
+      <input type="range" id="cv_show" min="40" max="100" value="78" step="2" style="width:100%;">
+      <div style="border-top:1px solid var(--border);margin:.9rem 0;"></div>
+      <div class="cv-section-label">Opportunity Funnel</div>
+      <div class="cv-sr"><span class="cv-sl">Meeting → Opp Rate</span><span class="cv-sv" id="lbl_m2o">45%</span></div>
+      <input type="range" id="cv_m2o" min="5" max="80" value="45" step="5" style="width:100%;margin-bottom:.65rem;">
+      <div class="cv-sr"><span class="cv-sl">Stage 1 → Stage 2</span><span class="cv-sv" id="lbl_s12">65%</span></div>
+      <input type="range" id="cv_s12" min="10" max="90" value="65" step="5" style="width:100%;margin-bottom:.65rem;">
+      <div class="cv-sr"><span class="cv-sl">Stage 2 → Stage 3</span><span class="cv-sv" id="lbl_s23">55%</span></div>
+      <input type="range" id="cv_s23" min="10" max="90" value="55" step="5" style="width:100%;margin-bottom:.65rem;">
+      <div class="cv-sr"><span class="cv-sl">Win Rate (Stage 3 → Close)</span><span class="cv-sv" id="lbl_wr">30%</span></div>
+      <input type="range" id="cv_wr" min="5" max="80" value="30" step="5" style="width:100%;">
+      <div style="border-top:1px solid var(--border);margin:.9rem 0;"></div>
+      <div class="cv-section-label">Deal Economics</div>
+      <div class="cv-sr" style="margin-bottom:.35rem;"><span class="cv-sl">Average ACV ($)</span></div>
+      <input type="number" id="cv_acv" value="180000" class="form-input" style="font-size:.82rem;margin-bottom:.75rem;">
+      <div class="cv-sr"><span class="cv-sl">Sales Cycle Length (days)</span><span class="cv-sv" id="lbl_sc">120d</span></div>
+      <input type="range" id="cv_sc" min="14" max="365" value="120" step="7" style="width:100%;margin-bottom:.75rem;">
+      <div class="cv-sr" style="margin-bottom:.35rem;"><span class="cv-sl">Annual Quota ($)</span></div>
+      <input type="number" id="cv_quota" value="1200000" class="form-input" style="font-size:.82rem;">
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-title" style="margin-bottom:.75rem;">Quarterly Funnel Output <span style="font-size:.76rem;color:var(--muted);font-weight:400;">— per rep, per quarter</span></div>
+        <div style="height:300px;"><canvas id="funnelChart"></canvas></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;">
+        <div class="cv-mc">
+          <div class="cv-ml">Projected Annual Rev / Rep</div>
+          <div class="cv-mv" id="cv_out_rev" style="color:var(--blue);">$0</div>
+          <div class="cv-ms" id="cv_out_att">vs. quota: 0%</div>
+        </div>
+        <div class="cv-mc">
+          <div class="cv-ml">Activities Needed / Week</div>
+          <div class="cv-mv" id="cv_out_actWk" style="color:var(--yellow);">0</div>
+          <div class="cv-ms" id="cv_out_actSub">bench: 80–120/wk</div>
+        </div>
+        <div class="cv-mc">
+          <div class="cv-ml">Estimated Ramp Time</div>
+          <div class="cv-mv" id="cv_out_ramp" style="color:var(--teal);">0 mo</div>
+          <div class="cv-ms" id="cv_out_rampSub">1.5× sales cycle</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title" style="margin-bottom:.75rem;">Working Backwards from Quota</div>
+        <div id="cv_bwTable"></div>
+      </div>
+
+      <div class="panel" style="border-color:rgba(124,159,212,.3);">
+        <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.4rem;">
+          <div class="panel-title" style="margin-bottom:0;">Advanced Model Assumptions</div>
+          <span style="font-size:.7rem;background:rgba(124,159,212,.2);color:var(--purple);padding:.2rem .5rem;border-radius:3px;font-weight:700;">FEEDS INTO CALCULATOR</span>
+        </div>
+        <div style="font-size:.78rem;color:var(--muted);margin-bottom:1rem;">Each card is a live input — set a value and the model updates instantly. Unset (0) = formula default.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;">
+          <div class="acard acard-unset" id="ac_ramp">
+            <div class="acard-title">📅 Cohort Ramp Actuals</div>
+            <div class="acard-body">When did your last 2–3 hire cohorts actually hit 80% of quota? Your own data beats any benchmark — net-new reps often take 6–9 months to close their first deal.</div>
+            <div class="acard-divider"></div>
+            <div class="acard-row"><span class="acard-lbl">Months to 80% quota</span><span class="acard-val" id="lbl_rampA">Not set</span></div>
+            <input type="range" id="cv_rampA" min="0" max="18" value="0" step="1" style="width:100%;margin-top:.3rem;">
+            <div class="acard-hint">0 = use formula (1.5× sales cycle)</div>
+            <div class="acard-impact" id="imp_rampA" style="color:var(--teal);">→ Will override "Estimated Ramp Time" card</div>
+          </div>
+          <div class="acard tc acard-unset" id="ac_stage">
+            <div class="acard-title">⏱ Stage Velocity</div>
+            <div class="acard-body">How long do deals sit in each stage? If Stage 2 averages 45 days, you need 45 days of coverage just to keep Stage 3 full. Separates deals that die from deals that stall.</div>
+            <div class="acard-divider"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin-bottom:.4rem;">
+              <div><div class="acard-lbl" style="margin-bottom:.2rem;">Stage 1 (days)</div><input type="number" id="cv_s1d" value="0" min="0" max="120" class="form-input" style="font-size:.8rem;padding:.4rem;"></div>
+              <div><div class="acard-lbl" style="margin-bottom:.2rem;">Stage 2 (days)</div><input type="number" id="cv_s2d" value="0" min="0" max="120" class="form-input" style="font-size:.8rem;padding:.4rem;"></div>
+              <div><div class="acard-lbl" style="margin-bottom:.2rem;">Stage 3 (days)</div><input type="number" id="cv_s3d" value="0" min="0" max="120" class="form-input" style="font-size:.8rem;padding:.4rem;"></div>
+            </div>
+            <div class="acard-hint">0 in all = use Sales Cycle slider above</div>
+            <div class="acard-impact" id="imp_stage" style="color:var(--teal);">→ Will set effective sales cycle from stage data</div>
+          </div>
+          <div class="acard tp acard-unset" id="ac_src">
+            <div class="acard-title">🔀 Opp Source Mix</div>
+            <div class="acard-body">Inbound opps convert 2–3× higher than outbound self-sourced. A blended win rate understates inbound and overstates outbound. Set your mix to get accurate effective win rate.</div>
+            <div class="acard-divider"></div>
+            <div class="acard-row"><span class="acard-lbl">% of opps from inbound</span><span class="acard-val" id="lbl_inbPct">Not set</span></div>
+            <input type="range" id="cv_inbPct" min="0" max="100" value="0" step="5" style="width:100%;margin:.3rem 0;">
+            <div class="acard-row" style="margin-top:.4rem;"><span class="acard-lbl">Inbound win rate</span><span class="acard-val" id="lbl_inbWR">50%</span></div>
+            <input type="range" id="cv_inbWR" min="10" max="80" value="50" step="5" style="width:100%;margin:.3rem 0;">
+            <div class="acard-hint">0% inbound = main Win Rate slider only</div>
+            <div class="acard-impact" id="imp_src" style="color:var(--teal);">→ Will blend into effective win rate</div>
+          </div>
+          <div class="acard to acard-unset" id="ac_util">
+            <div class="acard-title">⚡ Rep Utilization Rate</div>
+            <div class="acard-body">Industry average is only 35–40% of a rep's week on actual selling vs. CRM admin and internal meetings. If your reps are at 25%, the activities target may be unreachable.</div>
+            <div class="acard-divider"></div>
+            <div class="acard-row"><span class="acard-lbl">% of week spent selling</span><span class="acard-val" id="lbl_util">38%</span></div>
+            <input type="range" id="cv_util" min="10" max="80" value="38" step="2" style="width:100%;margin:.3rem 0;">
+            <div class="acard-hint">Industry avg: 35–40%</div>
+            <div class="acard-impact" id="imp_util" style="color:var(--teal);">→ Shows max achievable activities/week</div>
+          </div>
+          <div class="acard tg acard-unset" id="ac_stake">
+            <div class="acard-title">🔗 Multi-Thread Score</div>
+            <div class="acard-body">Deals with 3+ stakeholders engaged close at 2.1× the rate of single-threaded deals. If your reps average 1.5 contacts per account, your modeled win rate is overstated.</div>
+            <div class="acard-divider"></div>
+            <div class="acard-row"><span class="acard-lbl">Avg stakeholders per deal</span><span class="acard-val" id="lbl_stake">1.5</span></div>
+            <input type="range" id="cv_stake" min="1" max="5" value="1.5" step="0.5" style="width:100%;margin:.3rem 0;">
+            <div class="acard-hint">1 = single-thread | 3+ = 2.1× win rate multiplier</div>
+            <div class="acard-impact" id="imp_stake" style="color:var(--teal);">→ Applies multiplier to effective win rate</div>
+          </div>
+          <div class="acard tr acard-unset" id="ac_aged">
+            <div class="acard-title">🕰 Pipeline Aging</div>
+            <div class="acard-body">Aged deals inflate coverage but won't close. If 40% of your $68M pipeline is 60+ days past expected close, real coverage may be 1.4× — not 2.4×. Strip before calculating.</div>
+            <div class="acard-divider"></div>
+            <div class="acard-row"><span class="acard-lbl">% of pipeline past close date</span><span class="acard-val" id="lbl_aged">Not set</span></div>
+            <input type="range" id="cv_aged" min="0" max="70" value="0" step="5" style="width:100%;margin:.3rem 0;">
+            <div class="acard-hint">0 = no adjustment to coverage</div>
+            <div class="acard-impact" id="imp_aged" style="color:var(--teal);">→ Shows quality-adjusted pipeline coverage</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:1.5rem;">
+    <div class="panel-title">Headcount Decision: Add / Move / Remove</div>
+    <div style="font-size:.82rem;color:var(--muted);margin-bottom:1rem;">Switch roles above to update assumptions, then read the decision for each team.</div>
+    <table>
+      <thead><tr><th>Team</th><th>Current HC</th><th>Rev Target</th><th>Model Rev/Rep</th><th>HC Needed</th><th>Delta</th><th>Top Bottleneck</th><th>Decision</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Enterprise AE</strong></td><td>8</td><td>$13.3M</td><td id="hc_ent_rev" style="color:var(--blue);font-weight:600;">$936K</td><td id="hc_ent_need">15</td><td><span class="status-yellow" style="font-weight:700;">+7</span></td><td style="font-size:.78rem;color:var(--muted);">Win rate 30% vs 35% bench; 27 mtgs/Q vs 41 needed</td><td><span class="action-badge action-add">ADD</span></td></tr>
+        <tr><td><strong>Mid-Market AE</strong></td><td>10</td><td>$9.6M</td><td style="color:var(--blue);font-weight:600;">$784K</td><td>13</td><td><span class="status-yellow" style="font-weight:700;">+3</span></td><td style="font-size:.78rem;color:var(--muted);">Penetration 60% leaves 40% of territory untouched</td><td><span class="action-badge action-add">ADD</span></td></tr>
+        <tr><td><strong>SDR</strong></td><td>4</td><td>72 mtgs/Q</td><td style="color:var(--blue);font-weight:600;">18 mtgs/Q</td><td>4</td><td><span class="status-green" style="font-weight:700;">0</span></td><td style="font-size:.78rem;color:var(--muted);">Coverage adequate; revisit when AE capacity grows</td><td><span class="action-badge action-keep">KEEP</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== COMP DESIGNER ===== -->
+<div id="comp" class="page">
+  <div class="kpi-bar">
+    <div class="kpi-item"><span class="kpi-label">Total Sales Headcount</span><span class="kpi-value">24</span></div>
+    <div class="kpi-item"><span class="kpi-label">Avg OTE</span><span class="kpi-value">$185K</span></div>
+    <div class="kpi-item"><span class="kpi-label">Total Quota Capacity</span><span class="kpi-value">$28.4M</span></div>
+    <div class="kpi-item"><span class="kpi-label">Avg Quota/OTE Ratio</span><span class="kpi-value">6.2x</span></div>
+    <div class="kpi-item"><span class="kpi-label">Plan Cost</span><span class="kpi-value">$4.4M</span></div>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-title">Comp Plan Builder</div>
+      <div class="form-group"><label class="form-label">Role</label><select class="form-select" id="roleSelect"><option value="ent-ae">Enterprise AE</option><option value="mm-ae">Mid-Market AE</option><option value="sdr">SDR</option><option value="manager">Sales Manager</option></select></div>
+      <div class="form-group"><div style="display:flex;justify-content:space-between;"><label class="form-label">Base Salary</label><span class="form-value" id="baseSalaryValue">$110,000</span></div><input type="range" id="baseSalarySlider" min="80000" max="160000" value="110000" step="5000" style="width:100%;"></div>
+      <div class="form-group"><div style="display:flex;justify-content:space-between;"><label class="form-label">Variable Target</label><span class="form-value" id="variableValue">$75,000</span></div><input type="range" id="variableSlider" min="40000" max="120000" value="75000" step="5000" style="width:100%;"></div>
+      <div class="form-group"><label class="form-label">On-Target Earnings (OTE)</label><div style="background:var(--surface);padding:.7rem;border-radius:4px;border:1px solid var(--border);color:var(--blue);font-weight:600;font-size:1.05rem;"><span id="oteDisplay">$185,000</span></div></div>
+      <div class="form-group"><div style="display:flex;justify-content:space-between;"><label class="form-label">Annual Quota</label><span class="form-value" id="quotaValue">$1,200,000</span></div><input type="range" id="quotaSlider" min="600000" max="2000000" value="1200000" step="50000" style="width:100%;"></div>
+      <div class="form-group"><label class="form-label">Quota / OTE Ratio</label><div style="background:var(--surface);padding:.7rem;border-radius:4px;border:1px solid var(--border);color:var(--teal);font-weight:600;font-size:1.05rem;"><span id="ratioDisplay">6.5x</span></div></div>
+      <div style="border-top:1px solid var(--border);margin:1.25rem 0;"></div>
+      <div class="form-label" style="margin-bottom:.75rem;">Accelerator Tiers</div>
+      <div class="tiers-grid">
+        <div class="tier-card"><div class="tier-label">Tier 1</div><div class="tier-value">0–75%</div><div class="form-label" style="margin:.3rem 0;font-size:.72rem;color:var(--muted);">Rate %</div><input type="number" class="form-input" id="tier1Rate" value="50" style="font-size:.78rem;padding:.35rem;"><div class="tier-payout" id="tier1Payout">$0</div></div>
+        <div class="tier-card"><div class="tier-label">Tier 2</div><div class="tier-value">75–100%</div><div class="form-label" style="margin:.3rem 0;font-size:.72rem;color:var(--muted);">Rate %</div><input type="number" class="form-input" id="tier2Rate" value="100" style="font-size:.78rem;padding:.35rem;"><div class="tier-payout" id="tier2Payout">$0</div></div>
+        <div class="tier-card"><div class="tier-label">Tier 3</div><div class="tier-value">100–125%</div><div class="form-label" style="margin:.3rem 0;font-size:.72rem;color:var(--muted);">Rate %</div><input type="number" class="form-input" id="tier3Rate" value="150" style="font-size:.78rem;padding:.35rem;"><div class="tier-payout" id="tier3Payout">$0</div></div>
+        <div class="tier-card"><div class="tier-label">Tier 4</div><div class="tier-value">125%+</div><div class="form-label" style="margin:.3rem 0;font-size:.72rem;color:var(--muted);">Rate %</div><input type="number" class="form-input" id="tier4Rate" value="200" style="font-size:.78rem;padding:.35rem;"><div class="tier-payout" id="tier4Payout">$0</div></div>
+      </div>
+      <div class="form-group" style="margin-top:1rem;"><label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;font-weight:500;color:var(--text);"><input type="checkbox" id="drawToggle" style="width:16px;height:16px;"> Recoverable Draw</label></div>
+      <div class="form-group" id="drawGroup" style="display:none;"><div style="display:flex;justify-content:space-between;"><label class="form-label">Draw Amount</label><span class="form-value" id="drawValue">$10,000</span></div><input type="range" id="drawSlider" min="5000" max="50000" value="10000" step="5000" style="width:100%;"></div>
+      <button class="button-primary" style="margin-top:1rem;">Apply to All <span id="roleLabel">Enterprise AEs</span></button>
+    </div>
+    <div class="panel"><div class="panel-title">Payout Projection Chart</div><div class="chart-container"><canvas id="payoutChart"></canvas></div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Comp Plan Scenario Comparison</div>
+    <table class="comparison-table"><thead><tr><th>Metric</th><th>Conservative</th><th>Current Plan</th><th>Aggressive</th></tr></thead><tbody>
+      <tr><td>Base Salary</td><td>$100,000</td><td class="current">$110,000</td><td>$105,000</td></tr>
+      <tr><td>Variable Target</td><td>$60,000</td><td class="current">$75,000</td><td>$95,000</td></tr>
+      <tr><td>OTE</td><td>$160,000</td><td class="current">$185,000</td><td>$200,000</td></tr>
+      <tr><td>Annual Quota</td><td>$900,000</td><td class="current">$1,200,000</td><td>$1,500,000</td></tr>
+      <tr><td>Q/OTE Ratio</td><td>5.6x</td><td class="current">6.5x</td><td>7.5x</td></tr>
+      <tr><td>Payout @ 100%</td><td>$160,000</td><td class="current">$185,000</td><td>$200,000</td></tr>
+      <tr><td>Payout @ 125%</td><td>$190,000</td><td class="current">$232,500</td><td>$275,000</td></tr>
+    </tbody></table>
+  </div>
+  <div class="panel"><div class="panel-title">Rep-Level Projected FY26 Payouts</div>
+    <table><thead><tr><th>Rep Name</th><th>Role</th><th>YTD Attainment</th><th>Projected Payout</th><th>vs. Plan</th></tr></thead><tbody>
+      <tr class="payout-on-track"><td class="rep-name">Sarah Chen</td><td>Enterprise AE</td><td>118%</td><td>$236,250</td><td><span class="status-green">+27%</span></td></tr>
+      <tr class="payout-on-track"><td class="rep-name">Marcus Williams</td><td>Enterprise AE</td><td>104%</td><td>$201,500</td><td><span class="status-green">+9%</span></td></tr>
+      <tr class="payout-on-track"><td class="rep-name">Priya Patel</td><td>Mid-Market AE</td><td>95%</td><td>$174,750</td><td><span class="status-yellow">-5%</span></td></tr>
+      <tr class="payout-behind"><td class="rep-name">James Rodriguez</td><td>Enterprise AE</td><td>68%</td><td>$139,200</td><td><span class="status-red">-25%</span></td></tr>
+      <tr class="payout-on-track"><td class="rep-name">David Kim</td><td>Enterprise AE</td><td>112%</td><td>$219,750</td><td><span class="status-green">+19%</span></td></tr>
+      <tr class="payout-on-track"><td class="rep-name">Elena Rossi</td><td>Mid-Market AE</td><td>88%</td><td>$156,800</td><td><span class="status-yellow">-15%</span></td></tr>
+      <tr class="payout-behind"><td class="rep-name">Tom Johnson</td><td>Enterprise AE</td><td>71%</td><td>$144,700</td><td><span class="status-red">-22%</span></td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- ===== QUOTA MODEL ===== -->
+<div id="quota" class="page">
+  <div class="kpi-bar">
+    <div class="kpi-item"><span class="kpi-label">Team Quota</span><span class="kpi-value">$28.4M</span></div>
+    <div class="kpi-item"><span class="kpi-label">Current Attainment</span><span class="kpi-value">71%</span></div>
+    <div class="kpi-item"><span class="kpi-label">Projected Full-Year</span><span class="kpi-value">$22.1M</span></div>
+    <div class="kpi-item"><span class="kpi-label">Gap to Plan</span><span class="kpi-value">$6.3M</span></div>
+    <div class="kpi-item"><span class="kpi-label">Reps On Track</span><span class="kpi-value">14/24</span></div>
+  </div>
+  <div class="grid-2">
+    <div class="panel"><div class="panel-title">Quota Attainment Distribution (FY26 YTD)</div><div class="chart-container"><canvas id="attainmentChart"></canvas></div></div>
+    <div>
+      <div class="panel-title" style="padding:0 1.5rem;margin-bottom:1rem;">Quota Model Scenarios</div>
+      <div class="scenario-cards">
+        <div class="scenario-card"><div class="scenario-title">Hold Current</div><div class="scenario-stat"><span class="scenario-label">Keep quotas flat</span></div><div class="scenario-stat"><span class="scenario-label">Team Attainment</span><span class="scenario-value">81%</span></div><div class="scenario-stat"><span class="scenario-label">Total Bookings</span><span class="scenario-value">$23.0M</span></div><div class="scenario-stat"><span class="scenario-label">Risk</span><span class="scenario-value status-red">6 reps &lt;75%</span></div></div>
+        <div class="scenario-card recommended"><div class="scenario-title">5% Reduction<span class="scenario-recommended">REC.</span></div><div class="scenario-stat"><span class="scenario-label">Reduce at-risk quotas</span></div><div class="scenario-stat"><span class="scenario-label">Team Attainment</span><span class="scenario-value">87%</span></div><div class="scenario-stat"><span class="scenario-label">Total Bookings</span><span class="scenario-value">$24.7M</span></div><div class="scenario-stat"><span class="scenario-label">Benefit</span><span class="scenario-value status-green">Saves 4 reps</span></div></div>
+        <div class="scenario-card"><div class="scenario-title">Rebalance Territories</div><div class="scenario-stat"><span class="scenario-label">Reallocate quota</span></div><div class="scenario-stat"><span class="scenario-label">Team Attainment</span><span class="scenario-value">89%</span></div><div class="scenario-stat"><span class="scenario-label">Total Bookings</span><span class="scenario-value">$25.2M</span></div><div class="scenario-stat"><span class="scenario-label">Note</span><span class="scenario-value" style="color:var(--muted);font-size:.82rem;">Requires rebalance</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel"><div class="panel-title">Quota vs. Pipeline Coverage Ratio</div><div class="chart-container"><canvas id="pipelineChart"></canvas></div><div style="font-size:.82rem;color:var(--muted);margin-top:1rem;"><strong>Legend:</strong> Red (&lt;2x) = Under-covered | Yellow (2–3x) = Adequate | Green (3x+) = Well-covered</div></div>
+</div>
+
+<!-- ===== CAPACITY PLANNER ===== -->
+<div id="capacity" class="page">
+  <div class="kpi-bar">
+    <div class="kpi-item"><span class="kpi-label">Current HC</span><span class="kpi-value">24</span></div>
+    <div class="kpi-item"><span class="kpi-label">Planned EOY HC</span><span class="kpi-value">32</span></div>
+    <div class="kpi-item"><span class="kpi-label">Quota-Carrying Capacity</span><span class="kpi-value">$28.4M</span></div>
+    <div class="kpi-item"><span class="kpi-label">Projected Capacity EOY</span><span class="kpi-value">$38.2M</span></div>
+    <div class="kpi-item"><span class="kpi-label">Pipeline Coverage</span><span class="kpi-value">2.4x</span></div>
+  </div>
+  <div class="panel"><div class="panel-title">Headcount Plan by Quarter</div><div class="chart-container"><canvas id="headcountChart"></canvas></div></div>
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-title">Ramp Curve Configuration</div>
+      <div style="margin-bottom:1.25rem;"><label class="form-label" style="margin-bottom:.7rem;">Ramp Profile</label><div class="ramp-selector"><button class="ramp-segment active">Enterprise (6m)</button><button class="ramp-segment">Mid-Market (4m)</button><button class="ramp-segment">SMB (3m)</button></div></div>
+      <label class="form-label" style="margin-bottom:.7rem;">Ramp Schedule (%)</label>
+      <div class="ramp-grid">
+        <div class="ramp-month"><span class="ramp-month-label">Mo 1</span><input type="number" class="form-input" value="0" style="font-size:.78rem;text-align:center;"></div>
+        <div class="ramp-month"><span class="ramp-month-label">Mo 2</span><input type="number" class="form-input" value="25" style="font-size:.78rem;text-align:center;"></div>
+        <div class="ramp-month"><span class="ramp-month-label">Mo 3</span><input type="number" class="form-input" value="50" style="font-size:.78rem;text-align:center;"></div>
+        <div class="ramp-month"><span class="ramp-month-label">Mo 4</span><input type="number" class="form-input" value="75" style="font-size:.78rem;text-align:center;"></div>
+        <div class="ramp-month"><span class="ramp-month-label">Mo 5</span><input type="number" class="form-input" value="90" style="font-size:.78rem;text-align:center;"></div>
+        <div class="ramp-month"><span class="ramp-month-label">Mo 6+</span><input type="number" class="form-input" value="100" style="font-size:.78rem;text-align:center;"></div>
+      </div>
+      <div style="padding:.9rem;background:var(--surface);border-radius:4px;border:1px solid var(--border);"><div style="font-size:.82rem;color:var(--muted);margin-bottom:.4rem;">Avg Year 1 Contribution</div><div style="font-size:1.1rem;color:var(--blue);font-weight:600;">62%</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Hiring Plan Summary</div>
+      <table class="hiring-table"><thead><tr><th>Role</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Total</th></tr></thead><tbody>
+        <tr><td>Enterprise AE</td><td>2</td><td>2</td><td>1</td><td>0</td><td style="font-weight:600;color:var(--blue);">5</td></tr>
+        <tr><td>Mid-Market AE</td><td>1</td><td>2</td><td>0</td><td>0</td><td style="font-weight:600;color:var(--blue);">3</td></tr>
+        <tr><td>SDR</td><td>0</td><td>0</td><td>0</td><td>0</td><td style="font-weight:600;color:var(--blue);">0</td></tr>
+        <tr style="border-top:2px solid var(--border);"><td style="font-weight:600;">Total</td><td style="font-weight:600;">3</td><td style="font-weight:600;">4</td><td style="font-weight:600;">1</td><td style="font-weight:600;">0</td><td style="font-weight:600;color:var(--blue);">8</td></tr>
+      </tbody></table>
+      <div style="margin-top:1.1rem;padding:.7rem;background:var(--surface);border-radius:4px;border-left:3px solid var(--blue);"><div style="font-size:.78rem;color:var(--muted);margin-bottom:.25rem;">Capacity Added (FY26)</div><div style="font-size:1.2rem;color:var(--green);font-weight:600;">+$9.8M</div></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Projected FY26 Capacity Build</div>
+    <div class="toggle-group"><button class="toggle-btn active" data-scenario="plan">Hire on Plan</button><button class="toggle-btn" data-scenario="delay">90-Day Delay</button><button class="toggle-btn" data-scenario="half">50% Plan</button></div>
+    <div class="chart-container"><canvas id="waterfallChart"></canvas></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.25rem;margin-top:1.25rem;">
+      <div style="background:var(--card);border:1px solid var(--border);padding:1rem;border-radius:4px;"><div style="font-size:.82rem;color:var(--muted);margin-bottom:.4rem;">FY26 Projected Capacity</div><div style="font-size:1.3rem;color:var(--blue);font-weight:600;">$38.2M</div></div>
+      <div style="background:var(--card);border:1px solid var(--border);padding:1rem;border-radius:4px;"><div style="font-size:.82rem;color:var(--muted);margin-bottom:.4rem;">Board Target</div><div style="font-size:1.3rem;color:var(--text);font-weight:600;">$35M</div></div>
+      <div style="background:var(--card);border:1px solid var(--border);padding:1rem;border-radius:4px;"><div style="font-size:.82rem;color:var(--muted);margin-bottom:.4rem;">Upside vs Target</div><div style="font-size:1.3rem;color:var(--green);font-weight:600;">+$3.2M</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SIM LAB ===== -->
+<div id="sim-lab" class="page">
+  <div class="kpi-bar">
+    <div class="kpi-item"><span class="kpi-label">Daily Lead Volume</span><span class="kpi-value" id="sl_kpi_vol">34</span></div>
+    <div class="kpi-item"><span class="kpi-label">Active Reps</span><span class="kpi-value" id="sl_kpi_reps">5</span></div>
+    <div class="kpi-item"><span class="kpi-label">Avg Capacity</span><span class="kpi-value" id="sl_kpi_cap">—</span></div>
+    <div class="kpi-item"><span class="kpi-label">Last Scenario</span><span class="kpi-value" id="sl_kpi_name" style="font-size:.85rem;">Current State</span></div>
+  </div>
+  <div class="grid-2">
+    <!-- Scenario Builder -->
+    <div class="panel">
+      <div class="panel-title">Scenario Builder</div>
+      <div class="form-group">
+        <label class="form-label">Scenario Name</label>
+        <input type="text" class="form-input" id="scenarioName" placeholder="e.g., Q3 Headcount Plan" value="Current State">
+      </div>
+      <div class="form-group">
+        <div style="display:flex;justify-content:space-between;"><label class="form-label">Daily Lead Volume</label><span class="form-value" id="leadVolumeValue">34</span></div>
+        <input type="range" class="form-input" id="leadVolume" min="0" max="200" value="34" style="width:100%;">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Segment Mix</label>
+        <div style="margin-left:.5rem;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:.3rem;"><span style="font-size:.85rem;color:var(--muted);">Enterprise</span><span style="color:var(--blue);font-weight:600;font-size:.85rem;" id="enterpriseValue">45%</span></div>
+          <input type="range" class="form-input" id="enterprisePercent" min="0" max="100" value="45" style="width:100%;margin-bottom:.75rem;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:.3rem;"><span style="font-size:.85rem;color:var(--muted);">Mid-Market</span><span style="color:var(--blue);font-weight:600;font-size:.85rem;" id="midmarketValue">40%</span></div>
+          <input type="range" class="form-input" id="midmarketPercent" min="0" max="100" value="40" style="width:100%;margin-bottom:.75rem;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:.3rem;"><span style="font-size:.85rem;color:var(--muted);">SMB</span><span style="color:var(--blue);font-weight:600;font-size:.85rem;" id="smbValue">15%</span></div>
+          <input type="range" class="form-input" id="smbPercent" min="0" max="100" value="15" style="width:100%;">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Routing Rules</label>
+        <div class="checkbox-group">
+          <div class="checkbox-item"><input type="checkbox" id="rule1" checked><label for="rule1" style="cursor:pointer;">Rule 1: Enterprise Tier (Fleet &gt; 500)</label></div>
+          <div class="checkbox-item"><input type="checkbox" id="rule2" checked><label for="rule2" style="cursor:pointer;">Rule 2: Mid-Market (100–500)</label></div>
+          <div class="checkbox-item"><input type="checkbox" id="rule3" checked><label for="rule3" style="cursor:pointer;">Rule 3: SMB Pool (&lt; 100)</label></div>
+          <div class="checkbox-item"><input type="checkbox" id="rule4" checked><label for="rule4" style="cursor:pointer;">Rule 4: Account Match</label></div>
+          <div class="checkbox-item"><input type="checkbox" id="rule5" checked><label for="rule5" style="cursor:pointer;">Rule 5: Competitive Specialist</label></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Rep Availability</label>
+        <div class="checkbox-group">
+          <div class="checkbox-item"><input type="checkbox" id="repSarah" checked><label for="repSarah" style="cursor:pointer;">Sarah Chen (Enterprise/West)</label></div>
+          <div class="checkbox-item"><input type="checkbox" id="repMarcus" checked><label for="repMarcus" style="cursor:pointer;">Marcus Johnson (Enterprise/East)</label></div>
+          <div class="checkbox-item"><input type="checkbox" id="repAmanda" checked><label for="repAmanda" style="cursor:pointer;">Amanda Lee (Enterprise/Central)</label></div>
+          <div class="checkbox-item"><input type="checkbox" id="repLisa" checked><label for="repLisa" style="cursor:pointer;">Lisa Martinez (Mid-Market/South)</label></div>
+          <div class="checkbox-item"><input type="checkbox" id="repJames" checked><label for="repJames" style="cursor:pointer;">James Wilson (Mid-Market/North)</label></div>
+        </div>
+      </div>
+      <button class="button-primary" id="runSimBtn">Run Simulation</button>
+      <div style="margin-top:1.25rem;border-top:1px solid var(--border);padding-top:1rem;">
+        <div class="form-label" style="margin-bottom:.75rem;">Load Preset</div>
+        <div class="scenario-buttons">
+          <button class="btn-scenario active" data-preset="current">Current State</button>
+          <button class="btn-scenario" data-preset="q3">Q3 Headcount</button>
+          <button class="btn-scenario" data-preset="surge">Lead Surge</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div>
+      <div id="resultsPanel" style="display:none;">
+        <div class="panel">
+          <div class="panel-title">Lead Distribution</div>
+          <div class="chart-container" style="height:240px;"><canvas id="distributionChart"></canvas></div>
+          <div class="sim-table-wrap" style="margin-top:1.25rem;">
+            <table>
+              <thead><tr><th>Rep</th><th>Leads Assigned</th><th>Capacity %</th><th>Avg Response</th><th>Est. Conv.</th></tr></thead>
+              <tbody id="resultsTable"></tbody>
+            </table>
+          </div>
+          <div id="alertsContainer" class="alerts-box" style="display:none;"><div id="alertsList"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Comparison to Baseline</div>
+          <div class="comparison-bars">
+            <div class="bar-item">
+              <div class="bar-label">Avg Response Time</div>
+              <div class="bar-values"><span class="bar-value current" id="comparisonResponse">—</span><span style="font-size:.8rem;" id="responseDirection">—</span></div>
+              <div class="bar-visual"><div class="bar-fill" id="respBar" style="width:35%;"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-label">Capacity Utilization</div>
+              <div class="bar-values"><span class="bar-value current" id="comparisonCapacity">—</span><span style="font-size:.8rem;" id="capacityDirection">—</span></div>
+              <div class="bar-visual"><div class="bar-fill" id="capBar" style="width:60%;"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-label">Unassigned Leads</div>
+              <div class="bar-values"><span class="bar-value current" id="comparisonUnassigned">—</span><span style="font-size:.8rem;" id="unassignedDirection">—</span></div>
+              <div class="bar-visual"><div class="bar-fill" id="unassignedBar" style="width:20%;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="placeholderPanel" class="panel" style="text-align:center;padding:3rem 2rem;">
+        <div style="font-size:2.5rem;margin-bottom:.75rem;">⚡</div>
+        <div style="color:var(--muted);font-size:.95rem;">Configure your scenario and click <strong style="color:var(--text);">Run Simulation</strong> to see results</div>
+        <div style="font-size:.8rem;color:var(--dim);margin-top:.75rem;">Adjust lead volume, segment mix, routing rules, and rep availability</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.tab-btn').forEach(btn=>{btn.addEventListener('click',e=>{const t=e.target.dataset.tab;document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById(t).classList.add('active');e.target.classList.add('active');});});
+
+let payoutChart=null;
+const roleConfigs={'ent-ae':{base:110000,variable:75000,quota:1200000,label:'Enterprise AEs'},'mm-ae':{base:95000,variable:60000,quota:800000,label:'Mid-Market AEs'},'sdr':{base:60000,variable:40000,quota:400000,label:'SDRs'},'manager':{base:120000,variable:50000,quota:1500000,label:'Sales Managers'}};
+function fmtC(n){return '$'+(n/1000).toFixed(0)+'K';}
+function updateComp(){
+  const base=+document.getElementById('baseSalarySlider').value,vari=+document.getElementById('variableSlider').value,quot=+document.getElementById('quotaSlider').value;
+  const t1=+document.getElementById('tier1Rate').value,t2=+document.getElementById('tier2Rate').value,t3=+document.getElementById('tier3Rate').value,t4=+document.getElementById('tier4Rate').value;
+  const ote=base+vari;
+  document.getElementById('baseSalaryValue').textContent=fmtC(base);document.getElementById('variableValue').textContent=fmtC(vari);document.getElementById('oteDisplay').textContent=fmtC(ote);document.getElementById('quotaValue').textContent=fmtC(quot);document.getElementById('ratioDisplay').textContent=(quot/ote).toFixed(1)+'x';
+  const vpp=vari/100;document.getElementById('tier1Payout').textContent=fmtC(vpp*t1);document.getElementById('tier2Payout').textContent=fmtC(vpp*t2);document.getElementById('tier3Payout').textContent=fmtC(vpp*t3);document.getElementById('tier4Payout').textContent=fmtC(vpp*t4);
+  const pts=[0,25,50,75,100,125,150];
+  const pays=pts.map(a=>{let p=base;if(a>=100){p+=vari;const b=vari*((a-100)/100);if(a<=125)p+=b*(t3/100);else p+=(vari*.25)*(t3/100)+(b-vari*.25)*(t4/100);}else if(a>=75){p+=(a-75)/25*vari*(t2/100)+(25-(a-75))/25*(t1/100)*vari;}else{p+=(a/75)*(t1/100)*vari;}return p;});
+  const ctx=document.getElementById('payoutChart').getContext('2d');if(payoutChart)payoutChart.destroy();
+  payoutChart=new Chart(ctx,{type:'line',data:{labels:pts.map(a=>a+'%'),datasets:[{label:'Total Payout',data:pays,borderColor:'#009CDE',backgroundColor:'rgba(0,156,222,.1)',borderWidth:3,fill:true,tension:.4,pointRadius:5,pointBackgroundColor:'#009CDE',pointBorderColor:'#fff',pointBorderWidth:2},{label:'Base',data:Array(pts.length).fill(base),borderColor:'#4f728a',borderDash:[5,5],borderWidth:2,fill:false,pointRadius:3},{label:'OTE',data:Array(pts.length).fill(ote),borderColor:'#34d399',borderDash:[5,5],borderWidth:2,fill:false,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8aaccc',usePointStyle:true,padding:12}}},scales:{y:{beginAtZero:true,max:Math.max(...pays)*1.1,ticks:{color:'#8aaccc',callback:v=>fmtC(v)},grid:{color:'rgba(30,53,88,.8)'}},x:{ticks:{color:'#8aaccc'},grid:{color:'rgba(30,53,88,.8)'}}}}});
+}
+['baseSalarySlider','variableSlider','quotaSlider','tier1Rate','tier2Rate','tier3Rate','tier4Rate'].forEach(id=>document.getElementById(id).addEventListener('input',updateComp));
+document.getElementById('roleSelect').addEventListener('change',e=>{const c=roleConfigs[e.target.value];document.getElementById('baseSalarySlider').value=c.base;document.getElementById('variableSlider').value=c.variable;document.getElementById('quotaSlider').value=c.quota;document.getElementById('roleLabel').textContent=c.label;updateComp();});
+document.getElementById('drawToggle').addEventListener('change',e=>{document.getElementById('drawGroup').style.display=e.target.checked?'block':'none';});
+updateComp();
+
+const attData=[{name:'Sarah Chen',a:118},{name:'Marcus Williams',a:104},{name:'Priya Patel',a:95},{name:'James Rodriguez',a:68},{name:'Aisha Omar',a:91},{name:'David Kim',a:112},{name:'Elena Rossi',a:88},{name:'Tom Johnson',a:71},{name:'Jessica Lee',a:82},{name:'Robert Chen',a:106},{name:'Natasha Volkov',a:74},{name:'Michael Foster',a:98},{name:'Sofia Martinez',a:76},{name:'Kumar Singh',a:93},{name:'Lisa Wang',a:110},{name:'Carlos Diaz',a:65},{name:'Emma Stone',a:89},{name:'Hassan Ali',a:102},{name:'Rebecca Johnson',a:80},{name:'Nicholas Park',a:107},{name:'Yuki Tanaka',a:94},{name:'Patricia Brown',a:73},{name:'Anthony Lopez',a:115},{name:'Diana Martinez',a:85}];
+new Chart(document.getElementById('attainmentChart').getContext('2d'),{type:'bar',data:{labels:attData.map(d=>d.name),datasets:[{label:'Attainment %',data:attData.map(d=>d.a),backgroundColor:attData.map(d=>d.a>=100?'#34d399':d.a>=90?'#4BBEE3':d.a>=75?'#fbbf24':'#f87171'),borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{max:150,ticks:{color:'#8aaccc'},grid:{color:'rgba(30,53,88,.8)'}},y:{ticks:{color:'#8aaccc',font:{size:9}},grid:{display:false}}}}});
+const plData=attData.map(d=>({name:d.name.split(' ')[0],q:1200,p:d.a>100?3500:d.a>90?3000:d.a>75?2400:1500}));
+new Chart(document.getElementById('pipelineChart').getContext('2d'),{type:'bar',data:{labels:plData.map(d=>d.name),datasets:[{label:'Quota',data:plData.map(d=>d.q),backgroundColor:'rgba(0,156,222,.3)',borderColor:'#009CDE',borderWidth:1},{label:'Pipeline',data:plData.map(d=>d.p),backgroundColor:plData.map(d=>{const c=d.p/d.q;return c>=3?'#34d399':c>=2?'#fbbf24':'#f87171';})}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8aaccc'}}},scales:{y:{ticks:{color:'#8aaccc',callback:v=>v+'K'},grid:{color:'rgba(30,53,88,.8)'}},x:{ticks:{color:'#8aaccc',font:{size:9}}}}}});
+
+new Chart(document.getElementById('headcountChart').getContext('2d'),{type:'bar',data:{labels:['Q1','Q2','Q3','Q4','Q1 FY27'],datasets:[{label:'Fully Ramped AEs',data:[22,22,22,22,22],backgroundColor:'#009CDE'},{label:'Q1 Hires',data:[0,1.5,2,2,3],backgroundColor:'#7C9FD4'},{label:'Q2 Hires',data:[0,0,1.5,2.5,4],backgroundColor:'#4BBEE3'},{label:'Q3 Hires',data:[0,0,0,0.5,1],backgroundColor:'#34d399'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8aaccc'}}},scales:{y:{stacked:true,ticks:{color:'#8aaccc',callback:v=>'$'+(v*1200/1000).toFixed(0)+'M'},grid:{color:'rgba(30,53,88,.8)'}},x:{stacked:true,ticks:{color:'#8aaccc'}}}}});
+const wfDS={'plan':{labels:['Current','Q1 Hires','Q2 Hires','Q3 Hires','FY26 Total'],data:[28.4,2.4,4.8,2.6,0]},'delay':{labels:['Current','Q2 Hires','Q3 Hires','Q4 Hires','FY26 Total'],data:[28.4,3.2,4.8,1.8,0]},'half':{labels:['Current','Q1 Hires','Q2 Hires','Q3 Hires','FY26 Total'],data:[28.4,1.2,2.4,1.3,0]}};
+let wfChart=null;
+function updateWF(s){const d=wfDS[s];if(wfChart)wfChart.destroy();wfChart=new Chart(document.getElementById('waterfallChart').getContext('2d'),{type:'bar',data:{labels:d.labels,datasets:[{label:'Capacity ($M)',data:d.data,backgroundColor:['#009CDE','#4BBEE3','#7C9FD4','#34d399','#f59e0b'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8aaccc'}}},scales:{y:{max:45,ticks:{color:'#8aaccc',callback:v=>'$'+v+'M'},grid:{color:'rgba(30,53,88,.8)'}},x:{ticks:{color:'#8aaccc'}}}}});}
+document.querySelectorAll('[data-scenario]').forEach(b=>b.addEventListener('click',e=>{document.querySelectorAll('[data-scenario]').forEach(x=>x.classList.remove('active'));e.target.classList.add('active');updateWF(e.target.dataset.scenario);}));
+document.querySelectorAll('.ramp-segment').forEach(b=>b.addEventListener('click',e=>{document.querySelectorAll('.ramp-segment').forEach(x=>x.classList.remove('active'));e.target.classList.add('active');}));
+updateWF('plan');
+
+
+// COVERAGE ANALYZER
+const cvDefaults={
+  ent:{accts:80,pene:70,actQ:15,resp:12,book:35,show:78,m2o:45,s12:65,s23:55,wr:30,acv:180000,sc:120,quota:1200000,teamHC:8,teamTarget:13.3,leadVol:34},
+  mm: {accts:150,pene:60,actQ:12,resp:15,book:40,show:80,m2o:40,s12:60,s23:50,wr:35,acv:80000,sc:75,quota:800000,teamHC:10,teamTarget:9.6,leadVol:25},
+  sdr:{accts:300,pene:50,actQ:20,resp:8, book:30,show:75,m2o:60,s12:80,s23:80,wr:60,acv:15000,sc:30,quota:300000,teamHC:4,teamTarget:1.2,leadVol:15}
+};
+let funnelChartInst=null;
+function gv(id){return +document.getElementById(id).value||0;}
+function loadRole(r){
+  const d=cvDefaults[r];
+  ['accts','pene','actQ','resp','book','show','m2o','s12','s23','wr','sc'].forEach(k=>document.getElementById('cv_'+k).value=d[k]);
+  document.getElementById('cv_acv').value=d.acv;
+  document.getElementById('cv_quota').value=d.quota;
+  document.getElementById('cv_teamHC').value=d.teamHC;
+  document.getElementById('cv_teamTarget').value=d.teamTarget;
+  document.getElementById('cv_leadVol').value=d.leadVol;
+  syncLabels();calcFunnel();
+}
+function syncLabels(){
+  document.getElementById('lbl_accts').textContent=gv('cv_accts');
+  document.getElementById('lbl_pene').textContent=gv('cv_pene')+'%';
+  document.getElementById('lbl_actQ').textContent=gv('cv_actQ');
+  document.getElementById('lbl_resp').textContent=gv('cv_resp')+'%';
+  document.getElementById('lbl_book').textContent=gv('cv_book')+'%';
+  document.getElementById('lbl_show').textContent=gv('cv_show')+'%';
+  document.getElementById('lbl_m2o').textContent=gv('cv_m2o')+'%';
+  document.getElementById('lbl_s12').textContent=gv('cv_s12')+'%';
+  document.getElementById('lbl_s23').textContent=gv('cv_s23')+'%';
+  document.getElementById('lbl_wr').textContent=gv('cv_wr')+'%';
+  document.getElementById('lbl_sc').textContent=gv('cv_sc')+'d';
+  const rampA=gv('cv_rampA');
+  document.getElementById('lbl_rampA').textContent=rampA>0?rampA+' months':'Not set';
+  document.getElementById('lbl_inbPct').textContent=gv('cv_inbPct')+"%";
+  document.getElementById('lbl_inbWR').textContent=gv('cv_inbWR')+'%';
+  document.getElementById('lbl_util').textContent=gv('cv_util')+'%';
+  document.getElementById('lbl_stake').textContent=document.getElementById('cv_stake').value;
+  const aged=gv('cv_aged');
+  document.getElementById('lbl_aged').textContent=aged>0?aged+'%':'Not set';
+  const lv=gv('cv_leadVol');
+  document.getElementById('lbl_leadVol').textContent=lv+'/day';
+  document.getElementById('lbl_leadVolQ').textContent=Math.round(lv*65).toLocaleString()+' / quarter';
+}
+function setCardState(id,isSet){
+  const el=document.getElementById(id);
+  if(el){el.classList.toggle('acard-set',isSet);el.classList.toggle('acard-unset',!isSet);}
+}
+function calcFunnel(){
+  const accts=gv('cv_accts'),pene=gv('cv_pene')/100,actQ=gv('cv_actQ');
+  const resp=gv('cv_resp')/100,book=gv('cv_book')/100,show=gv('cv_show')/100;
+  const m2o=gv('cv_m2o')/100,s12=gv('cv_s12')/100,s23=gv('cv_s23')/100;
+  const baseWR=gv('cv_wr')/100;
+  const acv=gv('cv_acv')||1,sc=gv('cv_sc')||1;
+  const quota=gv('cv_quota')||1;
+  const teamHC=gv('cv_teamHC')||1;
+  const teamTarget=+document.getElementById('cv_teamTarget').value*1e6;
+  const rampA=gv('cv_rampA');
+  const s1d=gv('cv_s1d'),s2d=gv('cv_s2d'),s3d=gv('cv_s3d');
+  const inbPct=gv('cv_inbPct')/100,inbWR=gv('cv_inbWR')/100;
+  const util=gv('cv_util');
+  const stake=+document.getElementById('cv_stake').value||1;
+  const aged=gv('cv_aged')/100;
+  const stageTotalDays=s1d+s2d+s3d;
+  const effectiveSC=stageTotalDays>0?stageTotalDays:sc;
+  let effectiveWR=baseWR;
+  if(inbPct>0){effectiveWR=inbPct*inbWR+(1-inbPct)*baseWR;}
+  if(stake>1){const mt=Math.min(2.1,1+(stake-1)*0.55);effectiveWR=Math.min(0.95,effectiveWR*mt);}
+  const inboundQ=gv('cv_leadVol')*65;
+  const qTouched=Math.round(accts*pene);
+  const qActs=qTouched*actQ;
+  const qResp=Math.round(qActs*resp);
+  const totalResp=qResp+inboundQ;
+  const qBook=Math.round(totalResp*book);
+  const qHeld=Math.round(qBook*show);
+  const qOpps=Math.round(qHeld*m2o);
+  const qS2=Math.round(qOpps*s12);
+  const qS3=Math.round(qS2*s23);
+  const qWins=parseFloat((qS3*effectiveWR).toFixed(1));
+  const annRev=qWins*acv*4;
+  const att=Math.round((annRev/quota)*100);
+  const wNq=quota/acv/4;
+  const s3N=effectiveWR>0?Math.ceil(wNq/effectiveWR):0;
+  const s2N=s23>0?Math.ceil(s3N/s23):0;
+  const oN=s12>0?Math.ceil(s2N/s12):0;
+  const mhN=m2o>0?Math.ceil(oN/m2o):0;
+  const mbN=show>0?Math.ceil(mhN/show):0;
+  const rN=book>0?Math.ceil(mbN/book):0;
+  const aN=resp>0?Math.ceil(rN/resp):0;
+  const aWk=Math.ceil(aN/13);
+  const formulaRamp=Math.max(3,Math.ceil((effectiveSC/30)*1.5));
+  const ramp=rampA>0?rampA:formulaRamp;
+  const hcNeed=annRev>0?Math.ceil(teamTarget/annRev):0;
+  const hcDelta=hcNeed-teamHC;
+  const maxActWk=util>0?Math.round(120*(util/40)):null;
+  const baselineCoverage=2.4;
+  const adjCoverage=aged>0?(baselineCoverage*(1-aged)).toFixed(2):null;
+  setCardState('ac_ramp',rampA>0);
+  setCardState('ac_stage',stageTotalDays>0);
+  setCardState('ac_src',inbPct>0);
+  setCardState('ac_util',util!==38);
+  setCardState('ac_stake',stake!==1.5);
+  setCardState('ac_aged',aged>0);
+  // Lead coverage indicator
+  const lcEl=document.getElementById('lbl_leadCoverage');
+  if(inboundQ>0&&rN>0){
+    const lcPct=Math.round((inboundQ/rN)*100);
+    lcEl.textContent=lcPct+'% of need';
+    lcEl.style.color=lcPct>=100?'var(--green)':lcPct>=60?'var(--yellow)':'var(--red)';
+    document.getElementById('leadCoverageBar').style.borderColor=lcPct>=100?'rgba(52,211,153,.3)':lcPct>=60?'rgba(251,191,36,.3)':'rgba(248,113,113,.3)';
+    document.getElementById('leadCoverageBar').style.background=lcPct>=100?'rgba(52,211,153,.07)':lcPct>=60?'rgba(251,191,36,.06)':'rgba(248,113,113,.07)';
+  } else {
+    lcEl.textContent=inboundQ===0?'0 leads':'—';
+    lcEl.style.color='var(--dim)';
+  }
+  document.getElementById('cv_kpi_target').textContent='$'+(teamTarget/1e6).toFixed(1)+'M';
+  document.getElementById('cv_kpi_hc').textContent=teamHC;
+  document.getElementById('cv_kpi_needed').textContent=hcNeed;
+  const dEl=document.getElementById('cv_kpi_delta');dEl.textContent=(hcDelta>=0?'+':'')+hcDelta;
+  dEl.className='kpi-value '+(hcDelta>2?'status-red':hcDelta>0?'status-yellow':'status-green');
+  document.getElementById('cv_kpi_rev').textContent='$'+(annRev/1000).toFixed(0)+'K';
+  const ewrPct=Math.round(effectiveWR*100);
+  const ewrEl=document.getElementById('cv_kpi_ewr');
+  ewrEl.textContent=ewrPct+'%'+(Math.abs(ewrPct-Math.round(baseWR*100))>1?' (adj)':'');
+  ewrEl.className='kpi-value '+(ewrPct>Math.round(baseWR*100)?'status-green':ewrPct<Math.round(baseWR*100)?'status-yellow':'kpi-value');
+  document.getElementById('cv_out_rev').textContent='$'+(annRev/1000).toFixed(0)+'K';
+  const attEl=document.getElementById('cv_out_att');attEl.textContent='vs. quota: '+att+'%';attEl.style.color=att>=100?'var(--green)':att>=80?'var(--yellow)':'var(--red)';
+  document.getElementById('cv_out_actWk').textContent=aWk;
+  const actSub=document.getElementById('cv_out_actSub');
+  if(maxActWk!==null){actSub.innerHTML=`Max at ${util}% util: <strong style="color:${maxActWk>=aWk?'var(--green)':'var(--red)'}">${maxActWk}/wk</strong>`;}
+  else{actSub.textContent='bench: 80–120/wk';}
+  document.getElementById('cv_out_ramp').textContent=ramp+' mo';
+  const rampSub=document.getElementById('cv_out_rampSub');
+  if(rampA>0){rampSub.textContent='from cohort actuals';}
+  else if(stageTotalDays>0){rampSub.textContent='using stage velocity ('+stageTotalDays+'d cycle)';}
+  else{rampSub.textContent='1.5× sales cycle';}
+  const impRamp=document.getElementById('imp_rampA');
+  if(rampA>0){impRamp.innerHTML=`✓ <strong>Ramp set to ${rampA} mo</strong> — formula gives ${formulaRamp} mo`;impRamp.style.color=rampA<formulaRamp?'var(--green)':'var(--yellow)';}
+  else{impRamp.textContent='→ Set a value to replace formula estimate';impRamp.style.color='var(--teal)';}
+  const impStage=document.getElementById('imp_stage');
+  if(stageTotalDays>0){impStage.innerHTML=`✓ <strong>Effective cycle: ${stageTotalDays}d</strong> (S1:${s1d} + S2:${s2d} + S3:${s3d})`;impStage.style.color=stageTotalDays<sc?'var(--green)':'var(--yellow)';}
+  else{impStage.textContent='→ Fill above to use real stage data';impStage.style.color='var(--teal)';}
+  const impSrc=document.getElementById('imp_src');
+  if(inbPct>0){const blended=Math.round((inbPct*inbWR+(1-inbPct)*baseWR)*100);impSrc.innerHTML=`✓ <strong>Blended win rate: ${blended}%</strong> (was ${Math.round(baseWR*100)}%)`;impSrc.style.color=blended>Math.round(baseWR*100)?'var(--green)':'var(--yellow)';}
+  else{impSrc.textContent='→ Set inbound % to blend win rates';impSrc.style.color='var(--teal)';}
+  const impUtil=document.getElementById('imp_util');
+  if(maxActWk!==null){const ok=maxActWk>=aWk;impUtil.innerHTML=`✓ Max achievable: <strong style="color:${ok?'var(--green)':'var(--red)'}">${maxActWk}/wk</strong> — target ${aWk}/wk is ${ok?'✓ reachable':'✗ out of reach'}`;impUtil.style.color=ok?'var(--green)':'var(--red)';}
+  else{impUtil.textContent='→ Set utilization to check achievability';impUtil.style.color='var(--teal)';}
+  const impStake=document.getElementById('imp_stake');
+  if(stake>1){const mt=Math.min(2.1,1+(stake-1)*0.55);const adj=Math.round(baseWR*mt*100);impStake.innerHTML=`✓ <strong>${stake} stakeholders → ${mt.toFixed(2)}× multiplier</strong> → win rate ${adj}%`;impStake.style.color='var(--green)';}
+  else{impStake.textContent='→ Avg 1 stakeholder = no multiplier yet';impStake.style.color='var(--teal)';}
+  const impAged=document.getElementById('imp_aged');
+  if(aged>0){const adj=(baselineCoverage*(1-aged)).toFixed(1);const ok=+adj>=3;impAged.innerHTML=`✓ Quality-adjusted coverage: <strong style="color:${ok?'var(--green)':'var(--red)'}">${adj}×</strong> (raw: ${baselineCoverage}×)`;impAged.style.color=ok?'var(--green)':'var(--red)';}
+  else{impAged.textContent='→ Set % to see quality-adjusted coverage';impAged.style.color='var(--teal)';}
+  function row(stage,needed,actual){
+    const ok=actual>=needed;const col=ok?'var(--green)':'var(--red)';
+    const gap=actual-needed;const nf=v=>v%1!==0?v.toFixed(1):v;
+    return `<tr><td style="color:var(--muted);">${stage}</td><td>${nf(needed)}</td><td style="color:${col};font-weight:600;">${nf(actual)}</td><td style="color:${col};font-weight:600;">${gap>=0?'+':''}${nf(gap)}</td></tr>`;
+  }
+  let extraRows='';
+  if(maxActWk!==null){const ok=maxActWk>=aWk;extraRows+=`<tr style="background:rgba(245,158,11,.06);"><td style="color:var(--orange);font-weight:600;">Max Activities/Week (${util}% util)</td><td>${aWk} needed</td><td style="color:${ok?'var(--green)':'var(--red)'};font-weight:600;">${maxActWk} max</td><td style="color:${ok?'var(--green)':'var(--red)'};font-weight:600;">${ok?'✓ Reachable':'✗ Out of reach'}</td></tr>`;}
+  if(stageTotalDays>0){extraRows+=`<tr style="background:rgba(75,190,227,.06);"><td style="color:var(--teal);font-weight:600;">Effective Cycle (Stage Velocity)</td><td>${sc}d (slider)</td><td style="color:var(--teal);font-weight:600;">${stageTotalDays}d (actual)</td><td style="color:${stageTotalDays<sc?'var(--green)':'var(--yellow)'};font-weight:600;">${stageTotalDays<sc?'Faster':'Slower'} than assumed</td></tr>`;}
+  document.getElementById('cv_bwTable').innerHTML=`
+    <table class="cv-bw"><thead><tr><th>Stage</th><th>Needed / Quarter</th><th>At Current Rate</th><th>Gap</th></tr></thead><tbody>
+      ${row('Deals Won',wNq,qWins)}${row('Opps Stage 3+',s3N,qS3)}${row('Opps Stage 2+',s2N,qS2)}
+      ${row('Opps Created',oN,qOpps)}${row('Meetings Held',mhN,qHeld)}${row('Meetings Booked',mbN,qBook)}
+      ${row('Responses (outbound + inbound)',rN,totalResp)}${row('Activities / Quarter',aN,qActs)}
+      ${extraRows}
+      <tr style="background:var(--surface);"><td style="font-weight:600;">Activities / Week</td><td style="font-weight:600;">${aWk}</td><td colspan="2" style="color:var(--dim);font-size:.75rem;">Bench: 80–120/wk Enterprise | Eff. Win Rate: ${Math.round(effectiveWR*100)}%</td></tr>
+    </tbody></table>`;
+  const stages=[{label:'Accounts Assigned',v:accts},{label:'Accounts Touched',v:qTouched},{label:'Meetings Held/Q',v:qHeld},{label:'Opps Created',v:qOpps},{label:'Opps Stage 2+',v:qS2},{label:'Opps Stage 3+',v:qS3},{label:'Deals Won',v:qWins}];
+  const mx=stages[0].v||1;
+  const normed=stages.map(s=>parseFloat((s.v/mx*100).toFixed(1)));
+  const cols=['#009CDE','#4BBEE3','#34d399','#34d399','#fbbf24','#f59e0b','#34d399'];
+  const ctx=document.getElementById('funnelChart').getContext('2d');
+  if(funnelChartInst)funnelChartInst.destroy();
+  funnelChartInst=new Chart(ctx,{type:'bar',data:{labels:stages.map(s=>s.label),datasets:[{data:normed,backgroundColor:cols,borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const s=stages[c.dataIndex];return ` ${s.v} (${c.parsed.x.toFixed(0)}% of accounts)`;}}},},scales:{x:{max:100,ticks:{color:'#8aaccc',callback:v=>v+'%'},grid:{color:'rgba(30,53,88,.8)'}},y:{ticks:{color:'#8aaccc',font:{size:11}},grid:{display:false}}}}});
+}
+['cv_accts','cv_pene','cv_actQ','cv_resp','cv_book','cv_show','cv_m2o','cv_s12','cv_s23','cv_wr','cv_sc','cv_leadVol'].forEach(id=>{document.getElementById(id).addEventListener('input',()=>{syncLabels();calcFunnel();});});
+['cv_acv','cv_quota','cv_teamHC','cv_teamTarget'].forEach(id=>{document.getElementById(id).addEventListener('input',calcFunnel);});
+['cv_rampA','cv_inbPct','cv_inbWR','cv_util','cv_stake','cv_aged'].forEach(id=>{document.getElementById(id).addEventListener('input',()=>{syncLabels();calcFunnel();});});
+['cv_s1d','cv_s2d','cv_s3d'].forEach(id=>{document.getElementById(id).addEventListener('input',()=>{syncLabels();calcFunnel();});});
+document.querySelectorAll('.cv-role').forEach(btn=>{btn.addEventListener('click',e=>{document.querySelectorAll('.cv-role').forEach(b=>b.classList.remove('active'));e.target.classList.add('active');loadRole(e.target.dataset.role);});});
+loadRole('ent');
+
+// ── SIM LAB ──
+document.getElementById('leadVolume').addEventListener('input',e=>{document.getElementById('leadVolumeValue').textContent=e.target.value;});
+document.getElementById('enterprisePercent').addEventListener('input',e=>{document.getElementById('enterpriseValue').textContent=e.target.value+'%';});
+document.getElementById('midmarketPercent').addEventListener('input',e=>{document.getElementById('midmarketValue').textContent=e.target.value+'%';});
+document.getElementById('smbPercent').addEventListener('input',e=>{document.getElementById('smbValue').textContent=e.target.value+'%';});
+
+document.querySelectorAll('.btn-scenario').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.btn-scenario').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const p=btn.dataset.preset;
+    const presets={
+      current:{name:'Current State',vol:34,ent:45,mm:40,smb:15},
+      q3:{name:'Q3 Headcount Plan',vol:48,ent:50,mm:35,smb:15},
+      surge:{name:'Conference Lead Surge',vol:120,ent:55,mm:30,smb:15}
+    };
+    const d=presets[p];
+    document.getElementById('scenarioName').value=d.name;
+    document.getElementById('leadVolume').value=d.vol;document.getElementById('leadVolumeValue').textContent=d.vol;
+    document.getElementById('enterprisePercent').value=d.ent;document.getElementById('enterpriseValue').textContent=d.ent+'%';
+    document.getElementById('midmarketPercent').value=d.mm;document.getElementById('midmarketValue').textContent=d.mm+'%';
+    document.getElementById('smbPercent').value=d.smb;document.getElementById('smbValue').textContent=d.smb+'%';
+  });
+});
+
+document.getElementById('runSimBtn').addEventListener('click',()=>{
+  const volume=parseInt(document.getElementById('leadVolume').value);
+  const reps=[
+    {name:'Sarah Chen',base:18,active:document.getElementById('repSarah').checked},
+    {name:'Marcus Johnson',base:18,active:document.getElementById('repMarcus').checked},
+    {name:'Amanda Lee',base:18,active:document.getElementById('repAmanda').checked},
+    {name:'Lisa Martinez',base:15,active:document.getElementById('repLisa').checked},
+    {name:'James Wilson',base:15,active:document.getElementById('repJames').checked},
+  ];
+  const activeReps=reps.filter(r=>r.active);
+  if(!activeReps.length)return;
+  const avgCapacity=Math.round((volume/activeReps.length/18)*100);
+  const unassigned=volume%activeReps.length;
+  const avgResponse=(2.3+(avgCapacity-78)*0.05);
+
+  // Table
+  document.getElementById('resultsTable').innerHTML=activeReps.map((rep,i)=>{
+    const assigned=Math.floor(volume/activeReps.length)+(i<unassigned?1:0);
+    const cap=Math.round((assigned/rep.base)*100);
+    const rt=(1.5+Math.random()*1.5).toFixed(1);
+    const cls=cap>85?'score-low':cap>70?'score-med':'score-high';
+    return `<tr><td>${rep.name}</td><td>${assigned}/${rep.base}</td><td class="score-cell ${cls}">${cap}%</td><td>${rt}h</td><td>32–38%</td></tr>`;
+  }).join('');
+
+  // KPI bar
+  document.getElementById('sl_kpi_vol').textContent=volume;
+  document.getElementById('sl_kpi_reps').textContent=activeReps.length;
+  document.getElementById('sl_kpi_cap').textContent=avgCapacity+'%';
+  document.getElementById('sl_kpi_name').textContent=document.getElementById('scenarioName').value;
+
+  // Chart
+  const distCtx=document.getElementById('distributionChart');
+  if(window.distChart)window.distChart.destroy();
+  window.distChart=new Chart(distCtx,{type:'doughnut',data:{labels:activeReps.map(r=>r.name.split(' ')[0]),datasets:[{data:activeReps.map((_,i)=>Math.floor(volume/activeReps.length)+(i<unassigned?1:0)),backgroundColor:['#009CDE','#4BBEE3','#34d399','#f59e0b','#7C9FD4'],borderColor:'#172840',borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8aaccc',font:{size:11}}}}}});
+
+  // Alerts
+  const alerts=[];
+  if(activeReps.length<5)alerts.push(`Only ${activeReps.length} reps available — load distribution uneven`);
+  if(avgCapacity>85)alerts.push(`Average capacity at ${avgCapacity}% — consider additional headcount`);
+  if(unassigned>0)alerts.push(`${unassigned} leads distributed unevenly across reps`);
+  if(avgResponse>2.3)alerts.push(`Avg response time rises to ${avgResponse.toFixed(1)}h (baseline: 2.3h)`);
+  const ac=document.getElementById('alertsContainer');
+  if(alerts.length){ac.style.display='block';document.getElementById('alertsList').innerHTML=alerts.map(a=>`<div class="alert-item">⚠️ ${a}</div>`).join('');}
+  else ac.style.display='none';
+
+  // Comparison bars
+  const respDelta=avgResponse-2.3;
+  document.getElementById('comparisonResponse').textContent=respDelta>0?`+${respDelta.toFixed(1)}h`:`${respDelta.toFixed(1)}h`;
+  document.getElementById('responseDirection').textContent=respDelta>0?'↑ Slower':'↓ Better';
+  document.getElementById('responseDirection').style.color=respDelta>0?'var(--red)':'var(--green)';
+  const capDelta=avgCapacity-78;
+  document.getElementById('comparisonCapacity').textContent=(capDelta>=0?'+':'')+capDelta+'%';
+  document.getElementById('capacityDirection').textContent=capDelta>8?'↑ Over capacity':capDelta>0?'↑ Higher':'↓ Lower';
+  document.getElementById('capacityDirection').style.color=capDelta>8?'var(--red)':capDelta>0?'var(--yellow)':'var(--green)';
+  document.getElementById('comparisonUnassigned').textContent=unassigned===0?'None':unassigned;
+  document.getElementById('unassignedDirection').textContent=unassigned===0?'✓ Clean split':'Manual override needed';
+  document.getElementById('unassignedDirection').style.color=unassigned===0?'var(--green)':'var(--yellow)';
+
+  document.getElementById('placeholderPanel').style.display='none';
+  document.getElementById('resultsPanel').style.display='block';
+});
+</script>
+</body>
+</html>

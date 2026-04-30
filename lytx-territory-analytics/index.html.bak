@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Lytx Territory Analytics",
+  "schemaVersion": 1,
+  "description": "Lytx Territory Analytics & Briefing — Insights (seasonality patterns, inbound hit rate, account density), Rep Brief generator (territory DNA, KPIs, sub-territories, top accounts), and How-To guide (Sales rep/manager + Rev Ops perspectives). Companion to the Territory Planner and Sprint artifacts."
+}
+</script>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>lytx. Territory Analytics</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#080f1e;--surface:#102035;--card:#172840;--border:#1e3558;--blue:#009CDE;--teal:#4BBEE3;--purple:#7C9FD4;--orange:#f59e0b;--green:#34d399;--red:#f87171;--yellow:#fbbf24;--text:#f0f6ff;--muted:#8aaccc;--dim:#4f728a;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.5;}
+.topbar{background:rgba(8,15,30,.97);border-bottom:1px solid var(--border);padding:0 1.25rem;display:flex;align-items:center;gap:.75rem;height:50px;position:sticky;top:0;z-index:200;overflow-x:auto;}
+.logo{font-weight:800;font-size:.9rem;color:var(--teal);white-space:nowrap;flex-shrink:0;}
+.logo span{color:var(--muted);font-weight:400;}
+.tabs{display:flex;flex-shrink:0;}
+.tb{padding:0 .9rem;height:50px;display:flex;align-items:center;font-size:.78rem;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;}
+.tb:hover{color:var(--text);}
+.tb.active{color:var(--blue);border-bottom-color:var(--blue);}
+.page{display:none;padding:1.25rem;max-width:1400px;margin:0 auto;}
+.page.active{display:block;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.ch{padding:.875rem 1.1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.ct{font-weight:600;font-size:.88rem;}
+.cs{font-size:.73rem;color:var(--muted);margin-top:.1rem;}
+.cb{padding:1rem 1.1rem;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0;}
+.tag{font-size:.65rem;font-weight:600;padding:.15rem .5rem;border-radius:999px;display:inline-flex;align-items:center;}
+.tblue{background:rgba(0,156,222,.12);color:var(--blue);border:1px solid rgba(0,156,222,.25);}
+.tgreen{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.25);}
+.torange{background:rgba(245,158,11,.12);color:var(--orange);border:1px solid rgba(245,158,11,.25);}
+.tteal{background:rgba(75,190,227,.12);color:var(--teal);border:1px solid rgba(75,190,227,.25);}
+.btn{padding:.35rem .75rem;border-radius:6px;font-size:.76rem;font-weight:600;cursor:pointer;border:none;white-space:nowrap;font-family:inherit;}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue);}
+.ht-card{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:10px;padding:1rem;margin-bottom:.875rem;}
+@media(max-width:800px){.g2{grid-template-columns:1fr;}}
+</style></head><body>
+<div class="topbar">
+  <div class="logo">lytx. <span>Territory Analytics</span></div>
+  <div class="tabs">
+    <div class="tb active" data-page="insights">📊 Insights</div>
+    <div class="tb" data-page="brief">📋 Rep Brief</div>
+    <div class="tb" data-page="howto">📖 How To</div>
+  </div>
+</div>
+
+<div class="page active" id="page-insights">
+  <div style="margin-bottom:1.25rem;"><div style="font-size:1.3rem;font-weight:700;">Territory Insights</div><div style="font-size:.82rem;color:var(--muted)">Seasonality · Account Density · Inbound Hit Rate</div></div>
+  <div class="g2" style="margin-bottom:1.1rem;">
+    <div class="card"><div class="ch"><div class="ct">📅 Seasonality — Closed ARR by Quarter</div><div class="cs">2-year average. Use to time fleet campaigns and SDR pushes.</div></div><div class="cb" id="season-chart"></div></div>
+    <div class="card"><div class="ch"><div class="ct">📈 Inbound Hit Rate by Sub-Territory</div><div class="cs">Volume vs. MQL→SQL conv. High vol + low conv = routing or SDR issue.</div></div><div class="cb" id="inbound-chart"></div></div>
+  </div>
+  <div class="card"><div class="ch"><div class="ct">🗺️ Account Density — Fleet Load per Sub-Territory</div><div class="cs">Account load vs. pipeline vs. whitespace (dark fleet accounts with no activity in 90+ days)</div></div><div class="cb" id="density-chart"></div></div>
+</div>
+
+<div class="page" id="page-brief">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem;">
+    <div><div style="font-size:1.3rem;font-weight:700;">Rep Territory Brief</div><div style="font-size:.82rem;color:var(--muted)">Auto-generated territory brief — DNA, KPIs, sub-territories, top accounts, inbound signals</div></div>
+    <button class="btn btn-ghost" onclick="toast('✓ Brief exported')">↓ Export</button>
+  </div>
+  <div style="display:grid;grid-template-columns:240px 1fr;gap:1.25rem;">
+    <div class="card"><div class="ch">Select Rep</div><div id="brief-rep-list" style="padding:.6rem;"></div></div>
+    <div class="card"><div class="ch"><div><div class="ct" id="brief-title">Select a rep to generate their brief</div><div class="cs" id="brief-sub">Territory brief auto-populates from Salesforce data</div></div></div><div style="padding:1.25rem;" id="brief-body"><div style="text-align:center;padding:3rem 1rem;color:var(--dim);font-size:.85rem;">← Select a rep from the list to generate their territory brief</div></div></div>
+  </div>
+</div>
+
+<div class="page" id="page-howto">
+  <div style="margin-bottom:1.25rem;"><div style="font-size:1.3rem;font-weight:700;color:var(--teal)">📖 How To Use This Tool</div><div style="font-size:.82rem;color:var(--muted)">Pick your perspective</div></div>
+  <div style="display:flex;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;display:inline-flex;margin-bottom:1.5rem;">
+    <button id="ht-sales" style="padding:.55rem 1.25rem;font-size:.78rem;font-weight:600;cursor:pointer;color:#0f172a;background:var(--blue);border:none;font-family:inherit;" onclick="switchHowTo('sales',this)">👤 Sales Rep &amp; Manager</button>
+    <button id="ht-revops" style="padding:.55rem 1.25rem;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--muted);background:transparent;border:none;font-family:inherit;" onclick="switchHowTo('revops',this)">⚙️ Rev Ops Leader</button>
+  </div>
+  <div id="howto-sales"></div>
+  <div id="howto-revops" style="display:none;"></div>
+</div>
+
+<script>
+const BLUE='#009CDE',TEAL='#4BBEE3',PURPLE='#7C9FD4',ORANGE='#f59e0b',GREEN='#34d399',RED='#f87171',YELLOW='#fbbf24',MUTED='#8aaccc',DIM='#4f728a';
+const INITS=['MR','TL','SC','JW','AK'];
+const territories=[
+  {id:'t1',name:'Northeast Enterprise Fleet',rep:'Marcus R.',csm:'Diana P.',segment:'Enterprise (750+ veh)',accounts:287,maxAccounts:300,pipeline:2.1,arr:620,closedArr:620,quota:1300,winRate:18,health:82,enriched:241,color:BLUE},
+  {id:'t2',name:'Southeast & Mid-Atlantic',rep:'Tanya L.',csm:'Kevin M.',segment:'Mid-Market (200–749 veh)',accounts:341,maxAccounts:300,pipeline:2.8,arr:510,closedArr:510,quota:1500,winRate:15,health:51,enriched:198,color:TEAL},
+  {id:'t3',name:'West Coast Strategic',rep:'Sam C.',csm:'Lisa N.',segment:'Strategic (A-tier, 750+ veh)',accounts:198,maxAccounts:250,pipeline:2.2,arr:690,closedArr:690,quota:1200,winRate:18,health:88,enriched:193,color:PURPLE},
+  {id:'t4',name:'Central & Midwest Freight',rep:'Jake W.',csm:'Robin T.',segment:'Mid-Market (200–749 veh)',accounts:261,maxAccounts:280,pipeline:0.9,arr:210,closedArr:210,quota:900,winRate:15,health:62,enriched:140,color:ORANGE},
+  {id:'t5',name:'Southwest Growth',rep:'Anika K.',csm:'Chris B.',segment:'Small–Mid (50–199 veh)',accounts:161,maxAccounts:250,pipeline:0.4,arr:130,closedArr:130,quota:600,winRate:13,health:44,enriched:62,color:GREEN},
+];
+const subTerritories=[
+  {id:'s1',name:'NE · Freight & Distribution',accounts:89,pipeline:0.72,territory:'t1',criteria:'MA,CT,NY · Freight · 750+ veh',inbound:42,conv:31,whitespace:18},
+  {id:'s2',name:'NE · Manufacturing Fleet',accounts:64,pipeline:0.48,territory:'t1',criteria:'NJ,PA · Manufacturing · 200–749 veh',inbound:28,conv:25,whitespace:12},
+  {id:'s3',name:'NE · Construction & Field Svcs',accounts:134,pipeline:0.90,territory:'t1',criteria:'NY,PA · Construction · 100+ veh',inbound:19,conv:21,whitespace:31},
+  {id:'s4',name:'SE · Freight Carriers',accounts:112,pipeline:0.95,territory:'t2',criteria:'FL,GA · Trucking · 200+ veh',inbound:61,conv:18,whitespace:24,isPartner:true},
+  {id:'s5',name:'SE · Construction',accounts:98,pipeline:0.72,territory:'t2',criteria:'NC,SC · Construction · 50–199 veh',inbound:38,conv:22,whitespace:19},
+  {id:'s6',name:'Mid-Atlantic · Field Services',accounts:131,pipeline:1.13,territory:'t2',criteria:'VA,MD,NC · Field Services · 200–749 veh',inbound:44,conv:29,whitespace:22},
+  {id:'s7',name:'CA · Strategic Accounts',accounts:142,pipeline:1.80,territory:'t3',criteria:'CA · All Verticals · 750+ veh',inbound:55,conv:38,whitespace:8},
+  {id:'s8',name:'Pacific NW · Enterprise',accounts:56,pipeline:0.40,territory:'t3',criteria:'WA,OR · Distribution · 500+ veh',inbound:22,conv:32,whitespace:14},
+  {id:'s9',name:'Central Valley · Mid-Market',accounts:198,pipeline:0.70,territory:'t4',criteria:'CA,CO · Ag/Construction · 200–499 veh',inbound:71,conv:14,whitespace:47},
+  {id:'s10',name:'Mountain West · Freight',accounts:63,pipeline:0.20,territory:'t4',criteria:'CO,AZ,NV · Trucking · 100–499 veh',inbound:24,conv:17,whitespace:21},
+  {id:'s11',name:'Texas · Construction & Energy',accounts:98,pipeline:0.28,territory:'t5',criteria:'TX · Construction · 100+ veh',inbound:29,conv:12,whitespace:38},
+  {id:'s12',name:'Midwest · Manufacturing',accounts:63,pipeline:0.12,territory:'t5',criteria:'OH,IN,IL,MI · Manufacturing · 200+ veh',inbound:15,conv:10,whitespace:27},
+];
+const mktgData={
+  t1:{touches:182,mqlToSql:29,topCampaign:'FMCSA Compliance Webinar — NE Distribution',sdOutbound:94,darkAccts:18,inboundTrend:'+18% YoY'},
+  t2:{touches:241,mqlToSql:18,topCampaign:'Southeast Fleet Safety Summit — Charlotte',sdOutbound:103,darkAccts:19,inboundTrend:'+31% YoY'},
+  t3:{touches:148,mqlToSql:37,topCampaign:'Enterprise Fleet ROI Calculator — West Coast',sdOutbound:72,darkAccts:8,inboundTrend:'+9% YoY'},
+  t4:{touches:295,mqlToSql:14,topCampaign:'Midwest Fleet Safety Assessment Offer',sdOutbound:168,darkAccts:47,inboundTrend:'+22% YoY'},
+  t5:{touches:109,mqlToSql:11,topCampaign:'TX/AZ Construction Fleet Compliance Series',sdOutbound:61,darkAccts:38,inboundTrend:'+41% YoY'},
+};
+const dna={
+  t1:{headline:"Dense enterprise fleet corridor — highest average ARR in the portfolio and strongest FMCSA compliance pressure",great:["3 of the 10 largest food distribution fleets in the US — A-tier accounts average $321K ARR","FMCSA compliance pressure highest in Northeast — MA/CT/NY face disproportionate DOT audit frequency","Average fleet size 485 vehicles — 50% larger than national portfolio average","NE Freight sub: 42 inbound/yr with 31% MQL-to-SQL — best conversion in the org"],plays:["Lead every enterprise conversation with insurance ROI — avg Lytx customer saves $1,200/vehicle/year","Sysco in Negotiation at $280K — align Safety Director and CFO on ROI before legal review","FMCSA violation trigger sequence to 18 dark CT/PA accounts — zero activity in 90+ days","XPO champion call — understand Samsara competitive gap, build comparison one-pager"]},
+  t2:{headline:"Fastest-growing freight corridor in the country — overloaded, packed with B-tier deals and a construction boom",great:["SE freight corridor grew 22% YoY — new fleets entering NC/VA/GA monthly","Mid-Atlantic sub: highest B-tier pipeline density — $1.13M across 131 fleet accounts","Werner Enterprises in Negotiation at $188K — carrier reference unlocks 3-5 peer referrals","D.R. Horton construction fleet expanding 25% YoY — homebuilder safety mandates driving purchases"],plays:["Werner close is #1 priority — $188K in Negotiation, carrier reference unlocks SE freight network","D.R. Horton: lead with driver coaching + incident reduction — homebuilder insurance at 10-year highs","Territory split conversation with manager — 114% capacity means P1 accounts are underserved","Mid-Atlantic field services: driver turnover reduction angle — 40% lower attrition with Lytx"]},
+  t3:{headline:"The portfolio anchor — highest ACV, strongest safety ROI story, best conversion funnel in the company",great:["Amazon Logistics West ($420K) + ABM Industries ($310K) — two A-tier strategics in active evaluation","18% win rate matches ICP deck A-tier benchmark — Sam closes 1 in 5 qualified fleet accounts","CA Strategic sub: 55 inbound/yr with 38% conversion — strongest top-of-funnel in the portfolio","Average fleet size 980 vehicles — highest vehicle density, largest ROI storytelling opportunity"],plays:["Amazon: last-mile delivery safety ROI is the close lever — benchmark against comparable delivery fleets","ABM Industries: facilities fleet safety ties directly to worker comp — get Safety Director and CFO together","Expand into Pacific NW aggressively — utilities in WA/OR have April fiscal year-ends","PG&E in Discovery: wildfire liability is board-level topic — escalate to exec-to-exec immediately"]},
+  t4:{headline:"Midwest freight corridor with 95 inbound leads/year — fixing the 14% conversion rate is the entire opportunity",great:["95 inbound leads/year is highest in the portfolio — freight and construction intent signals strong","Gordon Food Service in Discovery at $95K — largest food distribution fleet in Midwest, borderline A-tier","Heartland Express and regional LTL carriers average 1.9-month close cycles","Construction fleet segment growing: Granite Construction is the beachhead into heavy equipment"],plays:["Fix inbound SLA to 4 hours — at 14% conversion, 82 qualified fleet managers walked away this year","Free 'fleet safety assessment' offer to 47 dark accounts — highest-intent hook for fleet buyers","Heartland Express: fast freight carrier cycle — push to Proposal with insurance savings comparison","FMCSA SAFER alert: notify when Central accounts appear in violation reports — top buying signal"]},
+  t5:{headline:"Construction and utility fleet boom — most underpenetrated territory with the clearest long-term growth story",great:["Texas construction spending grew 18% YoY — 12 accounts posted fleet hiring surges this quarter","64% of quota set — leadership priced in a build year, making Q2 attainment highly achievable","Southwest utility fleets (APS, Southwest Gas) have board-level safety mandates post-wildfire","Arizona and Nevada construction markets expanding rapidly — new ICP accounts entering monthly"],plays:["Target 12 accounts with hiring surges — fleet expansion + hiring surge is Lytx's highest-intent signal","CEMEX beachhead: construction materials fleet win unlocks peer referrals across SW building sector","APS and Southwest Gas: wildfire liability creating board-level urgency — escalate to exec outreach now","Territory expansion meeting with manager — Texas alone has enough ICP accounts for its own territory"]},
+};
+const topAccounts={
+  t1:[{n:'Sysco Corp (NE)',v:'1,200+ veh',p:'$280K',s:'Negotiation'},{n:'XPO Logistics NE',v:'850+ veh',p:'$185K',s:'Proposal'},{n:'Waste Connections NE',v:'420+ veh',p:'$92K',s:'Proposal'},{n:'Republic Services NE',v:'380+ veh',p:'$78K',s:'Discovery'},{n:'Quanta Services',v:'315+ veh',p:'$65K',s:'Discovery'}],
+  t2:[{n:'Werner Enterprises SE',v:'680+ veh',p:'$188K',s:'Negotiation'},{n:'SAIA Motor Freight',v:'820+ veh',p:'$0',s:'Partner ⚠'},{n:'D.R. Horton Fleet',v:'425+ veh',p:'$88K',s:'Proposal'},{n:'Clean Harbors SE',v:'340+ veh',p:'$72K',s:'Discovery'},{n:'Rollins Inc.',v:'280+ veh',p:'$55K',s:'Discovery'}],
+  t3:[{n:'Amazon Logistics West',v:'1,800+ veh',p:'$420K',s:'Negotiation'},{n:'ABM Industries',v:'1,100+ veh',p:'$310K',s:'Proposal'},{n:'PG&E Fleet',v:'1,350+ veh',p:'$185K',s:'Discovery'},{n:'Republic Services West',v:'520+ veh',p:'$140K',s:'Proposal'},{n:'Cintas Corp West',v:'420+ veh',p:'$92K',s:'Discovery'}],
+  t4:[{n:'Gordon Food Service',v:'880+ veh',p:'$95K',s:'Discovery'},{n:'Heartland Express',v:'460+ veh',p:'$82K',s:'Proposal'},{n:'Granite Construction',v:'380+ veh',p:'$44K',s:'Prospecting'},{n:'Ryder Supply Chain',v:'290+ veh',p:'$38K',s:'Discovery'},{n:'Great Lakes Concrete',v:'220+ veh',p:'$28K',s:'Discovery'}],
+  t5:[{n:'CEMEX USA SW',v:'380+ veh',p:'$55K',s:'Discovery'},{n:'Sundt Construction',v:'275+ veh',p:'$48K',s:'Prospecting'},{n:'Arizona Pub. Service',v:'220+ veh',p:'$41K',s:'Discovery'},{n:'Southwest Gas',v:'190+ veh',p:'$38K',s:'Prospecting'},{n:'Sunstate Equipment',v:'145+ veh',p:'$22K',s:'Discovery'}],
+};
+const seasonData=[{id:'t1',name:'NE Enterprise',q:[115,198,165,142]},{id:'t2',name:'SE Mid-Atl.',q:[88,134,172,116]},{id:'t3',name:'West Strategic',q:[110,188,220,172]},{id:'t4',name:'Central Freight',q:[55,68,110,62]},{id:'t5',name:'SW Growth',q:[22,38,82,38]}];
+const fmt$=v=>v>=1?`$${v.toFixed(1)}M`:`$${Math.round(v*1000)}K`;
+const capColor=p=>p>=100?RED:p>=80?ORANGE:GREEN;
+const healthColor=h=>h>=75?GREEN:h>=50?YELLOW:RED;
+const tagClass=s=>s==='Negotiation'?'tgreen':s==='Proposal'?'tblue':s==='Partner ⚠'?'torange':'tteal';
+function toast(m){const el=document.createElement('div');el.textContent=m;Object.assign(el.style,{position:'fixed',bottom:'1.25rem',right:'1.25rem',background:'var(--surface)',border:'1px solid var(--border)',borderRadius:'8px',padding:'.5rem .875rem',fontSize:'.8rem',color:'var(--text)',zIndex:'999',boxShadow:'0 4px 20px rgba(0,0,0,.4)',transition:'opacity .3s'});document.body.appendChild(el);setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),300);},2500);}
+function nav(page){document.querySelectorAll('.tb').forEach(t=>t.classList.toggle('active',t.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));if(page==='insights')renderInsights();if(page==='brief')renderBriefList();if(page==='howto')renderHowTo();}
+document.querySelectorAll('.tb').forEach(t=>t.addEventListener('click',()=>nav(t.dataset.page)));
+
+function renderInsights(){
+  const maxQ=Math.max(...seasonData.flatMap(t=>t.q));
+  document.getElementById('season-chart').innerHTML=seasonData.map(t=>{
+    const terr=territories.find(x=>x.id===t.id),pk=Math.max(...t.q),pi=t.q.indexOf(pk);
+    return`<div style="display:grid;grid-template-columns:110px 1fr;gap:.75rem;align-items:center;margin-bottom:.75rem;">
+      <div style="font-size:.76rem;font-weight:500;color:var(--text)">${t.name}</div>
+      <div><div style="display:flex;gap:3px;align-items:flex-end;height:42px;">${['Q1','Q2','Q3','Q4'].map((q,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;"><div style="font-size:.58rem;color:${i===pi?YELLOW:'var(--dim)'}">$${(t.q[i]/1000).toFixed(0)}K</div><div style="height:${Math.round(t.q[i]/maxQ*38)}px;width:100%;border-radius:3px 3px 0 0;background:${i===pi?YELLOW:terr.color};opacity:.75;"></div></div>`).join('')}</div>
+      <div style="display:flex;gap:3px;">${['Q1','Q2','Q3','Q4'].map(q=>`<div style="flex:1;font-size:.58rem;color:var(--dim);text-align:center;">${q}</div>`).join('')}</div></div>
+    </div>`;
+  }).join('');
+  const maxIn=Math.max(...subTerritories.map(s=>s.inbound));
+  document.getElementById('inbound-chart').innerHTML=`<div style="display:grid;grid-template-columns:1fr 45px 55px 70px;gap:.5rem;margin-bottom:.5rem;padding-bottom:.4rem;border-bottom:1px solid var(--border);font-size:.63rem;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.05em;"><span>Sub-Territory</span><span style="text-align:right">Hits</span><span style="text-align:right">Conv%</span><span style="text-align:right">Signal</span></div>`+[...subTerritories].sort((a,b)=>b.inbound-a.inbound).map(s=>{
+    const terr=territories.find(x=>x.id===s.territory);
+    const sig=s.conv>=30&&s.inbound>30?{l:'Strong',c:GREEN}:s.inbound>50&&s.conv<20?{l:'High Vol / Low Conv',c:ORANGE}:s.conv<15?{l:'Needs Attention',c:RED}:{l:'Moderate',c:TEAL};
+    return`<div style="padding:.4rem 0;border-bottom:1px solid rgba(30,53,88,.3);font-size:.76rem;"><div style="display:grid;grid-template-columns:1fr 45px 55px 70px;gap:.5rem;align-items:center;margin-bottom:.2rem;"><span style="font-weight:500">${s.name}</span><span style="text-align:right;color:${s.inbound>40?GREEN:'var(--muted)'};font-weight:600">${s.inbound}</span><span style="text-align:right;font-weight:600;color:${s.conv>=25?GREEN:s.conv>=15?TEAL:ORANGE}">${s.conv}%</span><span style="text-align:right;font-size:.68rem;font-weight:600;color:${sig.c}">${sig.l}</span></div><div style="height:4px;background:var(--card);border-radius:2px;overflow:hidden;"><div style="height:100%;width:${Math.round(s.inbound/maxIn*100)}%;background:${terr?terr.color:BLUE};border-radius:2px;"></div></div></div>`;
+  }).join('');
+  const maxA=Math.max(...subTerritories.map(s=>s.accounts));
+  document.getElementById('density-chart').innerHTML=`<div style="display:grid;grid-template-columns:140px 1fr 55px 75px 90px;gap:.5rem;margin-bottom:.6rem;padding-bottom:.4rem;border-bottom:1px solid var(--border);font-size:.63rem;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.05em;"><span>Sub-Territory</span><span>Account Load</span><span style="text-align:right">Accts</span><span style="text-align:right">Pipeline</span><span style="text-align:right">Whitespace</span></div>`+[...subTerritories].sort((a,b)=>b.accounts-a.accounts).map(s=>{
+    const terr=territories.find(x=>x.id===s.territory);
+    return`<div style="display:grid;grid-template-columns:140px 1fr 55px 75px 90px;gap:.5rem;align-items:center;font-size:.76rem;padding:.35rem 0;border-bottom:1px solid rgba(30,53,88,.3);"><div style="font-weight:500">${s.name}</div><div style="height:6px;background:var(--card);border-radius:3px;overflow:hidden;"><div style="height:100%;width:${Math.round(s.accounts/maxA*100)}%;background:${terr?terr.color:BLUE};border-radius:3px;"></div></div><div style="text-align:right;color:var(--muted)">${s.accounts}</div><div style="text-align:right;font-weight:600">${fmt$(s.pipeline)}</div><div style="text-align:right;font-size:.7rem;font-weight:600;color:${s.whitespace>30?RED:GREEN};">${s.whitespace>30?'⚠ '+s.whitespace:s.whitespace+' ✓'}</div></div>`;
+  }).join('');
+}
+
+let activeBrief='t1';
+function renderBriefList(){
+  document.getElementById('brief-rep-list').innerHTML=territories.map((t,i)=>`<div onclick="selectBrief('${t.id}')" style="display:flex;align-items:center;gap:.6rem;border-radius:8px;padding:.6rem .75rem;cursor:pointer;border:1px solid ${activeBrief===t.id?t.color+'50':'transparent'};background:${activeBrief===t.id?t.color+'08':'transparent'};margin-bottom:.3rem;"><div class="av" style="width:30px;height:30px;background:${t.color}20;color:${t.color};font-size:.68rem;">${INITS[i]}</div><div><div style="font-size:.82rem;font-weight:500">${t.rep}</div><div style="font-size:.68rem;color:var(--muted)">${t.name}</div></div></div>`).join('');
+  renderBrief(activeBrief);
+}
+function selectBrief(tid){activeBrief=tid;renderBriefList();}
+function renderBrief(tid){
+  const t=territories.find(x=>x.id===tid),i=territories.indexOf(t),d=dna[tid],subs=subTerritories.filter(s=>s.territory===tid),ac=topAccounts[tid]||[],mk=mktgData[tid];
+  const cap=Math.round(t.accounts/t.maxAccounts*100),sq=Math.round(t.closedArr*1.44),totalIn=subs.reduce((a,s)=>a+s.inbound,0),avgConv=Math.round(subs.reduce((a,s)=>a+s.conv,0)/subs.length),enrichPct=Math.round(t.enriched/t.accounts*100);
+  document.getElementById('brief-title').textContent=`Territory Brief — ${t.rep}`;
+  document.getElementById('brief-sub').textContent=`${t.name} · April 2026`;
+  document.getElementById('brief-body').innerHTML=`
+  <div style="background:${t.color}10;border:1px solid ${t.color}25;border-radius:12px;padding:1.25rem;margin-bottom:1rem;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:${YELLOW};margin-bottom:.5rem;">★ Territory DNA — Why This Territory Is Great</div>
+    <div style="font-size:.95rem;font-weight:700;margin-bottom:.75rem;">${d.headline}</div>
+    ${d.great.map(x=>`<div style="font-size:.82rem;color:var(--muted);display:flex;gap:.5rem;margin-bottom:.3rem;"><span style="color:${YELLOW};flex-shrink:0;">★</span>${x}</div>`).join('')}
+  </div>
+  <div class="g2" style="margin-bottom:1rem;">
+    <div style="background:rgba(124,159,212,.06);border:1px solid rgba(124,159,212,.2);border-radius:8px;padding:.875rem;">
+      <div style="font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--purple);margin-bottom:.4rem;">▶ Recommended Plays</div>
+      ${d.plays.map(x=>`<div style="font-size:.8rem;color:var(--muted);display:flex;gap:.5rem;margin-bottom:.28rem;"><span style="color:var(--blue);font-size:.6rem;flex-shrink:0;">▶</span>${x}</div>`).join('')}
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.875rem;">
+      <div style="font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:.5rem;">Territory KPIs</div>
+      ${[['Accounts',t.accounts,BLUE],['Pipeline',fmt$(t.pipeline),TEAL],['Win Rate',t.winRate+'%',t.winRate>=18?GREEN:ORANGE],['Health',t.health+'/100',healthColor(t.health)],['Utilization',cap+'%',capColor(cap)],['Seeded Quota \'27','$'+sq.toLocaleString(),sq>t.quota?GREEN:ORANGE]].map(([l,v,c])=>`<div style="display:flex;justify-content:space-between;font-size:.76rem;margin-bottom:.2rem;"><span style="color:var(--dim)">${l}</span><span style="font-weight:600;color:${c}">${v}</span></div>`).join('')}
+    </div>
+  </div>
+  <div style="margin-bottom:1rem;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin-bottom:.5rem;">Sub-Territory Coverage (${subs.length} regions)</div>
+    <div class="g2">${subs.map(s=>`<div style="background:var(--card);border-radius:8px;padding:.6rem .75rem;border:1px solid ${s.isPartner?'rgba(245,158,11,.3)':'var(--border)'};"><div style="font-size:.8rem;font-weight:600;">${s.name}${s.isPartner?' <span class="tag torange" style="font-size:.58rem">Partner ⚠</span>':''}</div><div style="font-size:.7rem;color:var(--muted);margin-top:.15rem;">${s.criteria}</div><div style="font-size:.7rem;margin-top:.3rem;">${s.accounts} accts · ${fmt$(s.pipeline)} · ${s.inbound} inbound/yr</div></div>`).join('')}</div>
+  </div>
+  <div style="margin-bottom:1rem;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.5rem;">Top Accounts by Fleet Size</div>
+    <table style="width:100%;border-collapse:collapse;font-size:.78rem;"><thead><tr style="border-bottom:1px solid var(--border);"><th style="text-align:left;padding:.4rem .5rem;color:var(--dim);font-size:.65rem;">Account</th><th style="text-align:right;padding:.4rem;color:var(--dim);font-size:.65rem;">Fleet</th><th style="text-align:right;padding:.4rem;color:var(--dim);font-size:.65rem;">Pipeline</th><th style="text-align:right;padding:.4rem;color:var(--dim);font-size:.65rem;">Stage</th></tr></thead><tbody>${ac.map(a=>`<tr style="border-bottom:1px solid rgba(30,53,88,.3);"><td style="padding:.4rem .5rem;font-weight:500">${a.n}</td><td style="text-align:right;padding:.4rem;color:var(--muted)">${a.v}</td><td style="text-align:right;padding:.4rem;color:var(--blue);font-weight:600">${a.p}</td><td style="text-align:right;padding:.4rem"><span class="tag ${tagClass(a.s)}" style="font-size:.6rem">${a.s}</span></td></tr>`).join('')}</tbody></table>
+  </div>
+  <div style="background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:.75rem;font-size:.8rem;color:var(--muted);">
+    📣 <strong style="color:var(--blue)">${totalIn}</strong> inbound/yr · MQL→SQL: <strong style="color:${avgConv>=25?GREEN:ORANGE}">${avgConv}%</strong> · SDR Touches: <strong style="color:var(--purple)">${mk.touches}</strong> · Enriched: <strong style="color:var(--teal)">${enrichPct}%</strong> · Dark Accts: <strong style="color:${RED}">${mk.darkAccts}</strong><br>
+    <span style="font-size:.75rem;">Top campaign: <strong style="color:#f472b6">${mk.topCampaign}</strong> · Inbound trend: <strong style="color:var(--teal)">${mk.inboundTrend}</strong></span>
+  </div>`;
+}
+
+function switchHowTo(tab,btn){
+  document.getElementById('howto-sales').style.display=tab==='sales'?'block':'none';
+  document.getElementById('howto-revops').style.display=tab==='revops'?'block':'none';
+  ['ht-sales','ht-revops'].forEach(id=>{const el=document.getElementById(id);if(el){el.style.color=id==='ht-'+tab?'#0f172a':'var(--muted)';el.style.background=id==='ht-'+tab?'var(--blue)':'transparent';}});
+}
+const ht=(icon,title,body,col=BLUE)=>`<div class="ht-card" style="border-left-color:${col}"><div style="font-size:.8rem;font-weight:700;color:${col};margin-bottom:.4rem;">${icon} ${title}</div><div style="font-size:.8rem;color:var(--muted);line-height:1.65;">${body}</div></div>`;
+function renderHowTo(){
+  document.getElementById('howto-sales').innerHTML=`
+  <div style="background:linear-gradient(135deg,rgba(75,190,227,.08),rgba(0,156,222,.04));border:1px solid rgba(75,190,227,.2);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--teal);margin-bottom:.5rem;">For Lytx Sales Reps &amp; Managers</div>
+    <div style="font-size:1.3rem;font-weight:800;margin-bottom:.5rem;">Your fleet territory is your business.<br>This tool is your unfair advantage.</div>
+    <div style="font-size:.85rem;color:var(--muted);">Stop digging through Salesforce reports. This surfaces your highest-ICP fleet accounts, FMCSA signals, active deals at risk, and how your number was built — in one place.</div>
+  </div>
+  <div class="g2">
+    <div>
+      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin-bottom:.75rem;border:1px solid rgba(0,156,222,.2);border-radius:6px;padding:.2rem .6rem;display:inline-block;">Sales Rep Playbook</div>
+      ${ht('🗺️','Open your Territory Brief first','Your Territory Brief is the single most important thing to read before a manager 1:1, QBR, or new quarter. It surfaces: ★ Why your fleet territory is great — FMCSA pressure, average ACV, inbound quality. ▶ Recommended plays — which fleet campaign to use, which FMCSA-triggered dark accounts to re-engage, which deal to fast-track. ◆ What makes it unique — seasonal budget cycles, inbound quality by sub-territory.',TEAL)}
+      ${ht('🚛','Find your highest-ICP fleet accounts','Current State → click any territory card → Accounts tab. Every account has an ICP Score based on the Lytx A/B/C/D tier model (fleet size, industry, stage). ⚡ Quick Win accounts = high-score fleet companies with no open opp. A free fleet safety ROI assessment offer converts 3× better than generic cold outreach.',BLUE)}
+      ${ht('💰','Check your deals before every call','Deals tab shows ACV, stage, close date, deal age, and owner change risk. Deal age is your stall detector — 60+ days in Discovery on a fleet carrier deal means no confirmed budget or VP Safety champion yet.',GREEN)}
+      ${ht('📣','Use the Marketing overlay','Turn on Marketing & Prospecting to see inbound volume, MQL-to-SQL conversion, and dark fleet accounts per sub-territory. FMCSA SAFER alerts are your highest-intent buying signal.',PURPLE)}
+    </div>
+    <div>
+      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--orange);margin-bottom:.75rem;border:1px solid rgba(245,158,11,.2);border-radius:6px;padding:.2rem .6rem;display:inline-block;">Manager Playbook</div>
+      ${ht('📊','Run a P1/P2 territory review before every 1:1','Leaderboard ranks by health score: win rate vs ICP tier benchmarks (A=18%, B=15%, C=13%), pipeline coverage, and capacity. Health below 50 → open DNA tab + Deals tab. "Overloaded" badge → P1 accounts are getting P2 attention.',ORANGE)}
+      ${ht('⚖️','Plan rebalances without disrupting deals','Before moving any fleet sub-territory, open Owner Risk tab in the drilldown modal. It shows exactly which deals will change owner, ACV, stage, and close date. Sequence the move after at-risk deals close.',YELLOW)}
+      ${ht('★','Use the Executive tab for CRO reviews','Shows: pipeline coverage vs. attainment risk matrix, territory equity (who is overloaded?), revenue at risk from pending scenarios, and top deals across all territories. Show it live — every number is current.',PURPLE)}
+      ${ht('🔄','Annual planning — the new way','Old way: 3 weeks of Excel + dataloaders. New way: Scenario Builder — drag fleet size sub-territories, compare impact, Executive tab for leadership sign-off, Activate → Flow 4 migrates fleet accounts. Half-day instead of 3 weeks.',GREEN)}
+    </div>
+  </div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;margin-top:1.1rem;">
+    <div style="font-weight:600;font-size:.9rem;margin-bottom:.75rem;">Common Questions</div>
+    ${[["What is 'seeded quota'?","Data-driven estimate: territory closed ARR × growth target + pipeline × win rate. If significantly higher than set quota, use the Territory Brief to make the case — especially if your A-tier account count is growing."],["What is a 'dark account'?","A fleet company with zero open opportunities and zero activity in 90+ days. Best re-engage hook: offer a free fleet safety ROI assessment or reference a recent FMCSA violation from their SAFER record."],["When do I need to fill in MEDDPICC?","Any opportunity ≥$100K ARR — all components required after every meaningful engagement. For fleet deals: Economic Buyer = CFO or VP Operations. Metrics = insurance savings + collision frequency. Champion = Director of Fleet Safety."],["How do I know if my deals might get reassigned?","Click territory card → Owner Risk tab. If any deals show ⚠ Will Change, a planned scenario would move that deal to a new owner. Know before it happens."]].map(([q,a])=>`<div style="padding:.875rem 0;border-bottom:1px solid rgba(30,53,88,.4);"><div style="font-size:.84rem;font-weight:600;color:var(--text);margin-bottom:.35rem;">❓ ${q}</div><div style="font-size:.8rem;color:var(--muted);line-height:1.65;">💬 ${a}</div></div>`).join('')}
+  </div>`;
+  document.getElementById('howto-revops').innerHTML=`
+  <div style="background:linear-gradient(135deg,rgba(124,159,212,.08),rgba(0,156,222,.04));border:1px solid rgba(124,159,212,.2);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;">
+    <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--purple);margin-bottom:.5rem;">For Revenue Operations</div>
+    <div style="font-size:1.3rem;font-weight:800;margin-bottom:.5rem;">Replace your fleet territory dataloader + Excel process with flows you control.</div>
+    <div style="font-size:.85rem;color:var(--muted);">Native Salesforce fleet territory management. Four custom objects. Eight flows. No third-party tools. No sync delays.</div>
+  </div>
+  <div class="g2">
+    <div>
+      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--purple);margin-bottom:.75rem;">Phased Build Sequence</div>
+      ${ht('🏗️','Phase 1 — Data model + core flows (Weeks 1–4)','Build: Territory__c, Sub_Territory__c, Territory_Assignment_History__c, Territory_Carve_Out__c. Then Flows 1, 2, 4, and 7. Do NOT build Flow 3 (inbound routing) on dirty data — bad Fleet_Count__c or Industry values will misroute fleet accounts.',BLUE)}
+      ${ht('🧹','Phase 2 — Fleet data quality (Weeks 5–8)','Required: Fleet_Count__c (750+=Enterprise, 200-749=Mid-Market, 0-199=Small), BillingState (standard 2-letter codes), Industry (Lytx picklist: Freight, Manufacturing, Construction, Field Services, Utilities, Waste). Run routing parallel for 2 weeks before cutover.',GREEN)}
+      ${ht('🚀','Phase 3 — Inbound routing + onboarding (Weeks 9–12)','Activate Flow 3. Build Lightning App page with Territory Detail for reps. Governor limit: any territory with 200+ fleet accounts must use Batch Apex for waterfall flows — not Record-Triggered Flow.',ORANGE)}
+      ${ht('📈','Phase 4 — Monitoring + health scoring','Flow 5 (capacity alerts at 80%/100% — thresholds in Custom Metadata). Flow 6 (nightly coverage gap detection). Health Score formula: (WinRate×30)+(PipelineCoverage×30)+(Attainment×25)+(100-CapPct×15) → normalize 0-100.',PURPLE)}
+    </div>
+    <div>
+      <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--orange);margin-bottom:.75rem;">CRO Pitch &amp; ROI</div>
+      <div style="background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2);border-radius:12px;padding:1rem;margin-bottom:.875rem;"><div style="font-size:.78rem;font-weight:700;color:${YELLOW};margin-bottom:.5rem;">The one-sentence pitch:</div><div style="font-size:.9rem;font-weight:600;color:var(--text);line-height:1.6;">"We're replacing the annual fleet territory Excel process with a native Salesforce system — so rebalancing a freight corridor takes 10 minutes instead of 3 weeks, and every AE knows which fleet accounts are P1, why they matter, and what to say."</div></div>
+      ${ht('📉','Before → After','<strong style="color:var(--text)">Before:</strong> Annual planning = 3 weeks of Excel + dataloader exports. Mid-year rebalance = 2-day project.<br><strong style="color:var(--text)">After:</strong> Annual planning = half-day in Scenario Builder. Mid-year rebalance = drag a fleet size sub-territory, confirm, done. <strong style="color:'+GREEN+'">10× reduction in planning time.</strong>',GREEN)}
+      ${ht('🎯','ROI Metrics to Track','• Time to route inbound fleet lead: days → &lt;15 minutes<br>• Unrouted fleet accounts: track to zero<br>• Dataloader operations/quarter: target zero<br>• Rep territory clarity NPS: baseline before launch, measure at 90 days<br>• Mid-cycle deal owner changes: target &lt;2/quarter',BLUE)}
+      ${ht('🔒','Change Management','Give every rep their Territory Brief on day one. Frame it as: "This is your fleet territory\'s story — why it was built this way and what we\'re doing to maintain it." Reps adopt tools that make them feel informed, not managed.',ORANGE)}
+    </div>
+  </div>`;
+}
+
+renderInsights();
+renderBriefList();
+renderHowTo();
+</script></body></html>

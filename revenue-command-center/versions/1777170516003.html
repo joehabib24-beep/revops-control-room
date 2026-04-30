@@ -1,0 +1,702 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Revenue Command Center",
+  "schemaVersion": 1,
+  "description": "Revenue Command Center — AI-weighted Forecast, Rep Forecast weekly submission + manager roll-up, Deal Health Heatmap, Renewal Radar (12-month risk timeline + expansion projection), Comp Payout tracker (real-time commission/payout status). Replaces Clari + Gong + Gainsight for Lytx fleet rev ops."
+}
+</script>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Revenue Command Center - Lytx</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #080f1e;
+      --surface: #102035;
+      --card: #172840;
+      --border: #1e3558;
+      --blue: #009CDE;
+      --teal: #4BBEE3;
+      --purple: #7C9FD4;
+      --orange: #f59e0b;
+      --green: #34d399;
+      --red: #f87171;
+      --yellow: #fbbf24;
+      --text: #f0f6ff;
+      --muted: #8aaccc;
+      --dim: #4f728a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.5;
+    }
+
+    .container { max-width:1600px; margin:0 auto; padding:2rem; }
+    .tab-nav { display:flex; gap:0.5rem; border-bottom:2px solid var(--border); margin-bottom:2rem; overflow-x:auto; }
+    .tb { padding:0.75rem 1.5rem; color:var(--muted); cursor:pointer; border:none; background:transparent; font-size:0.9rem; font-weight:600; border-bottom:3px solid transparent; transition:all 0.2s; }
+    .tb:hover { color:var(--text); }
+    .tb.active { color:var(--blue); border-bottom-color:var(--blue); }
+    .page { display:none; }
+    .page.active { display:block; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:8px; margin-bottom:1.5rem; overflow:hidden; }
+    .ch { padding:1rem 1.25rem; border-bottom:1px solid var(--border); background:var(--surface); display:flex; justify-content:space-between; align-items:center; }
+    .ct { font-size:0.95rem; font-weight:700; color:var(--text); margin-bottom:0.2rem; }
+    .cs { font-size:0.75rem; color:var(--muted); }
+    .cb { padding:1.25rem; }
+    .kpi-row { display:grid; grid-template-columns:repeat(5,1fr); gap:1rem; margin-bottom:2rem; }
+    .kpi { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:1rem; }
+    .kpi-l { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--dim); margin-bottom:0.5rem; }
+    .kpi-v { font-size:1.4rem; font-weight:800; color:var(--blue); margin-bottom:0.3rem; }
+    .kpi-s { font-size:0.75rem; color:var(--muted); }
+
+    .rep-forecast-view { display:none; }
+    .rep-forecast-view.active { display:block; }
+    .view-toggle { display:flex; gap:.5rem; margin-bottom:1rem; }
+    .view-btn { padding:.4rem 1rem; border-radius:6px; font-size:.78rem; font-weight:600; cursor:pointer; border:1px solid var(--border); background:transparent; color:var(--muted); font-family:inherit; transition:all .15s; }
+    .view-btn.active { background:var(--blue); color:#0a1628; border-color:var(--blue); }
+    .forecast-deal-table { width:100%; border-collapse:collapse; font-size:.8rem; }
+    .forecast-deal-table th { padding:.5rem .75rem; text-align:left; font-size:.67rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); border-bottom:1px solid var(--border); }
+    .forecast-deal-table td { padding:.55rem .75rem; border-bottom:1px solid rgba(30,53,88,.5); vertical-align:middle; }
+    .forecast-deal-table tr:hover td { background:rgba(0,156,222,.04); }
+    .cat-select { padding:.3rem .5rem; border-radius:5px; font-size:.75rem; font-weight:600; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; font-family:inherit; }
+    .cat-commit { border-color:rgba(52,211,153,.4)!important; color:var(--green)!important; }
+    .cat-bestcase { border-color:rgba(0,156,222,.4)!important; color:var(--blue)!important; }
+    .cat-upside { border-color:rgba(75,190,227,.4)!important; color:var(--teal)!important; }
+    .cat-pipeline { border-color:var(--border)!important; color:var(--muted)!important; }
+    .cat-omit { border-color:rgba(248,113,113,.4)!important; color:var(--red)!important; }
+    .inline-date { background:var(--card); border:1px solid var(--border); border-radius:4px; color:var(--text); font-size:.75rem; padding:.25rem .4rem; font-family:inherit; }
+    .inline-note { background:transparent; border:none; border-bottom:1px solid var(--border); color:var(--muted); font-size:.75rem; padding:.2rem .3rem; font-family:inherit; width:130px; }
+    .inline-note:focus { outline:none; border-bottom-color:var(--blue); color:var(--text); }
+    .inline-note::placeholder { color:var(--dim); }
+    .flag-btn { background:transparent; border:1px solid var(--border); border-radius:4px; color:var(--dim); cursor:pointer; padding:.2rem .4rem; font-size:.8rem; transition:all .15s; }
+    .flag-btn.flagged { color:var(--orange); border-color:var(--orange); }
+    .forecast-summary-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:.75rem; margin:.75rem 0; padding:.75rem 1rem; background:var(--card); border:1px solid var(--border); border-radius:8px; }
+    .fsb-item { text-align:center; }
+    .fsb-label { font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin-bottom:.2rem; }
+    .fsb-val { font-size:1.1rem; font-weight:800; }
+    .hard-commit-row { display:flex; align-items:center; gap:1rem; padding:.75rem 1rem; background:rgba(0,156,222,.06); border:1px solid rgba(0,156,222,.2); border-radius:8px; margin:.75rem 0; }
+    .hard-commit-label { font-size:.8rem; font-weight:700; color:var(--blue); flex-shrink:0; }
+    .hard-commit-input { background:var(--surface); border:1px solid var(--blue); border-radius:6px; color:var(--text); font-size:1.1rem; font-weight:800; padding:.35rem .75rem; font-family:inherit; width:160px; }
+    .wow-display { font-size:.78rem; color:var(--green); margin-left:auto; }
+    .submit-btn { background:var(--blue); color:#0a1628; border:none; border-radius:7px; padding:.55rem 1.5rem; font-size:.85rem; font-weight:800; cursor:pointer; font-family:inherit; margin-left:auto; display:block; transition:opacity .15s; }
+    .submit-btn:hover { opacity:.88; }
+    .toast { position:fixed; bottom:1.5rem; right:1.5rem; background:#1a3a20; border:1px solid var(--green); border-radius:8px; padding:.75rem 1.25rem; color:var(--green); font-size:.85rem; font-weight:600; z-index:9999; display:none; box-shadow:0 4px 20px rgba(0,0,0,.4); }
+    .toast.show { display:block; animation:fadeInUp .3s ease; }
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    .rollup-table { width:100%; border-collapse:collapse; font-size:.8rem; }
+    .rollup-table th { padding:.5rem .75rem; text-align:left; font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); border-bottom:1px solid var(--border); white-space:nowrap; }
+    .rollup-table td { padding:.55rem .75rem; border-bottom:1px solid rgba(30,53,88,.5); vertical-align:middle; }
+    .override-input { background:var(--card); border:1px solid var(--border); border-radius:4px; color:var(--text); font-size:.78rem; padding:.25rem .5rem; font-family:inherit; width:90px; }
+    .override-input:focus { border-color:var(--blue); outline:none; }
+    .status-chip { font-size:.65rem; font-weight:700; padding:.2rem .5rem; border-radius:999px; }
+    .chip-submitted { background:rgba(52,211,153,.12); color:var(--green); border:1px solid rgba(52,211,153,.25); }
+    .chip-pending { background:rgba(245,158,11,.12); color:var(--orange); border:1px solid rgba(245,158,11,.25); }
+    .nudge-btn { background:transparent; border:1px solid var(--border); border-radius:4px; color:var(--dim); font-size:.68rem; cursor:pointer; padding:.2rem .5rem; font-family:inherit; margin-left:.4rem; }
+    .nudge-btn:hover { border-color:var(--orange); color:var(--orange); }
+    .lock-btn { background:rgba(0,156,222,.12); border:1px solid rgba(0,156,222,.3); border-radius:7px; color:var(--blue); font-size:.82rem; font-weight:700; cursor:pointer; padding:.5rem 1.25rem; font-family:inherit; margin:.75rem 0; }
+    .pipeline-movement { display:grid; grid-template-columns:repeat(4,1fr); gap:.75rem; margin-top:1rem; }
+    .pm-col { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:.75rem; }
+    .pm-header { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-bottom:.5rem; padding-bottom:.4rem; border-bottom:1px solid var(--border); }
+    .pm-deal { font-size:.75rem; color:var(--muted); padding:.2rem 0; display:flex; justify-content:space-between; }
+    .pm-deal span { font-weight:600; }
+    .pm-net { text-align:center; padding:.5rem; font-size:.85rem; font-weight:800; color:var(--green); background:rgba(52,211,153,.08); border:1px solid rgba(52,211,153,.2); border-radius:6px; margin-top:.75rem; }
+    .ai-accuracy-table { width:100%; border-collapse:collapse; font-size:.8rem; }
+    .ai-accuracy-table th { padding:.5rem .75rem; text-align:left; font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); border-bottom:1px solid var(--border); }
+    .ai-accuracy-table td { padding:.55rem .75rem; border-bottom:1px solid rgba(30,53,88,.5); }
+    .accuracy-pct { font-weight:700; }
+    .variance-neg { color:var(--red); font-weight:700; }
+    .variance-pos { color:var(--green); font-weight:700; }
+    .renewal-timeline { overflow-x:auto; margin-top:1rem; }
+    .rt-grid { display:grid; grid-template-columns:90px repeat(12,1fr); gap:2px; min-width:900px; }
+    .rt-header { font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--dim); text-align:center; padding:.3rem .25rem; }
+    .rt-tier-label { display:flex; align-items:center; padding:.4rem .5rem; font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; border-radius:5px 0 0 5px; }
+    .rt-cell { background:var(--card); border-radius:3px; padding:.3rem .2rem; min-height:60px; display:flex; flex-direction:column; gap:2px; }
+    .rt-pill { border-radius:4px; padding:.2rem .35rem; font-size:.62rem; font-weight:600; line-height:1.3; cursor:default; }
+    .rt-critical .rt-pill { background:rgba(248,113,113,.15); color:var(--red); border:1px solid rgba(248,113,113,.2); }
+    .rt-atrisk .rt-pill { background:rgba(245,158,11,.15); color:var(--orange); border:1px solid rgba(245,158,11,.2); }
+    .rt-watch .rt-pill { background:rgba(251,191,36,.15); color:var(--yellow); border:1px solid rgba(251,191,36,.2); }
+    .rt-healthy .rt-pill { background:rgba(52,211,153,.12); color:var(--green); border:1px solid rgba(52,211,153,.2); }
+    .rt-tier-label.critical { color:var(--red); }
+    .rt-tier-label.atrisk { color:var(--orange); }
+    .rt-tier-label.watch { color:var(--yellow); }
+    .rt-tier-label.healthy { color:var(--green); }
+    .expansion-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1rem; }
+    .exp-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1rem 1.1rem; }
+    .exp-card-title { font-size:.78rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; margin-bottom:.75rem; padding-bottom:.5rem; border-bottom:1px solid var(--border); }
+    .exp-metric-big { font-size:1.6rem; font-weight:800; margin:.2rem 0; }
+    .exp-metric-sub { font-size:.72rem; color:var(--muted); }
+    .exp-acct-row { display:flex; justify-content:space-between; align-items:center; padding:.3rem 0; border-bottom:1px solid rgba(30,53,88,.4); font-size:.78rem; }
+    .exp-acct-row:last-child { border-bottom:none; }
+    .churn-bar-row { display:flex; align-items:center; gap:.75rem; margin:.5rem 0; font-size:.78rem; }
+    .churn-bar-track { flex:1; height:12px; background:var(--card); border-radius:6px; overflow:hidden; }
+    .churn-bar-fill { height:100%; border-radius:6px; }
+    .rt-quarter-label { font-size:.6rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--blue); text-align:center; padding:.2rem 0; border-bottom:1px solid var(--border); margin-bottom:4px; }
+    .comp-kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:2rem; }
+    .comp-row { display:grid; grid-template-columns:1fr 1fr; gap:2rem; margin-bottom:2rem; }
+    .comp-chart-card { grid-column:1; }
+    .comp-summary-card { grid-column:2; }
+    .comp-table { width:100%; border-collapse:collapse; font-size:.78rem; }
+    .comp-table th { padding:.5rem .75rem; text-align:left; font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); border-bottom:1px solid var(--border); }
+    .comp-table td { padding:.55rem .75rem; border-bottom:1px solid rgba(30,53,88,.5); vertical-align:middle; }
+    .comp-rep-name { font-weight:700; color:var(--text); }
+    .comp-badge { display:inline-block; padding:.2rem .6rem; border-radius:999px; font-size:.65rem; font-weight:700; }
+    .comp-badge-atrisk { background:rgba(248,113,113,.12); color:var(--red); border:1px solid rgba(248,113,113,.25); }
+    .comp-badge-onpace { background:rgba(245,158,11,.12); color:var(--orange); border:1px solid rgba(245,158,11,.25); }
+    .comp-badge-ontrack { background:rgba(52,211,153,.12); color:var(--green); border:1px solid rgba(52,211,153,.25); }
+    .comp-badge-accel { background:rgba(0,156,222,.12); color:var(--blue); border:1px solid rgba(0,156,222,.25); }
+    .comp-status-pill { display:inline-flex; align-items:center; gap:.35rem; padding:.25rem .65rem; border-radius:999px; font-size:.7rem; font-weight:700; }
+    .comp-status-atrisk { background:rgba(248,113,113,.15); color:var(--red); border:1px solid rgba(248,113,113,.25); }
+    .comp-status-onpace { background:rgba(245,158,11,.15); color:var(--orange); border:1px solid rgba(245,158,11,.25); }
+    .comp-status-ontrack { background:rgba(52,211,153,.15); color:var(--green); border:1px solid rgba(52,211,153,.25); }
+    .comp-status-accel { background:rgba(0,156,222,.15); color:var(--blue); border:1px solid rgba(0,156,222,.25); }
+    .comp-bar-container { display:flex; align-items:center; gap:.5rem; width:100%; }
+    .comp-bar-track { flex:1; height:28px; background:var(--surface); border-radius:4px; overflow:hidden; display:flex; }
+    .comp-bar-booked { height:100%; display:flex; align-items:center; justify-content:center; font-size:.65rem; font-weight:700; color:var(--text); }
+    .comp-bar-pipeline { height:100%; background:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(255,255,255,.15) 4px,rgba(255,255,255,.15) 8px); display:flex; align-items:center; justify-content:flex-end; padding-right:.4rem; font-size:.65rem; font-weight:600; color:var(--muted); }
+    .comp-alert-card { background:var(--surface); border:1px solid rgba(248,113,113,.25); border-left:4px solid var(--red); border-radius:8px; padding:1rem; margin-bottom:1rem; }
+    .comp-alert-header { display:flex; align-items:center; gap:.75rem; margin-bottom:.75rem; }
+    .comp-alert-name { font-weight:700; color:var(--text); }
+    .comp-alert-attain { font-size:.8rem; color:var(--red); }
+    .comp-alert-metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:1rem; }
+    .comp-alert-metric { }
+    .comp-alert-label { font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--dim); }
+    .comp-alert-value { font-size:1rem; font-weight:800; color:var(--text); margin:.2rem 0; }
+    .comp-alert-action { padding:.75rem; background:rgba(248,113,113,.06); border-radius:6px; border-left:2px solid var(--red); font-size:.78rem; color:var(--muted); }
+    .comp-coaching { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:1.25rem; margin-top:2rem; }
+    .comp-coaching-title { font-size:.85rem; font-weight:800; color:var(--text); margin-bottom:.75rem; }
+    .comp-coaching-item { padding:.5rem 0; border-bottom:1px solid var(--border); font-size:.78rem; color:var(--muted); }
+    .comp-coaching-item:last-child { border-bottom:none; }
+    .comp-coaching-action { color:var(--blue); font-weight:600; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="tab-nav">
+    <div class="tb active" onclick="showPage('forecast')" id="tab-forecast">Forecast</div>
+    <div class="tb" onclick="showPage('repforecast')" id="tab-repforecast">Rep Forecast</div>
+    <div class="tb" onclick="showPage('dealhealth')" id="tab-dealhealth">Deal Health</div>
+    <div class="tb" onclick="showPage('renewal')" id="tab-renewal">Renewal Radar</div>
+    <div class="tb" onclick="showPage('comp')" id="tab-comp">💰 Comp Payout</div>
+  </div>
+
+  <!-- Forecast Page -->
+  <div class="page active" id="forecast">
+    <div class="card">
+      <div class="ch"><div class="ct">Team Forecast Snapshot</div><div class="cs">All territory commits for Q2 FY26</div></div>
+      <div class="cb">
+        <p style="color:var(--muted);margin-bottom:1rem">Forecast data loading...</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch">
+        <div><div class="ct">AI-Adjusted Forecast</div><div class="cs">Weighted by each rep's historical commit accuracy</div></div>
+      </div>
+      <div class="cb" style="overflow-x:auto">
+        <table class="ai-accuracy-table">
+          <thead><tr>
+            <th>Rep</th><th>Territory</th><th>Raw Commit</th><th>Hist. Accuracy</th><th>AI-Adjusted</th><th>Variance</th><th>4-Qtr Trend</th>
+          </tr></thead>
+          <tbody>
+            <tr><td><strong>Sarah Chen</strong></td><td style="color:var(--muted)">Southeast</td><td>$485K</td><td><span class="accuracy-pct" style="color:var(--green)">91%</span></td><td style="color:var(--teal);font-weight:700">$441K</td><td class="variance-neg">-$44K</td><td style="color:var(--green)">↑ improving</td></tr>
+            <tr><td><strong>Marcus Webb</strong></td><td style="color:var(--muted)">Midwest</td><td>$390K</td><td><span class="accuracy-pct" style="color:var(--red)">74%</span></td><td style="color:var(--teal);font-weight:700">$289K</td><td class="variance-neg">-$101K</td><td style="color:var(--red)">↓ declining</td></tr>
+            <tr><td><strong>Priya Sharma</strong></td><td style="color:var(--muted)">Texas/SW</td><td>$520K</td><td><span class="accuracy-pct" style="color:var(--green)">88%</span></td><td style="color:var(--teal);font-weight:700">$458K</td><td class="variance-neg">-$62K</td><td style="color:var(--muted)">→ stable</td></tr>
+            <tr><td><strong>Derek Okafor</strong></td><td style="color:var(--muted)">Northeast</td><td>$610K</td><td><span class="accuracy-pct" style="color:var(--green)">96%</span></td><td style="color:var(--teal);font-weight:700">$586K</td><td class="variance-neg">-$24K</td><td style="color:var(--green)">↑ improving</td></tr>
+            <tr><td><strong>Lisa Nguyen</strong></td><td style="color:var(--muted)">West Coast</td><td>$445K</td><td><span class="accuracy-pct" style="color:var(--orange)">81%</span></td><td style="color:var(--teal);font-weight:700">$360K</td><td class="variance-neg">-$85K</td><td style="color:var(--muted)">→ stable</td></tr>
+            <tr><td><strong>James Tully</strong></td><td style="color:var(--muted)">Mid-Atlantic</td><td>$330K</td><td><span class="accuracy-pct" style="color:var(--red)">68%</span></td><td style="color:var(--teal);font-weight:700">$224K</td><td class="variance-neg">-$106K</td><td style="color:var(--red)">↓ declining</td></tr>
+            <tr style="background:rgba(0,156,222,.06);font-weight:700">
+              <td colspan="2">TEAM TOTALS</td>
+              <td>$4.2M</td>
+              <td style="color:var(--muted)">84% avg</td>
+              <td style="color:var(--teal)">$3.6M</td>
+              <td class="variance-neg">-$600K</td>
+              <td style="color:var(--blue)">$3.9M override</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rep Forecast Tab -->
+  <div class="page" id="repforecast">
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-l">Week</div><div class="kpi-v" style="font-size:1rem">Apr 21–25</div><div class="kpi-s">Submit by Fri</div></div>
+      <div class="kpi"><div class="kpi-l">Team Commit</div><div class="kpi-v" style="color:var(--green)">$4.2M</div><div class="kpi-s">↑ +$300K WoW</div></div>
+      <div class="kpi"><div class="kpi-l">AI Adjusted</div><div class="kpi-v" style="color:var(--teal)">$3.6M</div><div class="kpi-s">Based on accuracy</div></div>
+      <div class="kpi"><div class="kpi-l">Submissions</div><div class="kpi-v">6<span style="font-size:.9rem;color:var(--dim)">/8</span></div><div class="kpi-s">2 pending</div></div>
+      <div class="kpi"><div class="kpi-l">Gap to Quota</div><div class="kpi-v" style="color:var(--orange)">$800K</div><div class="kpi-s">AI gap: $1.4M</div></div>
+    </div>
+
+    <div class="view-toggle">
+      <button class="view-btn active" onclick="switchView('mydeals',this)">My Deals</button>
+      <button class="view-btn" onclick="switchView('rollup',this)">Team Roll-Up</button>
+    </div>
+
+    <!-- MY DEALS VIEW -->
+    <div class="rep-forecast-view active" id="view-mydeals">
+      <div class="card" style="margin-bottom:1rem">
+        <div class="ch">
+          <div><div class="ct">My Forecast</div><div class="cs">Deal categorization</div></div>
+          <div style="display:flex;align-items:center;gap:.75rem">
+            <label style="font-size:.75rem;color:var(--muted)">Rep:</label>
+            <select id="repSelector" onchange="loadRepDeals(this.value)" style="background:var(--card);border:1px solid var(--border);border-radius:5px;color:var(--text);font-size:.78rem;padding:.3rem .6rem;font-family:inherit">
+              <option value="sarah">Sarah Chen</option>
+              <option value="marcus">Marcus Webb</option>
+              <option value="priya">Priya Sharma</option>
+            </select>
+          </div>
+        </div>
+        <div class="cb">
+          <div style="overflow-x:auto">
+            <table class="forecast-deal-table" id="dealForecastTable">
+              <thead><tr>
+                <th>Deal</th><th>Company</th><th>Amount</th><th>Stage</th><th>Close Date</th><th>Category</th><th>Notes</th><th>Flag</th>
+              </tr></thead>
+              <tbody id="dealTableBody"></tbody>
+            </table>
+          </div>
+          <div class="forecast-summary-bar">
+            <div class="fsb-item"><div class="fsb-label">Commit</div><div class="fsb-val" id="sumCommit" style="color:var(--green)">$0</div></div>
+            <div class="fsb-item"><div class="fsb-label">Best Case</div><div class="fsb-val" id="sumBestCase" style="color:var(--blue)">$0</div></div>
+            <div class="fsb-item"><div class="fsb-label">Upside</div><div class="fsb-val" id="sumUpside" style="color:var(--teal)">$0</div></div>
+            <div class="fsb-item"><div class="fsb-label">Pipeline</div><div class="fsb-val" id="sumPipeline" style="color:var(--muted)">$0</div></div>
+          </div>
+          <div class="hard-commit-row">
+            <span class="hard-commit-label">Your Hard Commit:</span>
+            <input type="number" class="hard-commit-input" id="hardCommitInput" placeholder="Enter $..." step="1000">
+            <span class="wow-display">↑ +$45K vs last week</span>
+            <button class="submit-btn" onclick="submitForecast()">Submit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEAM ROLL-UP VIEW -->
+    <div class="rep-forecast-view" id="view-rollup">
+      <div class="card">
+        <div class="ch"><div class="ct">Team Roll-Up</div><div class="cs">Manager view — override and lock</div></div>
+        <div class="cb" style="overflow-x:auto">
+          <table class="rollup-table">
+            <thead><tr>
+              <th>Rep</th><th>Territory</th><th>Hard Commit</th><th>Best Case</th><th>Upside</th><th>AI-Adjusted</th><th>Mgr Override</th><th>Status</th>
+            </tr></thead>
+            <tbody>
+              <tr><td><strong>Sarah Chen</strong></td><td style="color:var(--muted)">Southeast</td><td style="color:var(--green);font-weight:700">$485K</td><td>$680K</td><td>$820K</td><td style="color:var(--teal)">$441K</td><td><input type="number" class="override-input" value="465000"></td><td><span class="status-chip chip-submitted">Submitted</span></td></tr>
+              <tr><td><strong>Marcus Webb</strong></td><td style="color:var(--muted)">Midwest</td><td style="color:var(--green);font-weight:700">$390K</td><td>$520K</td><td>$640K</td><td style="color:var(--teal)">$289K</td><td><input type="number" class="override-input" value="350000"></td><td><span class="status-chip chip-submitted">Submitted</span></td></tr>
+              <tr><td><strong>Priya Sharma</strong></td><td style="color:var(--muted)">Texas/SW</td><td style="color:var(--green);font-weight:700">$520K</td><td>$710K</td><td>$890K</td><td style="color:var(--teal)">$458K</td><td><input type="number" class="override-input" value="500000"></td><td><span class="status-chip chip-submitted">Submitted</span></td></tr>
+              <tr style="background:rgba(0,156,222,.06);font-weight:700"><td>TEAM TOTAL</td><td></td><td style="color:var(--green)">$2.78M</td><td>$3.76M</td><td>$4.61M</td><td style="color:var(--teal)">$2.36M</td><td style="color:var(--blue)">$2.65M</td><td></td></tr>
+            </tbody>
+          </table>
+          <button class="lock-btn" onclick="showToastMsg('Forecast locked')">Lock Forecast</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deal Health Page -->
+  <div class="page" id="dealhealth">
+    <div class="card">
+      <div class="ch"><div class="ct">Deal Health</div><div class="cs">Pipeline visualization</div></div>
+      <div class="cb">
+        <p style="color:var(--muted)">Deal Health data loading...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Renewal Radar Page -->
+  <div class="page" id="renewal">
+    <div class="card">
+      <div class="ch"><div class="ct">12-Month Renewal Timeline</div><div class="cs">May 2026 – Apr 2027</div></div>
+      <div class="cb">
+        <div class="renewal-timeline">
+          <div class="rt-grid">
+            <div></div>
+            <div class="rt-quarter-label" style="grid-column:span 3">Q3</div>
+            <div class="rt-quarter-label" style="grid-column:span 3">Q4</div>
+            <div class="rt-quarter-label" style="grid-column:span 3">Q1</div>
+            <div class="rt-quarter-label" style="grid-column:span 3">Q2</div>
+          </div>
+          <div class="rt-grid" style="margin-bottom:4px">
+            <div></div>
+            <div class="rt-header">May</div><div class="rt-header">Jun</div><div class="rt-header">Jul</div>
+            <div class="rt-header">Aug</div><div class="rt-header">Sep</div><div class="rt-header">Oct</div>
+            <div class="rt-header">Nov</div><div class="rt-header">Dec</div><div class="rt-header">Jan</div>
+            <div class="rt-header">Feb</div><div class="rt-header">Mar</div><div class="rt-header">Apr</div>
+          </div>
+          <div class="rt-grid" style="margin-bottom:3px">
+            <div class="rt-tier-label critical">CRITICAL</div>
+            <div class="rt-cell rt-critical"></div>
+            <div class="rt-cell rt-critical"><div class="rt-pill">Heartland<br>$180K</div></div>
+            <div class="rt-cell rt-critical"></div>
+            <div class="rt-cell rt-critical"></div>
+            <div class="rt-cell rt-critical"><div class="rt-pill">Marten<br>$95K</div></div>
+            <div class="rt-cell rt-critical"></div>
+            <div class="rt-cell rt-critical"><div class="rt-pill">USA Truck<br>$210K</div></div>
+            <div class="rt-cell rt-critical"></div>
+            <div class="rt-cell rt-critical"></div>
+            <div class="rt-cell rt-critical"></div>
+            <div class="rt-cell rt-critical"></div>
+            <div class="rt-cell rt-critical"></div>
+          </div>
+          <div class="rt-grid">
+            <div class="rt-tier-label healthy">HEALTHY</div>
+            <div class="rt-cell rt-healthy"><div class="rt-pill">Werner<br>$520K</div></div>
+            <div class="rt-cell rt-healthy"></div>
+            <div class="rt-cell rt-healthy"></div>
+            <div class="rt-cell rt-healthy"><div class="rt-pill">J.B. Hunt<br>$610K</div></div>
+            <div class="rt-cell rt-healthy"></div>
+            <div class="rt-cell rt-healthy"><div class="rt-pill">Schneider<br>$480K</div></div>
+            <div class="rt-cell rt-healthy"></div>
+            <div class="rt-cell rt-healthy"></div>
+            <div class="rt-cell rt-healthy"></div>
+            <div class="rt-cell rt-healthy"></div>
+            <div class="rt-cell rt-healthy"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:1.5rem;margin-top:.75rem;font-size:.7rem">
+          <span style="color:var(--red)">Critical: $485K</span>
+          <span style="color:var(--green)">Healthy: $2.44M</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ct">Expansion Revenue</div><div class="cs">Recommended actions</div></div>
+      <div class="cb">
+        <div class="expansion-grid">
+          <div class="exp-card">
+            <div class="exp-card-title" style="color:var(--green)">Act on Recommendations</div>
+            <div class="exp-metric-big" style="color:var(--green)">+$712K</div>
+            <div class="exp-metric-sub">Projected expansion ARR</div>
+          </div>
+          <div class="exp-card">
+            <div class="exp-card-title" style="color:var(--orange)">Churn Prevention</div>
+            <div class="exp-metric-big" style="color:var(--orange)">$960K</div>
+            <div class="exp-metric-sub">At-risk ARR saved</div>
+          </div>
+          <div class="exp-card">
+            <div class="exp-card-title" style="color:var(--blue)">NRR Model</div>
+            <div class="exp-metric-big" style="color:var(--blue)">121%</div>
+            <div class="exp-metric-sub">Full execution target</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comp Payout Page -->
+  <div class="page" id="page-comp">
+    <div class="comp-kpi-row">
+      <div class="kpi"><div class="kpi-l">Team Attainment</div><div class="kpi-v" id="compKpiTeamAttain">63%</div><div class="kpi-s">Avg across reps</div></div>
+      <div class="kpi"><div class="kpi-l">Total Booked ARR QTD</div><div class="kpi-v" id="compKpiTotalBooked">$2.1M</div><div class="kpi-s">Closed won</div></div>
+      <div class="kpi"><div class="kpi-l">Total Q2 Payout Projected</div><div class="kpi-v" id="compKpiTotalPayout">$174K</div><div class="kpi-s">Current run rate</div></div>
+      <div class="kpi"><div class="kpi-l">At-Risk Reps</div><div class="kpi-v" id="compKpiAtRisk">2</div><div class="kpi-s">Below 80%</div></div>
+    </div>
+
+    <div class="comp-row">
+      <div class="card comp-chart-card">
+        <div class="ch"><div class="ct">Accelerator Curve</div><div class="cs">Payout multiplier by attainment tier</div></div>
+        <div class="cb">
+          <svg id="compAcceleratorChart" viewBox="0 0 600 400" style="width:100%;height:auto;background:var(--surface);border-radius:6px;padding:.5rem">
+            <!-- Chart will be rendered here -->
+          </svg>
+        </div>
+      </div>
+
+      <div class="card comp-summary-card">
+        <div class="ch"><div class="ct">Team Summary</div><div class="cs">Booked + pipeline vs quota</div></div>
+        <div class="cb">
+          <div id="compTeamSummary"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ct">Rep Payout Detail</div><div class="cs">Q2 2026 commission status</div></div>
+      <div class="cb" style="overflow-x:auto">
+        <table class="comp-table">
+          <thead><tr>
+            <th>Rep</th><th>Territory</th><th>Booked ARR</th><th>vs Quota</th><th>Attainment</th><th>Tier</th><th>Current Payout</th><th>Gap to 100%</th><th>At 100% Payout</th><th>At 110% Payout</th><th>Status</th>
+          </tr></thead>
+          <tbody id="compTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="compAlertContainer"></div>
+
+    <div class="card comp-coaching">
+      <div class="comp-coaching-title">💡 Weekly Coaching Priorities</div>
+      <div id="compCoachingContent"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const repDeals={sarah:[{name:'Fleet Safety',company:'Werner',amount:285000,stage:'Proposal',date:'2026-04-30',cat:'commit',note:''},{name:'ELD Bundle',company:'Schneider',amount:420000,stage:'Negotiation',date:'2026-05-15',cat:'bestcase',note:''},{name:'Safety Platform',company:'J.B. Hunt',amount:380000,stage:'Proposal',date:'2026-04-28',cat:'commit',note:''}]};
+
+const compData={quota:550000,reps:[{name:'Sam C.',terr:'West Strategic',attain:98,booked:539000,pipeline_commit:280000,likely_close:2,payout_curr:62400,payout_100:64000,payout_110:76800,color:'#7C9FD4'},{name:'Marcus R.',terr:'NE Enterprise',attain:74,booked:407000,pipeline_commit:195000,likely_close:1,payout_curr:42000,payout_100:64000,payout_110:76800,color:'#009CDE'},{name:'Tanya L.',terr:'SE Mid-Atlantic',attain:62,booked:341000,pipeline_commit:240000,likely_close:2,payout_curr:33000,payout_100:64000,payout_110:76800,color:'#4BBEE3'},{name:'Jake W.',terr:'Central Freight',attain:45,booked:247500,pipeline_commit:140000,likely_close:1,payout_curr:21000,payout_100:64000,payout_110:76800,color:'#f59e0b'},{name:'Anika K.',terr:'SW Growth',attain:38,booked:209000,pipeline_commit:95000,likely_close:0,payout_curr:16800,payout_100:64000,payout_110:76800,color:'#34d399'}],tiers:[{label:'Below 80%',min:0,max:80,rate:0.7,desc:'70% payout rate'},{label:'80–99%',min:80,max:100,rate:1.0,desc:'100% payout rate'},{label:'100–109%',min:100,max:110,rate:1.2,desc:'120% accelerator'},{label:'110–119%',min:110,max:120,rate:1.4,desc:'140% accelerator'},{label:'120%+',min:120,max:999,rate:1.6,desc:'160% accelerator'}]};
+
+function fmt(n){return n>=1000000?'$'+(n/1000000).toFixed(1)+'M':'$'+(n/1000).toFixed(0)+'K';}
+
+function getRepTier(attain){const t=compData.tiers.find(x=>attain>=x.min&&attain<x.max);return t||compData.tiers[compData.tiers.length-1];}
+
+function getTierColor(attain){if(attain<80)return'var(--red)';if(attain<100)return'var(--orange)';if(attain<110)return'var(--green)';return'var(--blue)';}
+
+function getTierLabel(attain){if(attain<80)return'🔴 At Risk';if(attain<100)return'🟡 On Pace';if(attain<110)return'🟢 On Track';return'⭐ Accelerating';}
+
+function getTierBadgeClass(attain){if(attain<80)return'comp-badge-atrisk';if(attain<100)return'comp-badge-onpace';if(attain<110)return'comp-badge-ontrack';return'comp-badge-accel';}
+
+function getTierPillClass(attain){if(attain<80)return'comp-status-atrisk';if(attain<100)return'comp-status-onpace';if(attain<110)return'comp-status-ontrack';return'comp-status-accel';}
+
+function renderComp(){
+  const sorted=compData.reps.sort((a,b)=>b.attain-a.attain);
+
+  // KPIs
+  const avgAttain=Math.round(sorted.reduce((s,r)=>s+r.attain,0)/sorted.length);
+  const totalBooked=sorted.reduce((s,r)=>s+r.booked,0);
+  const totalPayout=sorted.reduce((s,r)=>s+r.payout_curr,0);
+  const atRisk=sorted.filter(r=>r.attain<80).length;
+
+  document.getElementById('compKpiTeamAttain').textContent=avgAttain+'%';
+  document.getElementById('compKpiTotalBooked').textContent=fmt(totalBooked);
+  document.getElementById('compKpiTotalPayout').textContent=fmt(totalPayout);
+  document.getElementById('compKpiAtRisk').textContent=atRisk;
+
+  // Accelerator curve chart
+  renderAcceleratorChart();
+
+  // Team summary bars
+  renderTeamSummary(sorted);
+
+  // Detail table
+  renderCompTable(sorted);
+
+  // Alert cards for at-risk reps
+  renderAlertCards(sorted.filter(r=>r.attain<80));
+
+  // Coaching card
+  renderCoachingCard(sorted);
+}
+
+function renderAcceleratorChart(){
+  const svg=document.getElementById('compAcceleratorChart');
+  if(!svg)return;
+
+  const w=560,h=360,pad=40,chartW=w-2*pad,chartH=h-2*pad;
+  let chart=`<g>`;
+
+  // Background grid
+  chart+=`<rect x="${pad}" y="${pad}" width="${chartW}" height="${chartH}" fill="rgba(0,0,0,.1)" rx="4"/>`;
+
+  // Tier bands with subtle colors
+  const tierColors=[
+    ['rgba(248,113,113,.08)',0,80],
+    ['rgba(245,158,11,.08)',80,100],
+    ['rgba(52,211,153,.08)',100,110],
+    ['rgba(0,156,222,.08)',110,120],
+    ['rgba(75,190,227,.08)',120,130]
+  ];
+
+  tierColors.forEach(([c,min,max])=>{
+    const x1=pad+((min/130)*chartW);
+    const x2=pad+((max/130)*chartW);
+    chart+=`<rect x="${x1}" y="${pad}" width="${x2-x1}" height="${chartH}" fill="${c}"/>`;
+  });
+
+  // X-axis (attainment %)
+  chart+=`<line x1="${pad}" y1="${pad+chartH}" x2="${pad+chartW}" y2="${pad+chartH}" stroke="var(--border)" stroke-width="1"/>`;
+  for(let i=0;i<=130;i+=10){
+    const x=pad+(i/130)*chartW;
+    chart+=`<line x1="${x}" y1="${pad+chartH}" x2="${x}" y2="${pad+chartH+4}" stroke="var(--border)" stroke-width="0.5"/>`;
+    if(i%20===0)chart+=`<text x="${x}" y="${pad+chartH+16}" text-anchor="middle" font-size="10" fill="var(--dim)">${i}%</text>`;
+  }
+
+  // Y-axis (multiplier)
+  chart+=`<line x1="${pad}" y1="${pad}" x2="${pad}" y2="${pad+chartH}" stroke="var(--border)" stroke-width="1"/>`;
+  for(let i=0;i<=1.6;i+=0.2){
+    const y=pad+chartH-(i/1.6)*chartH;
+    chart+=`<line x1="${pad-4}" y1="${y}" x2="${pad}" y2="${y}" stroke="var(--border)" stroke-width="0.5"/>`;
+    chart+=`<text x="${pad-8}" y="${y+3}" text-anchor="end" font-size="10" fill="var(--dim)">${i.toFixed(1)}x</text>`;
+  }
+
+  // Threshold dashed lines
+  [80,100,110,120].forEach(t=>{
+    const x=pad+((t/130)*chartW);
+    chart+=`<line x1="${x}" y1="${pad}" x2="${x}" y2="${pad+chartH}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3" opacity="0.5"/>`;
+    chart+=`<text x="${x}" y="${pad-8}" text-anchor="middle" font-size="11" fill="var(--muted)" font-weight="700">${t}%</text>`;
+  });
+
+  // Payout curve line
+  const points=[];
+  const tierCurve=[{x:0,y:0.7},{x:80,y:0.7},{x:100,y:1.0},{x:110,y:1.2},{x:120,y:1.4},{x:130,y:1.6}];
+
+  tierCurve.forEach(pt=>{
+    const px=pad+(pt.x/130)*chartW;
+    const py=pad+chartH-((pt.y/1.6)*chartH);
+    points.push(`${px},${py}`);
+  });
+
+  chart+=`<polyline points="${points.join(' ')}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round"/>`;
+
+  // Circle markers on curve
+  tierCurve.forEach(pt=>{
+    const px=pad+(pt.x/130)*chartW;
+    const py=pad+chartH-((pt.y/1.6)*chartH);
+    chart+=`<circle cx="${px}" cy="${py}" r="4" fill="var(--blue)" stroke="var(--surface)" stroke-width="2"/>`;
+  });
+
+  // Legend
+  chart+=`<g>`;
+  const legY=pad+chartH+50;
+  compData.tiers.forEach((tier,i)=>{
+    const lx=pad+i*100;
+    chart+=`<text x="${lx}" y="${legY}" font-size="11" fill="var(--text)" font-weight="700">${tier.label}</text>`;
+    chart+=`<text x="${lx}" y="${legY+12}" font-size="9" fill="var(--muted)">${tier.desc}</text>`;
+  });
+  chart+=`</g>`;
+
+  chart+=`</g>`;
+  svg.innerHTML=chart;
+}
+
+function renderTeamSummary(reps){
+  const cont=document.getElementById('compTeamSummary');
+  if(!cont)return;
+
+  const maxVal=compData.quota+300000;
+  cont.innerHTML=reps.map(r=>{
+    const barW=250;
+    const bookedPct=(r.booked/maxVal)*barW;
+    const pipelinePct=((r.pipeline_commit)/maxVal)*barW;
+    const quotaPct=(compData.quota/maxVal)*barW;
+
+    return `<div style="margin-bottom:1.2rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem">
+        <span style="font-weight:700;font-size:.8rem">${r.name}</span>
+        <span class="comp-badge ${getTierBadgeClass(r.attain)}">${r.attain}%</span>
+      </div>
+      <div class="comp-bar-container">
+        <div class="comp-bar-track" style="width:${barW}px">
+          <div class="comp-bar-booked" style="width:${bookedPct}px;background:${r.color}">${fmt(r.booked).split('$')[1]}</div>
+          <div class="comp-bar-pipeline" style="width:${pipelinePct}px;background:${r.color}80"></div>
+        </div>
+        <span style="font-size:.7rem;color:var(--dim);min-width:40px">/ ${fmt(compData.quota).split('$')[1]}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderCompTable(reps){
+  const tbody=document.getElementById('compTableBody');
+  if(!tbody)return;
+
+  tbody.innerHTML=reps.map(r=>{
+    const tier=getRepTier(r.attain);
+    const gap=Math.max(0,compData.quota-r.booked);
+
+    return `<tr>
+      <td class="comp-rep-name">${r.name}</td>
+      <td style="color:var(--muted);font-size:.75rem">${r.terr}</td>
+      <td style="font-weight:700">${fmt(r.booked)}</td>
+      <td style="color:var(--muted);font-size:.75rem">${r.booked>=compData.quota?'✓ Above':gap>0?'-'+fmt(gap):'✓'}</td>
+      <td><span class="comp-badge ${getTierBadgeClass(r.attain)}">${r.attain}%</span></td>
+      <td style="font-size:.75rem;color:${getTierColor(r.attain)};font-weight:700">${tier.label}</td>
+      <td style="font-weight:700">${fmt(r.payout_curr)}</td>
+      <td style="color:${r.attain<80?'var(--red)':'var(--muted)'};font-weight:${r.attain<80?700:400}">${gap>0?'-'+fmt(gap):'—'}</td>
+      <td style="font-weight:700">${fmt(r.payout_100)}</td>
+      <td style="font-weight:700">${fmt(r.payout_110)}</td>
+      <td><span class="comp-status-pill ${getTierPillClass(r.attain)}">${getTierLabel(r.attain)}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAlertCards(atRiskReps){
+  const cont=document.getElementById('compAlertContainer');
+  if(!cont)return;
+
+  if(atRiskReps.length===0){
+    cont.innerHTML='';
+    return;
+  }
+
+  cont.innerHTML=`<div style="margin-top:2rem"><div style="font-size:.9rem;font-weight:700;color:var(--red);margin-bottom:1rem">⚠ At-Risk Reps</div>`+
+    atRiskReps.map(r=>{
+      const gapTo80=Math.max(0,(compData.quota*0.8)-r.booked);
+      const gapTo100=Math.max(0,compData.quota-r.booked);
+
+      return `<div class="comp-alert-card">
+        <div class="comp-alert-header">
+          <span class="comp-alert-name">${r.name}</span>
+          <span class="comp-alert-attain">${r.attain}% attainment</span>
+        </div>
+        <div class="comp-alert-metrics">
+          <div class="comp-alert-metric">
+            <div class="comp-alert-label">Gap to 80%</div>
+            <div class="comp-alert-value" style="color:var(--red)">${fmt(gapTo80)}</div>
+          </div>
+          <div class="comp-alert-metric">
+            <div class="comp-alert-label">Gap to 100%</div>
+            <div class="comp-alert-value">${fmt(gapTo100)}</div>
+          </div>
+          <div class="comp-alert-metric">
+            <div class="comp-alert-label">Likely Closes</div>
+            <div class="comp-alert-value">${r.likely_close} deals</div>
+          </div>
+        </div>
+        <div class="comp-alert-action">
+          <strong>This week:</strong> <span class="comp-coaching-action">Close that ${r.likely_close===1?'$100K+ commit':'largest deal'} to unlock ${Math.round((gapTo80/r.booked)*100)}% lift.</span>
+        </div>
+      </div>`;
+    }).join('')+`</div>`;
+}
+
+function renderCoachingCard(reps){
+  const cont=document.getElementById('compCoachingContent');
+  if(!cont)return;
+
+  const topRep=reps[0];
+  const atRiskReps=reps.filter(r=>r.attain<80);
+  const onPaceReps=reps.filter(r=>r.attain>=80&&r.attain<100);
+
+  cont.innerHTML=`
+    <div class="comp-coaching-item">✓ <strong>${topRep.name}</strong> is accelerating — lock their attainment this week, explore upsell opportunities</div>
+    ${atRiskReps.length>0?`<div class="comp-coaching-item">⚠ <strong>${atRiskReps.map(r=>r.name).join(', ')}</strong>: daily pipeline reviews, focus on closing ${atRiskReps.length>1?'commitments':'their highest-value deal'}</div>`:''}
+    ${onPaceReps.length>0?`<div class="comp-coaching-item">🎯 <strong>${onPaceReps.map(r=>r.name).join(', ')}</strong>: keep pace steady, one expansion deal away from acceleration tier</div>`:''}
+    <div class="comp-coaching-item">💰 Team payout potential: if ${atRiskReps.length>0?'at-risk reps':'everyone'} hits ${atRiskReps.length>0?'80%':'100%'}, projected Q2 payout is ${fmt(reps.reduce((s,r)=>s+(r.attain>=100?r.payout_110:r.attain>=80?r.payout_100:r.payout_curr*1.2),0))}</div>
+  `;
+}
+
+function loadRepDeals(rep){const deals=repDeals[rep]||repDeals.sarah;const tbody=document.getElementById('dealTableBody');if(!tbody)return;tbody.innerHTML=deals.map((d,i)=>`<tr><td style="font-weight:600">${d.name}</td><td style="color:var(--muted)">${d.company}</td><td style="font-weight:700">${fmt(d.amount)}</td><td><span style="font-size:.72rem;color:var(--dim)">${d.stage}</span></td><td><input type="date" class="inline-date" value="${d.date}"></td><td><select class="cat-select cat-${d.cat}"><option value="commit" ${d.cat==='commit'?'selected':''}>Commit</option><option value="bestcase" ${d.cat==='bestcase'?'selected':''}>Best Case</option><option value="upside" ${d.cat==='upside'?'selected':''}>Upside</option><option value="pipeline" ${d.cat==='pipeline'?'selected':''}>Pipeline</option></select></td><td><input class="inline-note" placeholder="Note" value="${d.note}"></td><td><button class="flag-btn" onclick="this.classList.toggle('flagged')">⚑</button></td></tr>`).join('');calcSummary();}
+
+function calcSummary(){const deals=repDeals.sarah;const sums={commit:0,bestcase:0,upside:0,pipeline:0};deals.forEach(d=>{if(sums[d.cat]!==undefined)sums[d.cat]+=d.amount;});document.getElementById('sumCommit').textContent=fmt(sums.commit);document.getElementById('sumBestCase').textContent=fmt(sums.bestcase);document.getElementById('sumUpside').textContent=fmt(sums.upside);document.getElementById('sumPipeline').textContent=fmt(sums.pipeline);}
+
+function switchView(view,btn){document.querySelectorAll('.rep-forecast-view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));const el=document.getElementById('view-'+view);if(el)el.classList.add('active');btn.classList.add('active');}
+
+function submitForecast(){const input=document.getElementById('hardCommitInput');const val=input?parseInt(input.value)||485000:485000;showToastMsg('Forecast submitted: '+fmt(val));}
+
+function showToastMsg(msg){let t=document.getElementById('globalToast');if(!t){t=document.createElement('div');t.id='globalToast';t.className='toast';document.body.appendChild(t);}t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);}
+
+function showPage(page){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tb').forEach(b=>b.classList.remove('active'));const p=document.getElementById(page);if(p)p.classList.add('active');const btn=document.getElementById('tab-'+page);if(btn)btn.classList.add('active');if(page==='comp')renderComp();}
+
+window.addEventListener('load',function(){loadRepDeals('sarah');});
+</script>
+</body>
+</html>

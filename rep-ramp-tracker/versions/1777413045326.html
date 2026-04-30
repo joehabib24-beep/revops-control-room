@@ -1,0 +1,251 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "04 · Sales Execution · Rep Ramp Tracker",
+  "schemaVersion": 1,
+  "description": "04 · Sales Execution · Rep Ramp Tracker — 8-week new rep onboarding progress tracker with activity vs ramp target, milestone checkpoints, and on-track/behind/ahead status per rep."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>04 · Sales Execution · Rep Ramp Tracker</title>
+<style>
+:root{color-scheme:light;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;line-height:1.5;}
+.top{background:#0D1E5C;color:#fff;padding:12px 16px;}
+.top-row{display:flex;align-items:center;gap:10px;margin-bottom:3px;}
+.top-title{font-size:14px;font-weight:700;}
+.dot{width:8px;height:8px;border-radius:50%;background:#009FD9;flex-shrink:0;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.45);}
+.new-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#009FD9;color:#fff;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;}
+.content{padding:14px 16px;max-width:1040px;margin:0 auto;}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.stat{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:10px 12px;text-align:center;}
+.stat-val{font-size:20px;font-weight:800;}
+.stat-lbl{font-size:10px;color:#94a3b8;margin-top:1px;}
+.ramp-timeline{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;overflow:hidden;margin-bottom:14px;}
+.tl-hdr{padding:9px 14px;background:#0D1E5C;color:#fff;font-size:11px;font-weight:700;}
+.tl-body{padding:12px 14px;overflow-x:auto;}
+.tl-row{display:grid;grid-template-columns:repeat(8,1fr);gap:0;min-width:560px;}
+.tl-week{text-align:center;position:relative;}
+.tl-week-num{font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;}
+.tl-phase-block{padding:6px 4px;font-size:9px;font-weight:700;text-align:center;border-right:0.5px solid #e2e8f0;min-height:36px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;}
+.tl-quota{font-size:10px;font-weight:800;margin-top:4px;}
+.rep-cards{display:flex;flex-direction:column;gap:10px;}
+.rep-card{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;overflow:hidden;}
+.rep-card-hdr{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+.rep-info{display:flex;align-items:center;gap:10px;}
+.rep-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0;}
+.rep-name{font-size:13px;font-weight:700;color:#1e293b;}
+.rep-meta{font-size:10px;color:#94a3b8;margin-top:1px;}
+.status-badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px;}
+.s-ahead{background:#dcfce7;color:#15803d;}
+.s-on{background:#dbeafe;color:#1e40af;}
+.s-behind{background:#fee2e2;color:#dc2626;}
+.rep-card-body{padding:14px;display:none;border-top:0.5px solid #f1f5f9;}
+.rep-card-body.open{display:block;}
+.week-row{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:12px;min-width:560px;overflow-x:auto;}
+.week-cell{text-align:center;}
+.wk-num{font-size:9px;font-weight:700;color:#94a3b8;margin-bottom:3px;}
+.wk-box{border-radius:6px;padding:6px 4px;font-size:9px;text-align:center;border:0.5px solid transparent;}
+.wk-done{background:#dcfce7;border-color:#86efac;}
+.wk-current{background:#dbeafe;border-color:#93c5fd;border-width:1.5px;}
+.wk-future{background:#f1f5f9;border-color:#e2e8f0;}
+.wk-label{font-size:8px;font-weight:700;margin-bottom:2px;}
+.wk-val{font-size:10px;font-weight:800;}
+.wk-target{font-size:8px;color:#94a3b8;}
+.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}
+.metric{background:#f8fafc;border:0.5px solid #e2e8f0;border-radius:8px;padding:10px 12px;}
+.metric-label{font-size:10px;font-weight:600;color:#64748b;margin-bottom:6px;}
+.metric-compare{display:flex;align-items:flex-end;gap:6px;}
+.metric-actual{font-size:20px;font-weight:800;}
+.metric-target{font-size:11px;color:#94a3b8;margin-bottom:3px;}
+.progress-bar{height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin-top:6px;}
+.progress-fill{height:100%;border-radius:3px;}
+.milestones{display:flex;flex-direction:column;gap:6px;}
+.ms-row{display:flex;align-items:center;gap:8px;font-size:11px;}
+.ms-dot{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;}
+.ms-done{background:#dcfce7;color:#15803d;}
+.ms-open{background:#f1f5f9;color:#94a3b8;}
+.ms-active{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;}
+.ms-label{flex:1;}
+.ms-week{font-size:10px;color:#94a3b8;}
+.chev{font-size:11px;color:#94a3b8;transition:transform .2s;}
+.chev.open{transform:rotate(180deg);}
+</style></head><body>
+<div class="top">
+  <div class="top-row">
+    <div class="dot"></div>
+    <div class="top-title">Rep Ramp Tracker <span class="new-tag">Gap 7</span></div>
+  </div>
+  <div class="top-sub">Track new rep progress through the 8-week ramp curve — activity, meetings, pipeline vs. weekly targets.</div>
+</div>
+<div class="content">
+  <div class="stat-row">
+    <div class="stat"><div class="stat-val" style="color:#0D1E5C;">3</div><div class="stat-lbl">👤 Reps in Ramp</div></div>
+    <div class="stat"><div class="stat-val" style="color:#15803d;">1</div><div class="stat-lbl">✅ Ahead of Curve</div></div>
+    <div class="stat"><div class="stat-val" style="color:#1e40af;">1</div><div class="stat-lbl">📊 On Track</div></div>
+    <div class="stat"><div class="stat-val" style="color:#dc2626;">1</div><div class="stat-lbl">⚠️ Behind — Needs Coaching</div></div>
+  </div>
+
+  <div class="ramp-timeline">
+    <div class="tl-hdr">8-Week Ramp Schedule · Quota Unlock by Phase</div>
+    <div class="tl-body">
+      <div class="tl-row">
+        <div class="tl-week"><div class="tl-week-num">Wk 1</div><div class="tl-phase-block" style="background:#f0fdf4;color:#15803d;"><span>🎓</span><span>Training</span></div><div class="tl-quota" style="color:#94a3b8;">0%</div></div>
+        <div class="tl-week"><div class="tl-week-num">Wk 2</div><div class="tl-phase-block" style="background:#f0fdf4;color:#15803d;"><span>🎓</span><span>Training</span></div><div class="tl-quota" style="color:#94a3b8;">0%</div></div>
+        <div class="tl-week"><div class="tl-week-num">Wk 3</div><div class="tl-phase-block" style="background:#eff6ff;color:#1e40af;"><span>👁</span><span>Shadow</span></div><div class="tl-quota" style="color:#1e40af;">25%</div></div>
+        <div class="tl-week"><div class="tl-week-num">Wk 4</div><div class="tl-phase-block" style="background:#eff6ff;color:#1e40af;"><span>👁</span><span>Shadow</span></div><div class="tl-quota" style="color:#1e40af;">25%</div></div>
+        <div class="tl-week"><div class="tl-week-num">Wk 5</div><div class="tl-phase-block" style="background:#fdf4ff;color:#7e22ce;"><span>📞</span><span>Solo Calls</span></div><div class="tl-quota" style="color:#7e22ce;">50%</div></div>
+        <div class="tl-week"><div class="tl-week-num">Wk 6</div><div class="tl-phase-block" style="background:#fdf4ff;color:#7e22ce;"><span>📞</span><span>Solo Calls</span></div><div class="tl-quota" style="color:#7e22ce;">50%</div></div>
+        <div class="tl-week"><div class="tl-week-num">Wk 7</div><div class="tl-phase-block" style="background:#fff7ed;color:#c2410c;"><span>💼</span><span>Pipeline</span></div><div class="tl-quota" style="color:#c2410c;">75%</div></div>
+        <div class="tl-week"><div class="tl-week-num">Wk 8</div><div class="tl-phase-block" style="background:#fff7ed;color:#c2410c;"><span>💼</span><span>Pipeline</span></div><div class="tl-quota" style="color:#c2410c;">75%</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rep-cards" id="repCards"></div>
+</div>
+<script>
+const REPS=[
+  {
+    name:'Alex Kim',start:'Mar 10',week:6,color:'#5b21b6',initials:'AK',status:'behind',
+    metrics:{outbound:{actual:28,target:40},meetings:{actual:2,target:4},pipeline:{actual:45000,target:80000}},
+    weeks:[
+      {done:true,outbound:8,mtg:0,pipe:0},{done:true,outbound:9,mtg:0,pipe:0},
+      {done:true,outbound:11,mtg:0,pipe:0},{done:true,outbound:12,mtg:1,pipe:0},
+      {done:true,outbound:10,mtg:1,pipe:20000},{current:true,outbound:7,mtg:0,pipe:25000},
+      {},{},
+    ],
+    milestones:[
+      {label:'Completed product training',week:'Wk 1–2',done:true},
+      {label:'First shadowed discovery call',week:'Wk 3',done:true},
+      {label:'Solo cold call week',week:'Wk 5',done:true},
+      {label:'First meeting booked',week:'Wk 5',done:true},
+      {label:'First opportunity created',week:'Wk 7',done:false,active:true},
+      {label:'Commit deal in pipeline',week:'Wk 8',done:false},
+    ]
+  },
+  {
+    name:'Jordan Lee',start:'Mar 31',week:3,color:'#009FD9',initials:'JL',status:'on',
+    metrics:{outbound:{actual:30,target:30},meetings:{actual:1,target:1},pipeline:{actual:0,target:0}},
+    weeks:[
+      {done:true,outbound:9,mtg:0,pipe:0},{done:true,outbound:11,mtg:0,pipe:0},
+      {current:true,outbound:10,mtg:1,pipe:0},{},{},{},{},{}
+    ],
+    milestones:[
+      {label:'Completed product training',week:'Wk 1–2',done:true},
+      {label:'First shadowed discovery call',week:'Wk 3',done:false,active:true},
+      {label:'Solo cold call week',week:'Wk 5',done:false},
+      {label:'First meeting booked',week:'Wk 5',done:false},
+      {label:'First opportunity created',week:'Wk 7',done:false},
+      {label:'Commit deal in pipeline',week:'Wk 8',done:false},
+    ]
+  },
+  {
+    name:'Sam Torres',start:'Feb 24',week:8,color:'#15803d',initials:'ST',status:'ahead',
+    metrics:{outbound:{actual:52,target:40},meetings:{actual:6,target:4},pipeline:{actual:185000,target:120000}},
+    weeks:[
+      {done:true,outbound:10,mtg:0,pipe:0},{done:true,outbound:11,mtg:0,pipe:0},
+      {done:true,outbound:12,mtg:1,pipe:0},{done:true,outbound:13,mtg:1,pipe:0},
+      {done:true,outbound:14,mtg:2,pipe:60000},{done:true,outbound:13,mtg:1,pipe:45000},
+      {done:true,outbound:12,mtg:1,pipe:40000},{current:true,outbound:10,mtg:0,pipe:40000},
+    ],
+    milestones:[
+      {label:'Completed product training',week:'Wk 1–2',done:true},
+      {label:'First shadowed discovery call',week:'Wk 3',done:true},
+      {label:'Solo cold call week',week:'Wk 5',done:true},
+      {label:'First meeting booked',week:'Wk 4',done:true},
+      {label:'First opportunity created',week:'Wk 5',done:true},
+      {label:'Commit deal in pipeline',week:'Wk 7',done:true},
+    ]
+  },
+];
+function fmtPipe(v){return v===0?'$0':'$'+Math.round(v/1000)+'K';}
+function statusBadge(s){
+  if(s==='ahead') return '<span class="status-badge s-ahead">🚀 Ahead of Curve</span>';
+  if(s==='on') return '<span class="status-badge s-on">📊 On Track</span>';
+  return '<span class="status-badge s-behind">⚠️ Behind — Needs Coaching</span>';
+}
+function pctColor(pct){return pct>=100?'#15803d':pct>=75?'#d97706':'#dc2626';}
+function render(){
+  document.getElementById('repCards').innerHTML=REPS.map((r,ri)=>{
+    const weekCells=r.weeks.map((w,i)=>{
+      const cls=w.done?'wk-done':w.current?'wk-current':'wk-future';
+      const wkLabel=`Week ${i+1}`;
+      if(w.done||w.current){
+        return `<div class="week-cell"><div class="wk-num">${wkLabel}</div><div class="wk-box ${cls}"><div class="wk-label">Outbound</div><div class="wk-val">${w.outbound||0}</div><div class="wk-label" style="margin-top:3px;">Meetings</div><div class="wk-val">${w.mtg||0}</div>${w.pipe>0?`<div class="wk-label" style="margin-top:3px;">Pipe</div><div class="wk-val" style="font-size:8px;">${fmtPipe(w.pipe)}</div>`:''}</div></div>`;
+      }
+      return `<div class="week-cell"><div class="wk-num">${wkLabel}</div><div class="wk-box wk-future" style="min-height:60px;"><div style="color:#d1d5db;font-size:16px;">—</div></div></div>`;
+    }).join('');
+    const mPct=m=>m.target===0?100:Math.min(120,Math.round(m.actual/m.target*100));
+    const obPct=mPct(r.metrics.outbound);
+    const mtgPct=mPct(r.metrics.meetings);
+    const pipePct=mPct(r.metrics.pipeline);
+    const milestoneHtml=r.milestones.map(m=>{
+      const cls=m.done?'ms-done':m.active?'ms-active':'ms-open';
+      const icon=m.done?'✓':m.active?'→':'·';
+      return `<div class="ms-row"><div class="ms-dot ${cls}">${icon}</div><span class="ms-label">${m.label}</span><span class="ms-week">${m.week}</span></div>`;
+    }).join('');
+    return `
+    <div class="rep-card">
+      <div class="rep-card-hdr" onclick="toggleRep(${ri})">
+        <div class="rep-info">
+          <div class="rep-avatar" style="background:${r.color};">${r.initials}</div>
+          <div>
+            <div class="rep-name">${r.name}</div>
+            <div class="rep-meta">Started ${r.start} · Week ${r.week} of 8</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          ${statusBadge(r.status)}
+          <div class="chev" id="chev-${ri}">▾</div>
+        </div>
+      </div>
+      <div class="rep-card-body" id="body-${ri}">
+        <div style="overflow-x:auto;margin-bottom:14px;">
+          <div class="week-row">${weekCells}</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric">
+            <div class="metric-label">📤 Outbound Activities</div>
+            <div class="metric-compare">
+              <div class="metric-actual" style="color:${pctColor(obPct)};">${r.metrics.outbound.actual}</div>
+              <div class="metric-target">/ ${r.metrics.outbound.target} target</div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${Math.min(100,obPct)}%;background:${pctColor(obPct)};"></div></div>
+            <div style="font-size:9px;color:${pctColor(obPct)};margin-top:3px;font-weight:700;">${obPct}% of target</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">📅 Meetings Booked</div>
+            <div class="metric-compare">
+              <div class="metric-actual" style="color:${pctColor(mtgPct)};">${r.metrics.meetings.actual}</div>
+              <div class="metric-target">/ ${r.metrics.meetings.target} target</div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${Math.min(100,mtgPct)}%;background:${pctColor(mtgPct)};"></div></div>
+            <div style="font-size:9px;color:${pctColor(mtgPct)};margin-top:3px;font-weight:700;">${mtgPct}% of target</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">💰 Pipeline Created</div>
+            <div class="metric-compare">
+              <div class="metric-actual" style="color:${pctColor(pipePct)};font-size:16px;">${fmtPipe(r.metrics.pipeline.actual)}</div>
+              <div class="metric-target">/ ${fmtPipe(r.metrics.pipeline.target)}</div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${Math.min(100,pipePct)}%;background:${pctColor(pipePct)};"></div></div>
+            <div style="font-size:9px;color:${pctColor(pipePct)};margin-top:3px;font-weight:700;">${pipePct}% of target</div>
+          </div>
+        </div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;margin-bottom:7px;">Milestones</div>
+        <div class="milestones">${milestoneHtml}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleRep(i){
+  const body=document.getElementById(`body-${i}`);
+  const chev=document.getElementById(`chev-${i}`);
+  body.classList.toggle('open');
+  chev.classList.toggle('open');
+}
+render();
+// Open first rep by default
+toggleRep(0);
+</script>
+</body></html>

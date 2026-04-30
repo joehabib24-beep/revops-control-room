@@ -1,0 +1,285 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "04 · Sales Execution · CPQ Builder",
+  "schemaVersion": 1,
+  "description": "Lytx AE quoting tool — DriveCam Good/Better/Best, LytxOne, LytxOne AI, Lytx+/Geotab product config with real-time ARR/TCV calc, approval matrix from GTM26-06 Seller Quoting initiative, Deal Desk flags, scenario comparison, and formatted quote output. Dark Lytx theme."
+}
+</script>
+<html lang="en" class="lytx-fleet">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lytx CPQ Quote Builder</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css"><style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#080f1e;--surface:#102035;--card:#172840;--border:#1e3558;--blue:#009CDE;--teal:#4BBEE3;--purple:#7C9FD4;--orange:#f59e0b;--green:#34d399;--red:#f87171;--text:#f0f6ff;--muted:#8aaccc;--dim:#4f728a;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.5;overflow:hidden;}
+.wrap{display:flex;flex-direction:column;height:100vh;}
+.hdr{background:linear-gradient(135deg,#132d47,#102035);border-bottom:1px solid var(--border);padding:.875rem 1.25rem;display:flex;justify-content:space-between;align-items:center;}
+.hdr h1{font-size:1.1rem;font-weight:700;}
+.hdr p{font-size:.75rem;color:var(--muted);}
+.hdr-meta{display:flex;gap:1.25rem;font-size:.78rem;}
+.hm-label{color:var(--muted);}
+.hm-val{color:var(--text);font-weight:500;}
+.nav{background:var(--surface);border-bottom:1px solid var(--border);display:flex;}
+.nb{background:none;border:none;color:var(--muted);padding:.875rem 1.25rem;cursor:pointer;font-size:.85rem;font-weight:500;border-bottom:3px solid transparent;transition:all .18s;}
+.nb:hover{color:var(--text);}
+.nb.active{color:var(--blue);border-bottom-color:var(--blue);}
+.content{flex:1;overflow:hidden;display:flex;}
+.tab{display:none;flex:1;overflow-y:auto;}
+.tab.active{display:flex;flex-direction:column;}
+.build-wrap{display:flex;gap:1.25rem;padding:1.25rem;flex:1;overflow:hidden;}
+.left{flex:0 0 58%;display:flex;flex-direction:column;gap:1.25rem;overflow-y:auto;padding-right:.625rem;}
+.right{flex:0 0 42%;display:flex;flex-direction:column;gap:.875rem;overflow-y:auto;padding-left:.625rem;border-left:1px solid var(--border);}
+.sec{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.125rem;}
+.sec-title{font-size:.9rem;font-weight:600;margin-bottom:.875rem;}
+.fg{display:flex;flex-direction:column;gap:.3rem;margin-bottom:.75rem;}
+.fg:last-child{margin-bottom:0;}
+.fl{font-size:.67rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);}
+.fi,.fs{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:.55rem .875rem;color:var(--text);font-size:.85rem;font-family:inherit;width:100%;}
+.fi:focus,.fs:focus{outline:none;border-color:var(--blue);}
+.icp-badge{display:inline-flex;align-items:center;gap:.35rem;background:rgba(75,190,227,.12);border:1px solid var(--teal);border-radius:4px;padding:.25rem .55rem;font-size:.72rem;font-weight:600;color:var(--teal);margin-top:.35rem;}
+.form2{display:grid;grid-template-columns:1fr 1fr;gap:.875rem;}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:.875rem;}
+.pcard{background:var(--surface);border:2px solid var(--border);border-radius:8px;padding:.875rem;cursor:pointer;transition:all .18s;}
+.pcard:hover{border-color:var(--blue);}
+.pcard.sel{border-color:var(--blue);background:rgba(0,156,222,.08);}
+.pname{font-weight:600;font-size:.85rem;}
+.pprice{font-size:.95rem;font-weight:700;color:var(--blue);margin:.2rem 0;}
+.pdesc{font-size:.72rem;color:var(--muted);line-height:1.4;margin-bottom:.4rem;}
+.pfeat{list-style:none;font-size:.68rem;color:var(--dim);}
+.pfeat li{padding:.12rem 0;}
+.pfeat li:before{content:"▪ ";color:var(--teal);}
+.tg{display:flex;gap:.5rem;margin-top:.5rem;flex-wrap:wrap;}
+.tgb{flex:1;min-width:70px;background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:.5rem .625rem;border-radius:6px;cursor:pointer;font-size:.78rem;font-weight:500;text-align:center;transition:all .18s;}
+.tgb.active{background:var(--blue);border-color:var(--blue);color:#0f172a;}
+.disc-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;}
+.disc-val{font-size:1.3rem;font-weight:700;color:var(--orange);}
+input[type=range]{width:100%;height:5px;border-radius:3px;background:var(--surface);outline:none;-webkit-appearance:none;appearance:none;margin-bottom:.35rem;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--orange);cursor:pointer;}
+.disc-hint{font-size:.72rem;color:var(--dim);}
+.intel-strip{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.875rem;}
+.intel-title{font-size:.68rem;font-weight:700;color:var(--blue);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.07em;}
+.intel-item{display:flex;gap:.625rem;padding:.4rem 0;border-bottom:1px solid rgba(30,53,88,.5);font-size:.78rem;line-height:1.45;}
+.intel-item:last-child{border-bottom:none;}
+.intel-icon{flex-shrink:0;}
+.intel-text{color:var(--text);}
+.intel-text strong{color:var(--blue);}
+.sc-card{background:linear-gradient(135deg,#1e3d52,#172840);border:1px solid var(--teal);border-radius:10px;padding:1.125rem;position:sticky;top:1.25rem;}
+.sc-name{font-size:.95rem;font-weight:600;margin-bottom:.2rem;}
+.sc-meta{font-size:.72rem;color:var(--muted);display:flex;gap:.875rem;margin-bottom:.875rem;padding-bottom:.875rem;border-bottom:1px solid var(--border);}
+.sc-row{display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid rgba(30,53,88,.4);font-size:.82rem;}
+.sc-row:last-of-type{border-bottom:none;}
+.sc-label{color:var(--muted);}
+.sc-val{font-weight:600;}
+.sc-disc{color:var(--red);}
+.sc-arr-label{font-size:.68rem;color:var(--muted);font-weight:500;margin-top:.875rem;}
+.sc-arr{font-size:1.7rem;font-weight:700;color:var(--green);}
+.sc-tcv-label{font-size:.68rem;color:var(--muted);}
+.sc-tcv{font-size:1.1rem;font-weight:700;color:var(--blue);}
+.sc-hw{font-size:1rem;font-weight:700;color:var(--orange);}
+.appr-badge{display:flex;align-items:center;gap:.5rem;border-radius:6px;padding:.5rem .75rem;font-size:.78rem;font-weight:600;margin-top:.875rem;}
+.appr-badge.ok{background:rgba(52,211,153,.1);border:1px solid var(--green);color:var(--green);}
+.appr-badge.warn{background:rgba(245,158,11,.1);border:1px solid var(--orange);color:var(--orange);}
+.appr-badge.crit{background:rgba(248,113,113,.1);border:1px solid var(--red);color:var(--red);}
+.sc-actions{display:flex;gap:.5rem;margin-top:.875rem;}
+.btn{flex:1;background:var(--blue);color:rgba(12,22,40,.92);border:none;border-radius:6px;padding:.6rem;font-weight:600;cursor:pointer;font-size:.78rem;transition:all .18s;}
+.btn:hover{background:#007aad;}
+.btn-ghost{background:var(--surface);color:var(--blue);border:1px solid var(--border);}
+.btn-ghost:hover{background:rgba(0,156,222,.08);border-color:var(--blue);}
+.cmp-wrap{padding:1.25rem;overflow-y:auto;}
+.cmp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:.875rem;}
+@media(max-width:1100px){.cmp-grid{grid-template-columns:1fr 1fr;}}
+.cmp-card{background:var(--card);border:2px solid var(--border);border-radius:10px;padding:1.1rem;}
+.cmp-name{font-size:.9rem;font-weight:700;margin-bottom:.25rem;}
+.cmp-price{font-size:1.3rem;font-weight:700;color:var(--green);margin:.4rem 0;}
+.cmp-row{display:flex;justify-content:space-between;font-size:.78rem;padding:.35rem 0;border-bottom:1px solid var(--border);}
+.cmp-row:last-child{border-bottom:none;}
+.cmp-label{color:var(--muted);}
+.cmp-val{color:var(--text);font-weight:600;}
+.ci-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.1rem;margin-top:1.1rem;}
+.ci-title{font-size:.88rem;font-weight:600;margin-bottom:.75rem;}
+.ci-item{padding:.4rem 0;border-bottom:1px solid rgba(30,53,88,.5);font-size:.8rem;line-height:1.5;}
+.ci-item:last-child{border-bottom:none;}
+.qwrap{padding:1.25rem;overflow-y:auto;max-width:820px;margin:0 auto;}
+.qdoc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2.25rem;font-size:.85rem;line-height:1.6;}
+.qhdr{text-align:center;border-bottom:2px solid var(--border);padding-bottom:1.25rem;margin-bottom:1.25rem;}
+.qtitle{font-size:1.2rem;font-weight:700;color:var(--blue);}
+.qmeta{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-top:.75rem;}
+.qsec{font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.07em;margin:1.25rem 0 .75rem;}
+.qtbl{width:100%;border-collapse:collapse;}
+.qtbl th{background:var(--card);border:1px solid var(--border);padding:.55rem .75rem;text-align:left;font-weight:600;color:var(--blue);font-size:.72rem;text-transform:uppercase;}
+.qtbl td{border:1px solid var(--border);padding:.55rem .75rem;}
+.qtbl tr:nth-child(even){background:rgba(0,156,222,.02);}
+.qtot{display:flex;justify-content:space-between;font-weight:700;color:var(--blue);padding:.75rem 0;border-top:2px solid var(--border);margin-top:.75rem;}
+.qa{display:flex;gap:.875rem;margin-top:1.25rem;}
+.gw{padding:1.25rem;overflow-y:auto;max-width:860px;margin:0 auto;}
+.at{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.1rem;display:flex;gap:1.25rem;align-items:center;margin-bottom:.875rem;}
+.ai{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;color:rgba(12,22,40,.92);flex-shrink:0;}
+.at-title{font-size:.9rem;font-weight:700;margin-bottom:.15rem;}
+.at-range{font-size:.78rem;color:var(--muted);margin-bottom:.2rem;}
+.at-sla{font-size:.78rem;color:var(--teal);}
+.ic{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.1rem;margin-bottom:.875rem;}
+.ic-title{font-size:.88rem;font-weight:700;margin-bottom:.75rem;}
+.ic-item{display:flex;gap:.75rem;padding:.35rem 0;border-bottom:1px solid rgba(30,53,88,.5);font-size:.8rem;line-height:1.5;}
+.ic-item:last-child{border-bottom:none;}
+.ic-bullet{color:var(--teal);font-weight:700;flex-shrink:0;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--surface);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+<style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div><h1>🛠️ Lytx CPQ Quote Builder</h1><p>GTM26-06 Seller Quoting · Approval Matrix Active · Ahead of Schedule</p></div>
+    <div class="hdr-meta">
+      <span><span class="hm-label">Quote # </span><span class="hm-val" id="qnum">LX-2026-0000</span></span>
+      <span><span class="hm-label">Date </span><span class="hm-val" id="qdate">—</span></span>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nb active" data-t="build">🛠️ Build Quote</button>
+    <button class="nb" data-t="compare">⚖️ Scenario Compare</button>
+    <button class="nb" data-t="output">📋 Quote Output</button>
+    <button class="nb" data-t="guide">📚 Approval Guide</button>
+  </div>
+  <div class="content">
+    <div class="tab active" id="tab-build">
+      <div class="build-wrap">
+        <div class="left">
+          <div class="sec">
+            <div class="sec-title">👤 Customer Details</div>
+            <div class="fg"><label class="fl">Account Name</label><input type="text" id="acct" class="fi" placeholder="e.g., Pinnacle Freight Solutions"></div>
+            <div class="fg"><label class="fl">Fleet Size (vehicles)</label><input type="number" id="fleet" class="fi" value="100" min="1"><div id="icpbadge" class="icp-badge" style="display:none"></div></div>
+            <div class="form2">
+              <div class="fg"><label class="fl">Industry</label><select id="ind" class="fs"><option value="">Select...</option><option value="transportation">Transportation & Logistics</option><option value="manufacturing">Manufacturing</option><option value="construction">Construction</option><option value="waste">Waste Management</option><option value="utilities">Utilities</option><option value="government">Government / Transit</option><option value="other">Other</option></select></div>
+              <div class="fg"><label class="fl">Current Vendor</label><select id="vend" class="fs"><option value="">Select...</option><option value="greenfield">Greenfield</option><option value="samsara">Samsara</option><option value="motive">Motive</option><option value="netradyne">Netradyne</option><option value="geotab">Geotab</option><option value="legacy">Legacy</option></select></div>
+            </div>
+          </div>
+          <div class="sec">
+            <div class="sec-title">📦 Product Selection</div>
+            <div class="pgrid" id="pgrid"></div>
+          </div>
+          <div class="sec">
+            <div class="sec-title">⚙️ Configuration</div>
+            <div class="fg"><label class="fl">Hardware</label><div class="tg"><button class="tgb hw active" data-v="yes">With Cameras</button><button class="tgb hw" data-v="no">Software Only</button></div></div>
+            <div class="fg"><label class="fl">Installation</label><div class="tg"><button class="tgb inst active" data-v="self">Self-Install</button><button class="tgb inst" data-v="pro">Professional (+$85/unit)</button></div></div>
+            <div class="fg"><label class="fl">Contract Term</label><div class="tg"><button class="tgb term" data-v="1yr">1-Year</button><button class="tgb term active" data-v="2yr">2-Year (5% off)</button><button class="tgb term" data-v="3yr">3-Year (8% off)</button></div></div>
+            <div class="fg"><label class="fl">Additional Discount</label><div class="disc-row"><span class="fl">0%</span><span class="disc-val" id="discv">0%</span></div><input type="range" id="discslider" min="0" max="30" value="0" step="0.5"><div class="disc-hint" id="dischint">AE Self-Approve (Instant)</div></div>
+          </div>
+          <div class="intel-strip"><div class="intel-title">💡 Sales Intelligence</div><div id="intelList"><div class="intel-item"><span class="intel-icon">💭</span><span class="intel-text">Configure a quote to see competitive intel and deal desk guidance.</span></div></div></div>
+        </div>
+        <div class="right">
+          <div class="sc-card">
+            <div class="sc-name" id="scName">Account Name</div>
+            <div class="sc-meta"><span id="scFleet">—</span><span id="scTier">—</span><span id="scPri">—</span></div>
+            <div class="sc-row"><span class="sc-label">Product</span><span class="sc-val" id="scProd">—</span></div>
+            <div class="sc-row"><span class="sc-label">Unit Price/mo</span><span class="sc-val" id="scUnit">$0</span></div>
+            <div class="sc-row"><span class="sc-label">Term Discount</span><span class="sc-val sc-disc" id="scTD">—</span></div>
+            <div class="sc-row"><span class="sc-label">Additional Disc</span><span class="sc-val sc-disc" id="scAD">—</span></div>
+            <div class="sc-row" style="border-top:1px solid var(--border);margin-top:.4rem;padding-top:.6rem;"><span class="sc-label">Net Unit Price</span><span class="sc-val" id="scNet" style="color:var(--green);font-size:1rem;">$0</span></div>
+            <div class="sc-arr-label">SOFTWARE ARR</div><div class="sc-arr" id="scARR">$0</div>
+            <div style="font-size:.72rem;color:var(--muted);margin-top:.15rem"><span id="scMRR">$0</span> MRR</div>
+            <div style="margin-top:.875rem;"><div class="sc-tcv-label">TOTAL CONTRACT VALUE</div><div class="sc-tcv" id="scTCV">$0</div></div>
+            <div style="margin-top:.875rem;"><div class="sc-arr-label">HARDWARE (one-time)</div><div class="sc-hw" id="scHW">$0</div></div>
+            <div id="apprBadge"></div>
+            <div class="sc-actions"><button class="btn" onclick="goTab('output')">📋 View Quote</button><button class="btn btn-ghost" onclick="doExport()">📤 Export</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tab" id="tab-compare">
+      <div class="cmp-wrap">
+        <h2 style="font-size:1rem;font-weight:600;">⚖️ Scenario Comparison — Top 3 Products</h2>
+        <p style="color:var(--muted);font-size:.8rem;margin-top:.3rem;">Compared at your current fleet size and discount.</p>
+        <div class="cmp-grid" id="cmpGrid"></div>
+        <div class="ci-card"><div class="ci-title">🎯 Competitive Positioning</div><div id="ciItems"></div></div>
+      </div>
+    </div>
+    <div class="tab" id="tab-output">
+      <div class="qwrap">
+        <div class="qdoc">
+          <div class="qhdr"><div class="qtitle">LYTX COMMERCIAL QUOTE</div><div class="qmeta"><div><div style="font-size:.68rem;color:var(--muted)">PREPARED FOR</div><div id="qFor" style="font-weight:600">Account Name</div></div><div><div style="font-size:.68rem;color:var(--muted)">QUOTE #</div><div id="qDocNum" style="font-weight:600">—</div></div><div><div style="font-size:.68rem;color:var(--muted)">DATE</div><div id="qDocDate" style="font-weight:600">—</div></div><div><div style="font-size:.68rem;color:var(--muted)">VALID THROUGH</div><div id="qValid" style="font-weight:600">30 days</div></div></div></div>
+          <div class="qsec">Overview</div><div id="qOver" style="color:var(--text);line-height:1.8;margin-bottom:.875rem">Configure a quote in Build Quote to generate this section.</div>
+          <div class="qsec">Pricing</div>
+          <table class="qtbl"><thead><tr><th>Description</th><th style="text-align:right">Qty</th><th style="text-align:right">Unit Price</th><th style="text-align:right">Monthly</th><th style="text-align:right">Annual</th></tr></thead><tbody id="qPtbl"><tr><td>—</td><td style="text-align:right">—</td><td style="text-align:right">—</td><td style="text-align:right">—</td><td style="text-align:right">—</td></tr></tbody></table>
+          <div class="qsec">Summary</div>
+          <div class="qtot"><span>Software ARR</span><span id="qsARR">$0</span></div>
+          <div class="qtot"><span>Hardware (one-time)</span><span id="qsHW">$0</span></div>
+          <div class="qtot" style="border-top:3px double var(--border);margin-top:.75rem;padding-top:.75rem;"><span style="font-size:1rem">Year 1 Total</span><span id="qsY1" style="font-size:1rem">$0</span></div>
+          <div class="qsec">Contract Terms</div>
+          <div style="color:var(--text);line-height:1.8;"><div style="margin-bottom:.3rem;"><strong>Term:</strong> <span id="qTerm">—</span></div><div style="margin-bottom:.3rem;"><strong>Discounts:</strong> <span id="qDiscs">Standard</span></div><div style="margin-bottom:.75rem;"><strong>Payment:</strong> Monthly invoicing at Net 30</div><div style="color:var(--muted);font-size:.78rem;font-style:italic">Subject to Deal Desk approval and MSPSA/SOW execution. Valid 30 days.</div></div>
+          <div class="qsec">Next Steps</div>
+          <div style="color:var(--text);line-height:1.8;"><div>1. Review with stakeholders — confirm fleet size and deployment timeline</div><div>2. Submit for approval if discount >5% (see Approval Guide tab)</div><div>3. Execute MSPSA and Statement of Work</div><div>4. Coordinate deployment and onboarding</div></div>
+        </div>
+        <div class="qa"><button class="btn" id="copyBtn">📋 Copy</button><button class="btn btn-ghost" id="dlBtn">📥 Download</button></div>
+      </div>
+    </div>
+    <div class="tab" id="tab-guide">
+      <div class="gw">
+        <h2 style="font-size:1rem;font-weight:600;margin-bottom:.3rem;">📚 Approval Matrix — GTM26-06</h2>
+        <p style="color:var(--muted);font-size:.8rem;margin-bottom:1.1rem;">Formalized April 2026. AE quoting live in Salesforce June 2026.</p>
+        <div id="apprMatrix"></div>
+        <div class="ic"><div class="ic-title">🏢 Deal Desk Required (Regardless of Discount)</div>
+          <div class="ic-item"><span class="ic-bullet">▪</span><span><strong>Fleet >1,000 vehicles</strong> — always escalate</span></div>
+          <div class="ic-item"><span class="ic-bullet">▪</span><span><strong>LytxOne AI >$500K ARR</strong> — Deal Desk execution planning required</span></div>
+          <div class="ic-item"><span class="ic-bullet">▪</span><span><strong>Lytx+ / Geotab deals</strong> — channel coordination required</span></div>
+          <div class="ic-item"><span class="ic-bullet">▪</span><span><strong>Custom SOW</strong> — non-standard terms always need Deal Desk</span></div>
+          <div class="ic-item"><span class="ic-bullet">▪</span><span><strong>Multi-entity contracts</strong> — complex structures need Deal Desk support</span></div>
+        </div>
+        <div class="ic"><div class="ic-title">⚡ Mid-Contract Reductions — GTM26-09</div>
+          <div class="ic-item"><span class="ic-bullet">▪</span><span><strong>All reductions require Sales approval</strong> — no exceptions</span></div>
+          <div class="ic-item"><span class="ic-bullet">▪</span><span><strong>AE Self-Approve:</strong> &lt;$10K ARR impact</span></div>
+          <div class="ic-item"><span class="ic-bullet">▪</span><span><strong>Manager Approval:</strong> $10K–$50K (24 hrs)</span></div>
+          <div class="ic-item"><span class="ic-bullet">▪</span><span><strong>VP Sales:</strong> $50K+ ARR (48–72 hrs)</span></div>
+          <div class="ic-item"><span class="ic-bullet">▪</span><span><strong>ETF by exception only</strong> — contracts are silent on ETF by default</span></div>
+        </div>
+        <div class="ic"><div class="ic-title">📌 GTM26-06 Initiative Status</div>
+          <div style="color:var(--text);line-height:1.8;font-size:.82rem;">This tool supports the <strong>GTM26-06 Seller Quoting initiative</strong> — <strong style="color:var(--green)">ahead of schedule</strong>. Full CPQ in Salesforce launches <strong>June 2026</strong>. Until then this tool enables fast quoting on DriveCam GBB and LytxOne. <strong>Lytx+/Geotab deals always route through Deal Desk.</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const P={
+  dg:{name:'DriveCam Good',cat:'DriveCam',price:28,hw:395,desc:'Video safety essentials',feat:['Event-triggered recording','Basic coaching alerts','Crash documentation','Driver score'],min:10,c:'#009CDE'},
+  db:{name:'DriveCam Better',cat:'DriveCam',price:35,hw:450,desc:'Video safety + AI alerts',feat:['Everything in Good','AI distraction detection','Seatbelt & phone alerts','Following distance'],min:10,c:'#009CDE'},
+  dbe:{name:'DriveCam Best',cat:'DriveCam',price:42,hw:495,desc:'Full DriveCam — fatigue, Coach Assist AI',feat:['Everything in Better','Fatigue detection','Coach Assist AI','HOS integration'],min:10,c:'#009CDE'},
+  lo:{name:'LytxOne',cat:'LytxOne',price:48,hw:550,desc:'Fleet management + video safety',feat:['Full DriveCam Best','GPS & fleet visibility','ELD/HOS compliance','Unified dashboard'],min:25,c:'#4BBEE3'},
+  la:{name:'LytxOne AI',cat:'LytxOne',price:58,hw:595,desc:'LytxOne + AI — behavior prediction',feat:['Everything in LytxOne','Predictive risk scoring','AI coaching automation','Executive ROI dashboard'],min:25,c:'#4BBEE3'},
+  lp:{name:'Lytx+ / Geotab',cat:'Lytx+',price:55,hw:550,desc:'LytxOne AI + native Geotab integration',feat:['Everything in LytxOne AI','Native Geotab SDK','MyGeotab sync','Single contract'],min:50,geotab:true,c:'#34d399'},
+};
+const TM={'1yr':{d:0,l:'1 Year'},'2yr':{d:.05,l:'2 Years'},'3yr':{d:.08,l:'3 Years'}};
+const AM=[{min:0,max:5,a:'AE Self-Approve',sla:'Instant',c:'#34d399',i:'✓'},{min:5,max:10,a:'Manager Approval',sla:'24 hrs',c:'#4BBEE3',i:'👤'},{min:10,max:20,a:'Deal Desk',sla:'48 hrs',c:'#f59e0b',i:'🏢'},{min:20,max:30,a:'VP Sales',sla:'72 hrs',c:'#f87171',i:'⚡'},{min:30,max:100,a:'CRO Approval',sla:'72 hrs',c:'#7C9FD4',i:'🔴'}];
+const ICP={A:{min:750,l:'A-Tier Strategic',wr:18,pri:'P1'},B:{min:200,l:'B-Tier Core Growth',wr:15,pri:'P1/P2'},C:{min:50,l:'C-Tier Regional',wr:13,pri:'P2/P3'},D:{min:0,l:'D-Tier Long-Tail',wr:4,pri:'P3'}};
+const BM=[{f:800,p:'la',d:4,t:'3yr',n:'A-tier avg'},{f:400,p:'lo',d:7,t:'2yr',n:'B-tier avg'},{f:250,p:'dbe',d:6,t:'2yr',n:'B-tier avg'},{f:120,p:'db',d:9,t:'1yr',n:'C-tier avg'},{f:75,p:'dg',d:12,t:'1yr',n:'C-tier avg'}];
+let st={acct:'',fleet:100,ind:'',vend:'',prod:'dg',hw:true,inst:'self',term:'2yr',disc:0};
+const gtier=f=>{if(f>=750)return{k:'A',...ICP.A};if(f>=200)return{k:'B',...ICP.B};if(f>=50)return{k:'C',...ICP.C};return{k:'D',...ICP.D};};
+const gappr=d=>AM.find(a=>d>=a.min&&d<a.max)||AM[AM.length-1];
+const gbmk=()=>{const r=BM.filter(b=>Math.abs(b.f-st.fleet)<=300&&b.p===st.prod);return r[0]||BM.find(b=>b.p===st.prod)||BM[0];};
+const fm=v=>v>=1e6?`$${(v/1e6).toFixed(2)}M`:v>=1e3?`$${(v/1e3).toFixed(0)}K`:`$${v.toFixed(0)}`;
+function calc(){const p=P[st.prod];const td=TM[st.term].d;const net=p.price*(1-td)*(1-st.disc/100);const arr=net*st.fleet*12;const mrr=arr/12;const tcv=arr*(st.term==='1yr'?1:st.term==='2yr'?2:3);const ic=st.inst==='pro'?85:0;const hw=st.hw?(p.hw+ic)*st.fleet:0;return{p,td,net,arr,mrr,tcv,hw};}
+function rProdGrid(){const g=document.getElementById('pgrid');g.innerHTML=Object.entries(P).map(([k,p])=>{const warn=st.fleet<p.min?`<div style="color:var(--orange);font-size:.68rem;margin-top:.3rem">⚠ Min ${p.min} vehicles</div>`:'';const gb=p.geotab?`<div style="background:var(--orange);color:#000;padding:.15rem .4rem;border-radius:3px;font-size:.62rem;font-weight:600;display:inline-block;margin-top:.3rem">Requires Geotab</div>`:'';return`<div class="pcard ${st.prod===k?'sel':''}" onclick="selProd('${k}')"><div class="pname" style="color:${p.c}">${p.name}</div><div class="pprice">$${p.price}/mo</div><div class="pdesc">${p.desc}</div><ul class="pfeat">${p.feat.slice(0,3).map(f=>`<li>${f}</li>`).join('')}</ul>${gb}${warn}</div>`;}).join('');}
+function selProd(k){st.prod=k;rProdGrid();updSum();updIntel();updCmp();}
+function updSum(){const {p,td,net,arr,mrr,tcv,hw}=calc();const tier=gtier(st.fleet);const appr=gappr(st.disc);document.getElementById('scName').textContent=st.acct||'Account Name';document.getElementById('scFleet').textContent=`${st.fleet} vehicles`;document.getElementById('scTier').textContent=tier.l;document.getElementById('scPri').textContent=tier.pri;document.getElementById('scProd').textContent=p.name;document.getElementById('scUnit').textContent=`$${p.price}/mo`;document.getElementById('scTD').textContent=td>0?`-${(td*100).toFixed(0)}%`:'—';document.getElementById('scAD').textContent=st.disc>0?`-${st.disc.toFixed(1)}%`:'—';document.getElementById('scNet').textContent=`$${net.toFixed(2)}`;document.getElementById('scARR').textContent=fm(arr);document.getElementById('scMRR').textContent=fm(mrr)+' MRR';document.getElementById('scTCV').textContent=fm(tcv);document.getElementById('scHW').textContent=fm(hw);const cls=st.disc>20?'crit':st.disc>10?'warn':'ok';document.getElementById('apprBadge').innerHTML=`<div class="appr-badge ${cls}"><span>${appr.i}</span><span>${appr.a} — ${appr.sla}</span></div>`;updOut();}
+function updIntel(){const tier=gtier(st.fleet);const p=P[st.prod];const bmk=gbmk();const items=[];if(st.disc>10)items.push({i:'⚠️',t:`At ${st.disc.toFixed(1)}% discount, comparable wins closed at <strong>${bmk.d}% avg</strong>. Reduce to ${bmk.d}% — saves Deal Desk cycle.`});if(st.term==='1yr'&&st.fleet>200)items.push({i:'💡',t:`B/A-tier accounts close 3yr contracts <strong>62% of the time</strong>. Propose 3yr for higher TCV.`});if(st.vend==='samsara')items.push({i:'⚔️',t:`<strong>vs Samsara:</strong> Win rate 30% DriveCam → 41% LytxOne AI. Lead with 27-year behavioral dataset. Never compete on price.`});if(st.vend==='motive')items.push({i:'⚔️',t:`<strong>vs Motive:</strong> Lead with AI coaching quality. Motive wins on price — Lytx wins on ROI.`});if(st.vend==='geotab')items.push({i:'⚔️',t:`<strong>vs Geotab:</strong> Recommend <strong>Lytx+</strong> — native integration, single contract, 49% win rate.`});if(st.fleet>=750&&st.prod!=='la')items.push({i:'📈',t:`<strong>A-tier fleet.</strong> LytxOne AI wins 44% of head-to-heads — 9pts higher than DriveCam Best. Upgrade recommended.`});items.push({i:'📊',t:`<strong>${tier.l}:</strong> ${tier.k==='A'?'70%':tier.k==='B'?'50%':'30%'} time allocation, <30-day touchpoint SLA.`});document.getElementById('intelList').innerHTML=items.map(x=>`<div class="intel-item"><span class="intel-icon">${x.i}</span><span class="intel-text">${x.t}</span></div>`).join('')||'<div class="intel-item"><span>Configure quote for intelligence.</span></div>';}
+function updCmp(){const keys=Object.keys(P).slice(0,3);document.getElementById('cmpGrid').innerHTML=keys.map(k=>{const p=P[k];const td=TM[st.term].d;const net=p.price*(1-td)*(1-st.disc/100);const arr=net*st.fleet*12;const tcv=arr*(st.term==='1yr'?1:st.term==='2yr'?2:3);const wr=gtier(st.fleet).wr;return`<div class="cmp-card"><div class="cmp-name" style="color:${p.c}">${p.name}</div><div class="cmp-price">$${net.toFixed(2)}/mo</div><div class="cmp-row"><span class="cmp-label">ARR</span><span class="cmp-val">${fm(arr)}</span></div><div class="cmp-row"><span class="cmp-label">TCV (${st.term})</span><span class="cmp-val">${fm(tcv)}</span></div><div class="cmp-row"><span class="cmp-label">Win Rate</span><span class="cmp-val">${wr}%</span></div></div>`;}).join('');const v=st.vend;const ci=document.getElementById('ciItems');if(v==='samsara')ci.innerHTML=`<div class="ci-item"><strong>vs Samsara:</strong> Win 30% DriveCam → 41% LytxOne AI. 27-year behavioral dataset + Coach Assist AI. Anchor ROI before price.</div><div class="ci-item"><strong>Top loss reason:</strong> Price/Budget (38%). Establish 5-yr TCO before pricing.</div>`;else if(v==='motive')ci.innerHTML=`<div class="ci-item"><strong>vs Motive:</strong> 39% win rate. Differentiate on AI coaching quality and compliance depth.</div>`;else if(v==='geotab')ci.innerHTML=`<div class="ci-item"><strong>vs Geotab:</strong> Lytx+ is the move — native integration, 49% win rate when customer already uses Geotab.</div>`;else ci.innerHTML=`<div class="ci-item">Select a current vendor in Build Quote for competitive positioning guidance.</div>`;}
+function updOut(){const {p,td,net,arr,mrr,tcv,hw}=calc();document.getElementById('qFor').textContent=st.acct||'Account Name';document.getElementById('qDocNum').textContent=document.getElementById('qnum').textContent;document.getElementById('qDocDate').textContent=document.getElementById('qdate').textContent;const vd=new Date();vd.setDate(vd.getDate()+30);document.getElementById('qValid').textContent=vd.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});document.getElementById('qOver').textContent=`${st.acct||'Your organization'} will deploy ${p.name} across ${st.fleet} vehicles to enhance fleet safety, compliance, and operational efficiency. ${p.cat==='DriveCam'?'Video-based safety monitoring with AI-powered alerts.':'Integrated fleet management and video safety with advanced AI.'}`;let rows=`<tr><td>${p.name} (software)</td><td style="text-align:right">${st.fleet}</td><td style="text-align:right">$${p.price}/mo</td><td style="text-align:right">${fm(mrr)}</td><td style="text-align:right">${fm(arr)}</td></tr>`;if(st.hw){const ic=st.inst==='pro'?85:0;rows+=`<tr><td>${p.name} Camera Hardware</td><td style="text-align:right">${st.fleet}</td><td style="text-align:right">$${p.hw}</td><td style="text-align:right">—</td><td style="text-align:right">${fm(p.hw*st.fleet)}</td></tr>`;if(st.inst==='pro')rows+=`<tr><td>Professional Installation</td><td style="text-align:right">${st.fleet}</td><td style="text-align:right">$85</td><td style="text-align:right">—</td><td style="text-align:right">${fm(85*st.fleet)}</td></tr>`;}document.getElementById('qPtbl').innerHTML=rows;document.getElementById('qsARR').textContent=fm(arr);document.getElementById('qsHW').textContent=fm(hw);document.getElementById('qsY1').textContent=fm(arr+hw);document.getElementById('qTerm').textContent=`${TM[st.term].l} · ${fm(mrr)} MRR`;const dsc=[];if(td>0)dsc.push(`Term: ${(td*100).toFixed(0)}%`);if(st.disc>0)dsc.push(`Additional: ${st.disc.toFixed(1)}%`);document.getElementById('qDiscs').textContent=dsc.length?dsc.join(', '):'Standard pricing';}
+function rApprMatrix(){document.getElementById('apprMatrix').innerHTML=AM.map(a=>`<div class="at"><div class="ai" style="background:${a.c}">${a.i}</div><div><div class="at-title">${a.a}</div><div class="at-range">${a.min}%–${a.max<100?a.max:'30'}% discount</div><div class="at-sla">SLA: ${a.sla}</div></div></div>`).join('');}
+function setupListeners(){document.getElementById('acct').addEventListener('input',e=>{st.acct=e.target.value;updSum();});document.getElementById('fleet').addEventListener('input',e=>{st.fleet=parseInt(e.target.value)||0;const t=gtier(st.fleet);const b=document.getElementById('icpbadge');b.style.display='inline-flex';b.textContent=`${t.l} · ${t.pri}`;rProdGrid();updSum();updIntel();updCmp();});document.getElementById('ind').addEventListener('change',e=>{st.ind=e.target.value;updIntel();});document.getElementById('vend').addEventListener('change',e=>{st.vend=e.target.value;updIntel();updCmp();});document.querySelectorAll('.hw').forEach(b=>{b.addEventListener('click',e=>{document.querySelectorAll('.hw').forEach(x=>x.classList.remove('active'));e.target.classList.add('active');st.hw=e.target.dataset.v==='yes';updSum();});});document.querySelectorAll('.inst').forEach(b=>{b.addEventListener('click',e=>{document.querySelectorAll('.inst').forEach(x=>x.classList.remove('active'));e.target.classList.add('active');st.inst=e.target.dataset.v;updSum();});});document.querySelectorAll('.term').forEach(b=>{b.addEventListener('click',e=>{document.querySelectorAll('.term').forEach(x=>x.classList.remove('active'));e.target.classList.add('active');st.term=e.target.dataset.v;updSum();updIntel();updCmp();});});document.getElementById('discslider').addEventListener('input',e=>{st.disc=parseFloat(e.target.value);document.getElementById('discv').textContent=`${st.disc.toFixed(1)}%`;const a=gappr(st.disc);document.getElementById('dischint').textContent=`${a.a} — ${a.sla}`;updSum();updIntel();updCmp();});document.querySelectorAll('.nb').forEach(b=>{b.addEventListener('click',()=>{const id=`tab-${b.dataset.t}`;document.querySelectorAll('.nb').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));b.classList.add('active');document.getElementById(id).classList.add('active');});});document.getElementById('copyBtn').addEventListener('click',()=>{navigator.clipboard.writeText(document.querySelector('.qdoc').innerText).then(()=>{const b=document.getElementById('copyBtn');const o=b.textContent;b.textContent='✓ Copied!';setTimeout(()=>b.textContent=o,2000);});});document.getElementById('dlBtn').addEventListener('click',doExport);}
+function doExport(){const a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(document.querySelector('.qdoc').innerText);a.download=`Lytx-Quote-${st.acct||'Draft'}.txt`;a.click();}
+function goTab(id){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelector(`[data-t="${id}"]`).classList.add('active');document.getElementById(`tab-${id}`).classList.add('active');}
+function init(){const r=String(Math.floor(Math.random()*10000)).padStart(4,'0');document.getElementById('qnum').textContent=`LX-2026-${r}`;document.getElementById('qDocNum').textContent=`LX-2026-${r}`;const today=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});document.getElementById('qdate').textContent=today;document.getElementById('qDocDate').textContent=today;rProdGrid();rApprMatrix();updSum();updIntel();updCmp();setupListeners();}
+init();
+</script>
+</body>
+</html>

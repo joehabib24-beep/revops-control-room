@@ -1,0 +1,32 @@
+/**
+ * Lytx RevOps — shared fleet branding (dark shell).
+ * Loaded with: <link rel="stylesheet" href="../_shared/lytx-brand.css">
+ * Opt-in: add class "lytx-fleet" on <html> (injected by tooling).
+ * Full visual parity still needs per-artifact refactors; this harmonizes page chrome.
+ */
+html.lytx-fleet {
+  color-scheme: dark;
+}
+html.lytx-fleet body {
+  background-color: #080f1e !important;
+  background-image: radial-gradient(1200px 600px at 50% -10%, #0f2844 0%, #080f1e 55%) !important;
+  color: #f0f6ff !important;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif !important;
+}
+
+/* Contrast uplift: keep “muted” text readable on dark */
+html.lytx-fleet body {
+  --lytx-text: #f0f6ff;
+  --lytx-muted: rgba(240,246,255,.72);
+  --lytx-dim: rgba(240,246,255,.55);
+  --lytx-border: rgba(30,53,88,.75);
+}
+html.lytx-fleet body :where(p,li,td,th,label,small,em) {
+  color: inherit;
+}
+html.lytx-fleet body :where(.sub,.meta,.muted,.dim,[data-muted="1"]) {
+  color: var(--lytx-muted) !important;
+}
+html.lytx-fleet body :where(hr) {
+  border-color: var(--lytx-border) !important;
+}

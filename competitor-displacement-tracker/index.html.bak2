@@ -1,0 +1,285 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "02 · ICP & Targeting · Displacement Tracker",
+  "schemaVersion": 1,
+  "description": "Competitive displacement tracker showing real Samsara and Motive customers scored against Lytx ICP criteria, with fleet size estimates, displacement angles, and outreach queue."
+}
+</script>
+<html lang="en" class="lytx-fleet">
+<head>
+<meta charset="UTF-8">
+<title>Displacement Intelligence Platform</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080f1e;color:#e2eaf4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;min-height:100vh;overflow-x:hidden}
+.header{background:linear-gradient(135deg,#020817 0%,#0f2a5e 55%,#0c3d6b 100%);padding:16px 24px 12px;border-bottom:1px solid #1e3a5f;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:-60px;left:35%;width:400px;height:250px;background:radial-gradient(ellipse,rgba(0,156,222,.15) 0%,transparent 70%);pointer-events:none}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.htitle{font-size:16px;font-weight:800;color:rgba(12,22,40,.92);letter-spacing:-.01em}
+.hsub{font-size:10px;color:#8aaccc;margin-top:2px}
+.hright{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.hpill{font-size:10px;padding:4px 10px;border-radius:20px;border:1px solid;white-space:nowrap}
+.hpill.live{border-color:rgba(34,197,94,.4);color:#22c55e;background:rgba(34,197,94,.08)}
+.hpill.info{border-color:#1e3a5f;color:#4f728a;background:rgba(255,255,255,.03)}
+.statsrow{display:flex;background:#0d1a2e;border-bottom:1px solid #1e3a5f}
+.st{flex:1;padding:9px 14px;border-right:1px solid #1e3a5f;text-align:center}
+.st:last-child{border-right:none}
+.stv{font-size:18px;font-weight:800}
+.stv.r{color:#ef4444}.stv.a{color:#f59e0b}.stv.b{color:#009CDE}.stv.g{color:#22c55e}.stv.p{color:#a78bfa}
+.stl{font-size:9px;color:#8aaccc;text-transform:uppercase;letter-spacing:.06em;margin-top:1px}
+.maintabs{display:flex;background:#0a1628;border-bottom:1px solid #1e3a5f;padding:0 24px;gap:2px}
+.mtab{padding:10px 18px;font-size:11px;font-weight:700;color:#8aaccc;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;letter-spacing:.02em;white-space:nowrap}
+.mtab:hover{color:#e2eaf4}.mtab.on{color:#009CDE;border-bottom-color:#009CDE}
+.view{display:none;padding:16px 24px}.view.show{display:block}
+.cc-grid{display:grid;grid-template-columns:1fr 340px;gap:14px}
+.cc-left{display:flex;flex-direction:column;gap:14px}
+.alert-banner{background:linear-gradient(135deg,rgba(239,68,68,.12),rgba(249,115,22,.08));border:1px solid rgba(239,68,68,.35);border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.alert-pulse{width:10px;height:10px;border-radius:50%;background:#ef4444;flex-shrink:0;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}
+.alert-text{flex:1;font-size:12px;color:#e2eaf4;line-height:1.4}
+.alert-text strong{color:#ef4444}
+.alert-cta{padding:5px 12px;background:rgba(239,68,68,.15);border:1px solid #ef4444;color:#ef4444;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;flex-shrink:0;white-space:nowrap}
+.alert-cta:hover{background:rgba(239,68,68,.25)}
+.panel{background:#102035;border:1px solid #1e3a5f;border-radius:8px;overflow:hidden}
+.panel-head{padding:10px 14px;border-bottom:1px solid #1e3a5f;display:flex;align-items:center;justify-content:space-between}
+.panel-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#8aaccc}
+.panel-note{font-size:10px;color:#4f728a}
+.timeline-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(30,58,95,.5)}
+.timeline-item:last-child{border-bottom:none}
+.tl-rank{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
+.tl-info{flex:1;min-width:0}
+.tl-name{font-weight:600;font-size:12px}
+.tl-comp{font-size:10px;color:#8aaccc;margin-top:1px}
+.tl-bar-wrap{flex:1.5;display:flex;flex-direction:column;gap:3px}
+.tl-bar-track{height:6px;background:#1e3a5f;border-radius:3px;overflow:hidden;position:relative}
+.tl-bar-fill{height:100%;border-radius:3px;position:relative}
+.tl-bar-marker{position:absolute;top:-4px;width:2px;height:14px;background:rgba(255,255,255,.4);border-radius:1px}
+.tl-dates{display:flex;justify-content:space-between;font-size:9px;color:#4f728a}
+.tl-badge{padding:3px 8px;border-radius:10px;font-size:9px;font-weight:700;white-space:nowrap;flex-shrink:0}
+.tl-badge.hot{background:rgba(239,68,68,.15);color:#ef4444;border:1px solid rgba(239,68,68,.3)}
+.tl-badge.warm{background:rgba(245,158,11,.1);color:#f59e0b;border:1px solid rgba(245,158,11,.25)}
+.tl-badge.nurture{background:rgba(75,190,227,.08);color:#4BBEE3;border:1px solid rgba(75,190,227,.2)}
+.matrix{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.matrix-cell{background:#172840;border:1px solid #1e3a5f;border-radius:6px;padding:10px;cursor:pointer;transition:border-color .15s}
+.matrix-cell:hover{border-color:#009CDE}
+.mc-label{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:#4f728a;margin-bottom:6px}
+.mc-accounts{display:flex;flex-direction:column;gap:4px}
+.mc-acct{display:flex;align-items:center;gap:6px;font-size:11px}
+.mc-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.mc-score{margin-left:auto;font-size:10px;font-weight:700}
+.signal-feed{display:flex;flex-direction:column;gap:0}
+.signal{padding:11px 14px;border-bottom:1px solid rgba(30,58,95,.5);transition:background .1s;cursor:pointer}
+.signal:last-child{border-bottom:none}
+.signal:hover{background:rgba(0,156,222,.03)}
+.sig-top{display:flex;align-items:flex-start;gap:8px}
+.sig-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.sig-body{flex:1;min-width:0}
+.sig-title{font-size:11px;font-weight:600;color:#e2eaf4;line-height:1.3}
+.sig-detail{font-size:10px;color:#8aaccc;margin-top:3px;line-height:1.4}
+.sig-meta{display:flex;align-items:center;gap:6px;margin-top:5px}
+.sig-acct{font-size:10px;color:#009CDE;font-weight:600}
+.sig-date{font-size:9px;color:#4f728a}
+.sig-badge{padding:2px 6px;border-radius:3px;font-size:9px;font-weight:700}
+.sig-badge.h{background:rgba(239,68,68,.15);color:#ef4444}
+.sig-badge.m{background:rgba(245,158,11,.1);color:#f59e0b}
+.sig-badge.l{background:rgba(75,190,227,.08);color:#4BBEE3}
+.sig-source{font-size:9px;color:#4f728a;font-style:italic;margin-top:2px}
+.acct{background:#102035;border:1px solid #1e3a5f;border-radius:8px;overflow:hidden;margin-bottom:10px;transition:border-color .15s}
+.acct.open{border-color:#009CDE}
+.acct-hd{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer}
+.acct-hd:hover{background:rgba(0,156,222,.03)}
+.rank-badge{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+.rb1{background:linear-gradient(135deg,#ef4444,#f97316);color:rgba(12,22,40,.92)}
+.rb2{background:linear-gradient(135deg,#f97316,#f59e0b);color:rgba(12,22,40,.92)}
+.rb3{background:linear-gradient(135deg,#009CDE,#0f2a5e);color:rgba(12,22,40,.92)}
+.rb4{background:linear-gradient(135deg,#6366f1,#4f46e5);color:rgba(12,22,40,.92)}
+.rb5{background:linear-gradient(135deg,#22c55e,#16a34a);color:rgba(12,22,40,.92)}
+.acct-info{flex:1;min-width:0}
+.acct-name{font-weight:700;font-size:13px}
+.acct-meta{font-size:10px;color:#8aaccc;margin-top:2px}
+.comp-chip{padding:3px 8px;border-radius:4px;font-size:10px;font-weight:700;flex-shrink:0}
+.comp-chip.samsara{background:rgba(249,115,22,.15);color:#f97316;border:1px solid #f97316}
+.comp-chip.motive{background:rgba(167,139,250,.15);color:#a78bfa;border:1px solid #a78bfa}
+.urgency-chip{padding:3px 8px;border-radius:10px;font-size:10px;font-weight:700;flex-shrink:0;white-space:nowrap}
+.uc-hot{background:rgba(239,68,68,.12);color:#ef4444;border:1px solid rgba(239,68,68,.3)}
+.uc-warm{background:rgba(245,158,11,.1);color:#f59e0b;border:1px solid rgba(245,158,11,.25)}
+.uc-nurture{background:rgba(75,190,227,.08);color:#4BBEE3;border:1px solid rgba(75,190,227,.2)}
+.prop-num{font-size:20px;font-weight:800;flex-shrink:0;line-height:1}
+.acct-body{display:none;border-top:1px solid #1e3a5f}
+.acct.open .acct-body{display:block}
+.inner-tabs{display:flex;background:#0d1a2e;border-bottom:1px solid #1e3a5f}
+.itab{padding:8px 14px;font-size:11px;font-weight:600;color:#8aaccc;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.itab:hover{color:#e2eaf4}.itab.on{color:#009CDE;border-bottom-color:#009CDE}
+.itab-content{padding:14px 16px;display:none}.itab-content.show{display:block}
+.ct-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid rgba(30,58,95,.4)}
+.ct-row:last-child{border-bottom:none}
+.role-pip{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.rp-eb{background:#f97316;box-shadow:0 0 5px rgba(249,115,22,.5)}
+.rp-ch{background:#22c55e;box-shadow:0 0 5px rgba(34,197,94,.5)}
+.rp-te{background:#009CDE;box-shadow:0 0 5px rgba(0,156,222,.5)}
+.rp-us{background:#a78bfa;box-shadow:0 0 5px rgba(167,139,250,.5)}
+.rp-co{background:#f59e0b;box-shadow:0 0 5px rgba(245,158,11,.5)}
+.ct-info{flex:1;min-width:0}
+.ct-name{font-weight:700;font-size:12px}
+.ct-title{font-size:10px;color:#009CDE;margin-top:1px}
+.ct-role-lbl{font-size:9px;font-weight:700;margin-top:2px;text-transform:uppercase;letter-spacing:.04em}
+.ct-angle{font-size:10px;color:#8aaccc;margin-top:3px;line-height:1.4}
+.ct-actions{display:flex;gap:5px;flex-direction:column;align-items:flex-end;flex-shrink:0}
+.btn-xs{padding:4px 9px;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer;border:1px solid;transition:all .15s;white-space:nowrap;text-decoration:none;display:inline-block;text-align:center}
+.btn-li{border-color:#0a66c2;color:#0a66c2;background:rgba(10,102,194,.1)}
+.btn-li:hover{background:rgba(10,102,194,.2)}
+.btn-ai{border-color:#009CDE;color:#009CDE;background:rgba(0,156,222,.1)}
+.btn-ai:hover{background:rgba(0,156,222,.2)}
+.btn-ai.loading{border-color:#4f728a;color:#4f728a;cursor:default}
+.ct-status{padding:3px 7px;border-radius:10px;font-size:9px;font-weight:700;cursor:pointer;border:1px solid;white-space:nowrap;margin-top:2px}
+.cs0{border-color:#1e3a5f;color:#4f728a}.cs1{border-color:#4BBEE3;color:#4BBEE3;background:rgba(75,190,227,.08)}
+.cs2{border-color:#f59e0b;color:#f59e0b;background:rgba(245,158,11,.08)}.cs3{border-color:#22c55e;color:#22c55e;background:rgba(34,197,94,.1)}
+.seq-output{background:#0d1a2e;border:1px solid #1e3a5f;border-radius:6px;padding:12px;margin-top:10px;font-size:11px;color:#e2eaf4;line-height:1.7;white-space:pre-wrap;display:none}
+.seq-output.show{display:block}
+.seq-loading{display:flex;align-items:center;gap:8px;font-size:11px;color:#4BBEE3;padding:10px 0}
+.seq-dots{display:flex;gap:4px}
+.seq-dot{width:5px;height:5px;border-radius:50%;background:#4BBEE3;animation:sdot 1.2s ease-in-out infinite}
+.seq-dot:nth-child(2){animation-delay:.2s}.seq-dot:nth-child(3){animation-delay:.4s}
+@keyframes sdot{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.seq-actions{display:flex;gap:6px;margin-top:8px}
+.btn-copy{padding:5px 12px;background:rgba(0,156,222,.1);border:1px solid #009CDE;color:#009CDE;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer}
+.btn-copy:hover{background:rgba(0,156,222,.2)}
+.cinfo-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.cib{background:#172840;border:1px solid #1e3a5f;border-radius:6px;padding:10px}
+.cib-l{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#4f728a;margin-bottom:4px}
+.cib-v{font-size:12px;font-weight:600}
+.cib-v.r{color:#ef4444}.cib-v.a{color:#f59e0b}.cib-v.b{color:#009CDE}
+.infonote{background:rgba(0,156,222,.05);border:1px solid rgba(0,156,222,.15);border-radius:6px;padding:10px 12px;font-size:11px;color:#e2eaf4;line-height:1.6}
+.infonote strong{color:#009CDE;font-size:9px;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px}
+.bc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bc{background:#102035;border:1px solid #1e3a5f;border-radius:8px;overflow:hidden}
+.bc-head{padding:12px 16px;border-bottom:1px solid #1e3a5f;display:flex;align-items:center;gap:10px}
+.bc-vs{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.bc-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.bc-section{display:flex;flex-direction:column;gap:6px}
+.bc-sl{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#4f728a;margin-bottom:2px}
+.bc-point{display:flex;align-items:flex-start;gap:7px;font-size:11px;color:#e2eaf4;line-height:1.4}
+.bc-ico{flex-shrink:0;margin-top:1px;font-size:12px}
+.objection-row{background:#172840;border:1px solid #1e3a5f;border-radius:5px;padding:8px 10px;margin-bottom:5px}
+.obj-q{font-size:10px;color:#f59e0b;font-weight:600;margin-bottom:3px}
+.obj-a{font-size:11px;color:#e2eaf4;line-height:1.4}
+.lbl{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#4f728a;margin-bottom:6px}
+.empty-seq{font-size:11px;color:#4f728a;padding:10px 0;text-align:center}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#1e3a5f;border-radius:2px}
+</style>
+<style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head>
+<body>
+<div class="header">
+  <div class="hrow">
+    <div>
+      <div class="htitle">⚡ Displacement Intelligence Platform</div>
+      <div class="hsub">Top 5 competitor accounts · AI-powered sequences · Live buying signals</div>
+    </div>
+    <div class="hright">
+      <div class="hpill live">● Signals Live</div>
+      <div class="hpill info">Apr 2026</div>
+      <div class="hpill info">🔗 Connects to: Salesforce · ZoomInfo · FMCSA · Gong</div>
+    </div>
+  </div>
+</div>
+<div class="statsrow">
+  <div class="st"><div class="stv r">1</div><div class="stl">🔴 Renewal NOW</div></div>
+  <div class="st"><div class="stv a">3</div><div class="stl">🟡 &lt;6 Months</div></div>
+  <div class="st"><div class="stv b">17</div><div class="stl">Named Contacts</div></div>
+  <div class="st"><div class="stv g" id="st-contacted">0</div><div class="stl">Contacted</div></div>
+  <div class="st"><div class="stv p" id="st-seqs">0</div><div class="stl">Sequences Generated</div></div>
+</div>
+<div class="maintabs">
+  <div class="mtab on" onclick="showMain('cc')">🖥 Command Center</div>
+  <div class="mtab" onclick="showMain('accounts')">🎯 Account Profiles</div>
+  <div class="mtab" onclick="showMain('battlecards')">⚔️ Battlecards</div>
+</div>
+<div class="view show" id="view-cc">
+  <div class="alert-banner" style="margin-bottom:14px">
+    <div class="alert-pulse"></div>
+    <div class="alert-text"><strong>Klapec Trucking — Motive Renewal Window Open NOW.</strong> Annual auto-renew contract estimated Dec 2024 start. First renewal window is closing. Dean Summerville (Dir. Safety) and Michael Lockhart (Dir. Safety & CDS) have not been contacted.</div>
+    <button class="alert-cta" onclick="showMain('accounts')">Open Account →</button>
+  </div>
+  <div class="cc-grid">
+    <div class="cc-left">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">📅 Contract Renewal Timeline</div>
+          <div class="panel-note">Motive = annual auto-renew · Samsara = 3-year lock-in</div>
+        </div>
+        <div id="timeline-items"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">📊 Propensity × Urgency Matrix</div>
+          <div class="panel-note">Click account to open profile</div>
+        </div>
+        <div class="matrix" id="matrix"></div>
+      </div>
+    </div>
+    <div class="panel" style="align-self:start">
+      <div class="panel-head">
+        <div class="panel-title">📡 Buying Signal Feed</div>
+        <div class="panel-note">What would power this with live data →</div>
+      </div>
+      <div class="signal-feed" id="signal-feed"></div>
+    </div>
+  </div>
+</div>
+<div class="view" id="view-accounts">
+  <div id="accounts-list"></div>
+</div>
+<div class="view" id="view-battlecards">
+  <div class="bc-grid" id="bc-grid"></div>
+</div>
+<script>
+var seqCount=0,contactStatuses={},openAccts={},openITabs={};
+var ACCOUNTS=[
+  {id:"a1",rank:1,comp:"motive",name:"Klapec Trucking",ind:"Trucking, Reno PA",propensity:9.2,urgency:"hot",urgency_lbl:"🔴 AT RENEWAL",prop_color:"#ef4444",renewal_window:"Dec 2025 – Jan 2026",contract:"Annual auto-renew (Motive)",started:"~Dec 2024",renewal_note:"Motive contracts auto-renew annually. Klapec's local press article and Motive case study both date to late 2024 / early 2025. First renewal window is open RIGHT NOW. This is your highest-urgency account.",displacement:"Klapec already believes in video safety — they paid for Motive's AI dashcams specifically for coaching. The upgrade story is purely AI model quality. Lytx's risk engine is trained on 20B+ commercial fleet miles vs Motive's shallower model. Message: your drivers believe in the program. The AI behind it may not be giving you the full picture.",contacts:[{name:"Cynthia Urban",title:"President",role:"eb",rl:"Economic Buyer",li:"https://www.linkedin.com/search/results/people/?keywords=Cynthia+Urban+Klapec+Trucking",angle:"Budget authority. Engage after champion is active. Frame as insurance ROI, not a tech purchase."},{name:"Greg Lander",title:"Vice President",role:"ch",rl:"Champion",li:"https://www.linkedin.com/search/results/people/?keywords=Greg+Lander+Klapec+Trucking",angle:"Public advocate for highway safety investment. Influence over tech direction. First executive contact."},{name:"Dean Summerville",title:"Director of Safety",role:"te",rl:"Technical Evaluator",li:"https://www.linkedin.com/search/results/people/?keywords=Dean+Summerville+Klapec+Trucking",angle:"Long-tenured safety director (since 2018). Will evaluate on AI accuracy and false positive rates. Primary technical contact."},{name:"Michael Lockhart",title:"Director of Safety & CDS",role:"us",rl:"User / Practitioner",li:"https://www.zoominfo.com/p/Michael-Lockhart/519933649",angle:"CDS specialist, 15+ yrs experience. Owns driver scorecards and daily platform use. Email: @klapectrucking.com"},{name:"Christian Loll",title:"Operations",role:"co",rl:"Coach / Mobilizer",li:"https://www.zoominfo.com/p/Christian-Loll/-1485593682",angle:"Operations contact for intel on day-to-day Motive usage and frustration points before safety conversation escalates."}]},
+  {id:"a2",rank:2,comp:"motive",name:"Meiborg Brothers",ind:"Trucking & 3PL, Freeport IL",propensity:8.7,urgency:"warm",urgency_lbl:"🟡 Renewal ~Mid-2026",prop_color:"#f97316",renewal_window:"Q2–Q3 2026 (est.)",contract:"Annual auto-renew (Motive)",started:"~Q2 2024",renewal_note:"Case study published Oct 2024 → implementation ~Q1 2024. First renewal passed Q1 2025 (auto-renewed). Second renewal window ~Q2 2026. Start outreach 90 days ahead — now.",displacement:"Meiborg already paid for Motive's equipment 2-3x over through exoneration savings — they deeply understand video ROI. The question is whether Motive's AI gives them accurate risk prediction or just reactive event recording. They are the ideal upgrade buyer: already convinced, already budgeting for video safety.",contacts:[{name:"Zach Meiborg",title:"Owner",role:"eb",rl:"Economic Buyer",li:"https://www.linkedin.com/search/results/people/?keywords=Zach+Meiborg+Meiborg+Brothers",angle:"Owner-operator — final budget authority. Engage after James Cooper. Frame as strategic safety investment."},{name:"James Cooper",title:"Chief Operating Officer",role:"ch",rl:"Champion",li:"https://www.linkedin.com/in/james-cooper-55339067/",angle:"Publicly on LinkedIn. Promoted from Biz Dev — thinks commercially. Primary outreach contact."},{name:"Ted Glickley",title:"Chief Financial Officer",role:"co",rl:"Coach / Mobilizer",li:"https://www.linkedin.com/search/results/people/?keywords=Ted+Glickley+Meiborg+Brothers",angle:"CFO — useful for business case and insurance premium framing once James Cooper is engaged."},{name:"Parker Graham",title:"VP Business Development",role:"co",rl:"Coach / Mobilizer",li:"https://www.linkedin.com/search/results/people/?keywords=Parker+Graham+Meiborg+Brothers",angle:"Good for understanding growth direction and whether safety scalability is on the agenda."},{name:"Sam Watts",title:"Safety Supervisor",role:"us",rl:"User / Practitioner",li:"https://www.linkedin.com/search/results/people/?keywords=Sam+Watts+Meiborg+Brothers",angle:"Named in Motive case study — uses the platform daily. Start here for honest intel on what is and is not working."}]},
+  {id:"a3",rank:3,comp:"samsara",name:"National Carriers Inc.",ind:"Refrigerated OTR, Liberal KS",propensity:8.1,urgency:"warm",urgency_lbl:"🟡 Renewal Est. 2025–26",prop_color:"#f59e0b",renewal_window:"Est. 2025–2026",contract:"3-year lock-in (Samsara standard)",started:"~2022–2023",renewal_note:"Samsara standard contracts are 3-year with documented auto-renewal penalties. If signed 2022-2023 when Samsara recognized them, renewal is now. Samsara lock-in creates buyer resentment — active evaluators at renewal are common.",displacement:"Pure-play Lytx ICP: refrigerated OTR, DOT-regulated, safety-compliance-driven. Samsara is a generalist platform. For a carrier where one accident costs $500K+, safety analytics depth matters more than operational breadth.",contacts:[{name:"Jill Maschmeier",title:"Director of Safety",role:"te",rl:"Technical Evaluator",li:"https://www.linkedin.com/in/jill-maschmeier-bb423271/",angle:"Publicly on LinkedIn. Owns safety program, CSA scores, driver compliance. First outreach contact."},{name:"Steve Hart",title:"President",role:"eb",rl:"Economic Buyer",li:"https://www.linkedin.com/search/results/people/?keywords=Steve+Hart+National+Carriers+Inc",angle:"Final budget authority. Engage after Jill has active conversation. Frame as total cost of risk."},{name:"Steve Gleisner",title:"Executive Vice President",role:"ch",rl:"Champion",li:"https://www.linkedin.com/search/results/people/?keywords=Steve+Gleisner+National+Carriers",angle:"EVP — likely owns technology and vendor strategy. Good champion if aligned."},{name:"Mark Phillips",title:"VP Operations / Refrigerated Division",role:"ch",rl:"Champion",li:"https://www.linkedin.com/search/results/people/?keywords=Mark+Phillips+National+Carriers+Inc",angle:"Owns the largest fleet segment. Operational safety outcomes are his KPI. Parallel outreach to Jill."},{name:"Compliance Manager",title:"Research via ZoomInfo",role:"us",rl:"User / Practitioner",li:"https://www.linkedin.com/search/results/people/?keywords=National+Carriers+compliance+safety+manager",angle:"Find manager-level safety contact under Jill. Daily platform user — most candid on what is not working."}]},
+  {id:"a4",rank:4,comp:"motive",name:"Biagi Bros",ind:"3PL / Distribution, Napa CA",propensity:7.8,urgency:"warm",urgency_lbl:"🟡 Renewal Est. Q2 2026",prop_color:"#009CDE",renewal_window:"Q2 2026 (est.)",contract:"Annual auto-renew (Motive)",started:"~Q1 2024",renewal_note:"Case study Oct 2024 → implementation ~Q1 2024. First auto-renewal Q1 2025. Second renewal Q1-Q2 2026. Mike Matthews is directly on LinkedIn — move now.",displacement:"Motive won at Biagi on TMS efficiency. That is not Lytx's battleground. Safety coaching consistency across 15 DCs is. When a carrier has 15 locations, safety culture diverges by site over time. Lytx's centralized coaching dashboard is the direct solution.",contacts:[{name:"Mike Matthews",title:"VP / Director of Operations",role:"ch",rl:"Champion",li:"https://www.linkedin.com/in/mike-matthews-72902512",angle:"Directly on LinkedIn. Owns operations across all 15 DCs. Multi-DC safety consistency story is his problem."},{name:"Andrea Biagi",title:"President",role:"eb",rl:"Economic Buyer",li:"https://www.linkedin.com/in/andrea-biagi-a7298129a/",angle:"Final budget authority. 30+ years with company. Engage after Matthews has active conversation."},{name:"Nick Biagi",title:"Vice President",role:"ch",rl:"Champion",li:"https://www.linkedin.com/search/results/people/?keywords=Nick+Biagi+Biagi+Bros",angle:"VP and family member, 20+ years. Operationally oriented. Good parallel to Matthews if conversation stalls."},{name:"Greg Biagi",title:"Owner / Founder",role:"eb",rl:"Economic Buyer",li:"https://www.linkedin.com/in/greg-biagi-3a703930/",angle:"Founder. Only engage if Andrea / Nick conversations stall. Family businesses need founder buy-in."},{name:"Safety / Risk Director",title:"Research via ZoomInfo",role:"te",rl:"Technical Evaluator",li:"https://www.linkedin.com/search/results/people/?keywords=Biagi+Bros+safety+risk+director",angle:"500 trucks across 15 DCs likely has dedicated safety function. Technical evaluator for any Lytx evaluation."}]},
+  {id:"a5",rank:5,comp:"motive",name:"JMS Transportation",ind:"Trucking, Cedar Rapids IA",propensity:7.4,urgency:"nurture",urgency_lbl:"🔵 Nurture — Timing TBD",prop_color:"#22c55e",renewal_window:"Est. 2025–2026",contract:"Annual auto-renew (Motive)",started:"~2022–2023 (est.)",renewal_note:"JMS's case study appears older than 2024 batch — likely a Motive customer since 2022-2023. Annual auto-renew means they are in an ongoing cycle. Prioritize getting exact contract date in an early conversation. Owner-operated means decisions move fast once Scott Larson is engaged.",displacement:"JMS's success metric with Motive is accident rate reduction. This is Lytx's core ground. DriveCam detects risky behaviors before accidents happen. Message: Motive reduced your accidents. Lytx would have prevented them.",contacts:[{name:"Scott Larson",title:"Vice President & Co-Owner",role:"eb",rl:"Economic Buyer",li:"https://www.linkedin.com/search/results/people/?keywords=Scott+Larson+JMS+Transportation+Cedar+Rapids",angle:"Co-owner since 1992. Feels liability personally. Owner-operator means prevention story hits differently. Primary contact."},{name:"Riley Larson",title:"General Manager",role:"ch",rl:"Champion",li:"https://www.linkedin.com/search/results/people/?keywords=Riley+Larson+JMS+Transportation",angle:"GM at family carrier — operationally close. Can champion the conversation with Scott once engaged."},{name:"Danielle Nieland",title:"Director of Business Development",role:"co",rl:"Coach / Mobilizer",li:"https://www.linkedin.com/search/results/people/?keywords=Danielle+Nieland+JMS+Transportation",angle:"Warm path if direct safety contacts are unresponsive. Understands growth priorities."},{name:"Safety Manager",title:"Research via ZoomInfo",role:"us",rl:"User / Practitioner",li:"https://www.linkedin.com/search/results/people/?keywords=JMS+Transportation+Cedar+Rapids+safety+manager",angle:"Daily platform user — most candid view of whether Motive alerts are accurate and actionable."},{name:"Operations Manager",title:"Research via ZoomInfo",role:"te",rl:"Technical Evaluator",li:"https://www.linkedin.com/search/results/people/?keywords=JMS+Transportation+Cedar+Rapids+operations",angle:"At a lean owner-operated carrier the ops manager likely co-owns driver coaching oversight."}]}
+];
+var SIGNALS=[
+  {icon:"🔴",account:"Klapec Trucking",title:"Motive renewal window estimated OPEN",detail:"Annual auto-renew contract dated ~Dec 2024. Renewal window closing — highest urgency account has zero contacts reached.",badge:"h",date:"This week",source:"Contract timing model"},
+  {icon:"👔",account:"Meiborg Brothers",title:"James Cooper (COO) active on LinkedIn",detail:"Recent post engagement — increased activity suggests open to connection requests this window.",badge:"h",date:"3 days ago",source:"LinkedIn Sales Navigator"},
+  {icon:"⚠️",account:"National Carriers Inc.",title:"BASIC Unsafe Driving score increased 3pts",detail:"March FMCSA refresh shows Unsafe Driving BASIC moved from 42 to 45 — approaching intervention threshold. Strong outreach hook.",badge:"h",date:"5 days ago",source:"FMCSA SaferWeb API"},
+  {icon:"📰",account:"Meiborg Brothers",title:"Meiborg announces 2 new DC locations in Q2 2026",detail:"Fleet expansion signals growing safety complexity across distributed locations — directly validates the multi-DC coaching angle.",badge:"m",date:"1 week ago",source:"Google News Alert"},
+  {icon:"💼",account:"JMS Transportation",title:"JMS posted Safety Manager role on Indeed",detail:"New safety headcount suggests growing safety program investment — may be evaluating platform upgrades alongside hiring.",badge:"m",date:"1 week ago",source:"Indeed / LinkedIn Jobs"},
+  {icon:"🤝",account:"National Carriers Inc.",title:"Mark Phillips (VP Refrigerated) spoke at TCA conference",detail:"Posted about fleet safety innovation — warm signal for outreach referencing the conference topic.",badge:"m",date:"2 weeks ago",source:"LinkedIn Sales Navigator"},
+  {icon:"📋",account:"Biagi Bros",title:"Mike Matthews updated LinkedIn — open to connection",detail:"Profile activity suggests receptive to network expansion. Direct connection request recommended.",badge:"m",date:"2 weeks ago",source:"LinkedIn Sales Navigator"},
+  {icon:"🚛",account:"JMS Transportation",title:"FMCSA: 12 new USDOT-registered vehicles in Q1 2026",detail:"Fleet growing — increased vehicle count means more coaching events and more Motive spend. Cost pressure may be building.",badge:"l",date:"3 weeks ago",source:"FMCSA SaferWeb API"},
+  {icon:"⭐",account:"Klapec Trucking",title:"Motive review on Capterra — mixed sentiment",detail:"Recent 3-star review from a Pennsylvania carrier mentions false positive coaching alerts. Relevant to your displacement angle.",badge:"l",date:"3 weeks ago",source:"Capterra / G2 Monitor"}
+];
+var BATTLECARDS=[
+  {comp:"samsara",chip_cls:"samsara",chip_lbl:"🟠 Samsara",their_story:"Connected Operations platform — safety + telematics + asset tracking + compliance in one generalist suite. Strong brand, enterprise sales motion, 3-year contracts with aggressive auto-renewal.",our_advantages:[{ico:"🧠",txt:"25+ years of safety-specific AI vs. Samsara's 2015 founding. Lytx's model is trained on 20B+ commercial fleet miles of risky driving data."},{ico:"📹",txt:"DriveCam exoneration workflow is purpose-built. Samsara's video is a feature. Lytx's is the product."},{ico:"🚨",txt:"Predictive risk scoring — Lytx flags drivers before incidents. Samsara records after."},{ico:"📊",txt:"BASIC score reduction benchmarks by vertical. 25 years of carrier-specific outcome data Samsara cannot match."},{ico:"🔓",txt:"Samsara's 3-year contracts with auto-renewal penalties create buyer resentment at renewal — your entry window."}],objections:[{q:"Samsara is working fine.",a:"Fine for operations. Are you measuring behavior change, exoneration speed, and BASIC score trajectory? Those are the metrics Samsara was not built to optimize."},{q:"We just renewed our Samsara contract.",a:"Perfect — let's build the business case now so your next renewal cycle is a real evaluation, not a default renewal."},{q:"Samsara has everything we need.",a:"Samsara has breadth. Lytx has depth on the one thing where being wrong costs $500K — a preventable accident."}]},
+  {comp:"motive",chip_cls:"motive",chip_lbl:"🟣 Motive",their_story:"Started as an ELD / HOS compliance tool. Added dashcams and safety features as secondary capabilities. Annual auto-renew contracts. Strong in compliance-first fleets. Weaker on safety analytics depth.",our_advantages:[{ico:"🧠",txt:"Motive's AI dashcam is trained primarily on ELD and compliance data. Lytx's AI is trained exclusively on driver risk behavior — a fundamentally different model."},{ico:"🎯",txt:"False positive rates: Motive's alerts generate significant noise. Lytx's risk scoring accuracy means coaches spend time on real risk, not reviewing false events."},{ico:"🔊",txt:"In-cab audio coaching (DriveCam) drives behavior change. Motive's coaching is app-based alerts — lower behavior change conversion."},{ico:"📉",txt:"Motive customers who achieve compliance wins often plateau on safety outcomes 12-18 months in. That plateau is Lytx's opening."},{ico:"🔄",txt:"Annual auto-renew with 30-day cancellation window — lowest switching friction in the category."}],objections:[{q:"We already have AI dashcams with Motive.",a:"You have the hardware. The question is whether the AI model behind it is accurate enough to be worth acting on. The training data difference is significant."},{q:"Motive reduced our accidents significantly.",a:"Motive reduced your accidents. Lytx would have prevented them. That is a different outcome — and a different ROI."},{q:"Switching costs are too high.",a:"One exonerated incident covers the migration cost at most fleet sizes. We can model that specifically for you in 20 minutes."},{q:"Our drivers have adapted to Motive.",a:"Driver adaptation to alerts is different from driver behavior change. Are the same drivers appearing in your high-risk report quarter after quarter?"}]}
+];
+function renderTimeline(){var rows=[{id:"a1",rank:1,name:"Klapec Trucking",comp:"motive",start:"Dec 2024",renewal:"Dec 2025",urgency:"hot",pct:100},{id:"a2",rank:2,name:"Meiborg Brothers",comp:"motive",start:"Q2 2024",renewal:"Q2 2026",urgency:"warm",pct:70},{id:"a3",rank:3,name:"National Carriers",comp:"samsara",start:"2022",renewal:"2025–26",urgency:"warm",pct:85},{id:"a4",rank:4,name:"Biagi Bros",comp:"motive",start:"Q1 2024",renewal:"Q1 2026",urgency:"warm",pct:75},{id:"a5",rank:5,name:"JMS Transportation",comp:"motive",start:"~2023",renewal:"2025–26",urgency:"nurture",pct:60}];var colors=["#ef4444","#f97316","#009CDE","#6366f1","#22c55e"];var urgColors={hot:"#ef4444",warm:"#f59e0b",nurture:"#4BBEE3"};var urgLabels={hot:"AT RENEWAL",warm:"< 6 months",nurture:"Nurture"};var html='';rows.forEach(function(r,i){html+='<div class="timeline-item"><div class="tl-rank" style="background:'+colors[i]+'20;color:'+colors[i]+';border:1px solid '+colors[i]+'40">'+r.rank+'</div><div class="tl-info"><div class="tl-name">'+r.name+'</div><div class="tl-comp">'+(r.comp==='samsara'?'🟠 Samsara':'🟣 Motive')+'</div></div><div class="tl-bar-wrap"><div class="tl-bar-track"><div class="tl-bar-fill" style="width:'+r.pct+'%;background:'+urgColors[r.urgency]+'"></div></div><div class="tl-dates"><span>'+r.start+'</span><span>↻ '+r.renewal+'</span></div></div><div class="tl-badge '+r.urgency+'">'+urgLabels[r.urgency]+'</div></div>';});document.getElementById('timeline-items').innerHTML=html;}
+function renderMatrix(){var cells=[{label:"High Propensity + Urgent 🔥",bg:"rgba(239,68,68,.06)",border:"rgba(239,68,68,.2)",accounts:["a1","a3"]},{label:"High Propensity + Nurture",bg:"rgba(245,158,11,.05)",border:"rgba(245,158,11,.15)",accounts:["a2"]},{label:"Medium Propensity + Urgent",bg:"rgba(0,156,222,.05)",border:"rgba(0,156,222,.15)",accounts:["a4"]},{label:"Medium Propensity + Nurture",bg:"rgba(34,197,94,.04)",border:"rgba(34,197,94,.12)",accounts:["a5"]}];var colors={"a1":"#ef4444","a2":"#f97316","a3":"#f59e0b","a4":"#009CDE","a5":"#22c55e"};var html='';cells.forEach(function(c){html+='<div class="matrix-cell" style="background:'+c.bg+';border-color:'+c.border+'" onclick="showMain(\'accounts\')"><div class="mc-label">'+c.label+'</div><div class="mc-accounts">';c.accounts.forEach(function(id){var a=ACCOUNTS.find(function(x){return x.id===id;});html+='<div class="mc-acct"><div class="mc-dot" style="background:'+colors[id]+'"></div><span>'+a.name+'</span><span class="mc-score" style="color:'+colors[id]+'">'+a.propensity+'</span></div>';});html+='</div></div>';});document.getElementById('matrix').innerHTML=html;}
+function renderSignals(){var html=SIGNALS.map(function(s){return'<div class="signal"><div class="sig-top"><div class="sig-icon">'+s.icon+'</div><div class="sig-body"><div class="sig-title">'+s.title+'</div><div class="sig-detail">'+s.detail+'</div><div class="sig-meta"><span class="sig-acct">'+s.account+'</span><span class="sig-badge '+s.badge+'">'+(s.badge==='h'?'High':s.badge==='m'?'Medium':'Low')+'</span><span class="sig-date">'+s.date+'</span></div><div class="sig-source">Would be powered by: '+s.source+'</div></div></div></div>';}).join('');document.getElementById('signal-feed').innerHTML=html;}
+var ROLE_COLORS={eb:"#f97316",ch:"#22c55e",te:"#009CDE",us:"#a78bfa",co:"#f59e0b"};var STATUS_LABELS=["Not Contacted","Intro Sent","Replied","Meeting Set"];var STATUS_CLS=["cs0","cs1","cs2","cs3"];
+function getCS(aid,ci){return contactStatuses[aid+'_'+ci]||0;}function setCS(aid,ci,v){contactStatuses[aid+'_'+ci]=v;updateStats();}function cycleCS(aid,ci){var cur=getCS(aid,ci);var nxt=(cur+1)%4;setCS(aid,ci,nxt);var el=document.getElementById('cst-'+aid+'-'+ci);if(el){el.className='ct-status '+STATUS_CLS[nxt];el.textContent=STATUS_LABELS[nxt];}}
+async function generateSeq(aid,ci){var acct=ACCOUNTS.find(function(a){return a.id===aid;});var ct=acct.contacts[ci];var btnId='genbtn-'+aid+'-'+ci;var seqId='seq-'+aid+'-'+ci;var btn=document.getElementById(btnId);var seqEl=document.getElementById(seqId);if(!btn||!seqEl)return;btn.textContent='Generating…';btn.className='btn-xs btn-ai loading';seqEl.className='seq-output show';seqEl.innerHTML='<div class="seq-loading"><div class="seq-dots"><div class="seq-dot"></div><div class="seq-dot"></div><div class="seq-dot"></div></div><span>AI writing 5-touch sequence for '+ct.name+'…</span></div>';var prompt='Write a crisp 5-touch outreach sequence for a B2B sales rep. Contact: '+ct.name+', '+ct.title+' at '+acct.name+'. They are a current '+acct.comp+' customer. Displacement context: '+acct.displacement+' This contact context: '+ct.angle+'. Format exactly as: TOUCH 1 — Email Day 1\nSubject: [line]\n[2-3 sentences]\n\nTOUCH 2 — LinkedIn Day 3\n[1 sentence connection note]\n\nTOUCH 3 — Email Day 8\nSubject: [line]\n[2-3 sentences referencing no response]\n\nTOUCH 4 — Voicemail Day 14\n[2-3 sentence script]\n\nTOUCH 5 — Break-up Email Day 21\nSubject: [line]\n[2-3 sentences]. Be specific to this person and company. No generic sales language.';try{var result=await window.cowork.sample(prompt,[ct.name,ct.title,acct.name,acct.comp,acct.displacement,ct.angle]);var txt=(result&&result.text)?result.text:'Generation failed. Please retry.';seqEl.innerHTML='<div style="white-space:pre-wrap;line-height:1.7;font-size:11px;color:#e2eaf4">'+txt+'</div><div class="seq-actions"><button class="btn-copy" onclick="copySeq(\''+seqId+'\')">Copy Sequence</button><button class="btn-copy" style="border-color:#a78bfa;color:#a78bfa;background:rgba(167,139,250,.1)" onclick="closeSeq(\''+seqId+'\',\''+btnId+'\')">Close</button></div>';seqCount++;document.getElementById('st-seqs').textContent=seqCount;}catch(e){seqEl.innerHTML='<div style="color:#ef4444;font-size:11px">Generation failed: '+e.message+'</div>';}btn.textContent='✓ Generated';btn.className='btn-xs btn-ai';}
+function copySeq(id){var el=document.getElementById(id);if(!el)return;navigator.clipboard.writeText(el.innerText).catch(function(){});var btn=el.querySelector('.btn-copy');if(btn){btn.textContent='Copied!';setTimeout(function(){btn.textContent='Copy Sequence';},2000);}}
+function closeSeq(seqId,btnId){var s=document.getElementById(seqId);if(s)s.className='seq-output';var b=document.getElementById(btnId);if(b){b.textContent='🤖 Generate Sequence';b.className='btn-xs btn-ai';}}
+function updateStats(){var c=0;ACCOUNTS.forEach(function(a){a.contacts.forEach(function(_,i){if(getCS(a.id,i)>=1)c++;});});document.getElementById('st-contacted').textContent=c;}
+function renderAccounts(){function pc(p){return p>=9?"#ef4444":p>=8?"#f97316":p>=7?"#f59e0b":"#009CDE";}var rankCls={1:"rb1",2:"rb2",3:"rb3",4:"rb4",5:"rb5"};var html=ACCOUNTS.map(function(a){var pcolor=pc(a.propensity);var ctHtml=a.contacts.map(function(ct,i){var cst=getCS(a.id,i);return'<div class="ct-row"><div class="role-pip rp-'+ct.role+'"></div><div class="ct-info"><div class="ct-name">'+ct.name+'</div><div class="ct-title">'+ct.title+'</div><div class="ct-role-lbl" style="color:'+ROLE_COLORS[ct.role]+'">'+ct.rl+'</div><div class="ct-angle">'+ct.angle+'</div></div><div class="ct-actions"><a class="btn-xs btn-li" href="'+ct.li+'" target="_blank">LinkedIn</a><button class="btn-xs btn-ai" id="genbtn-'+a.id+'-'+i+'" onclick="generateSeq(\''+a.id+'\','+i+')">🤖 Generate Sequence</button><span class="ct-status '+STATUS_CLS[cst]+'" id="cst-'+a.id+'-'+i+'" onclick="cycleCS(\''+a.id+'\','+i+')">'+STATUS_LABELS[cst]+'</span></div></div><div class="seq-output" id="seq-'+a.id+'-'+i+'"></div>';}).join('');var urgColMap={hot:"r",warm:"a",nurture:"b"};var cHtml='<div class="cinfo-grid"><div class="cib"><div class="cib-l">Contract Type</div><div class="cib-v">'+a.contract+'</div></div><div class="cib"><div class="cib-l">Est. Start</div><div class="cib-v">'+a.started+'</div></div><div class="cib"><div class="cib-l">Renewal Window</div><div class="cib-v '+urgColMap[a.urgency]+'">'+a.renewal_window+'</div></div></div><div class="infonote"><strong>⚠️ Renewal Intelligence</strong>'+a.renewal_note+'</div>';var dHtml='<div class="infonote"><strong>🎯 Displacement Angle</strong>'+a.displacement+'</div>';return'<div class="acct" id="acct-'+a.id+'"><div class="acct-hd" onclick="toggleAcct(\''+a.id+'\')"><div class="rank-badge '+rankCls[a.rank]+'">'+a.rank+'</div><div class="acct-info"><div class="acct-name">'+a.name+'</div><div class="acct-meta">'+a.ind+' · '+a.contacts.filter(function(c){return!c.name.includes('Research');}).length+' named contacts</div></div><span class="comp-chip '+a.comp+'">'+(a.comp==='samsara'?'🟠 Samsara':'🟣 Motive')+'</span><span class="urgency-chip uc-'+a.urgency+'">'+a.urgency_lbl+'</span><div class="prop-num" style="color:'+pcolor+'">'+a.propensity+'</div></div><div class="acct-body" id="body-'+a.id+'"><div class="inner-tabs" id="itabs-'+a.id+'"><div class="itab on" id="it-'+a.id+'-contacts" onclick="showIT(\''+a.id+'\',\'contacts\')">👥 Contacts + AI Sequences</div><div class="itab" id="it-'+a.id+'-contract" onclick="showIT(\''+a.id+'\',\'contract\')">📅 Renewal Intel</div><div class="itab" id="it-'+a.id+'-play" onclick="showIT(\''+a.id+'\',\'play\')">🎯 Displacement Play</div></div><div class="itab-content show" id="itc-'+a.id+'-contacts">'+ctHtml+'</div><div class="itab-content" id="itc-'+a.id+'-contract">'+cHtml+'</div><div class="itab-content" id="itc-'+a.id+'-play">'+dHtml+'</div></div></div>';}).join('');document.getElementById('accounts-list').innerHTML=html;}
+function toggleAcct(id){var el=document.getElementById('acct-'+id);if(el)el.classList.toggle('open');}
+function showIT(aid,tab){['contacts','contract','play'].forEach(function(t){var itEl=document.getElementById('it-'+aid+'-'+t);var itcEl=document.getElementById('itc-'+aid+'-'+t);if(itEl)itEl.className='itab'+(t===tab?' on':'');if(itcEl)itcEl.className='itab-content'+(t===tab?' show':'');});}
+function renderBattlecards(){var html=BATTLECARDS.map(function(bc){var advHtml=bc.our_advantages.map(function(a){return'<div class="bc-point"><span class="bc-ico">'+a.ico+'</span><span>'+a.txt+'</span></div>';}).join('');var objHtml=bc.objections.map(function(o){return'<div class="objection-row"><div class="obj-q">"'+o.q+'"</div><div class="obj-a">→ '+o.a+'</div></div>';}).join('');return'<div class="bc"><div class="bc-head"><span class="comp-chip '+bc.chip_cls+'">'+bc.chip_lbl+'</span><span class="bc-vs" style="color:#8aaccc">vs</span><span style="font-size:11px;font-weight:800;color:#009CDE">Lytx DriveCam</span></div><div class="bc-body"><div class="bc-section"><div class="bc-sl">Their Story</div><div class="bc-point"><span class="bc-ico">📌</span><span style="color:#8aaccc">'+bc.their_story+'</span></div></div><div class="bc-section"><div class="bc-sl">Our Advantages</div>'+advHtml+'</div><div class="bc-section"><div class="bc-sl">Common Objections + Responses</div>'+objHtml+'</div></div></div>';}).join('');document.getElementById('bc-grid').innerHTML=html;}
+function showMain(v){['cc','accounts','battlecards'].forEach(function(k){var el=document.getElementById('view-'+k);if(el)el.className='view'+(k===v?' show':'');});document.querySelectorAll('.mtab').forEach(function(t,i){t.className='mtab'+(['cc','accounts','battlecards'][i]===v?' on':'');});}
+renderTimeline();renderMatrix();renderSignals();renderAccounts();renderBattlecards();updateStats();
+</script>
+</body>
+</html>

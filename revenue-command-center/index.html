@@ -1,0 +1,502 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "05 · Pipeline · Revenue Command Center",
+  "schemaVersion": 1,
+  "description": "Revenue Command Center — Pipeline Forecast & Commit Engine, Deal Health Heatmap, Renewal Radar, Activity Intelligence. Replaces Clari + Gong deal intelligence + Gainsight for Lytx fleet telematics rev ops."
+}
+</script>
+<html lang="en" class="lytx-fleet"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revenue Command Center - Lytx</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{--bg:#080f1e;--surface:#102035;--card:#172840;--border:#1e3558;--blue:#009CDE;--teal:#4BBEE3;--purple:#7C9FD4;--orange:#f59e0b;--green:#34d399;--red:#f87171;--yellow:#fbbf24;--text:#f0f6ff;--muted:#8aaccc;--dim:#4f728a;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.5;}
+.container{max-width:1600px;margin:0 auto;padding:2rem;}
+.tab-nav{display:flex;gap:.5rem;border-bottom:2px solid var(--border);margin-bottom:2rem;overflow-x:auto;}
+.tb{padding:.75rem 1.5rem;color:var(--muted);cursor:pointer;border:none;background:transparent;font-size:.9rem;font-weight:600;border-bottom:3px solid transparent;transition:all .2s;}
+.tb:hover{color:var(--text);}
+.tb.active{color:var(--blue);border-bottom-color:var(--blue);}
+.page{display:none;}
+.page.active{display:block;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:1.5rem;overflow:hidden;}
+.ch{padding:1rem 1.25rem;border-bottom:1px solid var(--border);background:var(--surface);display:flex;justify-content:space-between;align-items:center;}
+.ct{font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:.2rem;}
+.cs{font-size:.75rem;color:var(--muted);}
+.cb{padding:1.25rem;}
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:1rem;margin-bottom:2rem;}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;}
+.kpi-l{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);margin-bottom:.5rem;}
+.kpi-v{font-size:1.4rem;font-weight:800;color:var(--blue);margin-bottom:.3rem;}
+.kpi-s{font-size:.75rem;color:var(--muted);}
+.rep-forecast-view{display:none;}
+.rep-forecast-view.active{display:block;}
+.view-toggle{display:flex;gap:.5rem;margin-bottom:1rem;}
+.view-btn{padding:.4rem 1rem;border-radius:6px;font-size:.78rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:inherit;transition:all .15s;}
+.view-btn.active{background:var(--blue);color:#0a1628;border-color:var(--blue);}
+.forecast-deal-table{width:100%;border-collapse:collapse;font-size:.8rem;}
+.forecast-deal-table th{padding:.5rem .75rem;text-align:left;font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);border-bottom:1px solid var(--border);}
+.forecast-deal-table td{padding:.55rem .75rem;border-bottom:1px solid rgba(30,53,88,.5);vertical-align:middle;}
+.forecast-deal-table tr:hover td{background:rgba(0,156,222,.04);}
+.cat-select{padding:.3rem .5rem;border-radius:5px;font-size:.75rem;font-weight:600;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-family:inherit;}
+.cat-commit{border-color:rgba(52,211,153,.4)!important;color:var(--green)!important;}
+.cat-bestcase{border-color:rgba(0,156,222,.4)!important;color:var(--blue)!important;}
+.cat-upside{border-color:rgba(75,190,227,.4)!important;color:var(--teal)!important;}
+.cat-pipeline{border-color:var(--border)!important;color:var(--muted)!important;}
+.inline-date{background:var(--card);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:.75rem;padding:.25rem .4rem;font-family:inherit;}
+.inline-note{background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--muted);font-size:.75rem;padding:.2rem .3rem;font-family:inherit;width:130px;}
+.inline-note:focus{outline:none;border-bottom-color:var(--blue);color:var(--text);}
+.inline-note::placeholder{color:var(--dim);}
+.flag-btn{background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--dim);cursor:pointer;padding:.2rem .4rem;font-size:.8rem;transition:all .15s;}
+.flag-btn.flagged{color:var(--orange);border-color:var(--orange);}
+.forecast-summary-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin:.75rem 0;padding:.75rem 1rem;background:var(--card);border:1px solid var(--border);border-radius:8px;}
+.fsb-item{text-align:center;}
+.fsb-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin-bottom:.2rem;}
+.fsb-val{font-size:1.1rem;font-weight:800;}
+.hard-commit-row{display:flex;align-items:center;gap:1rem;padding:.75rem 1rem;background:rgba(0,156,222,.06);border:1px solid rgba(0,156,222,.2);border-radius:8px;margin:.75rem 0;}
+.hard-commit-label{font-size:.8rem;font-weight:700;color:var(--blue);flex-shrink:0;}
+.hard-commit-input{background:var(--surface);border:1px solid var(--blue);border-radius:6px;color:var(--text);font-size:1.1rem;font-weight:800;padding:.35rem .75rem;font-family:inherit;width:160px;}
+.wow-display{font-size:.78rem;color:var(--green);margin-left:auto;}
+.submit-btn{background:var(--blue);color:#0a1628;border:none;border-radius:7px;padding:.55rem 1.5rem;font-size:.85rem;font-weight:800;cursor:pointer;font-family:inherit;margin-left:auto;display:block;transition:opacity .15s;}
+.submit-btn:hover{opacity:.88;}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1a3a20;border:1px solid var(--green);border-radius:8px;padding:.75rem 1.25rem;color:var(--green);font-size:.85rem;font-weight:600;z-index:9999;display:none;box-shadow:0 4px 20px rgba(0,0,0,.4);}
+.toast.show{display:block;animation:fadeInUp .3s ease;}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.rollup-table{width:100%;border-collapse:collapse;font-size:.8rem;}
+.rollup-table th{padding:.5rem .75rem;text-align:left;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);border-bottom:1px solid var(--border);white-space:nowrap;}
+.rollup-table td{padding:.55rem .75rem;border-bottom:1px solid rgba(30,53,88,.5);vertical-align:middle;}
+.override-input{background:var(--card);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:.78rem;padding:.25rem .5rem;font-family:inherit;width:90px;}
+.override-input:focus{border-color:var(--blue);outline:none;}
+.status-chip{font-size:.65rem;font-weight:700;padding:.2rem .5rem;border-radius:999px;}
+.chip-submitted{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.25);}
+.chip-pending{background:rgba(245,158,11,.12);color:var(--orange);border:1px solid rgba(245,158,11,.25);}
+.nudge-btn{background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--dim);font-size:.68rem;cursor:pointer;padding:.2rem .5rem;font-family:inherit;margin-left:.4rem;}
+.nudge-btn:hover{border-color:var(--orange);color:var(--orange);}
+.lock-btn{background:rgba(0,156,222,.12);border:1px solid rgba(0,156,222,.3);border-radius:7px;color:var(--blue);font-size:.82rem;font-weight:700;cursor:pointer;padding:.5rem 1.25rem;font-family:inherit;margin:.75rem 0;}
+.pipeline-movement{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-top:1rem;}
+.pm-col{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.75rem;}
+.pm-header{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem;padding-bottom:.4rem;border-bottom:1px solid var(--border);}
+.pm-deal{font-size:.75rem;color:var(--muted);padding:.2rem 0;display:flex;justify-content:space-between;}
+.pm-deal span{font-weight:600;}
+.pm-net{text-align:center;padding:.5rem;font-size:.85rem;font-weight:800;color:var(--green);background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.2);border-radius:6px;margin-top:.75rem;}
+.ai-accuracy-table{width:100%;border-collapse:collapse;font-size:.8rem;}
+.ai-accuracy-table th{padding:.5rem .75rem;text-align:left;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);border-bottom:1px solid var(--border);}
+.ai-accuracy-table td{padding:.55rem .75rem;border-bottom:1px solid rgba(30,53,88,.5);}
+.accuracy-pct{font-weight:700;}
+.variance-neg{color:var(--red);font-weight:700;}
+.variance-pos{color:var(--green);font-weight:700;}
+.renewal-timeline{overflow-x:auto;margin-top:1rem;}
+.rt-grid{display:grid;grid-template-columns:90px repeat(12,1fr);gap:2px;min-width:900px;}
+.rt-header{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);text-align:center;padding:.3rem .25rem;}
+.rt-tier-label{display:flex;align-items:center;padding:.4rem .5rem;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;border-radius:5px 0 0 5px;}
+.rt-cell{background:var(--card);border-radius:3px;padding:.3rem .2rem;min-height:60px;display:flex;flex-direction:column;gap:2px;}
+.rt-pill{border-radius:4px;padding:.2rem .35rem;font-size:.62rem;font-weight:600;line-height:1.3;cursor:default;}
+.rt-critical .rt-pill{background:rgba(248,113,113,.15);color:var(--red);border:1px solid rgba(248,113,113,.2);}
+.rt-atrisk .rt-pill{background:rgba(245,158,11,.15);color:var(--orange);border:1px solid rgba(245,158,11,.2);}
+.rt-watch .rt-pill{background:rgba(251,191,36,.15);color:var(--yellow);border:1px solid rgba(251,191,36,.2);}
+.rt-healthy .rt-pill{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.2);}
+.rt-tier-label.critical{color:var(--red);}
+.rt-tier-label.atrisk{color:var(--orange);}
+.rt-tier-label.watch{color:var(--yellow);}
+.rt-tier-label.healthy{color:var(--green);}
+.expansion-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem;}
+.exp-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.1rem;}
+.exp-card-title{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:1px solid var(--border);}
+.exp-metric-big{font-size:1.6rem;font-weight:800;margin:.2rem 0;}
+.exp-metric-sub{font-size:.72rem;color:var(--muted);}
+.activity-feed-item{display:grid;grid-template-columns:32px 1fr auto;gap:.6rem;align-items:flex-start;padding:.6rem 0;border-bottom:1px solid rgba(30,53,88,.5);}
+.activity-feed-item:last-child{border-bottom:none;}
+.act-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0;margin-top:2px;}
+.act-email{background:rgba(0,156,222,.15);color:var(--blue);}
+.act-call{background:rgba(52,211,153,.15);color:var(--green);}
+.act-meeting{background:rgba(245,158,11,.15);color:var(--orange);}
+.act-note{background:rgba(124,159,212,.15);color:var(--purple);}
+.act-title{font-size:.82rem;font-weight:600;color:var(--text);}
+.act-sub{font-size:.72rem;color:var(--muted);margin-top:.1rem;}
+.act-time{font-size:.68rem;color:var(--dim);white-space:nowrap;flex-shrink:0;}
+.act-deal-tag{font-size:.62rem;font-weight:600;padding:.12rem .4rem;border-radius:999px;background:rgba(0,156,222,.1);color:var(--blue);border:1px solid rgba(0,156,222,.2);display:inline-flex;margin-top:.2rem;}
+.engagement-bar{height:6px;background:var(--card);border-radius:3px;overflow:hidden;margin-top:.3rem;}
+.engagement-fill{height:100%;border-radius:3px;transition:width .6s;}
+.rep-activity-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.875rem 1rem;}
+.rep-act-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin-top:.6rem;}
+.rep-act-stat{text-align:center;padding:.4rem;background:var(--card);border-radius:6px;}
+.rep-act-val{font-size:1rem;font-weight:800;}
+.rep-act-label{font-size:.62rem;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);margin-top:.1rem;}
+.deal-activity-row{display:grid;grid-template-columns:180px 1fr 80px 80px 80px 80px 100px;gap:.5rem;align-items:center;padding:.5rem .75rem;border-bottom:1px solid rgba(30,53,88,.5);font-size:.78rem;}
+.deal-activity-row:hover{background:rgba(0,156,222,.03);}
+.deal-act-header{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);}
+.no-activity-chip{font-size:.63rem;font-weight:700;padding:.15rem .4rem;border-radius:999px;background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.25);}
+.hot-chip{font-size:.63rem;font-weight:700;padding:.15rem .4rem;border-radius:999px;background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.25);}
+.warm-chip{font-size:.63rem;font-weight:700;padding:.15rem .4rem;border-radius:999px;background:rgba(245,158,11,.12);color:var(--orange);border:1px solid rgba(245,158,11,.25);}
+.log-activity-form{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;margin-top:.75rem;}
+.log-form-row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;}
+.log-select{background:var(--surface);border:1px solid var(--border);border-radius:5px;color:var(--text);font-size:.78rem;padding:.35rem .6rem;font-family:inherit;}
+.log-input{background:var(--surface);border:1px solid var(--border);border-radius:5px;color:var(--text);font-size:.78rem;padding:.35rem .6rem;font-family:inherit;flex:1;min-width:200px;}
+.log-input::placeholder{color:var(--dim);}
+.log-input:focus,.log-select:focus{border-color:var(--blue);outline:none;}
+.log-btn{background:var(--blue);color:#0a1628;border:none;border-radius:5px;font-size:.78rem;font-weight:700;padding:.35rem .9rem;cursor:pointer;font-family:inherit;}
+.log-btn:hover{opacity:.88;}
+.tog{padding:.4rem 1rem;border-radius:6px;font-size:.78rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:inherit;transition:all .15s;}
+.tog.on{background:var(--blue);color:#0a1628;border-color:var(--blue);}
+.threading-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:2px;}
+.signal-badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:600;padding:.2rem .5rem;border-radius:6px;}
+.sig-hot{background:rgba(52,211,153,.1);color:var(--green);border:1px solid rgba(52,211,153,.2);}
+.sig-cold{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.2);}
+.sig-warm{background:rgba(245,158,11,.1);color:var(--orange);border:1px solid rgba(245,158,11,.2);}
+.wow-bar{padding:.6rem .875rem;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);border-radius:7px;margin-bottom:1rem;display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap;font-size:.78rem;}
+.wow-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--green);flex-shrink:0;}
+.wow-up{color:var(--green);font-weight:700;}
+.wow-down{color:var(--red);font-weight:700;}
+.wow-neutral{color:var(--muted);font-weight:700;}
+.rt-quarter-label{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--blue);text-align:center;padding:.2rem 0;border-bottom:1px solid var(--border);margin-bottom:4px;}
+</style>
+<style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head>
+<body>
+<div class="container">
+  <div class="tab-nav">
+    <div class="tb active" onclick="showPage('forecast')" id="tab-forecast">Forecast</div>
+    <div class="tb" onclick="showPage('repforecast')" id="tab-repforecast">Rep Forecast</div>
+    <div class="tb" onclick="showPage('activity')" id="tab-activity">Activity</div>
+    <div class="tb" onclick="showPage('dealhealth')" id="tab-dealhealth">Deal Health</div>
+    <div class="tb" onclick="showPage('renewal')" id="tab-renewal">Renewal Radar</div>
+  </div>
+
+  <!-- Forecast Page -->
+  <div class="page active" id="forecast">
+    <div class="wow-bar">
+      <span class="wow-label">↑ Week-over-Week</span>
+      <span>Called: <span class="wow-up">+$300K</span></span>
+      <span>Pipeline: <span class="wow-up">+$420K</span></span>
+      <span>Commit: <span class="wow-down">-$80K</span> (2 deals pushed)</span>
+      <span>Coverage: <span class="wow-up">+0.2x</span></span>
+      <span>AI-Adjusted: <span class="wow-up">+$180K</span></span>
+      <span style="margin-left:auto;font-size:.68rem;color:var(--dim)">vs Apr 14–18</span>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-l">Called Number</div><div class="kpi-v" style="color:var(--blue)">$4.2M</div><div class="kpi-s">↑ +$300K vs last wk</div></div>
+      <div class="kpi"><div class="kpi-l">Weighted Pipeline</div><div class="kpi-v">$3.8M</div><div class="kpi-s">Based on stage %</div></div>
+      <div class="kpi"><div class="kpi-l">Best Case</div><div class="kpi-v" style="color:var(--teal)">$5.1M</div><div class="kpi-s">If everything closes</div></div>
+      <div class="kpi"><div class="kpi-l">Gap to Quota</div><div class="kpi-v" style="color:var(--orange)">$800K</div><div class="kpi-s">Quota: $5.0M</div></div>
+      <div class="kpi"><div class="kpi-l">Pipeline Coverage</div><div class="kpi-v" style="color:var(--green)">2.7x</div><div class="kpi-s">Target: 3x+</div></div>
+      <div class="kpi"><div class="kpi-l">Forecast Health</div><div class="kpi-v" style="color:var(--green);font-size:1rem">⚡ Healthy</div><div class="kpi-s">AI confidence: High</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;margin-bottom:1.1rem">
+      <div class="card">
+        <div class="ch"><div class="ct">Q2 FY26 Pipeline Waterfall</div><div class="cs">Stage-by-stage view to quota</div></div>
+        <div class="cb"><canvas id="forecastWaterfallChart" height="140"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">Forecast Accuracy History</div><div class="cs">Rep-called vs AI-adjusted vs actual — last 4 quarters</div></div>
+        <div class="cb"><canvas id="forecastAccuracyChart" height="140"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:1.1rem">
+      <div class="ch"><div class="ct">Rep Forecast Roll-Up</div><div class="cs">Q2 FY26 · all territories</div></div>
+      <div class="cb" style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:.8rem">
+          <thead><tr style="border-bottom:1px solid var(--border)">
+            <th style="padding:.5rem .75rem;text-align:left;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)">Rep</th>
+            <th style="padding:.5rem .75rem;text-align:left;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)">Territory</th>
+            <th style="padding:.5rem .75rem;text-align:left;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)">Commit</th>
+            <th style="padding:.5rem .75rem;text-align:left;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)">Best Case</th>
+            <th style="padding:.5rem .75rem;text-align:left;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)">Upside</th>
+            <th style="padding:.5rem .75rem;text-align:left;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)">Quota</th>
+            <th style="padding:.5rem .75rem;text-align:left;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)">Attainment</th>
+            <th style="padding:.5rem .75rem;text-align:left;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)">WoW Δ</th>
+          </tr></thead>
+          <tbody>
+            <tr style="border-bottom:1px solid rgba(30,53,88,.5)"><td style="padding:.55rem .75rem;font-weight:600">Sarah Chen</td><td style="padding:.55rem .75rem;color:var(--muted)">Southeast</td><td style="padding:.55rem .75rem;color:var(--green);font-weight:700">$485K</td><td style="padding:.55rem .75rem">$680K</td><td style="padding:.55rem .75rem">$820K</td><td style="padding:.55rem .75rem">$900K</td><td style="padding:.55rem .75rem"><span style="color:var(--orange);font-weight:700">54%</span></td><td style="padding:.55rem .75rem;color:var(--green);font-weight:700">+$45K ↑</td></tr>
+            <tr style="border-bottom:1px solid rgba(30,53,88,.5)"><td style="padding:.55rem .75rem;font-weight:600">Marcus Webb</td><td style="padding:.55rem .75rem;color:var(--muted)">Midwest</td><td style="padding:.55rem .75rem;color:var(--green);font-weight:700">$390K</td><td style="padding:.55rem .75rem">$520K</td><td style="padding:.55rem .75rem">$640K</td><td style="padding:.55rem .75rem">$1.0M</td><td style="padding:.55rem .75rem"><span style="color:var(--red);font-weight:700">39%</span></td><td style="padding:.55rem .75rem;color:var(--red);font-weight:700">-$60K ↓</td></tr>
+            <tr style="border-bottom:1px solid rgba(30,53,88,.5)"><td style="padding:.55rem .75rem;font-weight:600">Priya Sharma</td><td style="padding:.55rem .75rem;color:var(--muted)">Texas/SW</td><td style="padding:.55rem .75rem;color:var(--green);font-weight:700">$520K</td><td style="padding:.55rem .75rem">$710K</td><td style="padding:.55rem .75rem">$890K</td><td style="padding:.55rem .75rem">$950K</td><td style="padding:.55rem .75rem"><span style="color:var(--orange);font-weight:700">55%</span></td><td style="padding:.55rem .75rem;color:var(--green);font-weight:700">+$80K ↑</td></tr>
+            <tr style="border-bottom:1px solid rgba(30,53,88,.5)"><td style="padding:.55rem .75rem;font-weight:600">Derek Okafor</td><td style="padding:.55rem .75rem;color:var(--muted)">Northeast</td><td style="padding:.55rem .75rem;color:var(--green);font-weight:700">$610K</td><td style="padding:.55rem .75rem">$780K</td><td style="padding:.55rem .75rem">$950K</td><td style="padding:.55rem .75rem">$1.1M</td><td style="padding:.55rem .75rem"><span style="color:var(--orange);font-weight:700">55%</span></td><td style="padding:.55rem .75rem;color:var(--green);font-weight:700">+$120K ↑</td></tr>
+            <tr style="border-bottom:1px solid rgba(30,53,88,.5)"><td style="padding:.55rem .75rem;font-weight:600">Lisa Nguyen</td><td style="padding:.55rem .75rem;color:var(--muted)">West Coast</td><td style="padding:.55rem .75rem;color:var(--green);font-weight:700">$445K</td><td style="padding:.55rem .75rem">$590K</td><td style="padding:.55rem .75rem">$720K</td><td style="padding:.55rem .75rem">$950K</td><td style="padding:.55rem .75rem"><span style="color:var(--orange);font-weight:700">47%</span></td><td style="padding:.55rem .75rem;color:var(--muted);font-weight:700">→ flat</td></tr>
+            <tr style="border-bottom:1px solid rgba(30,53,88,.5)"><td style="padding:.55rem .75rem;font-weight:600">James Tully</td><td style="padding:.55rem .75rem;color:var(--muted)">Mid-Atlantic</td><td style="padding:.55rem .75rem;color:var(--green);font-weight:700">$330K</td><td style="padding:.55rem .75rem">$480K</td><td style="padding:.55rem .75rem">$590K</td><td style="padding:.55rem .75rem">$900K</td><td style="padding:.55rem .75rem"><span style="color:var(--red);font-weight:700">37%</span></td><td style="padding:.55rem .75rem;color:var(--red);font-weight:700">-$90K ↓</td></tr>
+            <tr style="border-bottom:1px solid rgba(30,53,88,.5)"><td style="padding:.55rem .75rem;font-weight:600">Tara Osei</td><td style="padding:.55rem .75rem;color:var(--muted)">Mountain W</td><td style="padding:.55rem .75rem;color:var(--green);font-weight:700">$420K</td><td style="padding:.55rem .75rem">$580K</td><td style="padding:.55rem .75rem">$720K</td><td style="padding:.55rem .75rem">$1.0M</td><td style="padding:.55rem .75rem"><span style="color:var(--orange);font-weight:700">42%</span></td><td style="padding:.55rem .75rem;color:var(--green);font-weight:700">+$35K ↑</td></tr>
+            <tr style="border-bottom:1px solid rgba(30,53,88,.5)"><td style="padding:.55rem .75rem;font-weight:600">Rob Elias</td><td style="padding:.55rem .75rem;color:var(--muted)">Great Lakes</td><td style="padding:.55rem .75rem;color:var(--green);font-weight:700">$500K</td><td style="padding:.55rem .75rem">$640K</td><td style="padding:.55rem .75rem">$800K</td><td style="padding:.55rem .75rem">$1.2M</td><td style="padding:.55rem .75rem"><span style="color:var(--orange);font-weight:700">42%</span></td><td style="padding:.55rem .75rem;color:var(--green);font-weight:700">+$70K ↑</td></tr>
+            <tr style="background:rgba(0,156,222,.06);font-weight:700"><td style="padding:.6rem .75rem" colspan="2">TEAM TOTAL</td><td style="padding:.6rem .75rem;color:var(--green)">$3.7M</td><td style="padding:.6rem .75rem">$5.0M</td><td style="padding:.6rem .75rem">$6.1M</td><td style="padding:.6rem .75rem">$8.0M</td><td style="padding:.6rem .75rem;color:var(--orange)">46%</td><td style="padding:.6rem .75rem;color:var(--green)">+$200K ↑</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.1rem;margin-bottom:1.1rem">
+      <div class="card">
+        <div class="ch"><div class="ct">Slippage Alerts</div><div class="cs">Committed deals with no movement in 14+ days</div></div>
+        <div class="cb">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+            <div style="background:var(--card);border:1px solid rgba(248,113,113,.2);border-radius:8px;padding:.875rem"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.4rem"><div style="font-weight:700;font-size:.85rem">Fleet Safety Expansion</div><span style="font-size:.65rem;font-weight:700;padding:.15rem .45rem;border-radius:999px;background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.25)">Stalled 18d</span></div><div style="font-size:.75rem;color:var(--muted)">Heartland Express · $320K · Negotiation</div><div style="font-size:.72rem;color:var(--dim);margin-top:.3rem">Owner: Marcus Webb · Was: Close Apr 15</div><div style="font-size:.72rem;color:var(--orange);margin-top:.3rem">→ Request exec intro to accelerate</div></div>
+            <div style="background:var(--card);border:1px solid rgba(248,113,113,.2);border-radius:8px;padding:.875rem"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.4rem"><div style="font-weight:700;font-size:.85rem">ELD Compliance Bundle</div><span style="font-size:.65rem;font-weight:700;padding:.15rem .45rem;border-radius:999px;background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.25)">Stalled 21d</span></div><div style="font-size:.75rem;color:var(--muted)">Marten Transport · $140K · Proposal</div><div style="font-size:.72rem;color:var(--dim);margin-top:.3rem">Owner: James Tully · Was: Close Apr 10</div><div style="font-size:.72rem;color:var(--orange);margin-top:.3rem">→ Re-engage champion with ROI analysis</div></div>
+            <div style="background:var(--card);border:1px solid rgba(248,113,113,.2);border-radius:8px;padding:.875rem"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.4rem"><div style="font-weight:700;font-size:.85rem">Driver Safety Platform</div><span style="font-size:.65rem;font-weight:700;padding:.15rem .45rem;border-radius:999px;background:rgba(245,158,11,.12);color:var(--orange);border:1px solid rgba(245,158,11,.25)">Stalled 14d</span></div><div style="font-size:.75rem;color:var(--muted)">USA Truck · $210K · Demo</div><div style="font-size:.72rem;color:var(--dim);margin-top:.3rem">Owner: Lisa Nguyen · Was: Close Apr 30</div><div style="font-size:.72rem;color:var(--orange);margin-top:.3rem">→ Schedule technical deep dive</div></div>
+            <div style="background:var(--card);border:1px solid rgba(248,113,113,.2);border-radius:8px;padding:.875rem"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.4rem"><div style="font-weight:700;font-size:.85rem">Video Telematics Pilot</div><span style="font-size:.65rem;font-weight:700;padding:.15rem .45rem;border-radius:999px;background:rgba(245,158,11,.12);color:var(--orange);border:1px solid rgba(245,158,11,.25)">Stalled 16d</span></div><div style="font-size:.75rem;color:var(--muted)">Crete Carrier · $165K · Qualification</div><div style="font-size:.72rem;color:var(--dim);margin-top:.3rem">Owner: Rob Elias · Was: Close May 1</div><div style="font-size:.72rem;color:var(--orange);margin-top:.3rem">→ Multi-thread to fleet director</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">AI-Adjusted Forecast</div><div class="cs">Weighted by historical accuracy</div></div>
+        <div class="cb">
+          <div style="display:flex;flex-direction:column;gap:.5rem">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem;background:var(--card);border-radius:6px"><span style="font-size:.78rem;color:var(--muted)">Rep Called</span><span style="font-weight:800;color:var(--blue)">$4.2M</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem;background:var(--card);border-radius:6px"><span style="font-size:.78rem;color:var(--muted)">AI Adjusted (84% avg)</span><span style="font-weight:800;color:var(--teal)">$3.6M</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem;background:rgba(0,156,222,.06);border:1px solid rgba(0,156,222,.2);border-radius:6px"><span style="font-size:.78rem;color:var(--blue);font-weight:600">Mgr Override</span><span style="font-weight:800;color:var(--blue)">$3.9M</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem;background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.15);border-radius:6px"><span style="font-size:.78rem;color:var(--red)">Gap to Quota (AI)</span><span style="font-weight:800;color:var(--red)">$1.1M</span></div>
+          </div>
+          <div style="margin-top:1rem"><div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);margin-bottom:.5rem">Worst Accuracy Risk</div><div style="font-size:.78rem;padding:.3rem 0;border-bottom:1px solid rgba(30,53,88,.5);display:flex;justify-content:space-between"><span>James Tully</span><span style="color:var(--red);font-weight:700">68% acc · -$106K adj</span></div><div style="font-size:.78rem;padding:.3rem 0;border-bottom:1px solid rgba(30,53,88,.5);display:flex;justify-content:space-between"><span>Marcus Webb</span><span style="color:var(--red);font-weight:700">74% acc · -$101K adj</span></div><div style="font-size:.78rem;padding:.3rem 0;display:flex;justify-content:space-between"><span>Lisa Nguyen</span><span style="color:var(--orange);font-weight:700">81% acc · -$85K adj</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div><div class="ct">AI-Adjusted Rep Detail</div><div class="cs">Historical commit accuracy weighted against current calls</div></div></div>
+      <div class="cb" style="overflow-x:auto">
+        <table class="ai-accuracy-table">
+          <thead><tr><th>Rep</th><th>Territory</th><th>Raw Commit</th><th>Hist. Accuracy</th><th>AI-Adjusted</th><th>Variance</th><th>4-Qtr Trend</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Sarah Chen</strong></td><td style="color:var(--muted)">Southeast</td><td>$485K</td><td><span class="accuracy-pct" style="color:var(--green)">91%</span></td><td style="color:var(--teal);font-weight:700">$441K</td><td class="variance-neg">-$44K</td><td style="color:var(--green)">↑ improving</td></tr>
+            <tr><td><strong>Marcus Webb</strong></td><td style="color:var(--muted)">Midwest</td><td>$390K</td><td><span class="accuracy-pct" style="color:var(--red)">74%</span></td><td style="color:var(--teal);font-weight:700">$289K</td><td class="variance-neg">-$101K</td><td style="color:var(--red)">↓ declining</td></tr>
+            <tr><td><strong>Priya Sharma</strong></td><td style="color:var(--muted)">Texas/SW</td><td>$520K</td><td><span class="accuracy-pct" style="color:var(--green)">88%</span></td><td style="color:var(--teal);font-weight:700">$458K</td><td class="variance-neg">-$62K</td><td style="color:var(--muted)">→ stable</td></tr>
+            <tr><td><strong>Derek Okafor</strong></td><td style="color:var(--muted)">Northeast</td><td>$610K</td><td><span class="accuracy-pct" style="color:var(--green)">96%</span></td><td style="color:var(--teal);font-weight:700">$586K</td><td class="variance-neg">-$24K</td><td style="color:var(--green)">↑ improving</td></tr>
+            <tr><td><strong>Lisa Nguyen</strong></td><td style="color:var(--muted)">West Coast</td><td>$445K</td><td><span class="accuracy-pct" style="color:var(--orange)">81%</span></td><td style="color:var(--teal);font-weight:700">$360K</td><td class="variance-neg">-$85K</td><td style="color:var(--muted)">→ stable</td></tr>
+            <tr><td><strong>James Tully</strong></td><td style="color:var(--muted)">Mid-Atlantic</td><td>$330K</td><td><span class="accuracy-pct" style="color:var(--red)">68%</span></td><td style="color:var(--teal);font-weight:700">$224K</td><td class="variance-neg">-$106K</td><td style="color:var(--red)">↓ declining</td></tr>
+            <tr><td><strong>Tara Osei</strong></td><td style="color:var(--muted)">Mountain W</td><td>$420K</td><td><span class="accuracy-pct" style="color:var(--blue)">103%</span></td><td style="color:var(--teal);font-weight:700">$433K</td><td style="color:var(--green);font-weight:700">+$13K</td><td style="color:var(--green)">↑ over-delivers</td></tr>
+            <tr><td><strong>Rob Elias</strong></td><td style="color:var(--muted)">Great Lakes</td><td>$500K</td><td><span class="accuracy-pct" style="color:var(--orange)">85%</span></td><td style="color:var(--teal);font-weight:700">$425K</td><td class="variance-neg">-$75K</td><td style="color:var(--muted)">→ stable</td></tr>
+            <tr style="background:rgba(0,156,222,.06);font-weight:700"><td colspan="2">TEAM TOTALS</td><td>$3.7M</td><td style="color:var(--muted)">86% avg</td><td style="color:var(--teal)">$3.2M</td><td class="variance-neg">-$500K</td><td style="color:var(--blue)">$3.9M mgr override</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rep Forecast Tab -->
+  <div class="page" id="repforecast">
+    <div class="kpi-row" style="grid-template-columns:repeat(4,1fr)">
+      <div class="kpi"><div class="kpi-l">Week</div><div class="kpi-v" style="font-size:1rem">Apr 21–25</div><div class="kpi-s">Submit by Fri</div></div>
+      <div class="kpi"><div class="kpi-l">Team Commit</div><div class="kpi-v" style="color:var(--green)">$4.2M</div><div class="kpi-s">↑ +$300K WoW</div></div>
+      <div class="kpi"><div class="kpi-l">AI Adjusted</div><div class="kpi-v" style="color:var(--teal)">$3.6M</div><div class="kpi-s">Based on accuracy</div></div>
+      <div class="kpi"><div class="kpi-l">Gap to Quota</div><div class="kpi-v" style="color:var(--orange)">$800K</div><div class="kpi-s">AI gap: $1.4M</div></div>
+    </div>
+    <div class="view-toggle">
+      <button class="view-btn active" onclick="switchView('mydeals',this)">My Deals</button>
+      <button class="view-btn" onclick="switchView('rollup',this)">Team Roll-Up</button>
+    </div>
+    <div class="rep-forecast-view active" id="view-mydeals">
+      <div class="card" style="margin-bottom:1rem">
+        <div class="ch"><div><div class="ct">My Forecast</div><div class="cs">Deal categorization</div></div><div style="display:flex;align-items:center;gap:.75rem"><label style="font-size:.75rem;color:var(--muted)">Rep:</label><select id="repSelector" onchange="loadRepDeals(this.value)" style="background:var(--card);border:1px solid var(--border);border-radius:5px;color:var(--text);font-size:.78rem;padding:.3rem .6rem;font-family:inherit"><option value="sarah">Sarah Chen</option><option value="marcus">Marcus Webb</option><option value="priya">Priya Sharma</option></select></div></div>
+        <div class="cb">
+          <div style="overflow-x:auto"><table class="forecast-deal-table" id="dealForecastTable"><thead><tr><th>Deal</th><th>Company</th><th>Amount</th><th>Stage</th><th>Close Date</th><th>Category</th><th>Notes</th><th>Flag</th></tr></thead><tbody id="dealTableBody"></tbody></table></div>
+          <div class="forecast-summary-bar"><div class="fsb-item"><div class="fsb-label">Commit</div><div class="fsb-val" id="sumCommit" style="color:var(--green)">$0</div></div><div class="fsb-item"><div class="fsb-label">Best Case</div><div class="fsb-val" id="sumBestCase" style="color:var(--blue)">$0</div></div><div class="fsb-item"><div class="fsb-label">Upside</div><div class="fsb-val" id="sumUpside" style="color:var(--teal)">$0</div></div><div class="fsb-item"><div class="fsb-label">Pipeline</div><div class="fsb-val" id="sumPipeline" style="color:var(--muted)">$0</div></div></div>
+          <div class="hard-commit-row"><span class="hard-commit-label">Your Hard Commit:</span><input type="number" class="hard-commit-input" id="hardCommitInput" placeholder="Enter $..." step="1000"><span class="wow-display">↑ +$45K vs last week</span><button class="submit-btn" onclick="submitForecast()">Submit</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="rep-forecast-view" id="view-rollup">
+      <div class="card">
+        <div class="ch"><div class="ct">Team Roll-Up</div><div class="cs">Manager view — override and lock</div></div>
+        <div class="cb" style="overflow-x:auto">
+          <table class="rollup-table"><thead><tr><th>Rep</th><th>Territory</th><th>Hard Commit</th><th>Best Case</th><th>Upside</th><th>AI-Adjusted</th><th>Mgr Override</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Sarah Chen</strong></td><td style="color:var(--muted)">Southeast</td><td style="color:var(--green);font-weight:700">$485K</td><td>$680K</td><td>$820K</td><td style="color:var(--teal)">$441K</td><td><input type="number" class="override-input" value="465000"></td><td><span class="status-chip chip-submitted">Submitted</span></td></tr>
+            <tr><td><strong>Marcus Webb</strong></td><td style="color:var(--muted)">Midwest</td><td style="color:var(--green);font-weight:700">$390K</td><td>$520K</td><td>$640K</td><td style="color:var(--teal)">$289K</td><td><input type="number" class="override-input" value="350000"></td><td><span class="status-chip chip-submitted">Submitted</span></td></tr>
+            <tr><td><strong>Priya Sharma</strong></td><td style="color:var(--muted)">Texas/SW</td><td style="color:var(--green);font-weight:700">$520K</td><td>$710K</td><td>$890K</td><td style="color:var(--teal)">$458K</td><td><input type="number" class="override-input" value="500000"></td><td><span class="status-chip chip-submitted">Submitted</span></td></tr>
+            <tr style="background:rgba(0,156,222,.06);font-weight:700"><td>TEAM TOTAL</td><td></td><td style="color:var(--green)">$2.78M</td><td>$3.76M</td><td>$4.61M</td><td style="color:var(--teal)">$2.36M</td><td style="color:var(--blue)">$2.65M</td><td></td></tr>
+          </tbody></table>
+          <button class="lock-btn" onclick="showToastMsg('Forecast locked')">Lock Forecast</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deal Health Page -->
+  <div class="page" id="dealhealth">
+    <div class="kpi-row" style="grid-template-columns:repeat(5,1fr)">
+      <div class="kpi"><div class="kpi-l">Avg Health Score</div><div class="kpi-v" style="color:var(--orange)">72</div><div class="kpi-s">Out of 100</div></div>
+      <div class="kpi"><div class="kpi-l">At-Risk Deals</div><div class="kpi-v" style="color:var(--red)">8</div><div class="kpi-s">Score below 60</div></div>
+      <div class="kpi"><div class="kpi-l">Healthy Deals</div><div class="kpi-v" style="color:var(--green)">14</div><div class="kpi-s">Score 80+</div></div>
+      <div class="kpi"><div class="kpi-l">Closing This Month</div><div class="kpi-v" style="color:var(--blue)">11</div><div class="kpi-s">Target close Apr 30</div></div>
+      <div class="kpi"><div class="kpi-l">Pipeline at Risk</div><div class="kpi-v" style="color:var(--red)">$2.4M</div><div class="kpi-s">In deals scored &lt;60</div></div>
+    </div>
+    <div style="display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap">
+      <button class="tog on" onclick="filterDeals('all',this)">All Deals</button>
+      <button class="tog" onclick="filterDeals('risk',this)">At Risk</button>
+      <button class="tog" onclick="filterDeals('healthy',this)">Healthy</button>
+      <button class="tog" onclick="filterDeals('closing',this)">Closing Soon</button>
+    </div>
+    <div id="dealHealthGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem"></div>
+  </div>
+
+  <!-- Renewal Radar Page -->
+  <div class="page" id="renewal">
+    <div class="card">
+      <div class="ch"><div class="ct">12-Month Renewal Timeline</div><div class="cs">May 2026 – Apr 2027</div></div>
+      <div class="cb">
+        <div class="renewal-timeline">
+          <div class="rt-grid"><div></div><div class="rt-quarter-label" style="grid-column:span 3">Q3</div><div class="rt-quarter-label" style="grid-column:span 3">Q4</div><div class="rt-quarter-label" style="grid-column:span 3">Q1</div><div class="rt-quarter-label" style="grid-column:span 3">Q2</div></div>
+          <div class="rt-grid" style="margin-bottom:4px"><div></div><div class="rt-header">May</div><div class="rt-header">Jun</div><div class="rt-header">Jul</div><div class="rt-header">Aug</div><div class="rt-header">Sep</div><div class="rt-header">Oct</div><div class="rt-header">Nov</div><div class="rt-header">Dec</div><div class="rt-header">Jan</div><div class="rt-header">Feb</div><div class="rt-header">Mar</div><div class="rt-header">Apr</div></div>
+          <div class="rt-grid" style="margin-bottom:3px"><div class="rt-tier-label critical">CRITICAL</div><div class="rt-cell rt-critical"></div><div class="rt-cell rt-critical"><div class="rt-pill">Heartland<br>$180K</div></div><div class="rt-cell rt-critical"></div><div class="rt-cell rt-critical"></div><div class="rt-cell rt-critical"><div class="rt-pill">Marten<br>$95K</div></div><div class="rt-cell rt-critical"></div><div class="rt-cell rt-critical"><div class="rt-pill">USA Truck<br>$210K</div></div><div class="rt-cell rt-critical"></div><div class="rt-cell rt-critical"></div><div class="rt-cell rt-critical"></div><div class="rt-cell rt-critical"></div><div class="rt-cell rt-critical"></div></div>
+          <div class="rt-grid" style="margin-bottom:3px"><div class="rt-tier-label atrisk">AT RISK</div><div class="rt-cell rt-atrisk"><div class="rt-pill">Stevens<br>$140K</div></div><div class="rt-cell rt-atrisk"></div><div class="rt-cell rt-atrisk"><div class="rt-pill">Crete<br>$165K</div></div><div class="rt-cell rt-atrisk"><div class="rt-pill">PAM<br>$120K</div></div><div class="rt-cell rt-atrisk"></div><div class="rt-cell rt-atrisk"><div class="rt-pill">Melton<br>$85K</div></div><div class="rt-cell rt-atrisk"></div><div class="rt-cell rt-atrisk"></div><div class="rt-cell rt-atrisk"></div><div class="rt-cell rt-atrisk"><div class="rt-pill">Universal<br>$195K</div></div><div class="rt-cell rt-atrisk"></div><div class="rt-cell rt-atrisk"></div></div>
+          <div class="rt-grid" style="margin-bottom:3px"><div class="rt-tier-label watch">WATCH</div><div class="rt-cell rt-watch"><div class="rt-pill">Forward Air<br>$230K</div></div><div class="rt-cell rt-watch"><div class="rt-pill">Echo<br>$155K</div></div><div class="rt-cell rt-watch"></div><div class="rt-cell rt-watch"></div><div class="rt-cell rt-watch"><div class="rt-pill">XPO<br>$380K</div></div><div class="rt-cell rt-watch"></div><div class="rt-cell rt-watch"></div><div class="rt-cell rt-watch"></div><div class="rt-cell rt-watch"><div class="rt-pill">Knight<br>$290K</div></div><div class="rt-cell rt-watch"></div><div class="rt-cell rt-watch"></div><div class="rt-cell rt-watch"><div class="rt-pill">Covenant<br>$175K</div></div></div>
+          <div class="rt-grid"><div class="rt-tier-label healthy">HEALTHY</div><div class="rt-cell rt-healthy"><div class="rt-pill">Werner<br>$520K</div></div><div class="rt-cell rt-healthy"></div><div class="rt-cell rt-healthy"></div><div class="rt-cell rt-healthy"><div class="rt-pill">J.B. Hunt<br>$610K</div></div><div class="rt-cell rt-healthy"></div><div class="rt-cell rt-healthy"><div class="rt-pill">Schneider<br>$480K</div></div><div class="rt-cell rt-healthy"></div><div class="rt-cell rt-healthy"></div><div class="rt-cell rt-healthy"></div><div class="rt-cell rt-healthy"></div><div class="rt-cell rt-healthy"></div><div class="rt-cell rt-healthy"></div></div>
+        </div>
+        <div style="display:flex;gap:1.5rem;margin-top:.75rem;font-size:.7rem"><span style="color:var(--red)">Critical: $485K</span><span style="color:var(--green)">Healthy: $2.44M</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">Renewal Health Actions</div><div class="cs">Priority interventions — sorted by ARR at risk</div></div>
+      <div class="cb">
+        <div style="display:flex;flex-direction:column;gap:.75rem">
+          <div style="padding:.75rem;background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.2);border-radius:8px;display:grid;grid-template-columns:80px 1fr auto;gap:.75rem;align-items:center"><div style="font-size:.65rem;font-weight:700;color:var(--red);text-transform:uppercase">Critical</div><div><div style="font-weight:600;font-size:.85rem">Heartland Express — $180K — Jun renewal</div><div style="font-size:.72rem;color:var(--muted);margin-top:.2rem">Champion left 3 weeks ago. No QBR scheduled. CSM needs exec coverage NOW.</div></div><button class="log-btn" style="white-space:nowrap">Escalate →</button></div>
+          <div style="padding:.75rem;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:8px;display:grid;grid-template-columns:80px 1fr auto;gap:.75rem;align-items:center"><div style="font-size:.65rem;font-weight:700;color:var(--orange);text-transform:uppercase">At Risk</div><div><div style="font-weight:600;font-size:.85rem">XPO Logistics — $380K — Sep renewal</div><div style="font-size:.72rem;color:var(--muted);margin-top:.2rem">New VP Ops installed. Evaluating Samsara. QBR scheduled but needs ROI comparison built.</div></div><button class="log-btn" style="white-space:nowrap">Prep QBR →</button></div>
+          <div style="padding:.75rem;background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2);border-radius:8px;display:grid;grid-template-columns:80px 1fr auto;gap:.75rem;align-items:center"><div style="font-size:.65rem;font-weight:700;color:var(--yellow);text-transform:uppercase">Watch</div><div><div style="font-weight:600;font-size:.85rem">Knight Transportation — $290K — Jan renewal</div><div style="font-size:.72rem;color:var(--muted);margin-top:.2rem">Low Planhat health score. Only 68% feature adoption. Coach Assist not enabled.</div></div><button class="log-btn" style="white-space:nowrap">Kick-off →</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activity Page -->
+  <div class="page" id="activity">
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-l">Activities This Week</div><div class="kpi-v">247</div><div class="kpi-s">↑ +18% vs last week</div></div>
+      <div class="kpi"><div class="kpi-l">Deals With No Activity</div><div class="kpi-v" style="color:var(--red)">8</div><div class="kpi-s">14+ days dark</div></div>
+      <div class="kpi"><div class="kpi-l">Avg Touches/Deal</div><div class="kpi-v">4.2</div><div class="kpi-s">Target: 6+</div></div>
+      <div class="kpi"><div class="kpi-l">Multi-threaded Deals</div><div class="kpi-v" style="color:var(--green)">61%</div><div class="kpi-s">2+ contacts engaged</div></div>
+      <div class="kpi"><div class="kpi-l">Meeting-to-Advance Rate</div><div class="kpi-v" style="color:var(--teal)">68%</div><div class="kpi-s">Meetings that moved stage</div></div>
+      <div class="kpi"><div class="kpi-l">Email Response Rate</div><div class="kpi-v">34%</div><div class="kpi-s">↓ vs 41% last week</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:1.1rem;margin-bottom:1.1rem">
+      <div class="card">
+        <div class="ch"><div><div class="ct">Deal Activity Intelligence</div><div class="cs">Last-touch, engagement depth, and multi-threading per open deal</div></div><div style="display:flex;gap:.4rem"><button class="tog on" id="actFilterAll" onclick="actFilter('all',this)">All</button><button class="tog" id="actFilterDark" onclick="actFilter('dark',this)">Dark 14d+</button><button class="tog" id="actFilterHot" onclick="actFilter('hot',this)">Hot</button></div></div>
+        <div class="cb" style="padding:0">
+          <div style="overflow-x:auto"><div style="min-width:780px">
+            <div class="deal-activity-row" style="padding:.4rem .75rem;border-bottom:2px solid var(--border)"><span class="deal-act-header">Deal / Company</span><span class="deal-act-header">Engagement Signal</span><span class="deal-act-header">Last Touch</span><span class="deal-act-header">Emails</span><span class="deal-act-header">Calls</span><span class="deal-act-header">Meetings</span><span class="deal-act-header">Threading</span></div>
+            <div id="dealActivityList"></div>
+          </div></div>
+        </div>
+        <div style="padding:.75rem 1.1rem;border-top:1px solid var(--border)"><div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:.5rem">Log Activity</div><div class="log-form-row"><select class="log-select" id="logDeal"><option>Werner Enterprises</option><option>Schneider National</option><option>J.B. Hunt Transport</option><option>Old Dominion Freight</option></select><select class="log-select" id="logType"><option value="email">📧 Email</option><option value="call">📞 Call</option><option value="meeting">📅 Meeting</option><option value="note">📝 Note</option></select><select class="log-select" id="logContact"><option>VP Operations</option><option>Fleet Director</option><option>Safety Manager</option></select><input class="log-input" id="logNote" placeholder="What happened? Next step?" /><button class="log-btn" onclick="logActivity()">Log →</button></div></div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">Live Activity Feed</div><div class="cs">All reps · today</div></div>
+        <div class="cb" style="max-height:480px;overflow-y:auto;padding:.5rem .75rem" id="activityFeedContainer">
+          <div class="activity-feed-item"><div class="act-icon act-meeting">📅</div><div><div class="act-title">Discovery call — fleet safety ROI</div><div class="act-sub">Sarah Chen · <span style="color:var(--text)">Werner Enterprises</span> · VP Ops + Fleet Dir</div><div class="act-deal-tag">Commit · $285K</div></div><div class="act-time">9:14am</div></div>
+          <div class="activity-feed-item"><div class="act-icon act-email">📧</div><div><div class="act-title">Sent pricing proposal follow-up</div><div class="act-sub">Derek Okafor · <span style="color:var(--text)">Schneider National</span></div><div class="act-deal-tag">Best Case · $420K</div></div><div class="act-time">9:42am</div></div>
+          <div class="activity-feed-item"><div class="act-icon act-call">📞</div><div><div class="act-title">Check-in call — champion confirmed</div><div class="act-sub">Priya Sharma · <span style="color:var(--text)">J.B. Hunt</span></div><div class="act-deal-tag">Commit · $380K</div></div><div class="act-time">10:05am</div></div>
+          <div class="activity-feed-item"><div class="act-icon act-email">📧</div><div><div class="act-title">Received RFP response request</div><div class="act-sub">Marcus Webb · <span style="color:var(--text)">XPO Logistics</span></div><div class="act-deal-tag">Best Case · $240K</div></div><div class="act-time">10:31am</div></div>
+          <div class="activity-feed-item"><div class="act-icon act-call">📞</div><div><div class="act-title">Left voicemail — no response</div><div class="act-sub">James Tully · <span style="color:var(--text)">Old Dominion</span></div><div class="act-deal-tag" style="background:rgba(248,113,113,.1);color:var(--red);border-color:rgba(248,113,113,.25)">⚠ No Activity 16d</div></div><div class="act-time">1:22pm</div></div>
+          <div class="activity-feed-item"><div class="act-icon act-email">📧</div><div><div class="act-title">Sent Werner ROI case study</div><div class="act-sub">Tara Osei · <span style="color:var(--text)">Covenant Logistics</span></div><div class="act-deal-tag">Pipeline · $95K</div></div><div class="act-time">2:15pm</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:1.1rem">
+      <div class="ch"><div class="ct">Rep Activity Scoreboard</div><div class="cs">This week · calls + emails + meetings logged</div></div>
+      <div class="cb">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.875rem">
+          <div class="rep-activity-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:.85rem">Sarah Chen</strong><span class="signal-badge sig-hot">🔥 Hot</span></div><div style="font-size:.7rem;color:var(--muted)">Southeast</div><div class="rep-act-grid"><div class="rep-act-stat"><div class="rep-act-val" style="color:var(--blue)">12</div><div class="rep-act-label">Emails</div></div><div class="rep-act-stat"><div class="rep-act-val" style="color:var(--green)">8</div><div class="rep-act-label">Calls</div></div><div class="rep-act-stat"><div class="rep-act-val" style="color:var(--orange)">5</div><div class="rep-act-label">Meetings</div></div></div><div style="margin-top:.5rem;font-size:.7rem;color:var(--muted)">Engagement score</div><div class="engagement-bar"><div class="engagement-fill" style="width:88%;background:var(--green)"></div></div><div style="font-size:.68rem;color:var(--green);margin-top:.2rem">88 / 100</div></div>
+          <div class="rep-activity-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:.85rem">Derek Okafor</strong><span class="signal-badge sig-hot">🔥 Hot</span></div><div style="font-size:.7rem;color:var(--muted)">Northeast</div><div class="rep-act-grid"><div class="rep-act-stat"><div class="rep-act-val" style="color:var(--blue)">15</div><div class="rep-act-label">Emails</div></div><div class="rep-act-stat"><div class="rep-act-val" style="color:var(--green)">10</div><div class="rep-act-label">Calls</div></div><div class="rep-act-stat"><div class="rep-act-val" style="color:var(--orange)">7</div><div class="rep-act-label">Meetings</div></div></div><div style="margin-top:.5rem;font-size:.7rem;color:var(--muted)">Engagement score</div><div class="engagement-bar"><div class="engagement-fill" style="width:94%;background:var(--green)"></div></div><div style="font-size:.68rem;color:var(--green);margin-top:.2rem">94 / 100</div></div>
+          <div class="rep-activity-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:.85rem">Marcus Webb</strong><span class="signal-badge sig-warm">⚡ Warm</span></div><div style="font-size:.7rem;color:var(--muted)">Midwest</div><div class="rep-act-grid"><div class="rep-act-stat"><div class="rep-act-val" style="color:var(--blue)">7</div><div class="rep-act-label">Emails</div></div><div class="rep-act-stat"><div class="rep-act-val" style="color:var(--green)">4</div><div class="rep-act-label">Calls</div></div><div class="rep-act-stat"><div class="rep-act-val" style="color:var(--orange)">2</div><div class="rep-act-label">Meetings</div></div></div><div style="margin-top:.5rem;font-size:.7rem;color:var(--muted)">Engagement score</div><div class="engagement-bar"><div class="engagement-fill" style="width:52%;background:var(--orange)"></div></div><div style="font-size:.68rem;color:var(--orange);margin-top:.2rem">52 / 100</div></div>
+          <div class="rep-activity-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:.85rem">James Tully</strong><span class="signal-badge sig-cold">🧊 Cold</span></div><div style="font-size:.7rem;color:var(--muted)">Mid-Atlantic</div><div class="rep-act-grid"><div class="rep-act-stat"><div class="rep-act-val" style="color:var(--blue)">3</div><div class="rep-act-label">Emails</div></div><div class="rep-act-stat"><div class="rep-act-val" style="color:var(--green)">1</div><div class="rep-act-label">Calls</div></div><div class="rep-act-stat"><div class="rep-act-val" style="color:var(--orange)">0</div><div class="rep-act-label">Meetings</div></div></div><div style="margin-top:.5rem;font-size:.7rem;color:var(--muted)">Engagement score</div><div class="engagement-bar"><div class="engagement-fill" style="width:22%;background:var(--red)"></div></div><div style="font-size:.68rem;color:var(--red);margin-top:.2rem">22 / 100</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">Activity Trend — Last 8 Weeks</div><div class="cs">Calls + emails + meetings · team total</div></div>
+      <div class="cb"><canvas id="activityTrendChart" height="90"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="globalToast"></div>
+
+<script>
+const repDeals={sarah:[{name:'Fleet Safety',company:'Werner',amount:285000,stage:'Proposal',date:'2026-04-30',cat:'commit',note:''},{name:'ELD Bundle',company:'Schneider',amount:420000,stage:'Negotiation',date:'2026-05-15',cat:'bestcase',note:''},{name:'Safety Platform',company:'J.B. Hunt',amount:380000,stage:'Proposal',date:'2026-04-28',cat:'commit',note:''}]};
+
+function fmt(n){return n>=1000000?'$'+(n/1000000).toFixed(1)+'M':'$'+(n/1000).toFixed(0)+'K';}
+
+function loadRepDeals(rep){const deals=repDeals[rep]||repDeals.sarah;const tbody=document.getElementById('dealTableBody');if(!tbody)return;tbody.innerHTML=deals.map((d)=>`<tr><td style="font-weight:600">${d.name}</td><td style="color:var(--muted)">${d.company}</td><td style="font-weight:700">${fmt(d.amount)}</td><td><span style="font-size:.72rem;color:var(--dim)">${d.stage}</span></td><td><input type="date" class="inline-date" value="${d.date}"></td><td><select class="cat-select cat-${d.cat}"><option value="commit" ${d.cat==='commit'?'selected':''}>Commit</option><option value="bestcase" ${d.cat==='bestcase'?'selected':''}>Best Case</option><option value="upside" ${d.cat==='upside'?'selected':''}>Upside</option><option value="pipeline" ${d.cat==='pipeline'?'selected':''}>Pipeline</option></select></td><td><input class="inline-note" placeholder="Note" value="${d.note}"></td><td><button class="flag-btn" onclick="this.classList.toggle('flagged')">⚑</button></td></tr>`).join('');calcSummary();}
+
+function calcSummary(){const deals=repDeals.sarah;const sums={commit:0,bestcase:0,upside:0,pipeline:0};deals.forEach(d=>{if(sums[d.cat]!==undefined)sums[d.cat]+=d.amount;});document.getElementById('sumCommit').textContent=fmt(sums.commit);document.getElementById('sumBestCase').textContent=fmt(sums.bestcase);document.getElementById('sumUpside').textContent=fmt(sums.upside);document.getElementById('sumPipeline').textContent=fmt(sums.pipeline);}
+
+function switchView(view,btn){document.querySelectorAll('.rep-forecast-view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));const el=document.getElementById('view-'+view);if(el)el.classList.add('active');btn.classList.add('active');}
+
+function submitForecast(){const input=document.getElementById('hardCommitInput');const val=input?parseInt(input.value)||485000:485000;showToastMsg('Forecast submitted: '+fmt(val));}
+
+function showToastMsg(msg){let t=document.getElementById('globalToast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);}
+
+function showPage(page){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tb').forEach(b=>b.classList.remove('active'));const p=document.getElementById(page);if(p)p.classList.add('active');const btn=document.getElementById('tab-'+page);if(btn)btn.classList.add('active');}
+
+const dealActivityData=[
+  {deal:'Fleet Safety Expansion',company:'Werner Enterprises',signal:'hot',lastTouch:'Today',emails:8,calls:5,meetings:3,contacts:3},
+  {deal:'ELD Compliance Bundle',company:'Schneider National',signal:'hot',lastTouch:'Today',emails:11,calls:7,meetings:4,contacts:4},
+  {deal:'Driver Safety Platform',company:'J.B. Hunt',signal:'hot',lastTouch:'Today',emails:9,calls:6,meetings:5,contacts:3},
+  {deal:'Dash Cam Expansion',company:'XPO Logistics',signal:'warm',lastTouch:'2 days ago',emails:6,calls:3,meetings:2,contacts:2},
+  {deal:'Enterprise Fleet Suite',company:'Ryder System',signal:'warm',lastTouch:'3 days ago',emails:5,calls:2,meetings:1,contacts:2},
+  {deal:'Video Telematics Pilot',company:'Old Dominion',signal:'cold',lastTouch:'16 days ago',emails:2,calls:1,meetings:0,contacts:1},
+  {deal:'Route Compliance',company:'Knight Transportation',signal:'cold',lastTouch:'19 days ago',emails:1,calls:0,meetings:0,contacts:1},
+  {deal:'Asset Tracking Add-on',company:'Covenant Logistics',signal:'warm',lastTouch:'4 days ago',emails:4,calls:2,meetings:1,contacts:2},
+];
+function getThreadingHTML(n){const colors=['var(--green)','var(--blue)','var(--teal)','var(--orange)'];return Array.from({length:Math.min(n,4)},(_,i)=>`<span class="threading-dot" style="background:${colors[i]};opacity:${1-i*0.15}"></span>`).join('')+` <span style="font-size:.68rem;color:var(--dim)">${n} contacts</span>`;}
+function getSignalBadge(s){if(s==='hot')return '<span class="signal-badge sig-hot">🔥 Hot</span>';if(s==='warm')return '<span class="signal-badge sig-warm">⚡ Warm</span>';return '<span class="signal-badge sig-cold">🧊 Cold</span>';}
+function renderDealActivityList(filter){const container=document.getElementById('dealActivityList');if(!container)return;let data=dealActivityData;if(filter==='dark')data=data.filter(d=>d.signal==='cold');if(filter==='hot')data=data.filter(d=>d.signal==='hot');container.innerHTML=data.map(d=>`<div class="deal-activity-row" data-signal="${d.signal}"><div><div style="font-weight:600;font-size:.8rem">${d.deal}</div><div style="font-size:.7rem;color:var(--muted)">${d.company}</div></div><div>${getSignalBadge(d.signal)}</div><div style="font-size:.75rem;color:${d.signal==='cold'?'var(--red)':'var(--muted)'};font-weight:${d.signal==='cold'?700:400}">${d.lastTouch}${d.signal==='cold'?' ⚠':''}</div><div style="text-align:center;font-weight:700;color:var(--blue)">${d.emails}</div><div style="text-align:center;font-weight:700;color:var(--green)">${d.calls}</div><div style="text-align:center;font-weight:700;color:var(--orange)">${d.meetings}</div><div>${getThreadingHTML(d.contacts)}</div></div>`).join('');}
+let currentActFilter='all';
+function actFilter(f,btn){currentActFilter=f;document.querySelectorAll('#actFilterAll,#actFilterDark,#actFilterHot').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderDealActivityList(f);}
+function logActivity(){const deal=document.getElementById('logDeal').value;const note=document.getElementById('logNote').value||'Activity logged';const feed=document.getElementById('activityFeedContainer');if(feed){const emojis={email:'📧',call:'📞',meeting:'📅',note:'📝'};const type=document.getElementById('logType').value;const em=emojis[type]||'📝';const cls={email:'act-email',call:'act-call',meeting:'act-meeting',note:'act-note'}[type]||'act-note';const item=document.createElement('div');item.className='activity-feed-item';item.style.background='rgba(0,156,222,.04)';item.innerHTML=`<div class="act-icon ${cls}">${em}</div><div><div class="act-title">${note}</div><div class="act-sub" style="color:var(--text)">${deal}</div></div><div class="act-time">Just now</div>`;feed.prepend(item);}document.getElementById('logNote').value='';showToastMsg('Activity logged for '+deal);}
+
+function initActivityTrendChart(){const canvas=document.getElementById('activityTrendChart');if(!canvas||!window.Chart)return;new Chart(canvas,{type:'bar',data:{labels:['Wk Mar-3','Wk Mar-10','Wk Mar-17','Wk Mar-24','Wk Mar-31','Wk Apr-7','Wk Apr-14','This Wk'],datasets:[{label:'Calls',data:[58,62,55,71,68,74,79,84],backgroundColor:'rgba(52,211,153,.6)',borderRadius:3,stack:'a'},{label:'Emails',data:[89,94,88,102,98,108,112,118],backgroundColor:'rgba(0,156,222,.6)',borderRadius:3,stack:'a'},{label:'Meetings',data:[24,28,22,31,29,34,36,45],backgroundColor:'rgba(245,158,11,.6)',borderRadius:3,stack:'a'}]},options:{responsive:true,plugins:{legend:{labels:{color:'#8aaccc',font:{size:11}}}},scales:{x:{ticks:{color:'#4f728a',font:{size:10}},grid:{color:'rgba(30,53,88,.7)'},stacked:true},y:{ticks:{color:'#8aaccc',font:{size:10}},grid:{color:'rgba(30,53,88,.7)'},stacked:true}}}});}
+
+function initForecastCharts(){
+  var wc=document.getElementById('forecastWaterfallChart');
+  if(wc&&window.Chart)new Chart(wc,{type:'bar',data:{labels:['Total Pipeline','Best Case','Commit','AI Adjusted','Quota'],datasets:[{data:[8100,5100,4200,3600,5000],backgroundColor:['rgba(124,159,212,.6)','rgba(75,190,227,.6)','rgba(52,211,153,.6)','rgba(0,156,222,.6)','rgba(245,158,11,.4)'],borderRadius:4}]},options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#8aaccc',font:{size:10},callback:function(v){return '$'+(v/1000).toFixed(0)+'K'}},grid:{color:'rgba(30,53,88,.7)'}},y:{ticks:{color:'#8aaccc',font:{size:11}},grid:{display:false}}}}});
+  var ac=document.getElementById('forecastAccuracyChart');
+  if(ac&&window.Chart)new Chart(ac,{type:'bar',data:{labels:['Q3 FY25','Q4 FY25','Q1 FY26','Q2 FY26'],datasets:[{label:'Rep Called',data:[3800,4500,3900,4200],backgroundColor:'rgba(0,156,222,.6)',borderRadius:3},{label:'AI Adjusted',data:[3300,3900,3400,3600],backgroundColor:'rgba(75,190,227,.6)',borderRadius:3},{label:'Actual',data:[3500,4100,3600,null],backgroundColor:'rgba(52,211,153,.6)',borderRadius:3}]},options:{responsive:true,plugins:{legend:{labels:{color:'#8aaccc',font:{size:10}}}},scales:{x:{ticks:{color:'#4f728a',font:{size:10}},grid:{color:'rgba(30,53,88,.7)'}},y:{ticks:{color:'#8aaccc',font:{size:10},callback:function(v){return '$'+(v/1000)+'K'}},grid:{color:'rgba(30,53,88,.7)'}}}}});
+}
+
+var dealHealthData=[
+  {name:'Fleet Safety Suite',company:'Werner Enterprises',amount:285,close:'Apr 28',rep:'Sarah Chen',scores:{stage:85,stakeholders:90,eb:95,nextstep:80,competitive:88},flags:[],cat:'commit'},
+  {name:'Driver Safety Platform',company:'J.B. Hunt',amount:380,close:'Apr 28',rep:'Derek Okafor',scores:{stage:80,stakeholders:85,eb:90,nextstep:88,competitive:92},flags:[],cat:'commit'},
+  {name:'ELD Compliance Bundle',company:'Schneider National',amount:420,close:'May 15',rep:'Derek Okafor',scores:{stage:72,stakeholders:68,eb:75,nextstep:65,competitive:70},flags:['Competitor Active'],cat:'bestcase'},
+  {name:'Video Telematics Pilot',company:'Old Dominion',amount:165,close:'May 22',rep:'Sarah Chen',scores:{stage:45,stakeholders:40,eb:0,nextstep:30,competitive:55},flags:['No EB','Stalled 16d','Single-threaded'],cat:'bestcase'},
+  {name:'Enterprise Fleet Suite',company:'Ryder System',amount:510,close:'May 30',rep:'Lisa Nguyen',scores:{stage:62,stakeholders:55,eb:60,nextstep:45,competitive:58},flags:['No Next Step','Stalled 14d'],cat:'upside'},
+  {name:'Dash Cam Expansion',company:'XPO Logistics',amount:240,close:'May 10',rep:'Marcus Webb',scores:{stage:78,stakeholders:72,eb:80,nextstep:75,competitive:68},flags:[],cat:'bestcase'},
+  {name:'Route Compliance',company:'Knight Transportation',amount:175,close:'Jun 30',rep:'Rob Elias',scores:{stage:35,stakeholders:30,eb:0,nextstep:25,competitive:40},flags:['No EB','No Next Step','Single-threaded'],cat:'pipeline'},
+  {name:'Fleet Mgmt Platform',company:'Heartland Express',amount:320,close:'May 5',rep:'Marcus Webb',scores:{stage:30,stakeholders:25,eb:0,nextstep:20,competitive:35},flags:['No EB','No Activity 21d','Single-threaded'],cat:'commit'},
+  {name:'Safety Analytics',company:'Marten Transport',amount:140,close:'Apr 30',rep:'James Tully',scores:{stage:28,stakeholders:22,eb:0,nextstep:15,competitive:30},flags:['No EB','Stalled 21d','No Next Step'],cat:'bestcase'},
+  {name:'ELD + Video Bundle',company:'Stevens Transport',amount:195,close:'May 12',rep:'Rob Elias',scores:{stage:76,stakeholders:80,eb:85,nextstep:72,competitive:78},flags:[],cat:'bestcase'},
+  {name:'Telematics Bundle',company:'PAM Transport',amount:120,close:'May 25',rep:'Priya Sharma',scores:{stage:88,stakeholders:85,eb:90,nextstep:82,competitive:86},flags:[],cat:'commit'},
+  {name:'Video Safety Pro',company:'USA Truck',amount:210,close:'Apr 30',rep:'Lisa Nguyen',scores:{stage:42,stakeholders:38,eb:35,nextstep:28,competitive:45},flags:['No EB','Stalled 16d'],cat:'bestcase'},
+];
+function getDealScore(d){var s=d.scores;return Math.round((s.stage+s.stakeholders+s.eb+s.nextstep+s.competitive)/5);}
+function scoreColor(s){return s>=80?'var(--green)':s>=60?'var(--orange)':'var(--red)';}
+function scoreBg(s){return s>=80?'rgba(52,211,153,.15)':s>=60?'rgba(245,158,11,.15)':'rgba(248,113,113,.15)';}
+function renderDealHealthGrid(filter){
+  var grid=document.getElementById('dealHealthGrid');if(!grid)return;
+  var data=dealHealthData;
+  if(filter==='risk')data=data.filter(function(d){return getDealScore(d)<60;});
+  else if(filter==='healthy')data=data.filter(function(d){return getDealScore(d)>=80;});
+  else if(filter==='closing')data=data.filter(function(d){var c=d.close;return c.indexOf('Apr')!==-1||c==='May 5'||c==='May 10'||c==='May 12';});
+  grid.innerHTML=data.map(function(d){
+    var score=getDealScore(d),sc=scoreColor(score),sb=scoreBg(score);
+    var factors=[['Days in Stage',d.scores.stage],['Stakeholders',d.scores.stakeholders],['Economic Buyer',d.scores.eb],['Next Step',d.scores.nextstep],['Competitive',d.scores.competitive]];
+    var flagsHtml=d.flags.map(function(f){var c=f.indexOf('No')!==-1||f.indexOf('Stalled')!==-1?'var(--red)':'var(--orange)';var bg=f.indexOf('No')!==-1||f.indexOf('Stalled')!==-1?'rgba(248,113,113,.12)':'rgba(245,158,11,.12)';var bc=f.indexOf('No')!==-1||f.indexOf('Stalled')!==-1?'rgba(248,113,113,.25)':'rgba(245,158,11,.25)';return '<span style="font-size:.62rem;font-weight:700;padding:.12rem .4rem;border-radius:999px;background:'+bg+';color:'+c+';border:1px solid '+bc+';margin-right:.2rem">'+f+'</span>';}).join('');
+    var factorsHtml=factors.map(function(f){var fc=scoreColor(f[1]);return '<div style="margin-bottom:.25rem"><div style="display:flex;justify-content:space-between;font-size:.68rem;margin-bottom:.1rem"><span style="color:var(--dim)">'+f[0]+'</span><span style="color:'+fc+';font-weight:700">'+f[1]+'</span></div><div style="height:4px;background:var(--card);border-radius:2px;overflow:hidden"><div style="height:100%;border-radius:2px;background:'+fc+';width:'+f[1]+'%"></div></div></div>';}).join('');
+    return '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:box-shadow .15s" onmouseover="this.style.boxShadow=\'0 0 0 1px rgba(0,156,222,.3)\'" onmouseout="this.style.boxShadow=\'\'"><div style="padding:.875rem 1rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-weight:700;font-size:.88rem">'+d.name+'</div><div style="font-size:.73rem;color:var(--muted);margin-top:.1rem">'+d.company+' · $'+d.amount+'K · Close '+d.close+'</div></div><div style="width:44px;height:44px;border-radius:50%;background:'+sb+';border:2px solid '+sc+';display:flex;align-items:center;justify-content:center;font-size:.95rem;font-weight:800;color:'+sc+';flex-shrink:0">'+score+'</div></div><div style="padding:.75rem 1rem">'+factorsHtml+'</div><div style="padding:.4rem 1rem .6rem;min-height:28px">'+flagsHtml+'</div><div style="padding:.4rem 1rem .6rem;border-top:1px solid var(--border);font-size:.7rem;color:var(--dim)">'+d.rep+'</div></div>';
+  }).join('');
+}
+function filterDeals(f,btn){document.querySelectorAll('.tog').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');renderDealHealthGrid(f);}
+
+window.addEventListener('load',function(){
+  loadRepDeals('sarah');
+  renderDealActivityList('all');
+  setTimeout(function(){initActivityTrendChart();initForecastCharts();renderDealHealthGrid('all');},300);
+});
+</script>
+</body></html>

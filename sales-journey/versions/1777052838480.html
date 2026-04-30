@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Sales Journey",
+  "schemaVersion": 1,
+  "description": "Sales Process Navigator — Journey (visual inbound→SDR→Stage 0–5 flow) and Playbook (stage-by-stage guide with activities, exit criteria, and required Salesforce fields)."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><title>Sales Process Navigator</title>
+<style>
+:root{color-scheme:light;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f1f5f9;height:100vh;display:flex;flex-direction:column;overflow:hidden;color:#1e293b;}
+#hdr{display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:46px;background:#1e1b4b;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.25);}
+.brand{display:flex;align-items:center;gap:4px;color:#fff;font-size:12px;font-weight:800;}
+.bstar{color:#f43f5e;font-size:15px;}
+.bdiv{color:rgba(255,255,255,0.3);margin:0 4px;}
+.bsub{font-size:10px;font-weight:400;color:rgba(255,255,255,0.45);}
+.tpills{display:flex;gap:2px;background:rgba(255,255,255,0.1);border-radius:18px;padding:2px;}
+.tpill{padding:3px 11px;border-radius:14px;border:none;cursor:pointer;font-size:10.5px;font-weight:600;transition:all 0.15s;color:rgba(255,255,255,0.45);background:transparent;}
+.tpill.active{background:#fff;color:#1e1b4b;}
+.tpill:hover:not(.active){color:rgba(255,255,255,0.85);}
+.view{flex:1;overflow:hidden;display:none;flex-direction:column;}
+.view.active{display:flex;}
+
+/* ── JOURNEY ── */
+#vj{background:#f8fafc;}
+.jcols{flex:1;display:flex;overflow:hidden;}
+.jleft{flex:0 0 54%;overflow-y:auto;padding:10px 8px 8px 11px;border-right:1px solid #e2e8f0;}
+.jright{flex:0 0 46%;overflow-y:auto;padding:10px 10px 8px;background:#fff;}
+.phase{margin-bottom:1px;}
+.phd{font-size:8.5px;font-weight:800;letter-spacing:0.09em;text-transform:uppercase;color:#fff;padding:2px 7px;border-radius:3px;display:inline-block;margin-bottom:5px;}
+.frow{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin-bottom:2px;}
+.fn{background:#fff;border-radius:6px;padding:5px 7px;cursor:pointer;border:1.5px solid #e2e8f0;transition:all 0.12s;min-width:60px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,0.05);}
+.fn:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,0.1);}
+.fn.sel{box-shadow:0 0 0 2px currentColor;}
+.fni{font-size:12px;display:block;margin-bottom:1px;}
+.fnt{font-size:9px;font-weight:700;color:#1e293b;line-height:1.2;}
+.fno{font-size:7px;color:#94a3b8;margin-top:1px;}
+.srcs{display:flex;gap:3px;flex-wrap:wrap;}
+.sc{background:#fff;border:1.5px solid #fda4af;border-radius:4px;padding:3px 6px;font-size:8.5px;font-weight:600;color:#be185d;cursor:pointer;transition:all 0.12s;white-space:nowrap;}
+.sc:hover{background:#fff1f2;transform:translateY(-1px);}
+.arr-r{color:#cbd5e1;font-size:10px;flex-shrink:0;}
+.arr-d{color:#cbd5e1;font-size:10px;padding:2px 0 2px 28px;}
+.ors{display:flex;gap:3px;margin-left:28px;margin-top:2px;flex-wrap:wrap;}
+.or{display:flex;align-items:center;gap:2px;cursor:pointer;}
+.ora{color:#cbd5e1;font-size:8px;transform:rotate(90deg);display:inline-block;}
+.orc{padding:2px 5px;border-radius:3px;font-size:7.5px;font-weight:600;border:1px dashed;transition:opacity 0.12s;white-space:nowrap;}
+.orc:hover{opacity:0.7;}
+/* Conversion strip */
+.cvstrip{display:flex;align-items:center;gap:6px;margin:3px 0;padding:3px 8px 3px 10px;background:linear-gradient(90deg,#f1f5f9,transparent);border-left:2px solid #e2e8f0;}
+.cvr{font-size:9.5px;font-weight:800;color:#475569;white-space:nowrap;}
+.cvl{font-size:8px;color:#94a3b8;flex:1;}
+.cvs{font-size:7.5px;color:#64748b;background:#f1f5f9;padding:1px 5px;border-radius:3px;white-space:nowrap;}
+/* Stage pipe */
+.spipe{display:flex;align-items:stretch;overflow-x:auto;padding:2px 0 4px;gap:0;}
+.stn{flex-shrink:0;cursor:pointer;padding:7px 7px 5px;background:#fff;min-width:64px;text-align:center;border-radius:5px;border-top:3px solid;box-shadow:0 1px 3px rgba(0,0,0,0.07);transition:all 0.12s;}
+.stn:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,0.1);}
+.stn.sel{box-shadow:0 0 0 2.5px currentColor;}
+.stnum{font-size:7.5px;font-weight:800;letter-spacing:0.04em;margin-bottom:2px;}
+.stname{font-size:8.5px;font-weight:700;color:#1e293b;}
+.sthint{font-size:6.5px;color:#94a3b8;margin-top:1px;}
+.starr{color:#e2e8f0;font-size:13px;display:flex;align-items:center;flex-shrink:0;}
+.cw{flex-shrink:0;cursor:pointer;padding:7px 9px;min-width:56px;background:linear-gradient(135deg,#16a34a,#059669);color:#fff;border-radius:5px;text-align:center;font-size:9px;font-weight:700;box-shadow:0 1px 4px rgba(22,163,74,0.3);transition:all 0.12s;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.cw:hover{transform:translateY(-1px);}
+.sdiv{display:flex;align-items:center;gap:5px;margin:4px 0 3px;}
+.sline{flex:1;height:1px;background:#e2e8f0;}
+.slabel{font-size:7.5px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#94a3b8;white-space:nowrap;}
+/* Stage conv metrics row */
+.stconv{display:flex;align-items:center;gap:0;overflow-x:auto;padding:2px 0 3px;margin:3px 0;}
+.stcv{display:flex;flex-direction:column;align-items:center;padding:0 4px;flex-shrink:0;min-width:60px;}
+.stcv-r{font-size:8px;font-weight:800;color:#059669;}
+.stcv-t{font-size:7px;color:#94a3b8;}
+.stcv-arr{color:#e2e8f0;font-size:12px;flex-shrink:0;}
+
+/* ── SFDC RIGHT PANEL ── */
+.sp-default{display:flex;flex-direction:column;gap:8px;}
+.sp-def-ttl{font-size:11px;font-weight:700;color:#1e293b;margin-bottom:1px;}
+.sp-def-sub{font-size:9px;color:#94a3b8;margin-bottom:5px;}
+.sp-obj-row{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:5px;border:1.5px solid;background:#fff;cursor:default;}
+.sp-obj-icon{font-size:13px;}
+.sp-obj-name{font-size:10px;font-weight:700;}
+.sp-obj-info{font-size:8.5px;color:#94a3b8;margin-left:auto;}
+.sp-rel{margin-top:6px;}
+.sp-rel-ttl{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;margin-bottom:5px;}
+.sp-rel-chain{display:flex;align-items:center;gap:3px;flex-wrap:wrap;}
+.sp-rel-obj{font-size:8.5px;font-weight:700;padding:2px 7px;border-radius:4px;border:1.5px solid;}
+.sp-rel-a{color:#94a3b8;font-size:9px;}
+.sp-active{display:flex;flex-direction:column;}
+.spa-hdr{display:flex;align-items:center;gap:5px;margin-bottom:6px;flex-wrap:wrap;}
+.spa-badge{font-size:8px;font-weight:700;padding:2px 7px;border-radius:8px;flex-shrink:0;}
+.spa-title{font-size:10.5px;font-weight:700;color:#1e293b;}
+.spa-desc{font-size:9.5px;color:#64748b;margin-bottom:7px;line-height:1.4;}
+.sft{width:100%;border-collapse:collapse;}
+.sft th{font-size:7.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;padding:3px 3px;border-bottom:1px solid #f1f5f9;text-align:left;}
+.sft td{font-size:9px;padding:3.5px 3px;border-bottom:1px solid #f9fafb;vertical-align:top;}
+.sft tr:last-child td{border-bottom:none;}
+.sfn{font-weight:600;color:#1e293b;}
+.sfapi{font-size:7px;color:#6366f1;display:block;font-family:monospace;margin-top:1px;}
+.sftp{color:#7c3aed;font-size:8px;}
+.sfby{color:#64748b;font-size:8px;}
+.sfrw-r{color:#059669;font-weight:700;font-size:8.5px;}
+.sfrw-w{color:#d97706;font-weight:700;font-size:8.5px;}
+.sfnote{font-size:7.5px;color:#94a3b8;display:block;margin-top:1px;line-height:1.3;}
+.sfval{font-size:7.5px;color:#4f46e5;font-weight:600;display:block;margin-top:1px;}
+.sfreq{font-size:7px;color:#dc2626;font-weight:700;}
+
+/* ── PLAYBOOK ── */
+#vp{background:#fff;}
+.pbbar{display:flex;background:#1e1b4b;flex-shrink:0;overflow-x:auto;}
+.pbtab{flex:1;min-width:68px;padding:8px 4px;text-align:center;cursor:pointer;font-size:9.5px;font-weight:600;border-bottom:2px solid transparent;transition:all 0.15s;color:rgba(255,255,255,0.35);white-space:nowrap;}
+.pbtab:hover{color:rgba(255,255,255,0.7);}
+.pbtab.active{color:#fff;border-bottom-color:#818cf8;}
+.pbtab.done{color:#86efac;}
+.pbtab.done::after{content:' ✓';}
+.pbtnum{font-size:8px;opacity:0.55;display:block;margin-bottom:1px;}
+.pbbody{flex:1;overflow-y:auto;padding:13px;}
+.pbtag{font-size:9px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:3px;}
+.pbtitle{font-size:17px;font-weight:800;color:#1e1b4b;line-height:1.2;margin-bottom:3px;}
+.pbtitle span{font-weight:300;}
+.pbdesc{font-size:10.5px;color:#64748b;margin-bottom:11px;line-height:1.4;}
+.pbag{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px;}
+.pbap{background:#f8fafc;border-radius:6px;padding:9px;border:1px solid #f1f5f9;}
+.pbat{font-size:9px;font-weight:700;text-decoration:underline;color:#1e293b;text-align:center;margin-bottom:5px;}
+.pbai{font-size:9.5px;color:#374151;padding:2px 0;line-height:1.4;border-bottom:1px solid #f1f5f9;display:flex;gap:4px;}
+.pbai:last-child{border-bottom:none;}
+.pbai.shdr{font-size:8px;color:#94a3b8;font-style:italic;padding-top:4px;border-bottom:none;display:block;}
+.pbad{color:#818cf8;flex-shrink:0;margin-top:1px;font-size:7.5px;}
+.pbemp{font-size:9px;color:#cbd5e1;font-style:italic;}
+.pbel{font-size:8px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#94a3b8;margin-bottom:5px;}
+.pbeg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;}
+.pbms{background:#4f46e5;border-radius:6px;padding:9px;color:#fff;}
+.pbsf{background:#1e1b4b;border-radius:6px;padding:9px;color:#fff;}
+.pbeh{font-size:9px;font-weight:700;text-decoration:underline;text-align:center;margin-bottom:5px;opacity:0.9;}
+.pbei{font-size:9px;padding:2.5px 0;line-height:1.4;border-bottom:1px solid rgba(255,255,255,0.12);display:flex;gap:3px;}
+.pbei:last-child{border-bottom:none;}
+.pbed{flex-shrink:0;font-size:7.5px;opacity:0.6;margin-top:2px;}
+.pbsfn{font-weight:700;}
+.pbsfd{font-weight:300;opacity:0.75;}
+/* Stalls */
+.stalls{margin-bottom:10px;}
+.stalls-hd{font-size:8px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#dc2626;margin-bottom:5px;}
+.stall{background:#fef2f2;border:1px solid #fecaca;border-radius:5px;padding:7px 9px;margin-bottom:4px;}
+.stall:last-child{margin-bottom:0;}
+.stall-t{font-size:9.5px;font-weight:600;color:#7f1d1d;margin-bottom:3px;display:flex;gap:4px;}
+.stall-t::before{content:'⚠';flex-shrink:0;}
+.stall-f{font-size:9px;color:#b91c1c;padding-left:14px;line-height:1.4;}
+.stall-f::before{content:'→ ';}
+/* Objections */
+.objs{margin-bottom:10px;}
+.objs-hd{font-size:8px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#d97706;margin-bottom:5px;}
+.obj{background:#fffbeb;border:1px solid #fde68a;border-radius:5px;padding:7px 9px;margin-bottom:4px;}
+.obj:last-child{margin-bottom:0;}
+.obj-t{font-size:9.5px;font-weight:600;color:#78350f;margin-bottom:3px;font-style:italic;}
+.obj-t::before{content:'" ';}
+.obj-t::after{content:' "';}
+.obj-r{font-size:9px;color:#92400e;line-height:1.4;}
+.obj-r::before{content:'▶ ';}
+.pbfoot{display:flex;justify-content:space-between;align-items:center;padding:7px 13px;border-top:1px solid #e2e8f0;background:#fff;flex-shrink:0;}
+.pbbtn{display:flex;align-items:center;gap:4px;padding:5px 11px;border-radius:5px;border:1px solid #e2e8f0;background:#fff;cursor:pointer;font-size:10.5px;font-weight:600;color:#475569;transition:all 0.15s;}
+.pbbtn:hover:not(:disabled){background:#f8fafc;}
+.pbbtn:disabled{opacity:0.3;cursor:not-allowed;}
+.pbbtn.primary{background:#1e1b4b;color:#fff;border-color:#1e1b4b;}
+.pbbtn.primary:hover:not(:disabled){background:#312e81;}
+.pbctr{font-size:10.5px;color:#94a3b8;}
+
+/* ── SCHEMA TAB ── */
+#vs{background:#f8fafc;overflow-y:auto;padding:12px;}
+.sch-rel{display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin-bottom:12px;padding:9px 11px;background:#fff;border-radius:7px;border:1px solid #e2e8f0;}
+.schr-ttl{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;margin-right:4px;}
+.sro{font-size:9px;font-weight:700;padding:3px 8px;border-radius:4px;border:1.5px solid;white-space:nowrap;}
+.sra{color:#94a3b8;font-size:10px;}
+.srl{font-size:7.5px;color:#94a3b8;font-style:italic;}
+.schgrid{display:flex;flex-direction:column;gap:8px;}
+.schobj{background:#fff;border-radius:7px;border:1.5px solid;overflow:hidden;}
+.sohdr{display:flex;align-items:center;gap:7px;padding:8px 10px;cursor:pointer;user-select:none;}
+.soico{font-size:13px;}
+.soname{font-size:10.5px;font-weight:800;}
+.sodesc{font-size:8.5px;color:#94a3b8;flex:1;}
+.socnt{font-size:8px;font-weight:600;padding:1px 6px;border-radius:8px;margin-left:auto;flex-shrink:0;}
+.sotog{font-size:9px;color:#94a3b8;transition:transform 0.2s;flex-shrink:0;}
+.sotog.open{transform:rotate(180deg);}
+.sobody{display:none;padding:0 10px 8px;}
+.sobody.open{display:block;}
+.sft2{width:100%;border-collapse:collapse;margin-top:2px;}
+.sft2 th{font-size:7px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;padding:3px 3px;border-bottom:1px solid #f1f5f9;text-align:left;}
+.sft2 td{font-size:8.5px;padding:3px 3px;border-bottom:1px solid #f9fafb;vertical-align:top;}
+.sft2 tr:last-child td{border-bottom:none;}
+.sfn2{font-weight:600;color:#1e293b;}
+.sfapi2{font-size:7px;color:#6366f1;display:block;font-family:monospace;margin-top:1px;}
+.sftp2{color:#7c3aed;font-size:7.5px;}
+.sfby2{color:#64748b;font-size:7.5px;}
+.sfs{font-size:7px;padding:1px 4px;border-radius:2px;font-weight:600;white-space:nowrap;}
+.sfnote2{font-size:7px;color:#94a3b8;display:block;margin-top:1px;line-height:1.3;}
+.req{color:#dc2626;font-size:7px;font-weight:700;}
+</style>
+</head>
+<body>
+<div id="hdr">
+  <div class="brand"><span class="bstar">✦</span> Sales Process<span class="bdiv">|</span><span class="bsub">Navigator</span></div>
+  <div class="tpills">
+    <button class="tpill active" onclick="setTab('j')">Journey</button>
+    <button class="tpill" onclick="setTab('p')">Playbook</button>
+    <button class="tpill" onclick="setTab('s')">Schema</button>
+  </div>
+</div>
+
+<!-- JOURNEY -->
+<div class="view active" id="vj">
+  <div class="jcols">
+    <div class="jleft" id="jc"></div>
+    <div class="jright" id="jright">
+      <div id="sp-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYBOOK -->
+<div class="view" id="vp">
+  <div class="pbbar" id="pbbar"></div>
+  <div class="pbbody" id="pbbody"></div>
+  <div class="pbfoot">
+    <button class="pbbtn" id="pbprev" onclick="pbNav(-1)">← Prev</button>
+    <span class="pbctr" id="pbctr"></span>
+    <button class="pbbtn primary" id="pbnext" onclick="pbNav(1)">Next →</button>
+  </div>
+</div>
+
+<!-- SCHEMA -->
+<div class="view" id="vs"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  TOF NODE DATA
+// ═══════════════════════════════════════════
+const TOFNODES={
+  'lead-created':{badge:'Lead Created',bc:'#be185d',icon:'📥',title:'Lead Record Created',owner:'System / Mktg Ops',desc:'A new lead enters from one of multiple sources. Inbound leads are created in Marketo first then synced to Salesforce. SDR-prospected leads are created directly in SFDC.',kp:['Form Submit / Demo Request → Marketo capture','List Import → Marketo batch upload','Webinar Registration → Zoom / ON24 integration','Event Attendance → manual or event platform sync','SDR Prospecting → Zoominfo / LinkedIn → direct SFDC creation','All sources preserve Lead Source field for attribution'],tools:['Marketo','Salesforce','ZoomInfo','LinkedIn Sales Nav']},
+  'marketo-proc':{badge:'Marketo',bc:'#a855f7',icon:'⚡',title:'Processed in Marketo',owner:'Automation (Mktg Ops)',desc:'Lead created as Person record in Marketo. Lifecycle stage set to Prospect, campaign membership logged for attribution, data validation and unsubscribe checks run.',kp:['Lifecycle stage set to Prospect','Campaign membership logged for source attribution','Field validation and standardization runs','Unsubscribe / opt-out status checked','Preference center status applied','Record queued for Salesforce sync'],tools:['Marketo']},
+  'sfdc-sync':{badge:'SFDC Sync',bc:'#a855f7',icon:'🔄',title:'Synced to Salesforce',owner:'Automation (Marketo → SFDC)',desc:'Marketo syncs the Person record to Salesforce as a Lead object. 50+ field mappings applied, Lead Source preserved. Owner set to queue pending territory assignment.',kp:['Lead object created in Salesforce','50+ field mappings applied','Lead Source captured and locked for attribution','Sync confirmed bidirectionally','Lead owner set to Marketing Queue (temporary)','Sync timestamp logged for SLA tracking'],tools:['Marketo','Salesforce']},
+  'contact-enrich':{badge:'Contact Enrichment',bc:'#0891b2',icon:'🔍',title:'Contact Enrichment (ZoomInfo)',owner:'Automation (ZoomInfo)',desc:'ZoomInfo enriches the Lead/Contact record using email + company name matching. Runs immediately on record creation.',kp:['Job title and seniority appended / corrected','Department classification added','Direct dial and mobile phone appended','LinkedIn URL matched and stored','Company name standardized','Management level (IC → C-Suite) classified','Low confidence match score flagged'],tools:['ZoomInfo','Salesforce']},
+  'dedup-check':{badge:'Dedup',bc:'#d97706',icon:'🔁',title:'Duplicate Detection',owner:'Automation (Ringblead)',desc:'Ringblead runs duplicate detection against all existing SFDC Leads and Contacts using multi-field fuzzy matching. Prevents same person appearing twice.',kp:['Email — exact match (primary key)','Phone number match (direct dial / mobile)','First + Last + company name fuzzy match','Domain-level matching for corporate email variants','Duplicate: merge into master record','Duplicate: route to existing owner — do not re-assign','New record: continue to account matching'],tools:['Ringblead','Salesforce']},
+  'account-match':{badge:'Account Match',bc:'#d97706',icon:'🏢',title:'Account Matching',owner:'Automation (Ringblead / SFDC)',desc:"Ringblead checks whether an Account record already exists using domain normalization and company name fuzzy logic.",kp:['Company email domain matched against Accounts','Company name normalized (removes Inc., LLC, Ltd.)','Fuzzy name match against all Account names','Parent-child hierarchy checked','Match found → associate Contact to Account','Multiple matches → flag for Marketing Ops review','No match → trigger Account creation'],tools:['Ringblead','Salesforce']},
+  'account-create':{badge:'Account Created',bc:'#d97706',icon:'🆕',title:'New Account Created',owner:'Automation (Ringblead)',desc:'When no matching Account exists, Ringblead creates a new Account record and flags it for enrichment.',kp:['New Account created in Salesforce','Name, Website, Industry populated from Lead data','Type set to "Prospect"','Owner set to territory queue pending enrichment','Duplicate Account check runs before creation','Flagged for immediate ZoomInfo enrichment'],tools:['Salesforce','Ringblead']},
+  'account-enrich':{badge:'Acct Enrichment',bc:'#0891b2',icon:'🏭',title:'Account Enrichment (ZoomInfo)',owner:'Automation (ZoomInfo)',desc:'ZoomInfo enriches the Account record with company-level firmographic and technographic data.',kp:['Employee count and revenue range appended','Industry and sub-industry (NAICS) classification','Technologies in use (tech stack + install dates)','Funding stage and total funding raised','Headquarters location (city, state, country)','Key executive contacts surfaced (C-suite, VP)','Segment__c derived: SMB / Mid-Market / Enterprise / Strategic'],tools:['ZoomInfo','Salesforce']},
+  'lead-convert':{badge:'Lead Convert',bc:'#059669',icon:'🔀',title:'Lead → Contact Conversion',owner:'Automation / SDR',desc:"Lead record converted to Contact associated with the matched or newly created Account. No Opportunity created at this step.",kp:['Lead converted to Contact in Salesforce','Contact associated to Account (1-to-1)','Lead Source preserved on Contact record','Contact Role set to "Prospect"','Lead archived and marked Converted','Marketo activity history linked to new Contact','No Opportunity created — happens at Stage 0','SDR-sourced contacts (already Contacts) skip this step'],tools:['Salesforce','Ringblead']},
+  'territory':{badge:'Territory',bc:'#4f46e5',icon:'🗺️',title:'Territory Assignment',owner:'Automation (Ringblead)',desc:'Ringblead applies territory assignment logic: geo → segment → industry → company size. Contact mapped to correct territory bucket.',kp:['Geography: Country → Region → State/Metro','Segment tier: SMB / Mid-Market / Enterprise / Strategic','Industry vertical mapping (NAICS → our taxonomy)','Company size: employee count and annual revenue','Named Account List override for designated AE territories','Assignment logged to Contact with Territory__c field'],tools:['Ringblead','Salesforce']},
+  'sdr-assign':{badge:'SDR Assignment',bc:'#4f46e5',icon:'👤',title:'SDR Assigned',owner:'Automation (Ringblead)',desc:'Ringblead routes the Contact to a specific SDR within the territory using round-robin load balancing.',kp:['Territory → SDR team mapping applied','Round-robin load balancing within territory team','Rep OOO / PTO status checked — skip if unavailable','Capacity cap: max concurrent active sequences','SDR set as Contact owner in SFDC','AE also assigned to Account based on territory','Re-routing: if SDR leaves, Ringblead auto-reassigns orphaned contacts'],tools:['Ringblead','Salesforce']},
+  'sdr-notify':{badge:'SDR Notified',bc:'#16a34a',icon:'🔔',title:'SDR Notified',owner:'Automation (Groove / SFDC)',desc:"Multiple notification channels fire simultaneously. Groove task created with 4-hr SLA deadline. SLA clock starts now.",kp:['Groove task: "Follow up with [Name] by [time]" (4-hr MQL SLA)','Salesforce bell notification fires','Email alert to SDR with lead summary (name, title, company, score)','Slack notification to SDR\'s channel (if integrated)','Record at top of SDR\'s Groove priority queue','MQL flag prominently displayed in Groove','SLA breach alert fires to SDR manager if not actioned'],tools:['Groove','Salesforce','Slack']},
+  'lead-scoring':{badge:'Lead Scoring',bc:'#a855f7',icon:'📊',title:'Behavioral & Fit Scoring',owner:'Automation (Marketo)',desc:'Marketo continuously scores leads on behavioral engagement signals and firmographic fit. Score synced to SFDC in real-time.',kp:['Content download (+10), webinar (+15), demo request (+25), pricing page (+10), email open (+2)','Negative: unsubscribe (−10), 90 days no activity (decay)','Firmographic fit: industry match (+15), company size (+10), VP+ title (+10)','MQL threshold: combined score ≥ X AND ICP fit','Score < threshold → TOF Nurture; re-scores on new activity','Score synced to Marketo_Score__c on SFDC Contact'],tools:['Marketo','Salesforce']},
+  'mql-designate':{badge:'MQL',bc:'#d97706',icon:'✅',title:'MQL Designation',owner:'Automation (Marketo / SFDC)',desc:'Leads meeting score threshold AND ICP-fit criteria are designated MQLs. Lifecycle stage updated in both Marketo and SFDC.',kp:['Lifecycle stage: Prospect → MQL in Marketo and SFDC','MQL_Date__c stamped for SLA and attribution tracking','Priority flag set — Ringblead prioritizes MQL routing','Source campaign attribution locked','MQL alert sent to marketing ops dashboard','MQL SLA: SDR must follow up within 4 hours'],tools:['Marketo','Salesforce','Ringblead']},
+  'sdr-outreach':{badge:'SDR Qual',bc:'#d97706',icon:'📞',title:'SDR Outreach & Discovery',owner:'SDR',desc:'Multi-touch outreach via Groove sequences. Structured discovery call uses MEDDIC/BANT to qualify pain, authority, timeline, and fit.',kp:['Groove sequence: email + call + LinkedIn (8–12 touches over 14–21 days)','T1 accounts: custom research-based emails; T2/T3: semi-personalized','Discovery call: MEDDIC qualification — pain, why now, authority, timeline, budget','Qualified → SQL + Stage 0 opportunity + AE meeting via Chili Piper','Not ready → Nurture disposition logged in Groove','Bad fit → Rejected + removed from sequences'],tools:['Groove','Salesforce','Gong','LinkedIn Sales Nav','Chili Piper']},
+};
+
+// ═══════════════════════════════════════════
+//  SFDC PANEL DATA — keyed by node ID
+// ═══════════════════════════════════════════
+const SFDCP = {
+  DEFAULT: null,
+  'lead-created':{obj:'Lead',color:'#ec4899',title:'Lead Object Created',desc:'A new Lead record is created in Salesforce. This is the pre-conversion record for all inbound contacts.',fields:[{n:'FirstName / LastName',api:'FirstName, LastName',t:'Text',by:'Form/Import',rw:'W'},{n:'Email',api:'Email',t:'Email',by:'Form/Import',rw:'W',note:'Primary dedup key — locked at entry'},{n:'Company',api:'Company',t:'Text',by:'Form/Import',rw:'W'},{n:'Phone',api:'Phone',t:'Phone',by:'Form/Import',rw:'W'},{n:'LeadSource',api:'LeadSource',t:'Picklist',by:'Marketo',rw:'W',note:'Attribution — locked at entry, never overwritten'},{n:'Status',api:'Status',t:'Picklist',by:'Marketo',rw:'W',val:'Prospect'},{n:'Campaign_Name__c',api:'Campaign_Name__c',t:'Text',by:'Marketo',rw:'W',note:'Source campaign for attribution'}]},
+  'marketo-proc':{obj:'Lead',color:'#a855f7',title:'Marketo Sync Fields',desc:'Marketo sets lifecycle fields and logs campaign membership. These sync to SFDC via the bidirectional Marketo-SFDC connector.',fields:[{n:'Marketo Score',api:'Marketo_Score__c',t:'Number',by:'Marketo',rw:'W',note:'Real-time behavioral + firmographic score'},{n:'Lifecycle Stage',api:'Lifecycle_Stage__c',t:'Picklist',by:'Marketo',rw:'W',val:'Prospect'},{n:'Unsubscribed',api:'Unsubscribed__c',t:'Boolean',by:'Marketo',rw:'W',note:'Suppresses record from all Groove sequences'},{n:'Marketo GUID',api:'MKTO_GUID__c',t:'Text',by:'Marketo',rw:'W',note:'Bidirectional sync key'},{n:'Original Source Type',api:'Original_Source_Type__c',t:'Text',by:'Marketo',rw:'W',note:'Top-level source category'}]},
+  'sfdc-sync':{obj:'Lead',color:'#a855f7',title:'SFDC Lead Sync Fields',desc:'After Marketo sync, the Lead object in SFDC has all core fields populated and is ready for enrichment and deduplication.',fields:[{n:'CreatedDate',api:'CreatedDate',t:'DateTime',by:'System',rw:'W',note:'Timestamp for SLA measurement'},{n:'OwnerId (queue)',api:'OwnerId',t:'Lookup',by:'System',rw:'W',note:'Temporarily set to Marketing Queue'},{n:'Lead Source',api:'LeadSource',t:'Picklist',by:'Marketo',rw:'R',note:'Read — must not be overwritten post-entry'},{n:'IsConverted',api:'IsConverted',t:'Boolean',by:'System',rw:'R',val:'False — until lead convert step'}]},
+  'contact-enrich':{obj:'Lead / Contact',color:'#0891b2',title:'Contact Enrichment Fields',desc:'ZoomInfo enriches the record using email + company name as matching keys. Confidence score determines whether fields are overwritten.',fields:[{n:'Title',api:'Title',t:'Text',by:'ZoomInfo',rw:'W',note:'Standardized job title'},{n:'Direct Dial',api:'Direct_Dial__c',t:'Phone',by:'ZoomInfo',rw:'W',note:'Bypasses switchboard — key for SDR calls'},{n:'Mobile Phone',api:'MobilePhone',t:'Phone',by:'ZoomInfo',rw:'W'},{n:'Department',api:'Department__c',t:'Text',by:'ZoomInfo',rw:'W'},{n:'Seniority',api:'Seniority__c',t:'Picklist',by:'ZoomInfo',rw:'W',note:'IC / Manager / Director / VP / C-Suite'},{n:'LinkedIn URL',api:'LinkedIn_URL__c',t:'URL',by:'ZoomInfo',rw:'W'},{n:'ZI Match Score',api:'ZI_Match_Score__c',t:'Number',by:'ZoomInfo',rw:'W',note:'Confidence 1–100; <70 flagged for review'},{n:'ZI Company ID',api:'ZI_Company_ID__c',t:'Text',by:'ZoomInfo',rw:'W',note:'Used for account matching'}]},
+  'dedup-check':{obj:'Lead',color:'#d97706',title:'Deduplication Fields',desc:'Ringblead writes dedup metadata to track merge status and routing decisions.',fields:[{n:'Merge Status',api:'Ringblead_Merge_Status__c',t:'Picklist',by:'Ringblead',rw:'W',note:'New / Merged / Master'},{n:'Merged Into',api:'Merged_Into_ID__c',t:'Text',by:'Ringblead',rw:'W',note:'Points to master record ID if merged'},{n:'Original Lead Source',api:'Original_Lead_Source__c',t:'Text',by:'Ringblead',rw:'W',note:'Preserved from duplicate for attribution'},{n:'OwnerId (if duplicate)',api:'OwnerId',t:'Lookup',by:'Ringblead',rw:'W',note:'Routed to existing record owner'}]},
+  'account-match':{obj:'Account',color:'#d97706',title:'Account Matching — Fields Read',desc:'Ringblead reads Account fields to find a match. When a match is found, the Contact is associated to the Account.',fields:[{n:'Name',api:'Name',t:'Text',by:'Ringblead',rw:'R',note:'Fuzzy matched against Lead Company field'},{n:'Website',api:'Website',t:'URL',by:'Ringblead',rw:'R',note:'Domain match — primary matching key'},{n:'Account Match Result',api:'RB_Account_Match__c',t:'Picklist',by:'Ringblead',rw:'W',note:'Matched / Created / Flagged for review'},{n:'AccountId (on Lead)',api:'AccountId',t:'Lookup',by:'Ringblead',rw:'W',note:'Set when match found — associates Lead to Account'}]},
+  'account-create':{obj:'Account',color:'#d97706',title:'New Account Fields Written',desc:'Ringblead creates a new Account from Lead data and flags it for ZoomInfo enrichment.',fields:[{n:'Name',api:'Name',t:'Text',by:'Ringblead',rw:'W',note:'From Lead Company field'},{n:'Website',api:'Website',t:'URL',by:'Ringblead',rw:'W',note:'Domain extracted from email address'},{n:'Industry',api:'Industry',t:'Picklist',by:'Lead data',rw:'W',note:'Pre-enrichment value — overwritten by ZI'},{n:'Type',api:'Type',t:'Picklist',by:'Ringblead',rw:'W',val:'Prospect'},{n:'OwnerId',api:'OwnerId',t:'Lookup',by:'Ringblead',rw:'W',note:'Territory queue — updated after territory assignment'},{n:'ZI Enrichment Pending',api:'ZI_Enrichment_Pending__c',t:'Boolean',by:'Ringblead',rw:'W',note:'Triggers ZoomInfo enrichment workflow'}]},
+  'account-enrich':{obj:'Account',color:'#0891b2',title:'Account Enrichment Fields',desc:'ZoomInfo enriches the Account with company-level firmographic and technographic data.',fields:[{n:'Number of Employees',api:'NumberOfEmployees',t:'Number',by:'ZoomInfo',rw:'W'},{n:'Annual Revenue',api:'AnnualRevenue',t:'Currency',by:'ZoomInfo',rw:'W'},{n:'Industry',api:'Industry',t:'Picklist',by:'ZoomInfo',rw:'W',note:'Overwrites pre-enrichment value'},{n:'Billing Address',api:'BillingCity/State/Country',t:'Text',by:'ZoomInfo',rw:'W',note:'Headquarters location'},{n:'Tech Stack',api:'Tech_Stack__c',t:'Text',by:'ZoomInfo',rw:'W',note:'Technologies in use with install dates'},{n:'Funding Stage',api:'Funding_Stage__c',t:'Picklist',by:'ZoomInfo',rw:'W'},{n:'Segment',api:'Segment__c',t:'Picklist',by:'Automation',rw:'W',note:'SMB/Mid-Market/Enterprise/Strategic — derived from employee count'},{n:'NAICS Code',api:'NAICS_Code__c',t:'Text',by:'ZoomInfo',rw:'W'}]},
+  'lead-convert':{obj:'Contact ← Lead',color:'#059669',title:'Lead Conversion Fields',desc:'Lead is converted to Contact. No Opportunity is created at this step.',fields:[{n:'IsConverted',api:'IsConverted',t:'Boolean',by:'Ringblead/SDR',rw:'W',val:'True — Lead archived'},{n:'ConvertedContactId',api:'ConvertedContactId',t:'Lookup',by:'System',rw:'W',note:'Points from Lead to new Contact ID'},{n:'ConvertedAccountId',api:'ConvertedAccountId',t:'Lookup',by:'System',rw:'W',note:'Points from Lead to matched Account'},{n:'Contact.LeadSource',api:'LeadSource (Contact)',t:'Picklist',by:'System',rw:'W',note:'Preserved from Lead record'},{n:'Contact.Lifecycle_Stage__c',api:'Lifecycle_Stage__c',t:'Picklist',by:'System',rw:'W',val:'Contact'},{n:'ConvertedDate',api:'ConvertedDate',t:'Date',by:'System',rw:'W',note:'Conversion timestamp for attribution reporting'}]},
+  'territory':{obj:'Contact + Account',color:'#4f46e5',title:'Territory Assignment Fields',desc:'Ringblead writes territory to both Contact and Account records.',fields:[{n:'Territory (Contact)',api:'Territory__c',t:'Text',by:'Ringblead',rw:'W',note:'e.g. "ENT-West-AMER"'},{n:'Territory (Account)',api:'Territory__c',t:'Text',by:'Ringblead',rw:'W'},{n:'Account Owner',api:'OwnerId (Account)',t:'Lookup',by:'Ringblead',rw:'W',note:'AE assigned based on territory rules'},{n:'Territory Assigned Date',api:'Territory_Assigned_Date__c',t:'DateTime',by:'Ringblead',rw:'W',note:'Timestamp for assignment reporting'}]},
+  'sdr-assign':{obj:'Contact',color:'#4f46e5',title:'SDR Assignment Fields',desc:'Ringblead sets the SDR as Contact owner and starts the SLA clock.',fields:[{n:'OwnerId (Contact)',api:'OwnerId',t:'Lookup',by:'Ringblead',rw:'W',note:'Set to assigned SDR user'},{n:'SDR Assigned Date',api:'SDR_Assigned_Date__c',t:'DateTime',by:'Ringblead',rw:'W',note:'SLA start timestamp'},{n:'SDR SLA Due',api:'SDR_SLA_Due__c',t:'DateTime',by:'Ringblead',rw:'W',note:'Assigned date + 4 hrs (MQL) or end of same day'},{n:'Assignment Method',api:'Assignment_Method__c',t:'Picklist',by:'Ringblead',rw:'W',note:'Round-robin / Named Account / Manual override'}]},
+  'sdr-notify':{obj:'Task (Activity)',color:'#16a34a',title:'SDR Notification Fields',desc:'Groove creates a Task on the Contact record. The Groove task is the SDR\'s primary action item.',fields:[{n:'Task Subject',api:'Task.Subject',t:'Text',by:'Groove',rw:'W',val:'"Follow up: [Contact Name]"'},{n:'Task Due Date',api:'Task.ActivityDate',t:'Date',by:'Groove',rw:'W',note:'Set to SLA deadline'},{n:'Task Priority',api:'Task.Priority',t:'Picklist',by:'Groove',rw:'W',note:'High for MQLs, Normal for non-MQL inbounds'},{n:'Task Status',api:'Task.Status',t:'Picklist',by:'Groove',rw:'W',val:'Not Started'},{n:'Task Owner',api:'Task.OwnerId',t:'Lookup',by:'Groove',rw:'W',note:'Assigned SDR'},{n:'SLA Notified Date',api:'SLA_Notified_Date__c',t:'DateTime',by:'Groove',rw:'W',note:'Notification timestamp for SLA reporting'}]},
+  'lead-scoring':{obj:'Contact / Lead',color:'#a855f7',title:'Lead Scoring Fields',desc:'Marketo updates scoring fields on the SFDC record in real-time. Score drives MQL qualification and SDR prioritization.',fields:[{n:'Marketo Score',api:'Marketo_Score__c',t:'Number',by:'Marketo',rw:'W',note:'Combined behavioral + firmographic score'},{n:'Behavioral Score',api:'Behavioral_Score__c',t:'Number',by:'Marketo',rw:'W',note:'Engagement activity sub-score'},{n:'Demographic Score',api:'Demographic_Score__c',t:'Number',by:'Marketo',rw:'W',note:'Firmographic fit sub-score'},{n:'Last Interesting Moment',api:'Last_Interesting_Moment__c',t:'Text',by:'Marketo',rw:'W',note:'Most recent high-value activity'},{n:'Last IM Date',api:'Last_IM_Date__c',t:'DateTime',by:'Marketo',rw:'W'}]},
+  'mql-designate':{obj:'Contact',color:'#d97706',title:'MQL Designation Fields',desc:'Marketo updates lifecycle stage and stamps the MQL date. Ringblead uses the MQL flag to prioritize routing.',fields:[{n:'Lifecycle Stage',api:'Lifecycle_Stage__c',t:'Picklist',by:'Marketo',rw:'W',val:'MQL'},{n:'MQL Date',api:'MQL_Date__c',t:'DateTime',by:'Marketo',rw:'W',note:'Timestamp — used for SLA and campaign attribution'},{n:'MQL Source Campaign',api:'MQL_Source_Campaign__c',t:'Text',by:'Marketo',rw:'W',note:'Campaign that triggered MQL threshold'},{n:'SDR SLA Priority',api:'SDR_SLA_Priority__c',t:'Picklist',by:'Ringblead',rw:'W',val:'High — 4-hr SLA'}]},
+  'sdr-outreach':{obj:'Task / Contact',color:'#d97706',title:'SDR Activity & Qualification',desc:'Every SDR touch logged as Task/Activity on Contact via Groove. SQL creation updates Contact lifecycle stage.',fields:[{n:'Task Type',api:'Task.Type',t:'Picklist',by:'Groove',rw:'W',note:'Call / Email / LinkedIn / Meeting'},{n:'Call Disposition',api:'Call_Disposition__c',t:'Picklist',by:'SDR/Groove',rw:'W',note:'Connected / VM / No Answer / Meeting Booked'},{n:'Groove Sequence',api:'Groove_Sequence_Name__c',t:'Text',by:'Groove',rw:'W',note:'Active sequence name'},{n:'Lifecycle Stage (SQL)',api:'Lifecycle_Stage__c',t:'Picklist',by:'SDR',rw:'W',val:'SQL — if qualified'},{n:'SQL Date',api:'SQL_Date__c',t:'DateTime',by:'SDR',rw:'W',note:'Set when Opportunity created'},{n:'Rejection Reason',api:'Rejection_Reason__c',t:'Picklist',by:'SDR',rw:'W',note:'Bad Fit / Unresponsive / Competitor / etc.'}]},
+};
+
+// Stage SFDC context (for right panel when a stage is clicked in Journey)
+const STAGE_SFDC={
+  0:{obj:'Opportunity',color:'#4f46e5',title:'Opportunity Created — Stage 0 Fields',desc:'AE creates the Opportunity at Stage 0. Required fields before advancing to Stage 1.',fields:[{n:'Opportunity Name',api:'Name',t:'Text',by:'AE',rw:'W',note:'[Account] — [Product]'},{n:'Account',api:'AccountId',t:'Lookup',by:'AE',rw:'W'},{n:'Stage',api:'StageName',t:'Picklist',by:'AE',rw:'W',val:'0 - Handoff'},{n:'Close Date',api:'CloseDate',t:'Date',by:'AE',rw:'W',note:'REQUIRED — estimate at this stage',req:true},{n:'Amount',api:'Amount',t:'Currency',by:'AE',rw:'W',note:'Estimate based on employee count'},{n:'Meeting Booked',api:'Meeting_Booked__c',t:'Boolean',by:'AE',rw:'W',note:'REQUIRED to advance to Stage 1',req:true},{n:'Sales Notes',api:'Sales_Notes__c',t:'LTA',by:'AE',rw:'W',note:'REQUIRED — hypothesis of pain',req:true}]},
+  1:{obj:'Opportunity',color:'#0891b2',title:'Stage 1: Qualify — Fields Written',desc:'Discovery and qualification fields. All required before advancing to Stage 2.',fields:[{n:'Identify Pain',api:'Identify_Pain__c',t:'Text',by:'AE',rw:'W',note:'REQUIRED — customer\'s own words',req:true},{n:'Why Now',api:'Why_Now__c',t:'Text',by:'AE',rw:'W',note:'REQUIRED — urgency / compelling event',req:true},{n:'Why Change',api:'Why_Change__c',t:'Text',by:'AE',rw:'W',note:'REQUIRED — cost of inaction',req:true},{n:'Next Steps',api:'Next_Steps__c',t:'Text',by:'AE',rw:'W',note:'REQUIRED — with names and dates',req:true},{n:'Account Plan Link',api:'Account_Plan_Link__c',t:'URL',by:'AE',rw:'W',note:'REQUIRED — Stakeholder map started',req:true},{n:'Close Date',api:'CloseDate',t:'Date',by:'AE',rw:'W',note:'REQUIRED — confirmed and up-to-date',req:true}]},
+  2:{obj:'Opportunity',color:'#7c3aed',title:'Stage 2: Business Case — Fields Written',desc:'Champion, Economic Buyer, competitive, and business outcome fields.',fields:[{n:'Champion',api:'Champion__c',t:'Lookup',by:'AE',rw:'W',note:'REQUIRED — Contact ID of champion',req:true},{n:'Economic Buyer',api:'Economic_Buyer__c',t:'Lookup',by:'AE',rw:'W',note:'REQUIRED — Contact ID of EB',req:true},{n:'Primary Competitor',api:'Primary_Competitor__c',t:'Picklist',by:'AE',rw:'W',note:'REQUIRED — status quo or competitor',req:true},{n:'After Scenario',api:'After_Scenario__c',t:'Text',by:'AE',rw:'W',note:'REQUIRED — Positive Business Outcomes',req:true},{n:'Why Us',api:'Why_Us__c',t:'Text',by:'AE',rw:'W',note:'REQUIRED — differentiation',req:true},{n:'MNDA Executed',api:'MNDA_Executed__c',t:'Boolean',by:'AE',rw:'W',note:'REQUIRED to advance',req:true},{n:'Rep Forecast',api:'Rep_Forecast__c',t:'Picklist',by:'AE',rw:'W',note:'Commit / Best Case / Pipeline'}]},
+  3:{obj:'Opportunity',color:'#059669',title:'Stage 3: Validate Solution — Fields Written',desc:'Decision process, technical validation, and procurement fields. Vendor of Choice required.',fields:[{n:'Decision Criteria',api:'Decision_Criteria__c',t:'Text',by:'AE',rw:'W',note:'REQUIRED — eval scorecard in customer\'s words',req:true},{n:'Decision Process',api:'Decision_Process__c',t:'Text',by:'AE',rw:'W',note:'REQUIRED — step-by-step, names + dates',req:true},{n:'Paper Process',api:'Paper_Process__c',t:'Text',by:'AE',rw:'W',note:'REQUIRED — MSA, legal, signatory details',req:true},{n:'Champion Score',api:'Champion_Score__c',t:'Number',by:'AE',rw:'W',note:'REQUIRED — 1–5, tested under pressure',req:true},{n:'Metrics',api:'Metrics__c',t:'Text',by:'AE',rw:'W',note:'REQUIRED — success metrics agreed with buyer',req:true},{n:'IT/Security Contact',api:'IT_Security_Contact__c',t:'Lookup',by:'AE/SC',rw:'W',note:'REQUIRED — infosec contact engaged',req:true},{n:'Vendor of Choice',api:'Vendor_of_Choice__c',t:'Boolean',by:'AE',rw:'W',note:'REQUIRED to advance',req:true}]},
+  4:{obj:'Opportunity + Quote',color:'#d97706',title:'Stage 4: Propose — Commercial Fields',desc:'Commercial and legal fields. Order Form and MSA required to advance.',fields:[{n:'Primary Quote',api:'Primary_Quote__c',t:'Lookup',by:'AE/Deal Desk',rw:'W',note:'REQUIRED — Quote object linked',req:true},{n:'Accounting Contact',api:'Accounting_Contact__c',t:'Lookup',by:'AE',rw:'W',note:'REQUIRED',req:true},{n:'Accounts Payable',api:'Accounts_Payable_Contact__c',t:'Lookup',by:'AE',rw:'W',note:'REQUIRED',req:true},{n:'Auto-Renew',api:'Auto_Renew__c',t:'Boolean',by:'AE/Deal Desk',rw:'W',note:'REQUIRED — agreed in contract',req:true},{n:'Payment Terms',api:'Payment_Terms__c',t:'Picklist',by:'AE/Deal Desk',rw:'W',note:'REQUIRED — Net 30 / 60 / etc.',req:true},{n:'Billing Schedule',api:'Billing_Schedule__c',t:'Picklist',by:'AE/Deal Desk',rw:'W',note:'REQUIRED — Annual / Quarterly',req:true},{n:'Primary Time Zone',api:'Primary_Time_Zone__c',t:'Picklist',by:'AE',rw:'W',note:'REQUIRED — for CS onboarding timezone',req:true}]},
+  5:{obj:'Opportunity',color:'#16a34a',title:'Stage 5: Close — Booking Fields',desc:'Final booking fields. CSM assigned. CS handoff workflow triggered.',fields:[{n:'Stage (Closed Won)',api:'StageName',t:'Picklist',by:'AE/Deal Desk',rw:'W',val:'Closed Won'},{n:'ARR',api:'ARR__c',t:'Currency',by:'Deal Desk',rw:'W',note:'Booked ARR — synced to revenue system'},{n:'CSM Owner',api:'CSM_Owner__c',t:'Lookup',by:'RevOps/CS Ops',rw:'W',note:'CSM assigned from CS team'},{n:'Deal Perfection Complete',api:'Deal_Perfection_Complete__c',t:'Boolean',by:'Deal Desk/Finance',rw:'W',note:'Required before ARR booking'},{n:'Contract Start Date',api:'Contract_Start_Date__c',t:'Date',by:'Deal Desk',rw:'W'},{n:'Contract End Date',api:'Contract_End_Date__c',t:'Date',by:'Deal Desk',rw:'W',note:'Triggers 90-day renewal alert automation'},{n:'Account Type',api:'Account.Type',t:'Picklist',by:'Automation',rw:'W',val:'Customer — Account updated on close'}]},
+};
+
+// ═══════════════════════════════════════════
+//  OFF RAMPS
+// ═══════════════════════════════════════════
+const OFFRAMPS={
+  'duplicate':{badge:'Duplicate',bc:'#94a3b8',title:'Duplicate — Merged & Routed',desc:'Ringblead merges the duplicate into the master record, preserving all activity history. Routes to existing owner.',kp:['Flagged by Ringblead email/phone/name matching','Merged into master record (take most complete field values)','Activity history appended to master','Duplicate marked "Merged" and archived','Existing owner notified of new activity','New lead source added to contact history for attribution','No new SDR assignment — routes to existing owner queue'],tools:['Ringblead','Salesforce']},
+  'nurture-tof':{badge:'TOF Nurture',bc:'#64748b',title:'Top of Funnel Nurture',desc:'Leads below MQL threshold enrolled in Marketo TOF Nurture tracks. Re-score automatically on engagement.',kp:['Enrolled in Marketo nurture track by persona / industry / topic','Content email cadence (2–4/month)','Score recalculates on every new activity','Score meets threshold → auto-exits nurture → re-enters MQL routing','SDR can manually re-activate (manager approval required)','Reviewed monthly by Marketing Ops for list hygiene'],tools:['Marketo','Salesforce']},
+  'nurture-sdr':{badge:'SDR Nurture',bc:'#64748b',title:'SDR Nurture (Not Ready)',desc:'Prospects not ready to buy. SDR logs disposition and contact re-enters automated re-engagement.',kp:['SDR logs "Not Ready" + reason code in Groove','Contact lifecycle stage: SDR Nurture','Groove sequence paused','Re-engagement sequence after 30–90 days','SDR reviews nurture list monthly','Re-engagement triggers new Groove sequence'],tools:['Groove','Salesforce','Marketo']},
+  'rejected':{badge:'Rejected',bc:'#dc2626',title:'Rejected / Bad Fit',desc:'Confirmed bad fit after full discovery or fully unresponsive after complete sequence.',kp:['SDR logs rejection reason: "Bad Fit — Industry/Size", "Unresponsive — Full Sequence", "Competitor"','Contact status → Rejected in Salesforce','All Groove sequences paused and removed','Contact suppressed from marketing sends (Marketo)','Record retained in SFDC for future re-engagement in 12+ months'],tools:['Groove','Salesforce','Marketo']},
+  'closed-lost':{badge:'Closed Lost',bc:'#dc2626',title:'Closed Lost',desc:'Opportunity did not close. Loss reason documented for win/loss analysis.',kp:['AE documents loss reason in SFDC (Competitor / No Budget / No Decision / Timing / Lost Champion)','Primary competitor logged','Win/loss debrief with manager within 1 week','Contact retained for future re-engagement in 6–12 months','Loss data fed into quarterly ICP and messaging review'],tools:['Salesforce','Gong']},
+  'closed-won':{badge:'Closed Won 🎉',bc:'#16a34a',title:'Closed Won',desc:'Deal signed, booked as ARR. AE introduces CSM. CS and SD begin post-sale delivery.',kp:['Order Form and MSA fully executed','Deal Desk completes "Deal Perfection" review','ARR officially booked in Salesforce and revenue system','AE introduces CSM to customer','CS schedules first QBR','SD team begins implementation coordination with SC'],tools:['Salesforce','Gainsight','Asana','DocuSign']},
+};
+
+// ═══════════════════════════════════════════
+//  STAGES (with stalls + objections)
+// ═══════════════════════════════════════════
+const STAGES=[
+  {num:0,name:'Handoff',color:'#4f46e5',desc:'Stage 0 is for booking the first meeting with the AE.',
+   sales:[{b:'SDR/CSM/Partner Manager schedules initial meeting',t:' with customer & AE within next 30 days'},{b:'Identifies initial pain signals',t:' and forms a hypothesis on the interest of the customer per initial exchange (phone, email, LinkedIn)'},{b:'AE accepts',t:' calendar booking, reviews opportunity, and progresses to Stage 1'},{b:'AE preps',t:' for initial discovery meeting'}],
+   xfn:[],
+   milestones:['Customer & AE have confirmed meeting','Meeting is scheduled within next 30 days'],
+   sf:[{f:'Close Date',d:'estimate established'},{f:'Meeting Booked',d:'(not held) logged as an activity'},{f:'Sales Notes',d:'include notes on initial interaction, hypothesis of pain or interest in our solution'}],
+   stalls:[{t:'AE hasn\'t accepted the SQL after 24+ hours',f:'RevOps SLA alert fires; SDR manager follows up with AE manager to accept or reject'},{t:'Meeting keeps rescheduling or no-showing',f:'SDR re-validates urgency and interest; offer async discovery via Loom as alternative; flag to AE if 2+ reschedules'}],
+   objections:[{t:'We\'re not ready to meet yet',r:'Offer a 15-minute intro call framed as a "best practices" conversation — no pitch, just context'},{t:'We don\'t have budget this year',r:'Is it truly no budget, or no priority? "If we could show meaningful ROI, would that change the timeline for evaluation?"'}]
+  },
+  {num:1,name:'Qualify',color:'#0891b2',desc:'Stage 1 is for discovery, qualification, and ROI hypothesis development.',
+   sales:[{b:'AE leads discovery',t:' to qualify customer'},{b:'AE begins Account Planning'},{b:'AE forms ROI hypothesis',t:' (outside-in, not ratified yet)'},{section:'Additional Best Practices'},{t:'Customer quantifies impact with metrics'},{t:'Identify status quo state or competition'},{t:'Identify Compelling Event'},{t:'Begin Stakeholder mapping in Account Plan file'}],
+   xfn:[{b:'SC coordinates with AE',t:' to schedule ✨ Solution Discovery ✨ call to gather requirements for initial demo'}],
+   milestones:['Initial meeting has been held with the customer & AE','Customer has articulated the current state pain','AE & Customer have defined and committed to a next step (e.g. Solution Discovery call)','AE documented a solution hypothesis'],
+   sf:[{f:'Identify Pain',d:'as articulated by the customer'},{f:'Why Now',d:'per timeline, urgency, or compelling event'},{f:'Why Change',d:'impact of leaving as-is'},{f:'Meeting Held',d:'logged as an activity'},{f:'Next Steps',d:'detailed with dates & names'},{f:'Sales Notes',d:'include the solution hypothesis'},{f:'Account Plan Doc Link',d:'with Stakeholder Map Draft begun (Account Object)'},{f:'Close Date',d:'is confirmed and up-to-date'}],
+   stalls:[{t:'Customer can\'t articulate a specific pain',f:'Use outside-in hypothesis: "Most companies we speak with tell us [X]. Does that resonate?" Let them correct you'},{t:'Next step not confirmed at end of call',f:'End every discovery call with a specific next step booked on calendar before hanging up — if they won\'t commit, the deal is weak'},{t:'Pain is clear but no timeline established',f:'Ask "What happens if you don\'t solve this by end of [quarter/year]?" The Compelling Event must be real and customer-owned'}],
+   objections:[{t:'We\'re happy with what we have today',r:'"Most of our best customers said the same. What would have to be different for you to consider alternatives in the next 6–12 months?"'},{t:'This isn\'t a priority right now',r:'"What\'s driving that — bandwidth, budget, or something else? A lot of our customers find that evaluating now positions them ahead of their renewal cycle."'},{t:'We just went through an implementation — bad timing',r:'"That makes sense. Would it be worth staying in touch so you\'re informed by the time you\'re ready to evaluate?"'}]
+  },
+  {num:2,name:'Business Case',color:'#7c3aed',desc:'Stage 2 is for stakeholder development, solution development, initial pricing, and process mapping.',
+   sales:[{b:'AE identifies a Champion',t:' that introduces additional stakeholders'},{b:'AE creates Initial Mutual Action Plan',t:' (MAP)'},{b:'AE drafts first quote',t:', though not yet delivered'},{t:'Customer outlines Decision Process & Paper Process'},{t:'Customer confirms budget'},{b:'Customer & Company execute MNDA'},{b:'🔴 If >$100k ARR,',t:' AE facilitates executive introductions'},{section:'Additional Best Practices'},{t:'Customer confirms Compelling Event'},{t:'AE identifies Customer References'}],
+   xfn:[{b:'SC holds ✨ Solution Discovery ✨ call',t:' to map functional requirements and design first demo'},{b:'SC delivers first demo',t:' per learnings from the SD Call'},{t:'Deal Desk approves initial quote if outside typical pricing parameters'},{t:'If workshop requested by AE, BVC is introduced'}],
+   milestones:['Champion introduced >1 stakeholder','Champion identified Economic Buyer and their value drivers','Customer shared an estimated timeline','Customer articulated Positive Business Outcomes (After Scenario)','Customer participated in Solution Discovery call','Customer participated in First Demo call','Customer executed MNDA','🔴 If >$100K ARR: Customer & our executives are introduced and engaged'],
+   sf:[{f:'Why Us',d:'our differentiation as a solution'},{f:'Champion',d:'contact identified & confirmed'},{f:'Primary Competitor',d:'status quo or potential competitor identified'},{f:'Economic Buyer',d:"contact entered as ID'd by customer"},{f:'After Scenario',d:'as articulated by customer'},{f:'Close Date, Sales Note, Next Steps, Rep Forecast',d:'are up-to-date and re-confirmed'}],
+   stalls:[{t:'Champion not introducing other stakeholders',f:'Test champion strength: "Can you set up a call with [EB name]?" If they can\'t or won\'t, the champion may be too junior — identify an alternative'},{t:'MNDA dragging beyond 2 weeks',f:'Offer to use customer paper; set a deadline tied to pricing validity; escalate to legal directly with CC to champion'},{t:'Customer confirms interest but won\'t confirm budget',f:'Ask directly: "Do you have budget allocated for this fiscal year, or would this require new budget approval?" Unconfirmed budget is a red flag before Stage 3'}],
+   objections:[{t:'Your pricing is too high',r:'Don\'t discount yet. "Help me understand — too high compared to what exactly? Let\'s make sure we\'re comparing the right things." Lead with ROI.'},{t:'We need to evaluate your competitors first',r:'Welcome it. "We\'d expect you to. What are your evaluation criteria? Let\'s make sure we\'re included in the right evaluation."'},{t:'We need to involve [other stakeholder] before we can move forward',r:'Great signal. "Absolutely — who would that person be? Can we set up a 30-minute intro call? I\'d like to make sure they\'re getting the right information." This is the multi-threading goal.'}]
+  },
+  {num:3,name:'Validate Solution',color:'#059669',desc:'Stage 3 is for solution validation, executive alignment, initial commercials, and post-sale preparation.',
+   sales:[{b:'AE documents Decision Criteria, Decision Process, Success Metrics,',t:' and procurement mechanics'},{b:'AE ensures final technical and infosec requirements',t:' have been captured and addressed by SC'},{b:'AE finalizes stakeholder map & MAP',t:' with Customer'},{t:'If <$100K, AE introduces execs via CEO intro email'},{b:'AE identifies customers\' legal contacts'},{t:'AE validates final commercial scope and presents Order Form'},{t:'Customer and AE outline implementation timeline'},{section:'Additional Best Practices'},{t:'AE facilitates customer references'}],
+   xfn:[{b:'SC supports heavily',t:' through technical/functional requirements, infosec, and Solution Design & Handoff Document'},{b:'Deal Desk',t:' supports custom commercial terms as needed'},{t:'Strategic introduction to Service Delivery or CS teams if post-sale support is a selling point/concern'}],
+   milestones:['Customer articulated Decision Criteria and quantified the Success Metrics','Customer outlined Decision Process step-by-step (functions, names, dated timeline)','Economic Buyer is engaged directly','Customer outlined procurement mechanics (MSA requirements, legal redline timeline, signature authority)',"Customers' infosec contact(s) are engaged directly",'Customer indicated us as their Vendor of Choice','Customer participated in final ✨ Solution Validation ✨ call confirming final scope with SC'],
+   sf:[{f:'Decision Criteria',d:'required capabilities and evaluation scorecard'},{f:'Decision Process',d:'step-by-step with names + dates'},{f:'Paper Process',d:"paper requirements, legal review required, contacts ID'd including signatory"},{f:'Economic Buyer',d:'contact confirmed & actively engaged'},{f:'Champion Score',d:'tested under pressure (navigated internal objections)'},{f:'Metrics',d:'success metrics as jointly agreed with buyer'},{f:'IT/Security Contact',d:'contact for issues or breach'},{f:'Close Date, Sales Note, Next Steps, Rep Forecast',d:'confirmed accurate and up-to-date'}],
+   stalls:[{t:'Economic Buyer won\'t engage directly',f:'Leverage champion + executive sponsor to broker intro; present business case to EB via executive intro email from our CRO/CEO; if still no access, re-evaluate opportunity'},{t:'Infosec review taking 4+ weeks',f:'Proactively share SOC2 report, completed security questionnaire templates, and infosec FAQ doc before they ask — most reviews slow down waiting for documentation'},{t:'Customer keeps asking for "one more demo" without committing to Vendor of Choice',f:'Have the direct conversation: "What would need to be true for you to move forward? Are we on the shortlist?" If they can\'t answer, they may not be a real buyer yet'}],
+   objections:[{t:'Your solution seems more complex than we need',r:'"What complexity is concerning you? Most of our customers use 2–3 core use cases to start. Let\'s scope it down and price accordingly."'},{t:'Our IT/Security team has concerns',r:'"That\'s exactly why [SC name] is here. What specific concerns can we address today? We also have a completed security questionnaire and SOC2 I can share immediately."'},{t:'The timeline doesn\'t work — we can\'t start until next year',r:'"What would have to be true for the timeline to work this year? If we push to [Q+1], does that create a problem with your [business goal] target?"'}]
+  },
+  {num:4,name:'Propose',color:'#d97706',desc:'Stage 4 is for commercial negotiation, legal finalization, and post-sale success preparation.',
+   sales:[{t:'Customer introduces legal and procurement contacts; ',b:'AE facilitates coordination'},{b:'AE and customer negotiate final terms'},{b:'AE collects Purchase Order,',t:' if required'},{b:'AE validates positive business outcomes and metrics',t:' for success outcomes in partnership with SC'}],
+   xfn:[{b:'Deal Desk',t:' supports commercial strategy, custom terms, and non-standard approvals'},{b:'Legal',t:" is engaged with customer's legal team on MSA and DPA"}],
+   milestones:['Customer and Company execute Order Form and MSA'],
+   sf:[{f:'Accounting Contact'},{f:'Accounts Payable Contact'},{f:'Auto-Renew'},{f:'Payment Terms'},{f:'Billing Schedule'},{f:'Primary Quote'},{f:'Primary Time Zone'}],
+   stalls:[{t:'Legal redlines extending beyond 2 weeks',f:'Set a hard deadline tied to pricing validity ("pricing is held through [date]"); offer to work from their paper; escalate to executive sponsor if no movement after 1 week'},{t:'PO process taking longer than expected',f:'You should have mapped the procurement process in Stage 3. Go back to champion: "What\'s the typical PO cycle for a purchase this size? Who needs to approve it?"'},{t:'Prospect asks for a larger discount at the last minute',f:'Do not react immediately. Respond with multi-year option or additional value (services, training, expanded seats). Require VP approval for any discount >20%.'}],
+   objections:[{t:'We need a bigger discount — this is above budget',r:'"I hear you. Rather than reduce the price, let me see if we can structure the deal differently — multi-year pricing, phased seats, or adjusted payment terms. What matters most to you: total cost, year-one cash, or flexibility?"'},{t:'Legal wants to use their paper instead of ours',r:'"Absolutely, we can work from your paper. Let me loop in our legal team directly with yours — that usually speeds things up significantly."'},{t:'We need approval from [executive] before we can sign',r:'"Of course. What does [executive] need to see to approve? A business case? A reference call? Let\'s make sure they have exactly what they need."'}]
+  },
+  {num:5,name:'Close',color:'#16a34a',desc:'Stage 5 is the final review prior to officially booking as ARR and the handoff to post-sale teams.',
+   sales:[{b:'AE introduces Customer Success Manager',t:' and facilitates coordination of kickoff meeting with Solution Delivery team'}],
+   xfn:[{b:'Deal Desk / Finance',t:' complete the "Deal Perfection" review process and book deal'},{b:'CS',t:' begins relationship with customer and coordinates the first QBR'},{b:'SD team',t:' reviews SD&HD with SC and coordinates with customer for implementation'}],
+   milestones:['Signed Order Form and MSA on file','Deal Perfection review completed by Deal Desk/Finance','CSM introduced to customer','CS kickoff and first QBR scheduled'],
+   sf:[{f:'Booking Recorded',d:'in Salesforce and revenue systems'},{f:'CSM Assignment',d:'confirmed in Gainsight'},{f:'SD&H Document',d:'completed by SC and transferred to SD team'}],
+   stalls:[{t:'Deal Perfection review taking more than 24 hours',f:'Ensure all required fields are 100% complete before submitting; escalate to RevOps manager immediately; common causes are missing billing contacts or payment terms'},{t:'CS kickoff not scheduled within 48 hours of close',f:'AE stays as bridge; RevOps follows up on CS handoff workflow; escalate to CS leadership if CSM not assigned within 24 hours of booking'}],
+   objections:[{t:'We\'re having second thoughts about the contract terms',r:'Diagnose quickly: is this legal concern, pricing regret, or a champion who has lost internal support? Escalate to exec sponsor immediately — do not try to re-negotiate alone.'},{t:'We need to delay the start date',r:'"Of course — we can align start date to your schedule. Does this affect the contract execution, or just the implementation timing?"'}]
+  },
+];
+
+// ═══════════════════════════════════════════
+//  SCHEMA DATA
+// ═══════════════════════════════════════════
+const SCHEMA=[
+  {name:'Lead',api:'Lead',icon:'👤',color:'#ec4899',desc:'Pre-conversion record. All inbound contacts start here.',open:true,
+   fields:[
+    {n:'First / Last Name',api:'FirstName, LastName',t:'Text',by:'Entry',s:'Entry'},{n:'Email',api:'Email',t:'Email',by:'Entry',s:'Entry',note:'Primary dedup key — never overwritten'},
+    {n:'Company',api:'Company',t:'Text',by:'Entry',s:'Entry'},{n:'Phone',api:'Phone',t:'Phone',by:'Entry',s:'Entry'},
+    {n:'Lead Source',api:'LeadSource',t:'Picklist',by:'Marketo',s:'Entry',note:'Attribution — locked at entry'},
+    {n:'Status',api:'Status',t:'Picklist',by:'Marketo',s:'Entry',note:'Prospect → MQL → SQL → Converted'},
+    {n:'Marketo Score',api:'Marketo_Score__c',t:'Number',by:'Marketo',s:'Scoring',note:'Real-time behavioral + firmographic'},
+    {n:'Behavioral Score',api:'Behavioral_Score__c',t:'Number',by:'Marketo',s:'Scoring'},
+    {n:'Demographic Score',api:'Demographic_Score__c',t:'Number',by:'Marketo',s:'Scoring'},
+    {n:'Lifecycle Stage',api:'Lifecycle_Stage__c',t:'Picklist',by:'Marketo',s:'Marketo',note:'Prospect / MQL / SQL / Converted'},
+    {n:'Title',api:'Title',t:'Text',by:'ZoomInfo',s:'Enrichment'},{n:'Direct Dial',api:'Direct_Dial__c',t:'Phone',by:'ZoomInfo',s:'Enrichment'},
+    {n:'Seniority',api:'Seniority__c',t:'Picklist',by:'ZoomInfo',s:'Enrichment'},{n:'Department',api:'Department__c',t:'Text',by:'ZoomInfo',s:'Enrichment'},
+    {n:'LinkedIn URL',api:'LinkedIn_URL__c',t:'URL',by:'ZoomInfo',s:'Enrichment'},{n:'ZI Match Score',api:'ZI_Match_Score__c',t:'Number',by:'ZoomInfo',s:'Enrichment'},
+    {n:'Territory',api:'Territory__c',t:'Text',by:'Ringblead',s:'Assignment'},{n:'SDR SLA Due',api:'SDR_SLA_Due__c',t:'DateTime',by:'Ringblead',s:'Assignment'},
+    {n:'Merge Status',api:'Ringblead_Merge_Status__c',t:'Picklist',by:'Ringblead',s:'Dedup'},{n:'Campaign Name',api:'Campaign_Name__c',t:'Text',by:'Marketo',s:'Attribution'},
+    {n:'MQL Date',api:'MQL_Date__c',t:'DateTime',by:'Marketo',s:'Scoring'},{n:'IsConverted',api:'IsConverted',t:'Boolean',by:'System',s:'Conversion'},
+  ]},
+  {name:'Contact',api:'Contact',icon:'👥',color:'#3b82f6',desc:'Post-conversion record. All Sales and CS activity logged here.',open:false,
+   fields:[
+    {n:'All Lead fields',api:'(inherited)',t:'Various',by:'Conversion',s:'Conversion',note:'Preserved from Lead on conversion'},
+    {n:'Account',api:'AccountId',t:'Lookup',by:'Ringblead',s:'Conversion',note:'Parent Account association'},
+    {n:'Lifecycle Stage',api:'Lifecycle_Stage__c',t:'Picklist',by:'Marketo/SDR',s:'Ongoing',note:'Contact / MQL / SQL / Opportunity / Customer'},
+    {n:'SQL Date',api:'SQL_Date__c',t:'DateTime',by:'SDR',s:'SQL Creation'},{n:'Rejection Reason',api:'Rejection_Reason__c',t:'Picklist',by:'SDR',s:'SDR Qual'},
+    {n:'Groove Sequence',api:'Groove_Sequence_Name__c',t:'Text',by:'Groove',s:'SDR Qual'},{n:'Call Disposition',api:'Call_Disposition__c',t:'Picklist',by:'SDR/Groove',s:'SDR Qual'},
+    {n:'SDR Assigned Date',api:'SDR_Assigned_Date__c',t:'DateTime',by:'Ringblead',s:'Assignment'},{n:'SLA Notified Date',api:'SLA_Notified_Date__c',t:'DateTime',by:'Groove',s:'Assignment'},
+    {n:'Last Interesting Moment',api:'Last_Interesting_Moment__c',t:'Text',by:'Marketo',s:'Scoring'},{n:'Original Lead Source',api:'Original_Lead_Source__c',t:'Text',by:'Ringblead',s:'Attribution'},
+  ]},
+  {name:'Account',api:'Account',icon:'🏢',color:'#7c3aed',desc:'Company record. Created or matched during inbound processing.',open:false,
+   fields:[
+    {n:'Name',api:'Name',t:'Text',by:'Ringblead',s:'Creation'},{n:'Website',api:'Website',t:'URL',by:'Ringblead',s:'Creation',note:'Domain — primary matching key'},
+    {n:'Industry',api:'Industry',t:'Picklist',by:'ZoomInfo',s:'Enrichment'},{n:'Number of Employees',api:'NumberOfEmployees',t:'Number',by:'ZoomInfo',s:'Enrichment'},
+    {n:'Annual Revenue',api:'AnnualRevenue',t:'Currency',by:'ZoomInfo',s:'Enrichment'},{n:'Type',api:'Type',t:'Picklist',by:'Ringblead',s:'Creation',note:'Prospect → Customer on close'},
+    {n:'Segment',api:'Segment__c',t:'Picklist',by:'Automation',s:'Enrichment',note:'SMB/Mid-Market/Enterprise/Strategic'},
+    {n:'Territory',api:'Territory__c',t:'Text',by:'Ringblead',s:'Assignment'},{n:'Owner (AE)',api:'OwnerId',t:'Lookup',by:'Ringblead',s:'Assignment'},
+    {n:'Tech Stack',api:'Tech_Stack__c',t:'Text',by:'ZoomInfo',s:'Enrichment'},{n:'Funding Stage',api:'Funding_Stage__c',t:'Picklist',by:'ZoomInfo',s:'Enrichment'},
+    {n:'ZI Enrichment Pending',api:'ZI_Enrichment_Pending__c',t:'Boolean',by:'Ringblead',s:'Creation'},{n:'Account Match Result',api:'RB_Account_Match__c',t:'Picklist',by:'Ringblead',s:'Dedup'},
+    {n:'NAICS Code',api:'NAICS_Code__c',t:'Text',by:'ZoomInfo',s:'Enrichment'},{n:'Contract Start Date',api:'Contract_Start_Date__c',t:'Date',by:'Deal Desk',s:'Close'},
+    {n:'Contract End Date',api:'Contract_End_Date__c',t:'Date',by:'Deal Desk',s:'Close',note:'Triggers 90-day renewal alert'},
+  ]},
+  {name:'Opportunity',api:'Opportunity',icon:'💼',color:'#059669',desc:'Deal record. Created at Stage 0 and progresses through Stages 0–5 to Closed.',open:false,
+   fields:[
+    {n:'Name',api:'Name',t:'Text',by:'AE',s:'S0'},{n:'Stage',api:'StageName',t:'Picklist',by:'AE',s:'S0',note:'0-Handoff → 1-Qualify → … → Closed'},
+    {n:'Close Date',api:'CloseDate',t:'Date',by:'AE',s:'S0',req:true},{n:'Amount',api:'Amount',t:'Currency',by:'AE',s:'S0'},
+    {n:'Meeting Booked',api:'Meeting_Booked__c',t:'Boolean',by:'AE',s:'S0',req:true},{n:'Sales Notes',api:'Sales_Notes__c',t:'LTA',by:'AE',s:'S0+',req:true},
+    {n:'Next Steps',api:'Next_Steps__c',t:'Text',by:'AE',s:'S1+',req:true},{n:'Identify Pain',api:'Identify_Pain__c',t:'Text',by:'AE',s:'S1',req:true},
+    {n:'Why Now',api:'Why_Now__c',t:'Text',by:'AE',s:'S1',req:true},{n:'Why Change',api:'Why_Change__c',t:'Text',by:'AE',s:'S1',req:true},
+    {n:'Account Plan Link',api:'Account_Plan_Link__c',t:'URL',by:'AE',s:'S1',req:true},{n:'Champion',api:'Champion__c',t:'Lookup',by:'AE',s:'S2',req:true},
+    {n:'Economic Buyer',api:'Economic_Buyer__c',t:'Lookup',by:'AE',s:'S2',req:true},{n:'Primary Competitor',api:'Primary_Competitor__c',t:'Picklist',by:'AE',s:'S2',req:true},
+    {n:'After Scenario',api:'After_Scenario__c',t:'Text',by:'AE',s:'S2',req:true},{n:'Why Us',api:'Why_Us__c',t:'Text',by:'AE',s:'S2',req:true},
+    {n:'MNDA Executed',api:'MNDA_Executed__c',t:'Boolean',by:'AE',s:'S2',req:true},{n:'Rep Forecast',api:'Rep_Forecast__c',t:'Picklist',by:'AE',s:'S2+'},
+    {n:'Decision Criteria',api:'Decision_Criteria__c',t:'Text',by:'AE',s:'S3',req:true},{n:'Decision Process',api:'Decision_Process__c',t:'Text',by:'AE',s:'S3',req:true},
+    {n:'Paper Process',api:'Paper_Process__c',t:'Text',by:'AE',s:'S3',req:true},{n:'Champion Score',api:'Champion_Score__c',t:'Number',by:'AE',s:'S3',req:true},
+    {n:'Metrics',api:'Metrics__c',t:'Text',by:'AE',s:'S3',req:true},{n:'IT/Security Contact',api:'IT_Security_Contact__c',t:'Lookup',by:'AE/SC',s:'S3',req:true},
+    {n:'Vendor of Choice',api:'Vendor_of_Choice__c',t:'Boolean',by:'AE',s:'S3',req:true},{n:'Primary Quote',api:'Primary_Quote__c',t:'Lookup',by:'Deal Desk',s:'S4',req:true},
+    {n:'Accounting Contact',api:'Accounting_Contact__c',t:'Lookup',by:'AE',s:'S4',req:true},{n:'Payment Terms',api:'Payment_Terms__c',t:'Picklist',by:'Deal Desk',s:'S4',req:true},
+    {n:'Auto-Renew',api:'Auto_Renew__c',t:'Boolean',by:'Deal Desk',s:'S4',req:true},{n:'Billing Schedule',api:'Billing_Schedule__c',t:'Picklist',by:'Deal Desk',s:'S4',req:true},
+    {n:'ARR',api:'ARR__c',t:'Currency',by:'Deal Desk',s:'S5'},{n:'Deal Perfection Complete',api:'Deal_Perfection_Complete__c',t:'Boolean',by:'Finance',s:'S5'},
+    {n:'CSM Owner',api:'CSM_Owner__c',t:'Lookup',by:'RevOps',s:'S5'},{n:'Loss Reason',api:'Loss_Reason__c',t:'Picklist',by:'AE',s:'Closed Lost'},
+  ]},
+  {name:'Campaign Member',api:'CampaignMember',icon:'📣',color:'#d97706',desc:'Attribution record linking Contact to Campaign. Created by Marketo on every campaign interaction.',open:false,
+   fields:[
+    {n:'Contact',api:'ContactId',t:'Lookup',by:'Marketo',s:'Entry'},{n:'Campaign',api:'CampaignId',t:'Lookup',by:'Marketo',s:'Entry'},
+    {n:'Status',api:'Status',t:'Picklist',by:'Marketo',s:'Entry',note:'Sent / Opened / Clicked / Responded / MQL'},
+    {n:'Has Responded',api:'HasResponded',t:'Boolean',by:'Marketo',s:'Scoring',note:'Set true on meaningful engagement'},
+    {n:'First Responded Date',api:'FirstRespondedDate',t:'Date',by:'Marketo',s:'Scoring'},{n:'Created Date',api:'CreatedDate',t:'DateTime',by:'Marketo',s:'Entry'},
+    {n:'Lead Source',api:'Lead_Source__c',t:'Text',by:'Marketo',s:'Attribution'},{n:'MQL Date',api:'MQL_Date__c',t:'DateTime',by:'Marketo',s:'Attribution'},
+  ]},
+];
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let _selEl=null, pbStage=0, pbDone=[];
+
+// ═══════════════════════════════════════════
+//  TAB
+// ═══════════════════════════════════════════
+function setTab(t){
+  document.querySelectorAll('.tpill').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelector(`[onclick="setTab('${t}')"]`).classList.add('active');
+  document.getElementById(`v${t}`).classList.add('active');
+}
+
+// ═══════════════════════════════════════════
+//  SFDC RIGHT PANEL
+// ═══════════════════════════════════════════
+function showDefaultPanel(){
+  const objects=[
+    {icon:'👤',name:'Lead',color:'#ec4899',info:'Pre-conversion · ~20 fields'},
+    {icon:'👥',name:'Contact',color:'#3b82f6',info:'Post-conversion · all activity'},
+    {icon:'🏢',name:'Account',color:'#7c3aed',info:'Company record · enriched by ZI'},
+    {icon:'💼',name:'Opportunity',color:'#059669',info:'Deal · Stages 0–5 · ~35 fields'},
+    {icon:'📣',name:'Campaign Member',color:'#d97706',info:'Attribution · Marketo-managed'},
+  ];
+  document.getElementById('sp-content').innerHTML=`
+    <div class="sp-default">
+      <div class="sp-def-ttl">Salesforce Objects</div>
+      <div class="sp-def-sub">Click any step in the Journey to see which fields are written or read at that step.</div>
+      ${objects.map(o=>`<div class="sp-obj-row" style="border-color:${o.color}22"><span class="sp-obj-icon">${o.icon}</span><span class="sp-obj-name" style="color:${o.color}">${o.name}</span><span class="sp-obj-info">${o.info}</span></div>`).join('')}
+      <div class="sp-rel">
+        <div class="sp-rel-ttl">Object Relationships</div>
+        <div class="sp-rel-chain">
+          <span class="sp-rel-obj" style="border-color:#ec4899;color:#ec4899">Lead</span>
+          <span class="sp-rel-a">→ converts →</span>
+          <span class="sp-rel-obj" style="border-color:#3b82f6;color:#3b82f6">Contact</span>
+          <span class="sp-rel-a">↔</span>
+          <span class="sp-rel-obj" style="border-color:#7c3aed;color:#7c3aed">Account</span>
+          <span class="sp-rel-a">→ has →</span>
+          <span class="sp-rel-obj" style="border-color:#059669;color:#059669">Opportunity</span>
+        </div>
+        <div class="sp-rel-chain" style="margin-top:4px">
+          <span class="sp-rel-obj" style="border-color:#3b82f6;color:#3b82f6">Contact</span>
+          <span class="sp-rel-a">→</span>
+          <span class="sp-rel-obj" style="border-color:#d97706;color:#d97706">Campaign Member</span>
+          <span class="sp-rel-a">→</span>
+          <span class="sp-rel-obj" style="border-color:#d97706;color:#d97706">Campaign</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function showSFDCPanel(data){
+  const rw = f => f.rw==='W' ? `<span class="sfrw-w">W</span>` : `<span class="sfrw-r">R</span>`;
+  const fields = data.fields.map(f=>`<tr>
+    <td><span class="sfn">${f.n}</span><span class="sfapi">${f.api}</span>${f.req?'<span class="sfreq"> ★ REQUIRED</span>':''}</td>
+    <td><span class="sftp">${f.t}</span></td>
+    <td><span class="sfby">${f.by}</span></td>
+    <td>${rw(f)}</td>
+    <td>${f.val?`<span class="sfval">${f.val}</span>`:''}${f.note?`<span class="sfnote">${f.note}</span>`:''}</td>
+  </tr>`).join('');
+  document.getElementById('sp-content').innerHTML=`
+    <div class="sp-active">
+      <div class="spa-hdr">
+        <span class="spa-badge" style="background:${data.color}22;color:${data.color}">${data.obj}</span>
+        <span class="spa-title">${data.title}</span>
+      </div>
+      <div class="spa-desc">${data.desc}</div>
+      <table class="sft">
+        <thead><tr><th>Field</th><th>Type</th><th>By</th><th>R/W</th><th>Value / Note</th></tr></thead>
+        <tbody>${fields}</tbody>
+      </table>
+      <div style="font-size:7.5px;color:#94a3b8;margin-top:6px;font-style:italic">W = written at this step · R = read · ★ = required to advance stage</div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  JOURNEY BUILD
+// ═══════════════════════════════════════════
+function selectEl(id,color){
+  if(_selEl){_selEl.classList.remove('sel');_selEl=null;}
+  const el=document.getElementById(id);
+  if(el){el.classList.add('sel');el.style.borderColor=color;_selEl=el;}
+}
+
+function buildJourney(){
+  const c=document.getElementById('jc');
+  showDefaultPanel();
+
+  const cv=(r,l,s)=>`<div class="cvstrip"><span class="cvr">${r}</span><span class="cvl">${l}</span><span class="cvs">${s}</span></div>`;
+  const p=(label,color,content)=>`<div class="phase"><div class="phd" style="background:${color}">${label}</div>${content}</div>`;
+  const node=(id,icon,title,sub,color)=>`<div class="fn" id="fn-${id}" style="color:${color}" onclick="clickTOF('${id}')"><span class="fni">${icon}</span><div class="fnt">${title}</div><div class="fno">${sub}</div></div>`;
+  const a=()=>`<div class="arr-d">↓</div>`;
+  const row=(...items)=>`<div class="frow">${items.join('<span class="arr-r">→</span>')}</div>`;
+
+  c.innerHTML=[
+    p('📥 Inbound Sources','#be185d',`<div class="srcs">${['📝 Form Submit','📋 List Import','🎯 Webinar','🏛 Event','🔍 SDR Outbound'].map(s=>`<div class="sc" onclick="clickTOF('lead-created')">${s}</div>`).join('')}</div>`),
+    cv('All leads','enter Marketo first — SDR-prospected leads enter SFDC directly','Sources preserved'),
+    p('⚡ Marketo Processing','#a855f7',row(node('marketo-proc','⚡','Marketo','Created & staged','#a855f7'),node('sfdc-sync','🔄','SFDC Sync','Lead object created','#a855f7'))),
+    cv('~99%','proceed after validation (1% suppressed by opt-out check)','Sync: real-time'),
+    p('🔍 Contact Enrichment','#0891b2',row(node('contact-enrich','🔍','Contact Enrichment','ZoomInfo: title, phone, LinkedIn','#0891b2'))),
+    cv('All records','enriched — low confidence match flagged for review','ZoomInfo: <2s'),
+    p('🔁 Deduplication','#d97706',`<div class="frow">${node('dedup-check','🔁','Duplicate Detection','Ringblead: email / phone / name','#d97706')}</div><div class="ors"><div class="or" onclick="clickOR('duplicate')"><span class="ora">↑</span><div class="orc" style="border-color:#94a3b8;color:#64748b;background:#f8fafc">Duplicate found → Merge & route to existing owner</div></div></div>`),
+    cv('~95%','are net-new; ~5% merge to existing record','Dedup: real-time'),
+    p('🏢 Account Matching','#d97706',row(node('account-match','🏢','Account Match','Domain + name fuzzy match','#d97706'),node('account-create','🆕','Create Account','If no match found','#d97706'),node('account-enrich','🏭','Account Enrichment','ZoomInfo: revenue, headcount, tech stack','#0891b2'))),
+    cv('100%','proceed — existing accounts enriched, new accounts created and enriched','ZoomInfo: async'),
+    p('🔀 Lead Conversion','#059669',`<div class="frow">${node('lead-convert','🔀','Lead → Contact','Convert & associate to Account','#059669')}</div>`),
+    cv('100%','of MQL-qualified leads converted to Contact — SDR-sourced already Contacts','No Opp created yet'),
+    p('📊 Lead Scoring','#a855f7',`<div class="frow">${node('lead-scoring','📊','Behavioral Scoring','Marketo: engagement + fit','#a855f7')}<span class="arr-r">→</span>${node('mql-designate','✅','MQL Designation','Score ≥ threshold + ICP fit','#d97706')}</div><div class="ors"><div class="or" onclick="clickOR('nurture-tof')"><span class="ora">↑</span><div class="orc" style="border-color:#94a3b8;color:#64748b;background:#f8fafc">Low score / no fit → TOF Nurture (re-enters on engagement)</div></div></div>`),
+    cv('30–40%','of all inbound leads reach MQL threshold; remainder enter TOF Nurture','SLA starts on MQL'),
+    p('🗺️ Territory & Assignment','#4f46e5',row(node('territory','🗺️','Territory Assignment','Ringblead: geo → segment → industry','#4f46e5'),node('sdr-assign','👤','SDR Assigned','Round-robin within territory','#4f46e5'),node('sdr-notify','🔔','SDR Notified','Groove task + SFDC alert','#16a34a'))),
+    cv('4-hr SLA','begins the moment SDR is assigned — manager alerted on breach','SLA: Groove task'),
+    p('📞 SDR Qualification','#d97706',`<div class="frow">${node('sdr-outreach','📞','SDR Outreach','Groove sequence + MEDDIC discovery','#d97706')}</div><div class="ors"><div class="or" onclick="clickOR('nurture-sdr')"><span class="ora">↑</span><div class="orc" style="border-color:#94a3b8;color:#64748b;background:#f8fafc">Not ready → SDR Nurture (30–90 day re-engagement)</div></div><div class="or" onclick="clickOR('rejected')"><span class="ora">↑</span><div class="orc" style="border-color:#f87171;color:#b91c1c;background:#fef2f2">Bad fit → Rejected (removed from flows)</div></div></div>`),
+    `<div class="sdiv"><div class="sline"></div><div class="slabel">💼 Sales Pipeline — click any stage</div><div class="sline"></div></div>`,
+    cv('40–60%','of worked leads create an SQL and reach Stage 0','Avg cycle: 14–21 days'),
+  ].join('');
+
+  c.innerHTML+=`<div class="phase"><div class="spipe" id="spipe"></div><div class="ors" style="margin-left:0;margin-top:3px"><div class="or" onclick="clickOR('closed-lost')"><span class="ora">↑</span><div class="orc" style="border-color:#f87171;color:#b91c1c;background:#fef2f2">Closed Lost (any stage — loss reason required in SFDC)</div></div></div></div>`;
+
+  // Stage pipeline
+  const pipe=document.getElementById('spipe');
+  const stageConv=['','85% acc · 24-hr SLA','~65% · 14 days','~55% · 21 days','~75% · 14 days','~85% · 10 days','~90% · 2–5 days'];
+  STAGES.forEach((s,i)=>{
+    if(i>0){
+      const a=document.createElement('div');a.className='starr';a.textContent='›';pipe.appendChild(a);
+    }
+    const d=document.createElement('div');
+    d.className='stn';d.id=`stn-${s.num}`;d.style.borderTopColor=s.color;d.style.color=s.color;
+    d.innerHTML=`<div class="stnum">Stage ${s.num}</div><div class="stname">${s.name}</div><div class="sthint">click for SFDC fields</div>`;
+    d.onclick=()=>clickStage(s.num);
+    pipe.appendChild(d);
+  });
+  const fa=document.createElement('div');fa.className='starr';fa.textContent='›';pipe.appendChild(fa);
+  const cw=document.createElement('div');cw.className='cw';cw.innerHTML=`<div style="font-size:13px;margin-bottom:1px">🎉</div><div>Closed Won</div>`;cw.onclick=()=>clickOR('closed-won');pipe.appendChild(cw);
+
+  // Stage conversion metrics below pipeline
+  const conv=document.createElement('div');conv.className='stconv';
+  STAGES.forEach((s,i)=>{
+    if(i>0){const ar=document.createElement('div');ar.style.cssText='color:#e2e8f0;font-size:11px;padding:0 1px;flex-shrink:0';ar.textContent='·';conv.appendChild(ar);}
+    const d=document.createElement('div');d.className='stcv';
+    const convData=[['',''],['85% · 24hr','S0→1'],['~65%','S1→2'],['~55%','S2→3'],['~75%','S3→4'],['~85%','S4→5'],['~90%','S5→Won']];
+    d.innerHTML=`<div class="stcv-r">${convData[i][0]}</div><div class="stcv-t">${convData[i][1]}</div>`;
+    conv.appendChild(d);
+  });
+  document.getElementById('jc').appendChild(conv);
+}
+
+function clickTOF(id){
+  const d=TOFNODES[id];if(!d)return;
+  selectEl(`fn-${id}`,d.bc);
+  const pd=SFDCP[id];
+  if(pd)showSFDCPanel(pd);else showDefaultPanel();
+}
+function clickStage(num){
+  selectEl(`stn-${num}`,STAGES[num].color);
+  const pd=STAGE_SFDC[num];
+  if(pd)showSFDCPanel(pd);
+}
+function clickOR(type){
+  const d=OFFRAMPS[type];if(!d)return;
+  if(_selEl){_selEl.classList.remove('sel');_selEl=null;}
+  showDefaultPanel();
+}
+
+// ═══════════════════════════════════════════
+//  PLAYBOOK
+// ═══════════════════════════════════════════
+function renderPlaybook(){
+  const bar=document.getElementById('pbbar');bar.innerHTML='';
+  STAGES.forEach((s,i)=>{
+    const d=document.createElement('div');d.className='pbtab'+(i===pbStage?' active':'')+(pbDone.includes(i)?' done':'');
+    d.innerHTML=`<span class="pbtnum">Stage ${s.num}</span>${s.name}`;d.onclick=()=>{pbStage=i;renderPlaybook();};bar.appendChild(d);
+  });
+  const s=STAGES[pbStage];
+  const ait=arr=>arr.map(i=>{if(i.section)return `<div class="pbai shdr">${i.section}</div>`;const t=(i.b?`<strong>${i.b}</strong>`:'')+( i.t||'');return `<div class="pbai"><span class="pbad">●</span><span>${t}</span></div>`;}).join('');
+  const xfn=s.xfn.length?ait(s.xfn):`<div class="pbemp">No cross-functional activities at this stage.</div>`;
+  const ms=s.milestones.map(m=>`<div class="pbei"><span class="pbed">●</span><span>${m}</span></div>`).join('');
+  const sf=s.sf.map(f=>`<div class="pbei"><span class="pbed">●</span><span><span class="pbsfn">${f.f}</span>${f.d?`<span class="pbsfd"> — ${f.d}</span>`:''}</span></div>`).join('');
+  const stalls=s.stalls.map(st=>`<div class="stall"><div class="stall-t">${st.t}</div><div class="stall-f">${st.f}</div></div>`).join('');
+  const objs=s.objections.map(o=>`<div class="obj"><div class="obj-t">${o.t}</div><div class="obj-r">${o.r}</div></div>`).join('');
+  document.getElementById('pbbody').innerHTML=`
+    <div class="pbtag" style="color:${s.color}">Stage ${s.num}</div>
+    <div class="pbtitle"><span>${s.num} – </span>${s.name}</div>
+    <div class="pbdesc">${s.desc}</div>
+    <div class="pbag">
+      <div class="pbap"><div class="pbat">Sales Activities</div>${ait(s.sales)}</div>
+      <div class="pbap"><div class="pbat">Cross-Functional Activities</div>${xfn}</div>
+    </div>
+    <div class="pbel">Stage ${s.num} → ${s.num<5?s.num+1:'✓'} Exit Criteria</div>
+    <div class="pbeg">
+      <div class="pbms"><div class="pbeh">Required Milestones</div>${ms}</div>
+      <div class="pbsf"><div class="pbeh">Required Salesforce Fields</div>${sf}</div>
+    </div>
+    <div class="stalls"><div class="stalls-hd">⚠ Common Stalls & Recovery</div>${stalls}</div>
+    <div class="objs"><div class="objs-hd">💬 Objection Handling</div>${objs}</div>`;
+  document.getElementById('pbprev').disabled=pbStage===0;
+  document.getElementById('pbnext').textContent=pbStage===STAGES.length-1?'✓ Done':'Next →';
+  document.getElementById('pbnext').disabled=false;
+  document.getElementById('pbctr').textContent=`${pbStage+1} / ${STAGES.length}`;
+}
+function pbNav(dir){if(dir>0&&!pbDone.includes(pbStage))pbDone.push(pbStage);const next=pbStage+dir;if(next<0||next>=STAGES.length)return;pbStage=next;renderPlaybook();document.getElementById('pbbody').scrollTop=0;}
+
+// ═══════════════════════════════════════════
+//  SCHEMA
+// ═══════════════════════════════════════════
+function buildSchema(){
+  const vs=document.getElementById('vs');
+  const stageColors={'Entry':'#be185d','Marketo':'#a855f7','Enrichment':'#0891b2','Scoring':'#a855f7','Assignment':'#4f46e5','Dedup':'#d97706','Conversion':'#059669','Creation':'#d97706','Ongoing':'#3b82f6','Attribution':'#d97706','SQL Creation':'#d97706','SDR Qual':'#d97706','S0':'#4f46e5','S1':'#0891b2','S2':'#7c3aed','S3':'#059669','S4':'#d97706','S5':'#16a34a','Close':'#16a34a','Closed Lost':'#dc2626','S0+':'#4f46e5','S1+':'#0891b2','S2+':'#7c3aed'};
+  vs.innerHTML=`
+    <div class="sch-rel">
+      <span class="schr-ttl">Object Model:</span>
+      <span class="sro" style="border-color:#ec4899;color:#ec4899">Lead</span>
+      <span class="sra">→ converts →</span>
+      <span class="sro" style="border-color:#3b82f6;color:#3b82f6">Contact</span>
+      <span class="sra">↔ belongs to ↔</span>
+      <span class="sro" style="border-color:#7c3aed;color:#7c3aed">Account</span>
+      <span class="sra">→ has →</span>
+      <span class="sro" style="border-color:#059669;color:#059669">Opportunity</span>
+      <span class="sra"> · </span>
+      <span class="sro" style="border-color:#3b82f6;color:#3b82f6">Contact</span>
+      <span class="sra">→</span>
+      <span class="sro" style="border-color:#d97706;color:#d97706">Campaign Member</span>
+      <span class="sra">→</span>
+      <span class="sro" style="border-color:#d97706;color:#d97706">Campaign</span>
+    </div>
+    <div class="schgrid" id="schgrid"></div>`;
+  const grid=document.getElementById('schgrid');
+  SCHEMA.forEach(obj=>{
+    const fields=obj.fields.map(f=>{
+      const sc=stageColors[f.s]||'#94a3b8';
+      return `<tr>
+        <td><span class="sfn2">${f.n}</span><span class="sfapi2">${f.api}</span>${f.req?'<span class="req"> ★ req</span>':''}</td>
+        <td><span class="sftp2">${f.t}</span></td>
+        <td><span class="sfby2">${f.by}</span></td>
+        <td><span class="sfs" style="background:${sc}18;color:${sc}">${f.s}</span></td>
+        <td>${f.note?`<span class="sfnote2">${f.note}</span>`:''}</td>
+      </tr>`;}).join('');
+    const div=document.createElement('div');div.className='schobj';div.style.borderColor=obj.color+'55';
+    div.innerHTML=`
+      <div class="sohdr" onclick="toggleSchObj(this)">
+        <span class="soico">${obj.icon}</span>
+        <span class="soname" style="color:${obj.color}">${obj.name}</span>
+        <span class="sodesc">${obj.desc}</span>
+        <span class="socnt" style="background:${obj.color}18;color:${obj.color}">${obj.fields.length} fields</span>
+        <span class="sotog ${obj.open?'open':''}">▾</span>
+      </div>
+      <div class="sobody ${obj.open?'open':''}">
+        <table class="sft2">
+          <thead><tr><th>Field (Display)</th><th>Type</th><th>Populated By</th><th>Stage</th><th>Notes</th></tr></thead>
+          <tbody>${fields}</tbody>
+        </table>
+        <div style="font-size:7px;color:#94a3b8;margin-top:5px">★ = required to advance stage · Stage colors indicate when field is first written</div>
+      </div>`;
+    grid.appendChild(div);
+  });
+}
+function toggleSchObj(hdr){
+  const body=hdr.nextElementSibling;const tog=hdr.querySelector('.sotog');
+  body.classList.toggle('open');tog.classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+buildJourney();
+renderPlaybook();
+buildSchema();
+</script>
+</body>
+</html>

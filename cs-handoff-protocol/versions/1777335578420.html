@@ -1,0 +1,309 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "09 · Post-Sale · CS Handoff Protocol",
+  "schemaVersion": 1,
+  "description": "09 · Post-Sale · CS Handoff Protocol — structured handoff form from sales to CS with deal summary, key stakeholders, success criteria, technical requirements, and a checklist ensuring nothing falls through the gap at close."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>CS Handoff Protocol</title>
+<style>
+:root{color-scheme:light;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;line-height:1.5;}
+.top{background:#0D1E5C;color:#fff;padding:12px 16px;}
+.top-row{display:flex;align-items:center;gap:10px;margin-bottom:3px;}
+.top-title{font-size:14px;font-weight:700;}
+.lytx-dot{width:8px;height:8px;border-radius:50%;background:#009FD9;flex-shrink:0;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.45);}
+.new-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#009FD9;color:#fff;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;}
+.content{padding:14px 16px;max-width:1060px;margin:0 auto;}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+.stat{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:10px 12px;text-align:center;}
+.stat-val{font-size:18px;font-weight:800;}
+.stat-lbl{font-size:10px;color:#94a3b8;margin-top:1px;}
+.deal-tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;align-items:center;}
+.dt{font-size:11px;font-weight:600;padding:5px 13px;border-radius:7px;border:0.5px solid #e2e8f0;background:#fff;color:#64748b;cursor:pointer;}
+.dt.active{background:#0D1E5C;color:#fff;border-color:#0D1E5C;}
+.new-handoff-btn{margin-left:auto;font-size:10px;font-weight:700;padding:5px 12px;border-radius:7px;background:#009FD9;color:#fff;border:none;cursor:pointer;}
+.layout{display:grid;grid-template-columns:1fr 280px;gap:12px;align-items:start;}
+.left{display:flex;flex-direction:column;gap:10px;}
+.card{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;overflow:hidden;}
+.card-hdr{padding:9px 13px;background:#f8fafc;border-bottom:0.5px solid #e2e8f0;font-size:11px;font-weight:700;color:#1e293b;}
+.card-body{padding:12px 13px;}
+
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.field{display:flex;flex-direction:column;gap:3px;}
+.field.full{grid-column:1/-1;}
+.field label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;}
+.field-val{font-size:12px;font-weight:600;color:#1e293b;padding:5px 8px;background:#f8fafc;border-radius:5px;border:0.5px solid #e2e8f0;}
+.field-val.editable{cursor:text;}
+.field-val.editable:focus{outline:none;border-color:#009FD9;background:#fff;}
+
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+.contact-card{border:0.5px solid #e2e8f0;border-radius:8px;padding:9px 11px;}
+.cc-name{font-size:12px;font-weight:600;color:#1e293b;}
+.cc-title{font-size:10px;color:#94a3b8;margin-top:1px;}
+.cc-tags{display:flex;gap:3px;margin-top:5px;flex-wrap:wrap;}
+.cc-tag{font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600;}
+.t-champ{background:#dcfce7;color:#15803d;}
+.t-eco{background:#ede9fe;color:#5b21b6;}
+.t-user{background:#dbeafe;color:#1e40af;}
+.t-it{background:#fef9c3;color:#92400e;}
+.cc-engagement{margin-top:5px;font-size:9px;color:#64748b;}
+
+.checklist{display:flex;flex-direction:column;gap:5px;}
+.check-section{margin-top:8px;}
+.check-section:first-child{margin-top:0;}
+.check-section-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;margin-bottom:5px;padding-bottom:4px;border-bottom:0.5px solid #f1f5f9;}
+.check-item{display:flex;align-items:flex-start;gap:8px;padding:5px 7px;border-radius:6px;cursor:pointer;}
+.check-item:hover{background:#fafbff;}
+.check-item.done-item{opacity:.65;}
+.ci-box{width:16px;height:16px;border-radius:3px;border:1.5px solid #d1d5db;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:9px;}
+.ci-box.checked{background:#15803d;border-color:#15803d;color:#fff;}
+.ci-text{font-size:11px;color:#334155;line-height:1.4;}
+.ci-text.done-text{text-decoration:line-through;color:#94a3b8;}
+
+.success-list{display:flex;flex-direction:column;gap:6px;}
+.success-item{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;background:#f0fdf4;border:0.5px solid #bbf7d0;border-radius:7px;}
+.si-icon{font-size:14px;flex-shrink:0;}
+.si-text{font-size:11px;color:#1e293b;line-height:1.4;}
+.si-metric{font-size:10px;color:#15803d;font-weight:600;margin-top:2px;}
+
+.right-col{display:flex;flex-direction:column;gap:10px;}
+.status-card{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;overflow:hidden;}
+.sc-hdr{padding:9px 13px;background:#0D1E5C;color:#fff;font-size:11px;font-weight:700;}
+.sc-body{padding:12px 13px;}
+.handoff-status{font-size:11px;font-weight:700;padding:8px 12px;border-radius:7px;text-align:center;margin-bottom:10px;}
+.hs-complete{background:#dcfce7;color:#15803d;}
+.hs-partial{background:#fef9c3;color:#92400e;}
+.hs-pending{background:#fee2e2;color:#991b1b;}
+.progress-circle{margin:0 auto 10px;width:72px;height:72px;position:relative;display:flex;align-items:center;justify-content:center;}
+.pc-text{font-size:18px;font-weight:800;text-align:center;}
+.pc-lbl{font-size:9px;color:#94a3b8;text-align:center;margin-top:1px;}
+svg.donut{transform:rotate(-90deg);}
+
+.csm-card{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:12px 13px;}
+.csm-hdr{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;margin-bottom:8px;}
+.csm-name{font-size:13px;font-weight:700;color:#1e293b;}
+.csm-role{font-size:10px;color:#64748b;margin-bottom:8px;}
+.csm-detail{font-size:10px;color:#64748b;padding:5px 0;border-bottom:0.5px solid #f1f5f9;}
+.csm-detail:last-child{border-bottom:none;}
+
+.key-notes{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:12px 13px;}
+.kn-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;margin-bottom:6px;}
+.note-pill{font-size:10px;padding:4px 9px;border-radius:6px;background:#fff7ed;border:0.5px solid #fed7aa;color:#92400e;margin-bottom:5px;line-height:1.4;}
+</style></head><body>
+<div class="top">
+  <div class="top-row">
+    <div class="lytx-dot"></div>
+    <div class="top-title">CS Handoff Protocol <span class="new-tag">New</span></div>
+  </div>
+  <div class="top-sub">Structured sales → CS handoff. Ensures context, contacts, and commitments transfer cleanly at close. Required before CS kickoff call is scheduled.</div>
+</div>
+<div class="content">
+  <div class="stat-row">
+    <div class="stat"><div class="stat-val" style="color:#15803d;" id="cnt-complete">—</div><div class="stat-lbl">✅ Handoffs Complete</div></div>
+    <div class="stat"><div class="stat-val" style="color:#d97706;" id="cnt-partial">—</div><div class="stat-lbl">🟡 In Progress</div></div>
+    <div class="stat"><div class="stat-val" style="color:#dc2626;" id="cnt-pending">—</div><div class="stat-lbl">🔴 Not Started</div></div>
+    <div class="stat"><div class="stat-val" style="color:#5b21b6;" id="cnt-arr">—</div><div class="stat-lbl">💰 ARR In Handoff</div></div>
+  </div>
+  <div class="deal-tabs" id="dealTabs"></div>
+  <div class="layout">
+    <div class="left">
+      <div class="card">
+        <div class="card-hdr">📋 Deal Summary</div>
+        <div class="card-body">
+          <div class="info-grid" id="dealInfo"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr">👥 Key Contacts</div>
+        <div class="card-body"><div class="contact-grid" id="contactGrid"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr">🎯 Agreed Success Criteria</div>
+        <div class="card-body"><div class="success-list" id="successList"></div></div>
+      </div>
+    </div>
+    <div class="right-col">
+      <div class="status-card">
+        <div class="sc-hdr">Handoff Checklist</div>
+        <div class="sc-body">
+          <div style="text-align:center;margin-bottom:10px;">
+            <div class="pc-text" id="checkPct" style="color:#15803d;">—</div>
+            <div class="pc-lbl">checklist complete</div>
+          </div>
+          <div class="handoff-status" id="handoffStatus">—</div>
+          <div class="checklist" id="checklist"></div>
+        </div>
+      </div>
+      <div class="csm-card" id="csmCard"></div>
+      <div class="key-notes" id="keyNotes"></div>
+    </div>
+  </div>
+</div>
+<script>
+const DEALS = [
+  {
+    name:'Anderson Trucking', arr:'$148K', closeDate:'Jun 15', product:'Lytx DriveCam + Driver Safety Program', vehicles:180, term:'3 years', region:'Midwest', salesRep:'T. Walsh',
+    csm:{name:'Priya Nair', role:'Senior CSM — Fleet Safety', kickoff:'May 22', qbr:'Aug 15', slack:'#anderson-trucking'},
+    contacts:[
+      {name:'Jim Anderson', title:'CEO', tags:['t-champ','t-eco'], note:'Primary sponsor — highly engaged. Responds to email same day.'},
+      {name:'Karen Mills',  title:'VP Operations', tags:['t-user'], note:'Day-to-day owner of rollout. Needs weekly check-ins.'},
+      {name:'Rachel Cho',   title:'IT Director', tags:['t-it'], note:'Manages device provisioning. Needs 3-week lead time.'},
+    ],
+    success:[
+      {icon:'🛡️', text:'Reduce at-fault accidents by 60% vs. prior 12 months', metric:'Baseline: 5 at-fault accidents in FY25'},
+      {icon:'💰', text:'Achieve positive ROI on insurance savings within 12 months', metric:'Target: $840K savings on $148K investment'},
+      {icon:'👨‍✈️', text:'Driver adoption > 90% within 60 days of go-live', metric:'Target: 162 of 180 drivers actively using coaching'},
+    ],
+    checklist:{
+      'Deal Context':[
+        {text:'Deal summary + win story documented', done:true},
+        {text:'Competitor displacement noted (Mobileye)', done:true},
+        {text:'Key objections and how they were resolved', done:true},
+      ],
+      'Contacts & Relationships':[
+        {text:'All stakeholder contacts transferred to CSM', done:true},
+        {text:'Champion briefed on CSM and kickoff plan', done:true},
+        {text:'Executive sponsor intro email sent', done:false},
+      ],
+      'Commitments & Expectations':[
+        {text:'Success criteria agreed and documented', done:true},
+        {text:'Any sales promises or custom commitments logged', done:true},
+        {text:'Contract terms and gotchas briefed to CSM', done:false},
+      ],
+      'Technical & Logistics':[
+        {text:'Vehicle count and install schedule confirmed', done:false},
+        {text:'IT contact and provisioning timeline shared', done:false},
+        {text:'Security/compliance requirements noted', done:false},
+      ],
+    },
+    notes:['Promised a dedicated QBR in month 3 — non-standard, flag for CS leadership.','CEO expects personal check-in from AE in week 1 post-close.']
+  },
+  {
+    name:'Old Dominion Freight', arr:'$512K', closeDate:'Jul 31', product:'Lytx DriveCam Enterprise + Analytics Suite', vehicles:620, term:'5 years', region:'Southeast', salesRep:'D. Park',
+    csm:{name:'Marcus Webb', role:'Enterprise CSM', kickoff:'TBD', qbr:'TBD', slack:'TBD'},
+    contacts:[
+      {name:'Dana Poole',   title:'VP Safety', tags:['t-champ'], note:''},
+      {name:'Finance Team', title:'Procurement', tags:['t-eco'], note:''},
+    ],
+    success:[
+      {icon:'📉', text:'Reduce fleet accident rate by 40% in year 1', metric:'Current: 8.2 incidents per 1M miles'},
+      {icon:'📊', text:'Full analytics dashboard adoption by safety team', metric:'Target: 15 active users within 90 days'},
+    ],
+    checklist:{
+      'Deal Context':[
+        {text:'Deal summary + win story documented', done:false},
+        {text:'Competitor displacement noted', done:false},
+        {text:'Key objections and how they were resolved', done:false},
+      ],
+      'Contacts & Relationships':[
+        {text:'All stakeholder contacts transferred to CSM', done:false},
+        {text:'Champion briefed on CSM and kickoff plan', done:false},
+        {text:'Executive sponsor intro email sent', done:false},
+      ],
+      'Commitments & Expectations':[
+        {text:'Success criteria agreed and documented', done:true},
+        {text:'Any sales promises or custom commitments logged', done:false},
+        {text:'Contract terms and gotchas briefed to CSM', done:false},
+      ],
+      'Technical & Logistics':[
+        {text:'Vehicle count and install schedule confirmed', done:false},
+        {text:'IT contact and provisioning timeline shared', done:false},
+        {text:'Security/compliance requirements noted', done:false},
+      ],
+    },
+    notes:['Enterprise deal — needs dedicated implementation engineer assigned.','5-year term with custom SLA — CSM needs contract briefing ASAP.']
+  }
+];
+
+let active=0;
+
+function calcPct(deal){
+  const items = Object.values(deal.checklist).flat();
+  return Math.round(items.filter(i=>i.done).length/items.length*100);
+}
+
+function renderTabs(){
+  document.getElementById('dealTabs').innerHTML = DEALS.map((d,i)=>{
+    const pct=calcPct(d);
+    return `<div class="dt ${i===active?'active':''}" onclick="setDeal(${i})">${d.name} <span style="font-size:9px;opacity:.7;">${pct}%</span></div>`;
+  }).join('');
+  const complete=DEALS.filter(d=>calcPct(d)===100).length;
+  const partial=DEALS.filter(d=>calcPct(d)>0&&calcPct(d)<100).length;
+  const pending=DEALS.filter(d=>calcPct(d)===0).length;
+  document.getElementById('cnt-complete').textContent=complete;
+  document.getElementById('cnt-partial').textContent=partial;
+  document.getElementById('cnt-pending').textContent=pending;
+  document.getElementById('cnt-arr').textContent='$660K';
+}
+
+function setDeal(i){active=i;renderAll();}
+
+function renderDealInfo(){
+  const d=DEALS[active];
+  const fields=[
+    {l:'Account',v:d.name},{l:'ARR',v:d.arr},{l:'Close Date',v:d.closeDate},{l:'Term',v:d.term},
+    {l:'Product',v:d.product,full:true},{l:'Vehicles',v:d.vehicles},{l:'Region',v:d.region},{l:'AE',v:d.salesRep},
+  ];
+  document.getElementById('dealInfo').innerHTML=fields.map(f=>`<div class="field ${f.full?'full':''}"><label>${f.l}</label><div class="field-val">${f.v}</div></div>`).join('');
+}
+
+function renderContacts(){
+  const d=DEALS[active];
+  document.getElementById('contactGrid').innerHTML=d.contacts.map(c=>`
+    <div class="contact-card">
+      <div class="cc-name">${c.name}</div>
+      <div class="cc-title">${c.title}</div>
+      <div class="cc-tags">${c.tags.map(t=>`<span class="cc-tag ${t}">${t.replace('t-','').replace('eco','Econ. Buyer').replace('champ','Champion').replace('user','End User').replace('it','IT')}</span>`).join('')}</div>
+      ${c.note?`<div class="cc-engagement">${c.note}</div>`:''}
+    </div>`).join('');
+}
+
+function renderSuccess(){
+  const d=DEALS[active];
+  document.getElementById('successList').innerHTML=d.success.map(s=>`
+    <div class="success-item">
+      <div class="si-icon">${s.icon}</div>
+      <div><div class="si-text">${s.text}</div><div class="si-metric">${s.metric}</div></div>
+    </div>`).join('');
+}
+
+function renderChecklist(){
+  const d=DEALS[active];
+  const pct=calcPct(d);
+  document.getElementById('checkPct').textContent=pct+'%';
+  document.getElementById('checkPct').style.color=pct===100?'#15803d':pct>=50?'#d97706':'#dc2626';
+  const hs=document.getElementById('handoffStatus');
+  if(pct===100){hs.textContent='✅ Handoff Complete — CS Kickoff Cleared';hs.className='handoff-status hs-complete';}
+  else if(pct>=50){hs.textContent='🟡 In Progress — Complete Before Kickoff';hs.className='handoff-status hs-partial';}
+  else{hs.textContent='🔴 Not Started — Block Kickoff';hs.className='handoff-status hs-pending';}
+  document.getElementById('checklist').innerHTML=Object.entries(d.checklist).map(([section,items])=>`
+    <div class="check-section">
+      <div class="check-section-title">${section}</div>
+      ${items.map((item,j)=>`<div class="check-item ${item.done?'done-item':''}" onclick="toggleCheck('${section}',${j})">
+        <div class="ci-box ${item.done?'checked':''}">${item.done?'✓':''}</div>
+        <div class="ci-text ${item.done?'done-text':''}">${item.text}</div>
+      </div>`).join('')}
+    </div>`).join('');
+  const csm=DEALS[active].csm;
+  document.getElementById('csmCard').innerHTML=`
+    <div class="csm-hdr">Assigned CSM</div>
+    <div class="csm-name">${csm.name}</div>
+    <div class="csm-role">${csm.role}</div>
+    <div class="csm-detail">📅 Kickoff: ${csm.kickoff}</div>
+    <div class="csm-detail">📊 First QBR: ${csm.qbr}</div>
+    <div class="csm-detail">💬 Slack: ${csm.slack}</div>
+  `;
+  document.getElementById('keyNotes').innerHTML=`
+    <div class="kn-lbl">⚠ Sales Notes for CSM</div>
+    ${DEALS[active].notes.map(n=>`<div class="note-pill">${n}</div>`).join('')}
+  `;
+}
+
+function toggleCheck(section,j){DEALS[active].checklist[section][j].done=!DEALS[active].checklist[section][j].done;renderAll();}
+
+function renderAll(){renderTabs();renderDealInfo();renderContacts();renderSuccess();renderChecklist();}
+renderAll();
+</script>
+</body></html>

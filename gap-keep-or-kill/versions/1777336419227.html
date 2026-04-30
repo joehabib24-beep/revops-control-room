@@ -1,0 +1,354 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Gap Keep Or Kill",
+  "schemaVersion": 1
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>Gap Keep or Kill</title>
+<style>
+:root{color-scheme:light;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;line-height:1.5;}
+.top{background:#1e293b;color:#fff;padding:12px 18px;position:sticky;top:0;z-index:10;}
+.top-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.top-title{font-size:14px;font-weight:700;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.4);margin-top:1px;}
+.vd-row{display:flex;gap:6px;flex-wrap:wrap;}
+.vd{font-size:10px;font-weight:700;padding:4px 10px;border-radius:99px;border:1px solid;}
+.vd-keep{background:rgba(22,163,74,.15);border-color:rgba(22,163,74,.35);color:#86efac;}
+.vd-defer{background:rgba(234,179,8,.12);border-color:rgba(234,179,8,.3);color:#fde047;}
+.vd-kill{background:rgba(220,38,38,.12);border-color:rgba(220,38,38,.3);color:#fca5a5;}
+.vd-pending{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:rgba(255,255,255,.5);}
+.content{padding:16px;max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:10px;}
+/* Intro */
+.intro{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;padding:12px 14px;}
+.intro-title{font-size:15px;font-weight:800;color:#1e293b;letter-spacing:-.2px;margin-bottom:4px;}
+.intro-body{font-size:11px;color:#64748b;line-height:1.65;}
+.intro-body strong{color:#334155;}
+/* Cards */
+.card{background:#fff;border:0.5px solid #e2e8f0;border-radius:12px;overflow:hidden;}
+.card-hd{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;cursor:pointer;user-select:none;}
+.card-hd:hover{background:#fafafa;}
+.gap-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px;}
+.card-meta{flex:1;min-width:0;}
+.card-name{font-size:14px;font-weight:700;color:#1e293b;line-height:1.2;margin-bottom:2px;}
+.card-layer{font-size:10px;color:#94a3b8;}
+.card-oneliner{font-size:11px;color:#475569;margin-top:4px;line-height:1.5;}
+.effort-badge{font-size:9px;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap;flex-shrink:0;margin-top:3px;}
+.ef-s{background:#dcfce7;color:#166534;}
+.ef-m{background:#dbeafe;color:#1e40af;}
+.ef-l{background:#fef9c3;color:#854d0e;}
+/* Verdict picker */
+.vp{display:flex;gap:4px;flex-shrink:0;margin-top:2px;}
+.vbtn{font-size:10px;font-weight:700;padding:4px 10px;border-radius:99px;border:1px solid #e2e8f0;background:#f8fafc;color:#94a3b8;cursor:pointer;transition:all .12s;font-family:inherit;}
+.vbtn:hover{border-color:#94a3b8;color:#64748b;}
+.vbtn.keep.active{background:#dcfce7;border-color:#86efac;color:#15803d;}
+.vbtn.defer.active{background:#fef9c3;border-color:#fde047;color:#854d0e;}
+.vbtn.kill.active{background:#fee2e2;border-color:#fca5a5;color:#991b1b;}
+.chev{font-size:10px;color:#cbd5e1;transition:transform .18s;flex-shrink:0;margin-top:6px;}
+.chev.open{transform:rotate(180deg);}
+/* Card body */
+.card-bd{display:none;border-top:0.5px solid #f1f5f9;}
+.card-bd.open{display:block;}
+.section{padding:12px 14px;border-bottom:0.5px solid #f8fafc;}
+.section:last-child{border-bottom:none;}
+.sec-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#94a3b8;margin-bottom:6px;}
+.sec-body{font-size:12px;color:#334155;line-height:1.65;}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px;}
+.tag{font-size:10px;padding:2px 8px;border-radius:5px;font-weight:600;}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.detail-box{background:#f8fafc;border-radius:8px;padding:9px 11px;}
+.db-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;margin-bottom:4px;}
+.db-val{font-size:11px;color:#334155;line-height:1.55;}
+/* Verdict section */
+.verdict-section{padding:12px 14px;background:#fafafa;}
+.vs-lbl{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#94a3b8;margin-bottom:8px;}
+.vs-options{display:flex;gap:8px;flex-wrap:wrap;}
+.vs-btn{flex:1;min-width:90px;padding:10px 12px;border-radius:9px;border:1.5px solid #e2e8f0;background:#fff;cursor:pointer;text-align:center;transition:all .15s;font-family:inherit;}
+.vs-btn:hover{border-color:#94a3b8;}
+.vs-btn .vb-icon{font-size:16px;display:block;margin-bottom:3px;}
+.vs-btn .vb-label{font-size:11px;font-weight:700;color:#64748b;}
+.vs-btn .vb-sub{font-size:10px;color:#94a3b8;margin-top:1px;}
+.vs-btn.keep.active{border-color:#86efac;background:#f0fdf4;}
+.vs-btn.keep.active .vb-label{color:#15803d;}
+.vs-btn.defer.active{border-color:#fde047;background:#fefce8;}
+.vs-btn.defer.active .vb-label{color:#854d0e;}
+.vs-btn.kill.active{border-color:#fca5a5;background:#fff8f8;}
+.vs-btn.kill.active .vb-label{color:#991b1b;}
+.notes-row{margin-top:8px;}
+.notes-lbl{font-size:10px;font-weight:600;color:#94a3b8;margin-bottom:4px;}
+textarea.notes{width:100%;font-size:12px;font-family:inherit;border:0.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;color:#334155;resize:none;min-height:56px;background:#fff;outline:none;line-height:1.55;}
+textarea.notes:focus{border-color:#6366f1;}
+/* Rec banner */
+.rec{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:8px;border:0.5px solid;}
+.rec-icon{font-size:14px;flex-shrink:0;}
+.rec-body{font-size:11px;line-height:1.6;}
+.rec-body strong{font-weight:700;}
+/* Summary footer */
+.summary{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin-top:2px;}
+.sum-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#64748b;margin-bottom:8px;}
+.sum-row{display:flex;align-items:flex-start;gap:8px;font-size:11px;color:#334155;padding:5px 0;border-bottom:0.5px solid #f1f5f9;}
+.sum-row:last-child{border-bottom:none;}
+.sum-gap{font-size:10px;font-weight:700;min-width:48px;flex-shrink:0;color:#94a3b8;}
+.sum-name{flex:1;}
+.sum-verdict{font-size:9px;font-weight:800;padding:2px 8px;border-radius:99px;white-space:nowrap;}
+.sv-keep{background:#dcfce7;color:#15803d;}
+.sv-defer{background:#fef9c3;color:#854d0e;}
+.sv-kill{background:#fee2e2;color:#991b1b;}
+.sv-pending{background:#f1f5f9;color:#94a3b8;}
+</style></head><body>
+
+<div class="top">
+  <div class="top-row">
+    <div>
+      <div class="top-title">Gap Keep or Kill</div>
+      <div class="top-sub">3 open gaps · set verdicts below</div>
+    </div>
+    <div class="vd-row">
+      <div class="vd vd-keep">✓ Keep: <span id="ct-keep">0</span></div>
+      <div class="vd vd-defer">~ Defer: <span id="ct-defer">0</span></div>
+      <div class="vd vd-kill">✗ Kill: <span id="ct-kill">0</span></div>
+      <div class="vd vd-pending">? Pending: <span id="ct-pending">3</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+<div class="intro">
+  <div class="intro-title">3 Gaps. One Decision Each.</div>
+  <div class="intro-body">Each card below is an open gap in the GTM toolset. Expand to see the full case: who feels it, how hard it is to build, what breaks if you skip it, and a recommended verdict. <strong>Set your own verdict</strong> using the buttons — the header updates live. Use the notes field to document your reasoning.</div>
+</div>
+
+<!-- GAP 5 -->
+<div class="card" id="card-5">
+  <div class="card-hd" onclick="toggleCard(5)">
+    <div class="gap-num" style="background:#ecfeff;color:#0e7490;">5</div>
+    <div class="card-meta">
+      <div class="card-name">SDR / BDR Pipeline Dashboard</div>
+      <div class="card-layer">Layer 04→05 · Sales Execution → Pipeline Visibility</div>
+      <div class="card-oneliner">All pipeline tools are AE-focused. Outbound-originated pipeline, sequence performance, and BDR attribution are invisible.</div>
+    </div>
+    <span class="effort-badge ef-m">M · 2–4 days</span>
+    <div class="vp" onclick="event.stopPropagation()">
+      <button class="vbtn keep" onclick="setVerdict(5,'keep')">Keep</button>
+      <button class="vbtn defer" onclick="setVerdict(5,'defer')">Defer</button>
+      <button class="vbtn kill" onclick="setVerdict(5,'kill')">Kill</button>
+    </div>
+    <div class="chev" id="chev-5">▾</div>
+  </div>
+  <div class="card-bd" id="bd-5">
+    <div class="section">
+      <div class="sec-label">The Problem</div>
+      <div class="sec-body">Revenue Command Center and Pipeline Intelligence Hub show what's in the pipe — but they're built entirely around AE-owned opportunities. There's no view of how that pipeline was created. Outbound-sourced deals, BDR sequence conversion rates, and attribution by channel are complete blind spots. You can tell a rep is behind quota; you can't tell if the BDR feeding them pipe is the real constraint.</div>
+    </div>
+    <div class="section">
+      <div class="sec-label">Who Feels It</div>
+      <div class="tags">
+        <span class="tag" style="background:#ecfeff;color:#0e7490;">BDR Manager</span>
+        <span class="tag" style="background:#eef2ff;color:#4338ca;">VP Sales</span>
+        <span class="tag" style="background:#f0fdf4;color:#166534;">RevOps</span>
+        <span class="tag" style="background:#fff7ed;color:#c2410c;">AEs relying on BDR pipe</span>
+      </div>
+    </div>
+    <div class="section">
+      <div class="detail-grid">
+        <div class="detail-box"><div class="db-lbl">Dependencies</div><div class="db-val">BDR team actively logging activity · SF attribution fields populated · Outreach/Salesloft syncing to SF · Pipeline source fields clean</div></div>
+        <div class="detail-box"><div class="db-lbl">Risk If Skipped</div><div class="db-val">BDR coaching runs on gut feel. Pipeline source attribution stays murky. AE vs. BDR pipe-gen blame cycle continues. Outbound ROI stays unknown.</div></div>
+        <div class="detail-box"><div class="db-lbl">Build Blockers</div><div class="db-val">Only viable if SF attribution is already clean. Dashboarding dirty attribution data makes the problem worse, not better.</div></div>
+        <div class="detail-box"><div class="db-lbl">When It Makes Sense</div><div class="db-val">After SF hygiene is enforced. After BDR activity is consistently logged. Not a Day 1 or even Day 60 build unless data is already solid.</div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="sec-label">Recommended Verdict</div>
+      <div class="rec" style="background:#fefce8;border-color:#fde047;">
+        <div class="rec-icon">~</div>
+        <div class="rec-body"><strong>Defer.</strong> High value if the data is there — but this artifact is only as good as the attribution discipline underneath it. Audit SF attribution first. If BDR pipeline source is reliably captured, build it. If not, you'll be building a dashboard that surfaces bad data with authority. The fix is data discipline, not a new artifact.</div>
+      </div>
+    </div>
+    <div class="verdict-section">
+      <div class="vs-lbl">Your Verdict</div>
+      <div class="vs-options">
+        <div class="vs-btn keep" id="vs-5-keep" onclick="setVerdict(5,'keep')"><span class="vb-icon">✓</span><div class="vb-label">Keep</div><div class="vb-sub">Build it now</div></div>
+        <div class="vs-btn defer" id="vs-5-defer" onclick="setVerdict(5,'defer')"><span class="vb-icon">~</span><div class="vb-label">Defer</div><div class="vb-sub">Build when ready</div></div>
+        <div class="vs-btn kill" id="vs-5-kill" onclick="setVerdict(5,'kill')"><span class="vb-icon">✗</span><div class="vb-label">Kill</div><div class="vb-sub">Not worth it</div></div>
+      </div>
+      <div class="notes-row"><div class="notes-lbl">Notes / Reasoning</div><textarea class="notes" placeholder="What's the deciding factor for you?"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- GAP 6 -->
+<div class="card" id="card-6">
+  <div class="card-hd" onclick="toggleCard(6)">
+    <div class="gap-num" style="background:#eef2ff;color:#4338ca;">6</div>
+    <div class="card-meta">
+      <div class="card-name">QBR Prep Workbook</div>
+      <div class="card-layer">Layer 06→08 · Performance → GTM Operations</div>
+      <div class="card-oneliner">Every QBR requires manually pulling metrics from 8+ artifacts. No single view compiles the quarterly story. Each quarter, the aggregation is rebuilt from scratch.</div>
+    </div>
+    <span class="effort-badge ef-m">M · 2–4 days</span>
+    <div class="vp" onclick="event.stopPropagation()">
+      <button class="vbtn keep" onclick="setVerdict(6,'keep')">Keep</button>
+      <button class="vbtn defer" onclick="setVerdict(6,'defer')">Defer</button>
+      <button class="vbtn kill" onclick="setVerdict(6,'kill')">Kill</button>
+    </div>
+    <div class="chev" id="chev-6">▾</div>
+  </div>
+  <div class="card-bd" id="bd-6">
+    <div class="section">
+      <div class="sec-label">The Problem</div>
+      <div class="sec-body">The toolset has great individual views — pipeline health, rep scorecard, win/loss, territory health — but no artifact that stitches them into a coherent quarterly narrative. Before every QBR, someone spends hours manually pulling numbers from each tool, reconciling discrepancies, and formatting a summary. The first QBR with a new boss is a high-stakes credibility moment. Walking in with manually assembled slide data is the wrong first impression.</div>
+    </div>
+    <div class="section">
+      <div class="sec-label">Who Feels It</div>
+      <div class="tags">
+        <span class="tag" style="background:#eef2ff;color:#4338ca;">VP Sales</span>
+        <span class="tag" style="background:#f5f3ff;color:#6d28d9;">CRO</span>
+        <span class="tag" style="background:#f0fdf4;color:#166634;">RevOps</span>
+        <span class="tag" style="background:#fff7ed;color:#c2410c;">Sales Ops</span>
+        <span class="tag" style="background:#fdf4ff;color:#86198f;">Finance</span>
+      </div>
+    </div>
+    <div class="section">
+      <div class="detail-grid">
+        <div class="detail-box"><div class="db-lbl">Dependencies</div><div class="db-val">Revenue Command Center live · Rep Scorecard in cadence · Win/Loss Intelligence populated · Territory Planner current — needs at least one full quarter of data to populate</div></div>
+        <div class="detail-box"><div class="db-lbl">Risk If Skipped</div><div class="db-val">Every QBR is a fire drill. Data inconsistencies between artifacts create credibility gaps at the worst possible moment. Manual aggregation eats 4–6 hours that should go into analysis.</div></div>
+        <div class="detail-box"><div class="db-lbl">What It Outputs</div><div class="db-val">Quarterly story in one view: pipeline vs. plan, attainment by rep, win/loss summary, territory health, top deal list, next quarter outlook — formatted for an exec audience.</div></div>
+        <div class="detail-box"><div class="db-lbl">When To Build</div><div class="db-val">Before the next QBR cycle. Highest ROI if built 2–3 weeks before the first QBR with a new leadership stakeholder.</div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="sec-label">Recommended Verdict</div>
+      <div class="rec" style="background:#f0fdf4;border-color:#86efac;">
+        <div class="rec-icon">✓</div>
+        <div class="rec-body"><strong>Keep — build before next QBR.</strong> This is the highest-leverage build right now. The boss tour proved you can build the tools. The QBR Prep Workbook proves you can synthesize them. Dependencies are already live. The first QBR is a key credibility moment — walking in with a compiled, consistent view vs. a manually assembled deck is a very visible difference. Medium effort, outsized impact.</div>
+      </div>
+    </div>
+    <div class="verdict-section">
+      <div class="vs-lbl">Your Verdict</div>
+      <div class="vs-options">
+        <div class="vs-btn keep" id="vs-6-keep" onclick="setVerdict(6,'keep')"><span class="vb-icon">✓</span><div class="vb-label">Keep</div><div class="vb-sub">Build it now</div></div>
+        <div class="vs-btn defer" id="vs-6-defer" onclick="setVerdict(6,'defer')"><span class="vb-icon">~</span><div class="vb-label">Defer</div><div class="vb-sub">Build when ready</div></div>
+        <div class="vs-btn kill" id="vs-6-kill" onclick="setVerdict(6,'kill')"><span class="vb-icon">✗</span><div class="vb-label">Kill</div><div class="vb-sub">Not worth it</div></div>
+      </div>
+      <div class="notes-row"><div class="notes-lbl">Notes / Reasoning</div><textarea class="notes" placeholder="When's the next QBR? Who's the audience?"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- GAP 7 -->
+<div class="card" id="card-7">
+  <div class="card-hd" onclick="toggleCard(7)">
+    <div class="gap-num" style="background:#fff7ed;color:#c2410c;">7</div>
+    <div class="card-meta">
+      <div class="card-name">Rep Ramp Tracker</div>
+      <div class="card-layer">Layer 03→04 · Territory → Sales Execution</div>
+      <div class="card-oneliner">Rep Activation Guide hands off territory but tracking stops there. Ramp progress in weeks 1–8 is invisible — a rep can fall behind with no early warning signal.</div>
+    </div>
+    <span class="effort-badge ef-s">S · 1–2 days</span>
+    <div class="vp" onclick="event.stopPropagation()">
+      <button class="vbtn keep" onclick="setVerdict(7,'keep')">Keep</button>
+      <button class="vbtn defer" onclick="setVerdict(7,'defer')">Defer</button>
+      <button class="vbtn kill" onclick="setVerdict(7,'kill')">Kill</button>
+    </div>
+    <div class="chev" id="chev-7">▾</div>
+  </div>
+  <div class="card-bd" id="bd-7">
+    <div class="section">
+      <div class="sec-label">The Problem</div>
+      <div class="sec-body">When a rep joins or gets a new territory, the Activation Guide sets them up with their P1/P2 list and a cadence plan. But the moment the guide is handed over, the tracking stops. There's no artifact showing whether the rep is actually running the plays — whether outbound activity is happening, meetings are booking, and early pipeline is forming. By the time a manager notices the rep is behind, it's often Week 10 and half the quarter is gone.</div>
+    </div>
+    <div class="section">
+      <div class="sec-label">Who Feels It</div>
+      <div class="tags">
+        <span class="tag" style="background:#fff7ed;color:#c2410c;">Sales Manager</span>
+        <span class="tag" style="background:#eef2ff;color:#4338ca;">VP Sales</span>
+        <span class="tag" style="background:#f0fdf4;color:#166634;">RevOps</span>
+        <span class="tag" style="background:#fdf4ff;color:#86198f;">New Hire AEs / BDRs</span>
+      </div>
+    </div>
+    <div class="section">
+      <div class="detail-grid">
+        <div class="detail-box"><div class="db-lbl">Dependencies</div><div class="db-val">Rep Activation Guide deployed · Activity tracking in SF or SEP · Ramp target defined per role · Territory Planner current</div></div>
+        <div class="detail-box"><div class="db-lbl">Risk If Skipped</div><div class="db-val">Ramp failures are invisible until they become performance conversations. Managers intervene reactively. Lost quarters that could have been saved with a Week 3 flag.</div></div>
+        <div class="detail-box"><div class="db-lbl">What It Tracks</div><div class="db-val">Weekly outbound activity vs. target · Meetings booked vs. ramp curve · Pipeline created vs. expected · Stage 1 opportunities opened</div></div>
+        <div class="detail-box"><div class="db-lbl">When It Applies</div><div class="db-val">Any new rep hire or territory reassignment. High value if there are 2+ new hires or territory changes happening in the next 90 days.</div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="sec-label">Recommended Verdict</div>
+      <div class="rec" style="background:#f0fdf4;border-color:#86efac;">
+        <div class="rec-icon">✓</div>
+        <div class="rec-body"><strong>Keep — easiest build on the list.</strong> Small artifact (S · 1–2 days), high signal. Completes the Territory → Execution loop that the Activation Guide started. The only caveat: if the team is fully ramped and stable, priority is lower. But if there are any new hires or recent territory changes, this pays for itself in Week 1. Build it while Gap 6 is being scoped.</div>
+      </div>
+    </div>
+    <div class="verdict-section">
+      <div class="vs-lbl">Your Verdict</div>
+      <div class="vs-options">
+        <div class="vs-btn keep" id="vs-7-keep" onclick="setVerdict(7,'keep')"><span class="vb-icon">✓</span><div class="vb-label">Keep</div><div class="vb-sub">Build it now</div></div>
+        <div class="vs-btn defer" id="vs-7-defer" onclick="setVerdict(7,'defer')"><span class="vb-icon">~</span><div class="vb-label">Defer</div><div class="vb-sub">Build when ready</div></div>
+        <div class="vs-btn kill" id="vs-7-kill" onclick="setVerdict(7,'kill')"><span class="vb-icon">✗</span><div class="vb-label">Kill</div><div class="vb-sub">Not worth it</div></div>
+      </div>
+      <div class="notes-row"><div class="notes-lbl">Notes / Reasoning</div><textarea class="notes" placeholder="Any new hires or territory changes coming up?"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- Summary -->
+<div class="summary">
+  <div class="sum-title">Decision Summary</div>
+  <div class="sum-row"><span class="sum-gap">Gap 5</span><span class="sum-name">SDR / BDR Pipeline Dashboard</span><span class="sum-verdict sv-pending" id="sv-5">Pending</span></div>
+  <div class="sum-row"><span class="sum-gap">Gap 6</span><span class="sum-name">QBR Prep Workbook</span><span class="sum-verdict sv-pending" id="sv-6">Pending</span></div>
+  <div class="sum-row"><span class="sum-gap">Gap 7</span><span class="sum-name">Rep Ramp Tracker</span><span class="sum-verdict sv-pending" id="sv-7">Pending</span></div>
+</div>
+
+</div>
+
+<script>
+const verdicts={5:null,6:null,7:null};
+
+function toggleCard(n){
+  const bd=document.getElementById('bd-'+n);
+  const cv=document.getElementById('chev-'+n);
+  const open=bd.classList.toggle('open');
+  cv.classList.toggle('open',open);
+}
+
+function setVerdict(n,v){
+  verdicts[n]=v;
+  // update mini buttons in header
+  [5,6,7].forEach(g=>{
+    if(g!==n) return;
+    ['keep','defer','kill'].forEach(t=>{
+      const btn=document.querySelector(`#card-${n} .vp .vbtn.${t}`);
+      btn.classList.toggle('active',t===v);
+    });
+    // update big verdict buttons
+    ['keep','defer','kill'].forEach(t=>{
+      const big=document.getElementById(`vs-${n}-${t}`);
+      big.classList.toggle('active',t===v);
+    });
+    // update summary row
+    const sv=document.getElementById('sv-'+n);
+    sv.className='sum-verdict';
+    const labels={keep:'Keep ✓',defer:'Defer ~',kill:'Kill ✗'};
+    const cls={keep:'sv-keep',defer:'sv-defer',kill:'sv-kill'};
+    sv.classList.add(cls[v]);
+    sv.textContent=labels[v];
+  });
+  updateCounts();
+}
+
+function updateCounts(){
+  const counts={keep:0,defer:0,kill:0,pending:0};
+  Object.values(verdicts).forEach(v=>{
+    if(v) counts[v]++;
+    else counts.pending++;
+  });
+  document.getElementById('ct-keep').textContent=counts.keep;
+  document.getElementById('ct-defer').textContent=counts.defer;
+  document.getElementById('ct-kill').textContent=counts.kill;
+  document.getElementById('ct-pending').textContent=counts.pending;
+}
+</script>
+</body></html>

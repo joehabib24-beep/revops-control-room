@@ -1,0 +1,200 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "02 · ICP & Targeting · Demand Signal Tracker",
+  "schemaVersion": 1,
+  "description": "02 · ICP & Targeting · Demand Signal Tracker — shows which target accounts are showing buying intent signals (G2, web, intent data, hiring, funding), with signal strength scoring and rep action queue."
+}
+</script>
+<html lang="en" class="lytx-fleet"><head><meta charset="UTF-8"><title>Demand Signal Tracker</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+<style>
+:root{color-scheme:dark;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#050a14;color:#f0f6ff;font-size:13px;line-height:1.5;}
+.top{background:#0D1E5C;color:rgba(12,22,40,.92);padding:12px 16px;}
+.top-row{display:flex;align-items:center;gap:10px;margin-bottom:3px;}
+.top-title{font-size:14px;font-weight:700;}
+.lytx-dot{width:8px;height:8px;border-radius:50%;background:#009FD9;flex-shrink:0;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.45);}
+.new-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#009FD9;color:rgba(12,22,40,.92);padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;}
+.content{padding:14px 16px;max-width:1060px;margin:0 auto;}
+.stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px;}
+.stat{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:9px;padding:10px 12px;text-align:center;}
+.stat-val{font-size:18px;font-weight:800;}
+.stat-lbl{font-size:10px;color:#8aaccc;margin-top:1px;}
+.filters{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center;}
+.fb{font-size:10px;font-weight:600;padding:4px 11px;border-radius:99px;border:0.5px solid rgba(30,53,88,.85);background:rgba(12,22,40,.92);color:#8aaccc;cursor:pointer;user-select:none;}
+.fb.active{background:#0D1E5C;color:rgba(12,22,40,.92);border-color:#0D1E5C;}
+.search-box{margin-left:auto;font-size:11px;padding:4px 10px;border-radius:99px;border:0.5px solid rgba(30,53,88,.85);background:rgba(12,22,40,.92);color:#f0f6ff;outline:none;width:160px;}
+.search-box:focus{border-color:#009FD9;}
+.tbl-wrap{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:10px;overflow:hidden;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;min-width:820px;}
+thead th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#8aaccc;padding:8px 10px;background:#050a14;border-bottom:0.5px solid rgba(30,53,88,.85);text-align:left;white-space:nowrap;}
+tbody tr.data-row{border-bottom:0.5px solid rgba(30,53,88,.35);cursor:pointer;}
+tbody tr.data-row:hover td{background:rgba(0,156,222,.07);}
+tbody tr.data-row.expanded td{background:#f0f7ff;border-bottom:none;}
+tbody tr.drill-row{border-bottom:0.5px solid rgba(30,53,88,.85);}
+td{padding:8px 10px;font-size:11px;color:rgba(240,246,255,.85);vertical-align:middle;}
+.acct-name{font-size:12px;font-weight:600;color:#f0f6ff;}
+.acct-meta{font-size:10px;color:#8aaccc;margin-top:1px;}
+.expand-icon{font-size:10px;color:#009FD9;font-weight:700;transition:transform .2s;display:inline-block;}
+.expanded .expand-icon{transform:rotate(90deg);}
+.signal-badge{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;padding:2px 8px;border-radius:5px;white-space:nowrap;}
+.sig-intent{background:#ede9fe;color:#5b21b6;}
+.sig-g2{background:#fef3c7;color:#92400e;}
+.sig-web{background:#dbeafe;color:#1e40af;}
+.sig-hire{background:#dcfce7;color:#15803d;}
+.sig-fund{background:#fce7f3;color:#9d174d;}
+.sig-news{background:#f0fdf4;color:#166534;}
+.strength-bar{display:flex;align-items:center;gap:6px;}
+.bar-track{flex:1;height:5px;background:rgba(30,53,88,.35);border-radius:3px;overflow:hidden;min-width:60px;}
+.bar-fill{height:100%;border-radius:3px;}
+.bar-pct{font-size:10px;font-weight:700;min-width:28px;text-align:right;}
+.owner-badge{font-size:9px;font-weight:700;color:#5b21b6;background:#ede9fe;padding:2px 7px;border-radius:5px;white-space:nowrap;}
+.action-btn{font-size:9px;font-weight:700;padding:3px 9px;border-radius:5px;border:0.5px solid #009FD9;color:#009FD9;background:transparent;cursor:pointer;white-space:nowrap;}
+.action-btn:hover{background:#009FD9;color:rgba(12,22,40,.92);}
+.action-btn.done{border-color:#d1d5db;color:#9ca3af;cursor:default;}
+.action-btn.done:hover{background:transparent;color:#9ca3af;}
+.days-badge{font-size:10px;color:#8aaccc;}
+.days-new{color:#dc2626;font-weight:700;}
+.signal-multi{display:flex;flex-wrap:wrap;gap:3px;}
+.drill-panel{background:#f0f7ff;border-top:0.5px solid #bfdbfe;padding:0;}
+.drill-inner{padding:14px 16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.drill-section{display:flex;flex-direction:column;gap:6px;}
+.drill-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#009FD9;margin-bottom:2px;display:flex;align-items:center;gap:5px;}
+.drill-label::after{content:'';flex:1;height:1px;background:#bfdbfe;}
+.fit-item{display:flex;align-items:flex-start;gap:6px;font-size:11px;color:#f0f6ff;line-height:1.4;}
+.fit-icon{font-size:12px;flex-shrink:0;margin-top:1px;}
+.fit-strong{font-weight:600;}
+.fit-check{width:16px;height:16px;border-radius:3px;background:#dcfce7;color:#15803d;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex-shrink:0;margin-top:2px;}
+.fit-miss{width:16px;height:16px;border-radius:3px;background:#fee2e2;color:#991b1b;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex-shrink:0;margin-top:2px;}
+.signal-detail{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:7px;padding:8px 10px;margin-bottom:5px;}
+.sd-top{display:flex;align-items:center;gap:6px;margin-bottom:4px;}
+.sd-type{font-size:9px;font-weight:700;}
+.sd-date{font-size:9px;color:#8aaccc;margin-left:auto;}
+.sd-desc{font-size:11px;color:rgba(240,246,255,.85);line-height:1.4;}
+.sd-hook{font-size:10px;color:#5b21b6;font-weight:600;margin-top:4px;background:#ede9fe;padding:3px 7px;border-radius:4px;}
+.action-card{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:7px;padding:9px 11px;margin-bottom:6px;}
+.ac-step{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#8aaccc;margin-bottom:4px;}
+.ac-action{font-size:11px;font-weight:600;color:#f0f6ff;margin-bottom:4px;}
+.ac-script{font-size:10px;color:rgba(240,246,255,.85);line-height:1.5;border-left:3px solid #009FD9;padding-left:8px;margin-top:5px;font-style:italic;}
+.ac-proof{font-size:10px;background:#f0fdf4;border:0.5px solid #bbf7d0;border-radius:5px;padding:4px 8px;color:#15803d;margin-top:5px;}
+.ac-proof strong{color:#15803d;}
+.do-now-btn{width:100%;margin-top:8px;padding:7px;background:#0D1E5C;color:rgba(12,22,40,.92);border:none;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;}
+.do-now-btn:hover{background:#1e3a8a;}
+</style><style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head><body>
+<div class="top">
+  <div class="top-row"><div class="lytx-dot"></div><div class="top-title">Demand Signal Tracker <span class="new-tag">New</span></div></div>
+  <div class="top-sub">Buying signals from ICP target accounts. Click any row to drill into WHY it's a fit and WHAT to say — personalized hook, signal context, and your exact first move.</div>
+</div>
+<div class="content">
+  <div class="stat-row">
+    <div class="stat"><div class="stat-val" style="color:#dc2626;" id="cnt-hot">—</div><div class="stat-lbl">🔴 Hot Signals</div></div>
+    <div class="stat"><div class="stat-val" style="color:#d97706;" id="cnt-warm">—</div><div class="stat-lbl">🟡 Warm Signals</div></div>
+    <div class="stat"><div class="stat-val" style="color:#2563eb;" id="cnt-cool">—</div><div class="stat-lbl">🔵 Cool Signals</div></div>
+    <div class="stat"><div class="stat-val" style="color:#15803d;" id="cnt-new">—</div><div class="stat-lbl">✨ New This Week</div></div>
+    <div class="stat"><div class="stat-val" style="color:#8aaccc;" id="cnt-actioned">—</div><div class="stat-lbl">✅ Actioned</div></div>
+  </div>
+  <div class="filters">
+    <div class="fb active" onclick="setFilter('all',this)">All Accounts</div>
+    <div class="fb" onclick="setFilter('hot',this)">🔴 Hot</div>
+    <div class="fb" onclick="setFilter('warm',this)">🟡 Warm</div>
+    <div class="fb" onclick="setFilter('new',this)">✨ New This Week</div>
+    <div class="fb" onclick="setFilter('unactioned',this)">Needs Action</div>
+    <input class="search-box" placeholder="Search accounts…" id="searchBox" oninput="render()">
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th style="width:24px;"></th>
+        <th>Account</th>
+        <th>Signals</th>
+        <th>Signal Strength</th>
+        <th>Last Signal</th>
+        <th>Owner</th>
+        <th>Action</th>
+      </tr></thead>
+      <tbody id="tbl"></tbody>
+    </table>
+  </div>
+</div>
+<script>
+const SIGNALS = {
+  intent:{label:'Intent Data',cls:'sig-intent',icon:'🎯'},
+  g2:{label:'G2 Visit',cls:'sig-g2',icon:'⭐'},
+  web:{label:'Web Visit',cls:'sig-web',icon:'🌐'},
+  hire:{label:'Hiring Signal',cls:'sig-hire',icon:'💼'},
+  fund:{label:'Funding Event',cls:'sig-fund',icon:'💰'},
+  news:{label:'News / PR',cls:'sig-news',icon:'📰'},
+};
+const DATA = [
+  {account:'Werner Enterprises',segment:'P1 · Truckload',signals:['intent','g2','hire'],strength:91,days:1,owner:'M. Rivera',actioned:false,isNew:true,fit:{checks:['10,000+ vehicle fleet — top 5% of ICP','Multi-state DOT compliance exposure across 48 states','Active driver shortage — coaching ROI directly maps to retention','G2 review compared us to Samsara — they\'re evaluating now'],misses:['Strong internal safety team — will need to sell augmentation, not replacement'],icp_score:94},signals_detail:[{type:'Intent Data',cls:'sig-intent',date:'Yesterday',desc:'Searched "fleet dash cam ROI" and "driver coaching platforms" 4× in last 7 days via Bombora.',hook:'They\'re researching ROI — lead with your Heartland case study ($2.1M in prevented costs).'},{type:'G2 Visit',cls:'sig-g2',date:'2 days ago',desc:'Viewed Lytx product page and compared to Samsara on G2 — spent 8 min on coaching feature reviews.',hook:'They know Samsara. Your opener: "Most fleets who look at both tell me coaching AI is the deciding factor…"'},{type:'Hiring Signal',cls:'sig-hire',date:'4 days ago',desc:'Posted 3 Safety Manager roles on LinkedIn — signals a safety program buildout.',hook:'New safety hires need quick wins. Position Lytx as the platform that makes them look good fast.'}],action:{step:'Today — Cold Call',action:'Call VP of Operations referencing DOT + coaching angle',script:'Hey [name], I noticed Werner has been building out your safety team — caught the job postings. We just helped a fleet your size cut preventable accidents by 60% in 8 months. Worth 15 minutes to see if the math works the same way for you?',proof:'Heartland Express: 60% accident reduction, $2.1M cost avoidance, 8 months.'}},
+  {account:'Crete Carrier Corp',segment:'P1 · Truckload',signals:['intent','web','fund'],strength:88,days:2,owner:'S. Chen',actioned:false,isNew:true,fit:{checks:['3,500 vehicle fleet — strong P1 fit','Secured $45M Series B — capital for fleet tech investment','Visited /solutions/driver-safety 3× this week','Intent spike on "driver retention technology"'],misses:['No current Lytx relationship — cold start','IT team likely small — implementation complexity matters'],icp_score:88},signals_detail:[{type:'Intent Data',cls:'sig-intent',date:'2 days ago',desc:'Bombora intent spike: "driver retention technology" + "fleet safety ROI" — 3rd consecutive week of sustained intent.',hook:'Sustained intent over 3 weeks = active evaluation, not research. Ask directly: "Are you in a formal evaluation right now?"'},{type:'Web Visit',cls:'sig-web',date:'Yesterday',desc:'3 visits to /solutions/driver-safety page — 2 unique IPs suggesting multiple stakeholders browsing.',hook:'Multiple stakeholders visiting = buying group forming. Ask who else is involved in the decision.'},{type:'Funding Event',cls:'sig-fund',date:'5 days ago',desc:'$45M Series B announced — press release cited "operational expansion and technology investment."',hook:'Fresh capital + tech mandate = greenfield budget. Reference the announcement: "Congrats on the Series B…"'}],action:{step:'Today — Personalized Email',action:'Send email referencing Series B + driver retention angle',script:'[Name] — congrats on the Series B. Expansion capital usually comes with pressure to scale safely. We\'re helping fleets your size lock in driver retention gains before headcount grows — worth a quick look at what that math looks like for Crete?',proof:'Mason Dixon: 34% reduction in driver turnover attributed to coaching program within 6 months.'}},
+  {account:'Old Dominion Freight',segment:'P1 · LTL',signals:['g2','intent'],strength:76,days:3,owner:'D. Park',actioned:false,isNew:true,fit:{checks:['24,000 vehicle fleet — enterprise tier, major ARR upside','LTL = high stop density, higher accident exposure per mile','G2 review activity suggests active vendor comparison','DOT compliance program already in place — upgrade buyer, not build buyer'],misses:['Incumbent vendor likely — find out who before outreach','Complex procurement — multi-stakeholder deal, 6-9 month cycle'],icp_score:82},signals_detail:[{type:'G2 Visit',cls:'sig-g2',date:'3 days ago',desc:'Reviewed Lytx and 2 competitor profiles on G2. Spent disproportionate time on "implementation" and "support" categories.',hook:'They\'re worried about implementation risk. Your opener: "What\'s your biggest concern about switching platforms?"'},{type:'Intent Data',cls:'sig-intent',date:'5 days ago',desc:'Intent surge on "fleet safety platform replacement" — suggests dissatisfaction with current vendor.',hook:'Use "replacement" language: "A lot of fleets come to us after outgrowing their first system…"'}],action:{step:'This Week — LinkedIn + Call Combo',action:'Connect with VP Safety on LinkedIn, follow with call Day 3',script:'[Name], saw you\'re evaluating fleet safety platforms — LTL fleets have a unique challenge at high stop density that most camera vendors solve with hardware and not much else. We do something different on the coaching side. Worth 20 minutes?',proof:'USF Holland (LTL): 44% reduction in backing incidents — biggest pain point for LTL operations.'}},
+  {account:'Heartland Express',segment:'P2 · Truckload',signals:['web','hire','news'],strength:72,days:4,owner:'M. Rivera',actioned:true,isNew:true,fit:{checks:['2,800 vehicle fleet — solid P2 fit','Recent safety incident press coverage — executive sensitivity high','Hiring a Director of Driver Experience — coaching-first culture signal','Web traffic to pricing page = budget conversation starting'],misses:['News coverage of incident could create urgency OR defensiveness — read the room'],icp_score:76},signals_detail:[{type:'Web Visit',cls:'sig-web',date:'4 days ago',desc:'Visited /pricing and /enterprise-plans — budget qualifying behavior.',hook:'They\'re pricing. Don\'t lead with cost — lead with ROI, then price feels small.'},{type:'Hiring Signal',cls:'sig-hire',date:'5 days ago',desc:'Posted Director of Driver Experience role — signals cultural shift toward driver-first programs.',hook:'New role = new agenda. Position Lytx as what makes that Director successful on day one.'},{type:'News',cls:'sig-news',date:'6 days ago',desc:'Trade press coverage of a preventable accident — executive team mentioned in article.',hook:'Don\'t reference the accident directly. Reference the trend: "This time of year, incidents spike for most truckload fleets…"'}],action:{step:'Actioned — Follow up in 5 days',action:'Sent intro email — follow up with case study on May 2',script:'Following up on my note last week — I pulled together a quick snapshot of what two fleets your size did to turn safety incidents into a competitive advantage in recruiting. Mind if I share it?',proof:'Covenant Logistics: positioned safety program in recruiting ads — 18% improvement in driver applicant quality.'}},
+  {account:'Anderson Trucking',segment:'P2 · Truckload',signals:['intent','g2','web'],strength:84,days:1,owner:'T. Walsh',actioned:false,isNew:true,fit:{checks:['180 vehicle fleet — right-sized for SMB fleet package','3 at-fault accidents in Q1 — insurance pressure is acute','G2 search included "small fleet dash cam" — budget-aware buyer','CEO is likely the economic buyer AND end user — short cycle potential'],misses:['Small team — implementation needs to be self-serve or very light','Price sensitivity likely — lead with insurance savings, not features'],icp_score:79},signals_detail:[{type:'Intent Data',cls:'sig-intent',date:'Yesterday',desc:'Searched "small fleet camera system insurance discount" — pain is financial, not operational.',hook:'Their problem is cost, not safety culture. Open with: "How much did your premiums go up after Q1?"'},{type:'G2 Visit',cls:'sig-g2',date:'2 days ago',desc:'Compared Lytx to two budget competitors on G2. Read all insurance discount reviews.',hook:'They\'re comparison shopping on price. Anchor to total cost: "The camera pays for itself when your insurer sees the footage."'},{type:'Web Visit',cls:'sig-web',date:'Yesterday',desc:'Visited /small-fleet and /insurance-savings — highly specific page path.',hook:'Specific page visits = specific pain. Mirror it exactly in your opener.'}],action:{step:'Today — Direct Call to Owner/CEO',action:'Call decision maker directly — short, sharp, insurance angle',script:'Hi [name], I work with small fleets who got hit hard on insurance this year — usually after one or two incidents. We help them get those premiums back down with camera footage that insurers actually respect. Is that a conversation worth 10 minutes?',proof:'Similar-sized fleet (175 vehicles): $47K annual premium reduction after 6 months of footage history.'}},
+  {account:'KLLM Transport',segment:'P2 · Refrigerated',signals:['intent'],strength:61,days:5,owner:'T. Walsh',actioned:false,isNew:false,fit:{checks:['800 vehicle refrigerated fleet — niche segment with unique compliance needs','Temperature-sensitive cargo = premium on driver behavior','Intent data: "refrigerated fleet compliance technology"'],misses:['Single signal — not yet in active evaluation','Refrigerated vertical requires specific use-case knowledge'],icp_score:65},signals_detail:[{type:'Intent Data',cls:'sig-intent',date:'5 days ago',desc:'Single intent spike on "refrigerated fleet compliance technology" — early research stage.',hook:'Early stage = education play. Don\'t pitch. Send a relevant piece of content first.'}],action:{step:'This Week — Content Touch',action:'Email with refrigerated fleet compliance guide — no pitch',script:'[Name] — put together a quick guide on what the top refrigerated fleets are doing differently on compliance this year. No pitch, just thought it might be useful given the regulatory environment. Want me to send it over?',proof:'Position as expert first. Save the ROI case study for the follow-up call.'}},
+  {account:'USA Truck',segment:'P2 · Truckload',signals:['intent','news'],strength:67,days:3,owner:'M. Rivera',actioned:false,isNew:true,fit:{checks:['1,900 vehicle fleet — good P2 size','News: announced safety initiative after regulatory inquiry','Intent spike follows the news — leadership-driven evaluation'],misses:['Regulatory trigger = compliance buyer, not ROI buyer — adjust messaging'],icp_score:71},signals_detail:[{type:'Intent Data',cls:'sig-intent',date:'3 days ago',desc:'Intent surge after regulatory inquiry was made public — signals reactive buying mode.',hook:'Compliance buyers move fast but need to justify cost. Give them the ROI story they need to take to finance.'},{type:'News',cls:'sig-news',date:'5 days ago',desc:'Trade press: FMCSA inquiry into USA Truck\'s safety record — executive team under pressure.',hook:'Don\'t reference the inquiry. Reference the pattern: "We see a lot of fleets getting ahead of regulatory pressure right now…"'}],action:{step:'Today — Email to VP Safety',action:'Send compliance-first email to VP Safety or Director of Risk',script:'[Name], a lot of fleets are proactively building their compliance dossier right now ahead of FMCSA\'s increased enforcement activity. We help document driver behavior in a way that holds up — and creates a paper trail that protects the company. Worth 15 minutes to see what that looks like?',proof:'Fleet with regulatory inquiry: closed enforcement action in 4 months using Lytx footage as evidence of corrective action.'}},
+];
+let filter='all', openRow=null;
+function tier(s){return s>=80?'hot':s>=55?'warm':'cool';}
+function setFilter(f,el){filter=f;openRow=null;document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));el.classList.add('active');render();}
+function render(){
+  const q=document.getElementById('searchBox').value.toLowerCase();
+  let rows=DATA.filter(r=>{
+    if(q&&!r.account.toLowerCase().includes(q))return false;
+    if(filter==='hot')return tier(r.strength)==='hot';
+    if(filter==='warm')return tier(r.strength)==='warm';
+    if(filter==='new')return r.isNew;
+    if(filter==='unactioned')return !r.actioned;
+    return true;
+  });
+  document.getElementById('cnt-hot').textContent=DATA.filter(r=>tier(r.strength)==='hot').length;
+  document.getElementById('cnt-warm').textContent=DATA.filter(r=>tier(r.strength)==='warm').length;
+  document.getElementById('cnt-cool').textContent=DATA.filter(r=>tier(r.strength)==='cool').length;
+  document.getElementById('cnt-new').textContent=DATA.filter(r=>r.isNew).length;
+  document.getElementById('cnt-actioned').textContent=DATA.filter(r=>r.actioned).length;
+  const tbody=document.getElementById('tbl');
+  if(!rows.length){tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:32px;color:#8aaccc;">No accounts match this filter.</td></tr>';return;}
+  let html='';
+  rows.forEach((r,i)=>{
+    const t=tier(r.strength);
+    const tColor=t==='hot'?'#dc2626':t==='warm'?'#d97706':'#2563eb';
+    const barColor=t==='hot'?'#ef4444':t==='warm'?'#f59e0b':'#3b82f6';
+    const sigPills=r.signals.map(s=>`<span class="signal-badge ${SIGNALS[s].cls}">${SIGNALS[s].icon} ${SIGNALS[s].label}</span>`).join('');
+    const daysTxt=r.days===1?'Today':r.days===2?'Yesterday':`${r.days}d ago`;
+    const daysClass=r.days<=2?'days-new':'days-badge';
+    const newBadge=r.isNew?'<span style="font-size:8px;font-weight:700;color:#15803d;background:#dcfce7;padding:1px 5px;border-radius:3px;margin-left:4px;">NEW</span>':'';
+    const actionBtn=r.actioned?`<button class="action-btn done" disabled>Actioned ✓</button>`:`<button class="action-btn" onclick="markActioned('${r.account}',event)">Sequence →</button>`;
+    const isOpen=openRow===r.account;
+    html+=`<tr class="data-row ${isOpen?'expanded':''}" onclick="toggleRow('${r.account}')">
+      <td><span class="expand-icon">${isOpen?'▼':'▶'}</span></td>
+      <td><div class="acct-name">${r.account}${newBadge}</div><div class="acct-meta">${r.segment}</div></td>
+      <td><div class="signal-multi">${sigPills}</div></td>
+      <td><div class="strength-bar"><div class="bar-track"><div class="bar-fill" style="width:${r.strength}%;background:${barColor};"></div></div><span class="bar-pct" style="color:${tColor};">${r.strength}</span></div></td>
+      <td><span class="${daysClass}">${daysTxt}</span></td>
+      <td><span class="owner-badge">${r.owner}</span></td>
+      <td>${actionBtn}</td>
+    </tr>`;
+    if(isOpen){
+      html+=`<tr class="drill-row"><td colspan="7" class="drill-panel" style="padding:0;"><div class="drill-inner">
+        <div class="drill-section"><div class="drill-label">Why It's a Fit</div>${r.fit.checks.map(c=>`<div class="fit-item"><div class="fit-check">✓</div><div>${c}</div></div>`).join('')}${r.fit.misses.map(m=>`<div class="fit-item"><div class="fit-miss">!</div><div style="color:#92400e;">${m}</div></div>`).join('')}<div style="margin-top:6px;padding:5px 9px;background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:6px;display:flex;justify-content:space-between;align-items:center;"><span style="font-size:10px;color:#8aaccc;">ICP Fit Score</span><span style="font-size:13px;font-weight:800;color:${r.fit.icp_score>=80?'#15803d':r.fit.icp_score>=65?'#d97706':'#dc2626'};">${r.fit.icp_score}/100</span></div></div>
+        <div class="drill-section"><div class="drill-label">Signal Context</div>${r.signals_detail.map(s=>`<div class="signal-detail"><div class="sd-top"><span class="signal-badge ${s.cls}" style="font-size:8px;">${s.type}</span><span class="sd-date">${s.date}</span></div><div class="sd-desc">${s.desc}</div><div class="sd-hook">💡 Hook: ${s.hook}</div></div>`).join('')}</div>
+        <div class="drill-section"><div class="drill-label">What To Do</div><div class="action-card"><div class="ac-step">${r.action.step}</div><div class="ac-action">${r.action.action}</div><div class="ac-script">"${r.action.script}"</div><div class="ac-proof">📊 Proof point: <strong>${r.action.proof}</strong></div></div>${!r.actioned?`<button class="do-now-btn" onclick="markActioned('${r.account}',event)">Mark Actioned & Add to Sequence →</button>`:'<div style="text-align:center;font-size:11px;color:#15803d;font-weight:600;padding:6px;">✓ Actioned</div>'}</div>
+      </div></td></tr>`;
+    }
+  });
+  tbody.innerHTML=html;
+}
+function toggleRow(account){openRow=openRow===account?null:account;render();}
+function markActioned(account,e){e.stopPropagation();const r=DATA.find(d=>d.account===account);if(r)r.actioned=true;render();}
+render();
+</script>
+</body></html>

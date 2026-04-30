@@ -1,0 +1,1130 @@
+<!doctype html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Revenue Process Map",
+  "schemaVersion": 1,
+  "description": "Companion visual to the GTM Engineer Onboarding Playbook. Shows the end-to-end revenue process from Inbound to Closed Won with tools, owners (RACI), and drop-out paths (Junk, Leave Status, Out-of-ICP, Nurture, DQ, Closed Lost, Slipped) at each stage. Synthesized from the End-to-End Revenue Cycle, Lead-to-Cash, Funnel Audit & Design, and Sales Process Playbook documents."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Revenue Process Map</title>
+<style>
+:root {
+  color-scheme: light;
+  --mktg: #ec4899;
+  --revops: #64748b;
+  --sdr: #f97316;
+  --ae: #3b82f6;
+  --se: #a855f7;
+  --dd: #14b8a6;
+  --legal: #6366f1;
+  --infosec: #7c3aed;
+  --csm: #10b981;
+  --finance: #f59e0b;
+  --drop: #dc2626;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  background: #fafaf9;
+  color: #1c1917;
+  line-height: 1.55;
+  font-size: 15px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 32px 28px 80px; }
+
+/* Header */
+header.hero {
+  background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 50%, #0284c7 100%);
+  color: #f0f9ff;
+  border-radius: 14px;
+  padding: 32px 32px 28px;
+  margin-bottom: 28px;
+}
+header.hero .eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #bae6fd;
+  margin-bottom: 8px;
+}
+header.hero h1 { margin: 0 0 10px; font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
+header.hero p { margin: 0; color: #e0f2fe; max-width: 780px; }
+
+h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 36px 0 10px;
+  letter-spacing: -0.005em;
+}
+h2 .count { color: #78716c; font-weight: 500; font-size: 14px; margin-left: 6px; }
+.lede { color: #57534e; margin: 0 0 16px; max-width: 760px; }
+
+/* Role legend */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.role-chip {
+  background: #fff;
+  border: 1px solid #e7e5e4;
+  border-radius: 999px;
+  padding: 4px 10px 4px 8px;
+  font-size: 12px;
+  color: #44403c;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.12s;
+}
+.role-chip:hover { background: #f5f5f4; }
+.role-chip.active { background: #1c1917; color: #fafaf9; border-color: #1c1917; }
+.role-chip .swatch {
+  width: 10px; height: 10px; border-radius: 50%;
+  display: inline-block;
+}
+
+/* Pipeline flow diagram */
+.flow-wrap {
+  background: #fff;
+  border: 1px solid #e7e5e4;
+  border-radius: 12px;
+  padding: 20px 16px 12px;
+  overflow-x: auto;
+}
+.flow {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(84px, 1fr));
+  gap: 4px;
+  min-width: 960px;
+  position: relative;
+}
+.node {
+  padding: 10px 8px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 1.35;
+  position: relative;
+  background: #f8fafc;
+  border: 1.5px solid;
+  cursor: default;
+}
+.node .n-num {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #6b7280;
+  text-transform: uppercase;
+  display: block;
+}
+.node .n-name { font-weight: 600; color: #111827; display: block; margin-top: 1px; font-size: 12px; }
+.node .n-owner { display: block; margin-top: 4px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.node.mktg { border-color: var(--mktg); }
+.node.mktg .n-owner { color: var(--mktg); }
+.node.revops { border-color: var(--revops); }
+.node.revops .n-owner { color: var(--revops); }
+.node.sdr { border-color: var(--sdr); }
+.node.sdr .n-owner { color: var(--sdr); }
+.node.ae { border-color: var(--ae); }
+.node.ae .n-owner { color: var(--ae); }
+.node.won { border-color: var(--csm); background: #f0fdf4; }
+.node.won .n-owner { color: var(--csm); }
+.node.handoff { background: #fffbeb; border-color: #f59e0b; }
+.node.handoff .n-owner { color: #b45309; }
+
+.flow-arrow {
+  align-self: center;
+  color: #9ca3af;
+  font-weight: 300;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Drop-out row */
+.dropouts-wrap {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px dashed #e5e7eb;
+  min-width: 960px;
+}
+.dropouts-title {
+  font-size: 10px;
+  color: var(--drop);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.dropouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dropout {
+  background: #fef2f2;
+  border: 1px dashed #fca5a5;
+  color: #991b1b;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.dropout.nurture { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+.dropout.leave { background: #f3f4f6; border-color: #d1d5db; color: #4b5563; }
+.dropout.ooi { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+.dropout.slip { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+
+/* Stage detail cards */
+.stage-card {
+  background: #fff;
+  border: 1px solid #e7e5e4;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  transition: box-shadow 0.15s, opacity 0.15s;
+}
+.stage-card.dimmed { opacity: 0.35; }
+.stage-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+
+.stage-head {
+  padding: 14px 20px;
+  display: grid;
+  grid-template-columns: 60px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  border-left: 5px solid #d6d3d1;
+}
+.stage-card.mktg .stage-head { border-left-color: var(--mktg); }
+.stage-card.revops .stage-head { border-left-color: var(--revops); }
+.stage-card.sdr .stage-head { border-left-color: var(--sdr); }
+.stage-card.ae .stage-head { border-left-color: var(--ae); }
+.stage-card.csm .stage-head { border-left-color: var(--csm); }
+.stage-card.handoff .stage-head { border-left-color: #f59e0b; }
+
+.stage-num {
+  display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  background: #f5f5f4;
+  color: #57534e;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+.stage-title h3 { margin: 0 0 2px; font-size: 16px; font-weight: 700; color: #1c1917; }
+.stage-title .sub { font-size: 12px; color: #78716c; }
+.stage-head .owners { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+
+.owner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #fff;
+  border: 1.5px solid;
+  letter-spacing: 0.02em;
+}
+.owner-pill .swatch { width: 7px; height: 7px; border-radius: 50%; }
+.owner-pill.mktg { border-color: var(--mktg); color: var(--mktg); }
+.owner-pill.mktg .swatch { background: var(--mktg); }
+.owner-pill.revops { border-color: var(--revops); color: var(--revops); }
+.owner-pill.revops .swatch { background: var(--revops); }
+.owner-pill.sdr { border-color: var(--sdr); color: var(--sdr); }
+.owner-pill.sdr .swatch { background: var(--sdr); }
+.owner-pill.ae { border-color: var(--ae); color: var(--ae); }
+.owner-pill.ae .swatch { background: var(--ae); }
+.owner-pill.se { border-color: var(--se); color: var(--se); }
+.owner-pill.se .swatch { background: var(--se); }
+.owner-pill.dd { border-color: var(--dd); color: var(--dd); }
+.owner-pill.dd .swatch { background: var(--dd); }
+.owner-pill.legal { border-color: var(--legal); color: var(--legal); }
+.owner-pill.legal .swatch { background: var(--legal); }
+.owner-pill.infosec { border-color: var(--infosec); color: var(--infosec); }
+.owner-pill.infosec .swatch { background: var(--infosec); }
+.owner-pill.csm { border-color: var(--csm); color: var(--csm); }
+.owner-pill.csm .swatch { background: var(--csm); }
+.owner-pill.finance { border-color: var(--finance); color: var(--finance); }
+.owner-pill.finance .swatch { background: var(--finance); }
+.owner-pill.lead { background: #111827; color: #fff; border-color: #111827; }
+.owner-pill.lead .swatch { background: #fff; }
+
+.stage-body {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1.2fr;
+  gap: 0;
+  border-top: 1px solid #f5f5f4;
+}
+.stage-body .col {
+  padding: 14px 20px;
+  border-right: 1px solid #f5f5f4;
+}
+.stage-body .col:last-child { border-right: none; }
+.stage-body .col h4 {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #78716c;
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+.stage-body .col ul { margin: 0; padding-left: 15px; font-size: 13px; color: #44403c; }
+.stage-body .col ul li { padding: 2px 0; }
+.tool-chip {
+  display: inline-block;
+  background: #f5f5f4;
+  color: #44403c;
+  border-radius: 5px;
+  padding: 3px 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  margin: 2px 3px 2px 0;
+}
+.tool-chip.primary { background: #e0f2fe; color: #075985; }
+.sfdc-chip {
+  display: inline-block;
+  background: #f0f9ff;
+  color: #075985;
+  border: 1px solid #bae6fd;
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  margin: 2px 3px 2px 0;
+  font-family: "SF Mono", Menlo, monospace;
+}
+
+.stage-footer {
+  padding: 10px 20px 12px;
+  background: #fef2f2;
+  border-top: 1px dashed #fecaca;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.stage-footer .label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--drop);
+}
+.dropout-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fff;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 5px;
+  padding: 3px 8px 3px 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.dropout-pill.nurture { border-color: #fcd34d; color: #92400e; background: #fffbeb; }
+.dropout-pill.leave { border-color: #d1d5db; color: #4b5563; background: #f9fafb; }
+.dropout-pill.ooi { border-color: #fdba74; color: #9a3412; background: #fff7ed; }
+.dropout-pill.slip { border-color: #fdba74; color: #9a3412; background: #fff7ed; }
+.dropout-pill::before { content: '↳'; color: inherit; opacity: 0.6; }
+
+/* Drop-out outcome panel */
+.outcome-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.outcome {
+  background: #fff;
+  border: 1px solid #e7e5e4;
+  border-radius: 10px;
+  padding: 14px 16px;
+  border-top: 3px solid #d6d3d1;
+}
+.outcome.junk { border-top-color: #9ca3af; }
+.outcome.leave { border-top-color: #9ca3af; }
+.outcome.ooi { border-top-color: #f59e0b; }
+.outcome.nurture { border-top-color: #eab308; }
+.outcome.dq { border-top-color: #dc2626; }
+.outcome.lost { border-top-color: #dc2626; }
+.outcome.slipped { border-top-color: #f97316; }
+.outcome h4 { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #1c1917; }
+.outcome .src { font-size: 11px; color: #78716c; margin-bottom: 8px; font-weight: 500; }
+.outcome p { margin: 0; font-size: 12.5px; color: #44403c; }
+.outcome .return { margin-top: 8px; font-size: 11.5px; color: #0369a1; font-weight: 600; }
+
+/* RACI table */
+.raci-wrap { background: #fff; border: 1px solid #e7e5e4; border-radius: 10px; overflow: auto; }
+.raci { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 720px; }
+.raci th, .raci td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #f5f5f4;
+  text-align: center;
+  white-space: nowrap;
+}
+.raci th {
+  background: #f5f5f4;
+  font-weight: 700;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #44403c;
+  position: sticky; top: 0;
+}
+.raci th.stage-col, .raci td.stage-col {
+  text-align: left;
+  font-weight: 600;
+  color: #1c1917;
+  background: #fafaf9;
+  position: sticky; left: 0;
+  z-index: 1;
+}
+.raci th.stage-col { z-index: 2; }
+.raci .cell-r { color: #991b1b; font-weight: 700; }
+.raci .cell-a { color: #b45309; font-weight: 700; }
+.raci .cell-c { color: #0369a1; font-weight: 600; }
+.raci .cell-i { color: #6b7280; font-weight: 500; }
+.raci .legend-row td {
+  font-size: 10px;
+  color: #78716c;
+  text-align: left;
+  padding: 8px 12px;
+  background: #fafaf9;
+  border-top: 1px solid #e7e5e4;
+  border-bottom: none;
+}
+
+footer.foot { margin-top: 40px; color: #78716c; font-size: 12px; text-align: center; }
+
+@media (max-width: 860px) {
+  .stage-body { grid-template-columns: 1fr; }
+  .stage-body .col { border-right: none; border-bottom: 1px solid #f5f5f4; }
+  .stage-body .col:last-child { border-bottom: none; }
+  .outcome-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .wrap { padding: 20px 14px 60px; }
+  .outcome-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">Revenue Process Map · Companion to the Onboarding Playbook</div>
+  <h1>Inbound → Closed Won, with tools, owners &amp; drop-outs at every step</h1>
+  <p>Synthesized from the End-to-End Revenue Cycle, Lead-to-Cash swimlane, Funnel Audit &amp; Design, and your Sales Process Playbook. Eleven forward steps and seven drop-out outcomes. Each stage card lists the tools to run the work, the role that moves the record forward, the Salesforce fields that prove it happened, and where the Contact / Account / Opp can fall out of the path.</p>
+</header>
+
+<h2>Roles — click to highlight the stages each team owns</h2>
+<p class="lede">Primary owner of a stage is filled; supporting roles appear as outline pills. Filtering dims stages where that role has no seat at the table.</p>
+<div class="legend" id="legend">
+  <button class="role-chip active" data-role="all">All roles</button>
+  <button class="role-chip" data-role="mktg"><span class="swatch" style="background:var(--mktg)"></span>Marketing</button>
+  <button class="role-chip" data-role="revops"><span class="swatch" style="background:var(--revops)"></span>RevOps</button>
+  <button class="role-chip" data-role="sdr"><span class="swatch" style="background:var(--sdr)"></span>SDR</button>
+  <button class="role-chip" data-role="ae"><span class="swatch" style="background:var(--ae)"></span>AE</button>
+  <button class="role-chip" data-role="se"><span class="swatch" style="background:var(--se)"></span>Sales Engineer</button>
+  <button class="role-chip" data-role="dd"><span class="swatch" style="background:var(--dd)"></span>Deal Desk</button>
+  <button class="role-chip" data-role="legal"><span class="swatch" style="background:var(--legal)"></span>Legal</button>
+  <button class="role-chip" data-role="infosec"><span class="swatch" style="background:var(--infosec)"></span>InfoSec</button>
+  <button class="role-chip" data-role="csm"><span class="swatch" style="background:var(--csm)"></span>CSM</button>
+  <button class="role-chip" data-role="finance"><span class="swatch" style="background:var(--finance)"></span>Finance</button>
+</div>
+
+<h2>The flow at a glance</h2>
+<p class="lede">Forward path on top. Drop-out outcomes below.</p>
+<div class="flow-wrap">
+  <div class="flow">
+    <div class="node mktg"><span class="n-num">Pre</span><span class="n-name">Inbound</span><span class="n-owner">Marketing</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="node mktg"><span class="n-num">Pre</span><span class="n-name">Score / MQL</span><span class="n-owner">Mktg · RevOps</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="node revops"><span class="n-num">Pre</span><span class="n-name">Route</span><span class="n-owner">RevOps</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="node sdr"><span class="n-num">Pre</span><span class="n-name">SDR Engaged</span><span class="n-owner">SDR</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="node handoff"><span class="n-num">Stage 0</span><span class="n-name">Handoff</span><span class="n-owner">SDR → AE</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="node ae"><span class="n-num">Stage 1</span><span class="n-name">Qualify</span><span class="n-owner">AE</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="node ae"><span class="n-num">Stage 2</span><span class="n-name">Biz Case</span><span class="n-owner">AE · SE</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="node ae"><span class="n-num">Stage 3</span><span class="n-name">Validate</span><span class="n-owner">AE · InfoSec</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="node ae"><span class="n-num">Stage 4</span><span class="n-name">Propose</span><span class="n-owner">AE · Legal · DD</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="node ae"><span class="n-num">Stage 5</span><span class="n-name">Close</span><span class="n-owner">AE · CSM</span></div>
+    <div class="flow-arrow">→</div>
+    <div class="node won"><span class="n-num">Closed</span><span class="n-name">Won</span><span class="n-owner">CSM · Finance</span></div>
+  </div>
+  <div class="dropouts-wrap">
+    <div class="dropouts-title">Drop-out outcomes (a record can leave the path at any stage)</div>
+    <div class="dropouts">
+      <span class="dropout leave">Junk / Bot</span>
+      <span class="dropout leave">Leave Status (below threshold)</span>
+      <span class="dropout ooi">Out-of-ICP Queue</span>
+      <span class="dropout nurture">Nurture (ICP, not ready)</span>
+      <span class="dropout">Disqualified</span>
+      <span class="dropout">Closed Lost</span>
+      <span class="dropout slip">Slipped (quarter pushed)</span>
+    </div>
+  </div>
+</div>
+
+<h2>Stage-by-stage detail <span class="count">(11 forward stages)</span></h2>
+<p class="lede">Each card: activities that progress the record, tools that run the activity, Salesforce fields that prove completion, and where the record can drop out.</p>
+
+<div id="stages">
+
+<!-- PRE-1 INBOUND -->
+<div class="stage-card mktg" data-roles="mktg">
+  <div class="stage-head">
+    <div class="stage-num">Pre</div>
+    <div class="stage-title">
+      <h3>Inbound · capture</h3>
+      <div class="sub">Lead &amp; Account creation from all demand sources</div>
+    </div>
+    <div class="owners">
+      <span class="owner-pill mktg lead"><span class="swatch"></span>Marketing · Owner</span>
+    </div>
+  </div>
+  <div class="stage-body">
+    <div class="col">
+      <h4>Activities to progress</h4>
+      <ul>
+        <li>Capture form fills, webinar attendance, content downloads</li>
+        <li>Enrich anonymous visitors via 6Sense intent data</li>
+        <li>Build outbound lists for SDRs from ZI + LI Sales Nav</li>
+        <li>Run Reachdesk gifting campaigns into target accounts</li>
+        <li>Dedupe + standardize on write via RingLead</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h4>Tools</h4>
+      <span class="tool-chip primary">Marketo</span>
+      <span class="tool-chip primary">6Sense</span>
+      <span class="tool-chip">HockeyStack</span>
+      <span class="tool-chip">ON24</span>
+      <span class="tool-chip">GoldCast</span>
+      <span class="tool-chip">ZoomInfo</span>
+      <span class="tool-chip">LinkedIn Sales Nav</span>
+      <span class="tool-chip">Reachdesk</span>
+      <span class="tool-chip">RingLead</span>
+    </div>
+    <div class="col">
+      <h4>SFDC fields written</h4>
+      <span class="sfdc-chip">Lead (record)</span>
+      <span class="sfdc-chip">Lead Source</span>
+      <span class="sfdc-chip">UTM fields</span>
+      <span class="sfdc-chip">6Sense Intent</span>
+      <span class="sfdc-chip">Campaign Member</span>
+    </div>
+  </div>
+  <div class="stage-footer">
+    <span class="label">Drop-outs:</span>
+    <span class="dropout-pill leave">Junk / Bot (bad email, honeypot)</span>
+    <span class="dropout-pill leave">Duplicate (merged via RingLead)</span>
+  </div>
+</div>
+
+<!-- PRE-2 SCORE -->
+<div class="stage-card mktg" data-roles="mktg,revops">
+  <div class="stage-head">
+    <div class="stage-num">Pre</div>
+    <div class="stage-title">
+      <h3>Score · MEL → MQL</h3>
+      <div class="sub">Fit + intent scoring; ICP check</div>
+    </div>
+    <div class="owners">
+      <span class="owner-pill mktg lead"><span class="swatch"></span>Marketing · Owner</span>
+      <span class="owner-pill revops"><span class="swatch"></span>RevOps · Advisor</span>
+    </div>
+  </div>
+  <div class="stage-body">
+    <div class="col">
+      <h4>Activities to progress</h4>
+      <ul>
+        <li>Apply Marketo demographic + behavioral score</li>
+        <li>Layer 6Sense account-fit + intent tier</li>
+        <li>Salesforce ICP formula: segment × employee count × tech-stack signals</li>
+        <li>Promote Lead Status: New → MEL → MQL on threshold</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h4>Tools</h4>
+      <span class="tool-chip primary">Marketo (scoring)</span>
+      <span class="tool-chip primary">6Sense</span>
+      <span class="tool-chip">Salesforce (ICP formula)</span>
+      <span class="tool-chip">HockeyStack</span>
+    </div>
+    <div class="col">
+      <h4>SFDC fields written</h4>
+      <span class="sfdc-chip">Lead Score</span>
+      <span class="sfdc-chip">Lead Status</span>
+      <span class="sfdc-chip">ICP_Fit__c</span>
+      <span class="sfdc-chip">6Sense Tier</span>
+      <span class="sfdc-chip">MQL Date</span>
+    </div>
+  </div>
+  <div class="stage-footer">
+    <span class="label">Drop-outs:</span>
+    <span class="dropout-pill leave">Leave Status (below threshold, stays in Marketo DB)</span>
+    <span class="dropout-pill ooi">Out-of-ICP Queue (manager / RevOps approval)</span>
+  </div>
+</div>
+
+<!-- PRE-3 ROUTE -->
+<div class="stage-card revops" data-roles="revops">
+  <div class="stage-head">
+    <div class="stage-num">Pre</div>
+    <div class="stage-title">
+      <h3>Route · match &amp; assign</h3>
+      <div class="sub">Routing matrix: Intent × SDR coverage × ICP × Existing</div>
+    </div>
+    <div class="owners">
+      <span class="owner-pill revops lead"><span class="swatch"></span>RevOps · Owner</span>
+      <span class="owner-pill mktg"><span class="swatch"></span>Marketing · Consulted</span>
+    </div>
+  </div>
+  <div class="stage-body">
+    <div class="col">
+      <h4>Activities to progress</h4>
+      <ul>
+        <li>Match Lead → existing Account (LeanData graph)</li>
+        <li>Assign territory from Account (GTM Segment, Sales Territory, Renewal Territory)</li>
+        <li>Route High-Intent + ICP + No-SDR → AE direct; else → SDR queue</li>
+        <li>Customer-account lead → CSM queue (not SDR)</li>
+        <li>Create Handoff Task with 24h SLA</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h4>Tools</h4>
+      <span class="tool-chip primary">LeanData (matching/routing)</span>
+      <span class="tool-chip primary">RingLead (dedupe/enrichment)</span>
+      <span class="tool-chip">Salesforce (territory backfill Flow)</span>
+    </div>
+    <div class="col">
+      <h4>SFDC fields written</h4>
+      <span class="sfdc-chip">OwnerId</span>
+      <span class="sfdc-chip">Sales_Territory__c</span>
+      <span class="sfdc-chip">GTM_Segment__c</span>
+      <span class="sfdc-chip">Handoff Task</span>
+      <span class="sfdc-chip">Lead-to-Account link</span>
+    </div>
+  </div>
+  <div class="stage-footer">
+    <span class="label">Drop-outs:</span>
+    <span class="dropout-pill">Unassigned queue (no territory, no SDR)</span>
+    <span class="dropout-pill ooi">Return to Out-of-ICP gate</span>
+  </div>
+</div>
+
+<!-- PRE-4 SDR -->
+<div class="stage-card sdr" data-roles="sdr">
+  <div class="stage-head">
+    <div class="stage-num">Pre</div>
+    <div class="stage-title">
+      <h3>SDR Engaged · working the lead</h3>
+      <div class="sub">Multi-channel cadence to book the AE meeting</div>
+    </div>
+    <div class="owners">
+      <span class="owner-pill sdr lead"><span class="swatch"></span>SDR · Owner</span>
+      <span class="owner-pill ae"><span class="swatch"></span>AE · Informed</span>
+    </div>
+  </div>
+  <div class="stage-body">
+    <div class="col">
+      <h4>Activities to progress</h4>
+      <ul>
+        <li>Personalize first touch using 6Sense intent + account context</li>
+        <li>Run Clari Groove cadence: Email × Call × LinkedIn × (optional) Reachdesk gift</li>
+        <li>Pre-qualify basics: pain, persona, authority, timing</li>
+        <li>Book 30-minute discovery on AE calendar</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h4>Tools</h4>
+      <span class="tool-chip primary">Clari Groove</span>
+      <span class="tool-chip primary">Clari Copilot (Gong)</span>
+      <span class="tool-chip">LinkedIn Sales Nav</span>
+      <span class="tool-chip">ZoomInfo</span>
+      <span class="tool-chip">Reachdesk</span>
+    </div>
+    <div class="col">
+      <h4>SFDC fields written</h4>
+      <span class="sfdc-chip">Lead Status (Working/Contacted)</span>
+      <span class="sfdc-chip">Last_SDR_Touch__c</span>
+      <span class="sfdc-chip">Last_Call/Email/LinkedIn__c</span>
+      <span class="sfdc-chip">Activity Count</span>
+    </div>
+  </div>
+  <div class="stage-footer">
+    <span class="label">Drop-outs:</span>
+    <span class="dropout-pill nurture">Nurture (no response after cadence)</span>
+    <span class="dropout-pill">DQ — not ICP / wrong persona</span>
+    <span class="dropout-pill leave">Returned to Marketing (bad data)</span>
+  </div>
+</div>
+
+<!-- STAGE 0 HANDOFF -->
+<div class="stage-card handoff" data-roles="sdr,ae">
+  <div class="stage-head">
+    <div class="stage-num">0</div>
+    <div class="stage-title">
+      <h3>Stage 0 · Handoff</h3>
+      <div class="sub">SDR → AE. Schedule &amp; hold initial meeting within 30 days.</div>
+    </div>
+    <div class="owners">
+      <span class="owner-pill sdr"><span class="swatch"></span>SDR · Creator</span>
+      <span class="owner-pill ae lead"><span class="swatch"></span>AE · Owner</span>
+    </div>
+  </div>
+  <div class="stage-body">
+    <div class="col">
+      <h4>Activities to progress</h4>
+      <ul>
+        <li>SDR creates Opportunity, links Primary Contact Role</li>
+        <li>Meeting booked on AE calendar (Gong recording enabled)</li>
+        <li>AE preps from SDR notes + Gong/Copilot of SDR calls</li>
+        <li>Meeting held within 30 days — advance to Stage 1</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h4>Tools</h4>
+      <span class="tool-chip primary">Salesforce (Opp create)</span>
+      <span class="tool-chip">Clari Groove (hand-off cadence)</span>
+      <span class="tool-chip">Clari Copilot (Gong recording)</span>
+      <span class="tool-chip">GCal</span>
+    </div>
+    <div class="col">
+      <h4>SFDC fields required (per playbook)</h4>
+      <span class="sfdc-chip">Close_Date</span>
+      <span class="sfdc-chip">Meeting_Booked__c</span>
+      <span class="sfdc-chip">Sales_Notes__c</span>
+    </div>
+  </div>
+  <div class="stage-footer">
+    <span class="label">Drop-outs:</span>
+    <span class="dropout-pill nurture">Meeting no-show → return to SDR nurture</span>
+    <span class="dropout-pill nurture">30-day window expired → SDR re-engages</span>
+    <span class="dropout-pill">DQ on first call</span>
+  </div>
+</div>
+
+<!-- STAGE 1 QUALIFY -->
+<div class="stage-card ae" data-roles="ae,sdr">
+  <div class="stage-head">
+    <div class="stage-num">1</div>
+    <div class="stage-title">
+      <h3>Stage 1 · Qualify</h3>
+      <div class="sub">Discovery · Pain · ROI hypothesis · Account plan started</div>
+    </div>
+    <div class="owners">
+      <span class="owner-pill ae lead"><span class="swatch"></span>AE · Owner</span>
+      <span class="owner-pill sdr"><span class="swatch"></span>SDR · Supporting</span>
+    </div>
+  </div>
+  <div class="stage-body">
+    <div class="col">
+      <h4>Activities to progress</h4>
+      <ul>
+        <li>Discovery call — confirm pain, personas, current-state process</li>
+        <li>Draft ROI hypothesis and success metrics</li>
+        <li>Stand up Account Plan (priorities, exec map, competitive angle)</li>
+        <li>Commit Next Step + due date with champion candidate</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h4>Tools</h4>
+      <span class="tool-chip primary">Salesforce</span>
+      <span class="tool-chip primary">Clari Copilot / Gong</span>
+      <span class="tool-chip">Seismic (content)</span>
+      <span class="tool-chip">LinkedIn Sales Nav</span>
+    </div>
+    <div class="col">
+      <h4>SFDC fields required (per playbook)</h4>
+      <span class="sfdc-chip">Identify_Pain__c</span>
+      <span class="sfdc-chip">Why_Now__c</span>
+      <span class="sfdc-chip">Why_Change__c</span>
+      <span class="sfdc-chip">Meeting_Held__c</span>
+      <span class="sfdc-chip">Next_Step__c</span>
+      <span class="sfdc-chip">Account_Plan_Doc__c</span>
+      <span class="sfdc-chip">Sales_Notes__c</span>
+      <span class="sfdc-chip">Close_Date</span>
+    </div>
+  </div>
+  <div class="stage-footer">
+    <span class="label">Drop-outs:</span>
+    <span class="dropout-pill">DQ — no pain / wrong persona</span>
+    <span class="dropout-pill nurture">Nurture — ICP fit but no timing/budget</span>
+    <span class="dropout-pill">Closed Lost (rare this early; loss reason required)</span>
+  </div>
+</div>
+
+<!-- STAGE 2 BIZ CASE -->
+<div class="stage-card ae" data-roles="ae,se">
+  <div class="stage-head">
+    <div class="stage-num">2</div>
+    <div class="stage-title">
+      <h3>Stage 2 · Business Case</h3>
+      <div class="sub">Champion · MAP · first quote · MNDA · budget · exec intros &gt;$100k</div>
+    </div>
+    <div class="owners">
+      <span class="owner-pill ae lead"><span class="swatch"></span>AE · Owner</span>
+      <span class="owner-pill se"><span class="swatch"></span>SE · Technical fit</span>
+      <span class="owner-pill legal"><span class="swatch"></span>Legal · MNDA</span>
+    </div>
+  </div>
+  <div class="stage-body">
+    <div class="col">
+      <h4>Activities to progress</h4>
+      <ul>
+        <li>Confirm Champion — meets with your exec, positions internally</li>
+        <li>Draft Mutual Action Plan (MAP) with champion</li>
+        <li>SE-led discovery / demo tailored to champion's After Scenario</li>
+        <li>First quote modeled in CPQ; MNDA signed</li>
+        <li>Budget verified; exec-to-exec intros for deals &gt;$100k</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h4>Tools</h4>
+      <span class="tool-chip primary">Salesforce CPQ</span>
+      <span class="tool-chip primary">Seismic</span>
+      <span class="tool-chip">Clari Copilot / Gong</span>
+      <span class="tool-chip">Evisort (MNDA)</span>
+      <span class="tool-chip">Loopio (discovery decks)</span>
+    </div>
+    <div class="col">
+      <h4>SFDC fields required (per playbook)</h4>
+      <span class="sfdc-chip">Why_Firstup__c</span>
+      <span class="sfdc-chip">Champion__c</span>
+      <span class="sfdc-chip">Primary_Competitor__c</span>
+      <span class="sfdc-chip">Secondary_Competitor__c</span>
+      <span class="sfdc-chip">Economic_Buyer__c</span>
+      <span class="sfdc-chip">After_Scenario__c</span>
+    </div>
+  </div>
+  <div class="stage-footer">
+    <span class="label">Drop-outs:</span>
+    <span class="dropout-pill nurture">No Champion → Nurture or DQ</span>
+    <span class="dropout-pill">DQ — no budget / no authority</span>
+    <span class="dropout-pill">Closed Lost — competitor locked in</span>
+    <span class="dropout-pill slip">Slipped (quarter boundary pushed)</span>
+  </div>
+</div>
+
+<!-- STAGE 3 VALIDATE -->
+<div class="stage-card ae" data-roles="ae,se,infosec">
+  <div class="stage-head">
+    <div class="stage-num">3</div>
+    <div class="stage-title">
+      <h3>Stage 3 · Validate Solution</h3>
+      <div class="sub">Decision Criteria · Success Metrics · procurement · infosec · Vendor of Choice</div>
+    </div>
+    <div class="owners">
+      <span class="owner-pill ae lead"><span class="swatch"></span>AE · Owner</span>
+      <span class="owner-pill se"><span class="swatch"></span>SE · Solution Validation</span>
+      <span class="owner-pill infosec"><span class="swatch"></span>InfoSec · Security review</span>
+      <span class="owner-pill dd"><span class="swatch"></span>Deal Desk · Consulted</span>
+    </div>
+  </div>
+  <div class="stage-body">
+    <div class="col">
+      <h4>Activities to progress</h4>
+      <ul>
+        <li>Confirm &amp; document Decision Criteria + Decision Process with champion</li>
+        <li>Agree Success Metrics (the post-go-live scoreboard)</li>
+        <li>Kick off Security / Privacy review (questionnaires via Loopio)</li>
+        <li>Run Solution Validation call with the full buying committee</li>
+        <li>Earn "Vendor of Choice" signal before Stage 4</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h4>Tools</h4>
+      <span class="tool-chip primary">Loopio (RFP / security)</span>
+      <span class="tool-chip primary">Salesforce CPQ</span>
+      <span class="tool-chip">Evisort (early redlines)</span>
+      <span class="tool-chip">Clari Copilot</span>
+    </div>
+    <div class="col">
+      <h4>SFDC fields required (per playbook)</h4>
+      <span class="sfdc-chip">Decision_Criteria__c</span>
+      <span class="sfdc-chip">Decision_Process__c</span>
+      <span class="sfdc-chip">Paper_Process__c</span>
+      <span class="sfdc-chip">Economic_Buyer__c</span>
+      <span class="sfdc-chip">Champion_Score__c</span>
+      <span class="sfdc-chip">Metrics__c</span>
+      <span class="sfdc-chip">IT_Security_Contact__c</span>
+    </div>
+  </div>
+  <div class="stage-footer">
+    <span class="label">Drop-outs:</span>
+    <span class="dropout-pill">Closed Lost — failed InfoSec</span>
+    <span class="dropout-pill">Closed Lost — not Vendor of Choice</span>
+    <span class="dropout-pill slip">Slipped — procurement delay</span>
+  </div>
+</div>
+
+<!-- STAGE 4 PROPOSE -->
+<div class="stage-card ae" data-roles="ae,legal,dd,finance">
+  <div class="stage-head">
+    <div class="stage-num">4</div>
+    <div class="stage-title">
+      <h3>Stage 4 · Propose</h3>
+      <div class="sub">Legal · MSA · DPA · procurement · final quote</div>
+    </div>
+    <div class="owners">
+      <span class="owner-pill ae lead"><span class="swatch"></span>AE · Owner</span>
+      <span class="owner-pill dd"><span class="swatch"></span>Deal Desk · Quote shaping</span>
+      <span class="owner-pill legal"><span class="swatch"></span>Legal · MSA / DPA</span>
+      <span class="owner-pill finance"><span class="swatch"></span>Finance · Payment terms</span>
+    </div>
+  </div>
+  <div class="stage-body">
+    <div class="col">
+      <h4>Activities to progress</h4>
+      <ul>
+        <li>Deliver final quote via CPQ; generate order form via Conga</li>
+        <li>Legal redlines on MSA + DPA (Evisort)</li>
+        <li>Procurement approval motion (Tropic if customer uses it)</li>
+        <li>Confirm billing schedule, payment terms, auto-renew</li>
+        <li>Execute via DocuSign</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h4>Tools</h4>
+      <span class="tool-chip primary">Salesforce CPQ</span>
+      <span class="tool-chip primary">Conga (order form)</span>
+      <span class="tool-chip primary">Evisort (MSA/DPA)</span>
+      <span class="tool-chip">DocuSign</span>
+      <span class="tool-chip">Tropic (procurement)</span>
+    </div>
+    <div class="col">
+      <h4>SFDC fields required (per playbook)</h4>
+      <span class="sfdc-chip">Accounting_Contact__c</span>
+      <span class="sfdc-chip">Accounts_Payable_Contact__c</span>
+      <span class="sfdc-chip">Auto_Renew__c</span>
+      <span class="sfdc-chip">Payment_Terms__c</span>
+      <span class="sfdc-chip">Billing_Schedule__c</span>
+      <span class="sfdc-chip">Primary_Quote__c</span>
+      <span class="sfdc-chip">Primary_Time_Zone__c</span>
+    </div>
+  </div>
+  <div class="stage-footer">
+    <span class="label">Drop-outs:</span>
+    <span class="dropout-pill">Closed Lost — legal impasse</span>
+    <span class="dropout-pill">Closed Lost — budget pulled</span>
+    <span class="dropout-pill slip">Slipped — procurement cycle</span>
+  </div>
+</div>
+
+<!-- STAGE 5 CLOSE -->
+<div class="stage-card ae" data-roles="ae,csm,dd">
+  <div class="stage-head">
+    <div class="stage-num">5</div>
+    <div class="stage-title">
+      <h3>Stage 5 · Close</h3>
+      <div class="sub">CSM intro · Deal Perfection · first QBR · SD&amp;HD review</div>
+    </div>
+    <div class="owners">
+      <span class="owner-pill ae lead"><span class="swatch"></span>AE · Owner</span>
+      <span class="owner-pill csm"><span class="swatch"></span>CSM · Intro &amp; onboarding prep</span>
+      <span class="owner-pill dd"><span class="swatch"></span>Deal Desk · Deal Perfection</span>
+    </div>
+  </div>
+  <div class="stage-body">
+    <div class="col">
+      <h4>Activities to progress</h4>
+      <ul>
+        <li>Warm CSM intro on final call(s)</li>
+        <li>Deal Desk Deal-Perfection review (fields / quote / terms clean)</li>
+        <li>Book first QBR and onboarding kickoff</li>
+        <li>Sales-to-Delivery &amp; Handoff Doc (SD&amp;HD) reviewed with CSM + Implementation</li>
+        <li>Mark Won → Flow auto-sets Forecast to Commit</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h4>Tools</h4>
+      <span class="tool-chip primary">Salesforce (Deal Perfection)</span>
+      <span class="tool-chip primary">Planhat (CS intro)</span>
+      <span class="tool-chip primary">Rocketlane (kickoff prep)</span>
+      <span class="tool-chip">DocuSign</span>
+    </div>
+    <div class="col">
+      <h4>SFDC fields required</h4>
+      <span class="sfdc-chip">All prior stage fields verified</span>
+      <span class="sfdc-chip">CSM__c (assigned)</span>
+      <span class="sfdc-chip">SD_HD_Doc__c</span>
+      <span class="sfdc-chip">First_QBR_Date__c</span>
+      <span class="sfdc-chip">Forecast = Commit (forced)</span>
+    </div>
+  </div>
+  <div class="stage-footer">
+    <span class="label">Drop-outs:</span>
+    <span class="dropout-pill">Closed Lost — last-minute budget pull</span>
+    <span class="dropout-pill slip">Slipped past fiscal cut → Slipped Deal record</span>
+  </div>
+</div>
+
+<!-- CLOSED WON -->
+<div class="stage-card csm" data-roles="csm,finance,ae">
+  <div class="stage-head">
+    <div class="stage-num">✓</div>
+    <div class="stage-title">
+      <h3>Closed Won · handoff to delivery &amp; revenue</h3>
+      <div class="sub">Contract executed · invoicing · implementation kickoff · renewal scheduled</div>
+    </div>
+    <div class="owners">
+      <span class="owner-pill csm lead"><span class="swatch"></span>CSM · Owner (post-close)</span>
+      <span class="owner-pill finance"><span class="swatch"></span>Finance · Billing</span>
+      <span class="owner-pill ae"><span class="swatch"></span>AE · Informed / expansion watch</span>
+    </div>
+  </div>
+  <div class="stage-body">
+    <div class="col">
+      <h4>Activities to progress</h4>
+      <ul>
+        <li>Booking flows from CPQ → Netsuite via Boomi</li>
+        <li>Implementation kickoff in Rocketlane; CSM engaged in Planhat</li>
+        <li>Baseline success metrics captured; QBR cadence scheduled</li>
+        <li>Renewal Opp auto-created at T-90 days from contract end</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h4>Tools</h4>
+      <span class="tool-chip primary">Netsuite</span>
+      <span class="tool-chip primary">Boomi</span>
+      <span class="tool-chip primary">Rocketlane</span>
+      <span class="tool-chip primary">Planhat</span>
+      <span class="tool-chip">Zendesk (support)</span>
+    </div>
+    <div class="col">
+      <h4>SFDC fields written</h4>
+      <span class="sfdc-chip">Forecast = Commit (enforced by Flow)</span>
+      <span class="sfdc-chip">CSM__c</span>
+      <span class="sfdc-chip">Contract_Start_Date__c</span>
+      <span class="sfdc-chip">Renewal_Opp (auto-created)</span>
+      <span class="sfdc-chip">ARR__c</span>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<h2>Drop-out outcomes — what happens when a record leaves the path</h2>
+<p class="lede">Seven terminal states. Most are recoverable: a record in Nurture can re-enter at Score; an OOI-approved account can re-enter at Route; a Slipped deal stays in the pipeline for the next quarter.</p>
+<div class="outcome-grid">
+  <div class="outcome junk">
+    <h4>Junk / Bot</h4>
+    <div class="src">From: Inbound</div>
+    <p>Fake email, honeypot tripped, obvious spam. Hard-deleted or archived.</p>
+    <div class="return">→ No return path.</div>
+  </div>
+  <div class="outcome leave">
+    <h4>Leave Status</h4>
+    <div class="src">From: Score</div>
+    <p>Below scoring threshold — stays in Marketo database for future engagement. No SFDC footprint beyond the Lead.</p>
+    <div class="return">→ Re-enters at Score when threshold crossed.</div>
+  </div>
+  <div class="outcome ooi">
+    <h4>Out-of-ICP Queue</h4>
+    <div class="src">From: Score, Route</div>
+    <p>Non-ICP account needing manager + RevOps approval before an AE can invest discovery time.</p>
+    <div class="return">→ Approved: re-enters at Route. Rejected: delete after X weeks.</div>
+  </div>
+  <div class="outcome nurture">
+    <h4>Nurture</h4>
+    <div class="src">From: SDR, Stage 0, Stage 1, Stage 2</div>
+    <p>ICP fit but not ready — no timing, no budget, no champion yet. Handed back to Marketing for drip; SDR re-engages on intent re-trigger.</p>
+    <div class="return">→ Re-enters at SDR Engaged when signal returns (6Sense surge, content re-engage).</div>
+  </div>
+  <div class="outcome dq">
+    <h4>Disqualified (DQ)</h4>
+    <div class="src">From: SDR, Stage 1</div>
+    <p>Not ICP on deeper look, wrong persona, no real pain, or no authority. Removed from active selling motion.</p>
+    <div class="return">→ Conditional: if person moves to new company, re-enters at Inbound.</div>
+  </div>
+  <div class="outcome lost">
+    <h4>Closed Lost</h4>
+    <div class="src">From: Stage 1–5</div>
+    <p>Deal ran its course and lost. <strong>Required:</strong> Loss Reason + Primary Competitor. Slipped Deal record if CloseDate also shifted.</p>
+    <div class="return">→ Re-enters as New Opp at Stage 0 on re-engagement trigger (new champion, new budget cycle).</div>
+  </div>
+  <div class="outcome slipped">
+    <h4>Slipped</h4>
+    <div class="src">From: Stage 2, 3, 4, 5</div>
+    <p>Deal did not close in-quarter. <strong>Required:</strong> Slipped_Reason__c. VR blocks quiet quarter pushes; Flow writes <code>Slipped_Deal__c</code> child record.</p>
+    <div class="return">→ Stays in pipeline at current stage; appears on forecast for new quarter.</div>
+  </div>
+</div>
+
+<h2>RACI — who does what at each stage <span class="count">(R responsible · A accountable · C consulted · I informed)</span></h2>
+<div class="raci-wrap">
+  <table class="raci">
+    <thead>
+      <tr>
+        <th class="stage-col">Stage</th>
+        <th>Mktg</th><th>RevOps</th><th>SDR</th><th>AE</th><th>SE</th><th>Deal Desk</th><th>Legal</th><th>InfoSec</th><th>CSM</th><th>Finance</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="stage-col">Inbound</td>                <td class="cell-a">A</td><td class="cell-c">C</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="stage-col">Score / MQL</td>            <td class="cell-a">A</td><td class="cell-r">R</td><td class="cell-i">I</td><td class="cell-i">I</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="stage-col">Route</td>                  <td class="cell-c">C</td><td class="cell-a">A</td><td class="cell-i">I</td><td class="cell-i">I</td><td></td><td></td><td></td><td></td><td class="cell-i">I</td><td></td></tr>
+      <tr><td class="stage-col">SDR Engaged</td>            <td class="cell-i">I</td><td class="cell-i">I</td><td class="cell-a">A</td><td class="cell-c">C</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="stage-col">Stage 0 · Handoff</td>      <td></td><td class="cell-i">I</td><td class="cell-r">R</td><td class="cell-a">A</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="stage-col">Stage 1 · Qualify</td>      <td></td><td></td><td class="cell-c">C</td><td class="cell-a">A</td><td class="cell-c">C</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="stage-col">Stage 2 · Business Case</td><td></td><td class="cell-i">I</td><td></td><td class="cell-a">A</td><td class="cell-r">R</td><td class="cell-c">C</td><td class="cell-c">C</td><td></td><td></td><td class="cell-i">I</td></tr>
+      <tr><td class="stage-col">Stage 3 · Validate</td>     <td></td><td></td><td></td><td class="cell-a">A</td><td class="cell-r">R</td><td class="cell-c">C</td><td class="cell-c">C</td><td class="cell-r">R</td><td class="cell-i">I</td><td></td></tr>
+      <tr><td class="stage-col">Stage 4 · Propose</td>      <td></td><td></td><td></td><td class="cell-a">A</td><td class="cell-i">I</td><td class="cell-r">R</td><td class="cell-r">R</td><td class="cell-i">I</td><td class="cell-i">I</td><td class="cell-c">C</td></tr>
+      <tr><td class="stage-col">Stage 5 · Close</td>        <td></td><td></td><td></td><td class="cell-a">A</td><td></td><td class="cell-r">R</td><td class="cell-i">I</td><td></td><td class="cell-r">R</td><td class="cell-c">C</td></tr>
+      <tr><td class="stage-col">Closed Won</td>             <td class="cell-i">I</td><td class="cell-i">I</td><td></td><td class="cell-i">I</td><td></td><td class="cell-i">I</td><td></td><td></td><td class="cell-a">A</td><td class="cell-r">R</td></tr>
+      <tr class="legend-row"><td colspan="11"><strong>R</strong> = does the work · <strong>A</strong> = owns the outcome / approves · <strong>C</strong> = consulted before the move · <strong>I</strong> = informed after the move</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer class="foot">
+  Companion to the GTM Engineer Onboarding Playbook. Sources: End-to-End Revenue Cycle · Lead-to-Cash swimlane · Funnel Audit &amp; Design · Sales Process Playbook (Apr 2026 WIP).
+</footer>
+
+</div>
+
+<script>
+(function () {
+  const chips = document.querySelectorAll('.role-chip');
+  const cards = document.querySelectorAll('.stage-card');
+
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chips.forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      const role = chip.dataset.role;
+      cards.forEach(card => {
+        const roles = (card.dataset.roles || '').split(',').map(s => s.trim());
+        if (role === 'all' || roles.includes(role)) {
+          card.classList.remove('dimmed');
+        } else {
+          card.classList.add('dimmed');
+        }
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

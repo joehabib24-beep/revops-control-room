@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Firstup Sales Journey",
+  "schemaVersion": 1,
+  "description": "Firstup Sales Process Navigator — two-tab app: Journey (visual inbound→SDR→Stage 0–5 flow) and Playbook (stage-by-stage guide with activities, exit criteria, and required Salesforce fields)."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Firstup · Sales Process</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f1f5f9; height: 100vh; display: flex;
+  flex-direction: column; overflow: hidden; color: #1e293b;
+}
+
+/* ── HEADER ── */
+#hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; height: 48px; background: #1e1b4b; flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+.brand { display: flex; align-items: center; gap: 5px; color: #fff; font-size: 13px; font-weight: 800; letter-spacing: -0.02em; }
+.brand-star { color: #f43f5e; font-size: 16px; }
+.brand-divider { color: rgba(255,255,255,0.3); margin: 0 6px; }
+.brand-sub { font-size: 11px; font-weight: 400; color: rgba(255,255,255,0.5); }
+.tab-pills { display: flex; gap: 3px; background: rgba(255,255,255,0.1); border-radius: 20px; padding: 3px; }
+.tab-pill {
+  padding: 4px 14px; border-radius: 16px; border: none; cursor: pointer;
+  font-size: 11px; font-weight: 600; transition: all 0.15s;
+  color: rgba(255,255,255,0.5); background: transparent;
+}
+.tab-pill.active { background: #fff; color: #1e1b4b; }
+.tab-pill:hover:not(.active) { color: rgba(255,255,255,0.85); }
+
+/* ── VIEWS ── */
+.view { flex: 1; overflow: hidden; display: none; flex-direction: column; }
+.view.active { display: flex; }
+
+/* ══════════════════════════════════════
+   JOURNEY VIEW
+══════════════════════════════════════ */
+#view-journey { background: #f8fafc; }
+.journey-canvas { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 16px; }
+
+/* Phase sections */
+.phase { margin-bottom: 6px; }
+.phase-hd {
+  font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  color: #fff; padding: 2px 9px; border-radius: 3px; display: inline-block; margin-bottom: 8px;
+}
+
+/* Node styles */
+.flow-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.flow-node {
+  background: #fff; border-radius: 8px; padding: 8px 11px;
+  cursor: pointer; border: 1.5px solid #e2e8f0; transition: all 0.12s;
+  min-width: 82px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.flow-node:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,0.1); border-color: currentColor; }
+.flow-node.sel { box-shadow: 0 0 0 2px currentColor; }
+.fn-icon { font-size: 15px; display: block; margin-bottom: 2px; }
+.fn-title { font-size: 10px; font-weight: 700; color: #1e293b; line-height: 1.2; }
+.fn-sub { font-size: 9px; color: #64748b; margin-top: 1px; }
+
+/* Source cluster */
+.source-cluster { display: flex; gap: 4px; flex-wrap: wrap; }
+.source-chip {
+  background: #fff; border: 1.5px solid #fda4af; border-radius: 6px;
+  padding: 5px 8px; font-size: 9px; font-weight: 600; color: #be185d;
+  cursor: pointer; transition: all 0.12s; white-space: nowrap;
+}
+.source-chip:hover { background: #fff1f2; transform: translateY(-1px); }
+
+/* Arrow connectors */
+.arr-r { color: #94a3b8; font-size: 13px; flex-shrink: 0; }
+.arr-d { text-align: center; color: #94a3b8; font-size: 13px; padding: 1px 0; margin-left: 42px; }
+
+/* Decision diamond */
+.decision-wrap { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.diamond-box {
+  width: 60px; height: 60px; flex-shrink: 0; cursor: pointer; position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.diamond-inner {
+  width: 46px; height: 46px; background: #fff; border: 2px solid;
+  border-radius: 4px; transform: rotate(45deg); transition: all 0.12s;
+}
+.diamond-box:hover .diamond-inner { transform: rotate(45deg) scale(1.05); }
+.diamond-label {
+  position: absolute; font-size: 8px; font-weight: 700; text-align: center;
+  line-height: 1.2; width: 40px; color: inherit;
+}
+
+/* Off-ramps */
+.off-ramps { display: flex; gap: 6px; margin-left: 46px; margin-top: 2px; flex-wrap: wrap; }
+.off-ramp {
+  display: flex; align-items: center; gap: 3px; font-size: 9px; cursor: pointer;
+}
+.off-ramp-arrow { color: #94a3b8; transform: rotate(90deg); display: inline-block; }
+.off-ramp-chip {
+  padding: 3px 8px; border-radius: 4px; font-weight: 600; border: 1px dashed;
+  transition: all 0.12s; white-space: nowrap;
+}
+.off-ramp-chip:hover { opacity: 0.8; }
+
+/* Stage pipeline */
+.stage-pipe { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: 4px 0 8px; }
+.st-node {
+  flex-shrink: 0; cursor: pointer; padding: 10px 10px 8px;
+  background: #fff; min-width: 82px; text-align: center;
+  border-top: 3px solid; border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.07); transition: all 0.12s;
+  border-left: none; border-right: none; border-bottom: none;
+}
+.st-node:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+.st-node.sel { box-shadow: 0 0 0 2px currentColor, 0 2px 8px rgba(0,0,0,0.1); }
+.st-num { font-size: 9px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 2px; }
+.st-name { font-size: 10px; font-weight: 700; color: #1e293b; }
+.st-arr { color: #cbd5e1; font-size: 18px; display: flex; align-items: center; padding: 0 1px; flex-shrink: 0; }
+
+.closed-node {
+  flex-shrink: 0; cursor: pointer; padding: 10px 14px;
+  background: linear-gradient(135deg,#16a34a,#059669); color: white;
+  border-radius: 6px; text-align: center; font-size: 11px; font-weight: 700;
+  box-shadow: 0 1px 6px rgba(22,163,74,0.3); transition: all 0.12s;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.closed-node:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(22,163,74,0.35); }
+
+/* Detail drawer */
+#drawer {
+  flex-shrink: 0; background: #fff; border-top: 2px solid;
+  max-height: 210px; overflow-y: auto; display: none; animation: slideUp 0.2s ease;
+}
+#drawer.open { display: block; }
+@keyframes slideUp { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.drawer-hd {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px 6px; border-bottom: 1px solid #f1f5f9;
+}
+.drawer-badge { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 8px; border-radius: 10px; }
+.drawer-title { font-size: 13px; font-weight: 700; color: #1e293b; flex: 1; margin-left: 8px; }
+.drawer-close { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 16px; padding: 2px 6px; }
+.drawer-close:hover { color: #475569; }
+.drawer-body { padding: 8px 14px 12px; }
+.drawer-desc { font-size: 11px; color: #475569; margin-bottom: 8px; line-height: 1.4; }
+.drawer-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.drawer-col-hd { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 5px; }
+.drawer-item { font-size: 10px; color: #374151; padding: 2px 0; line-height: 1.4; display: flex; gap: 5px; }
+.drawer-item::before { content: '→'; color: #818cf8; flex-shrink: 0; }
+
+/* ══════════════════════════════════════
+   PLAYBOOK VIEW
+══════════════════════════════════════ */
+#view-playbook { background: #fff; }
+
+/* Chevron stage bar */
+.pb-nav-bar {
+  display: flex; background: #1e1b4b; flex-shrink: 0; overflow-x: auto;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.pb-nav-item {
+  flex: 1; min-width: 75px; padding: 10px 6px; text-align: center;
+  cursor: pointer; transition: all 0.15s; border-bottom: 2px solid transparent;
+  color: rgba(255,255,255,0.35); font-size: 10px; font-weight: 600;
+  white-space: nowrap; position: relative;
+}
+.pb-nav-item:hover { color: rgba(255,255,255,0.7); }
+.pb-nav-item.active { color: #fff; border-bottom-color: #818cf8; }
+.pb-nav-item.done { color: #86efac; }
+.pb-nav-item.done::after { content: ' ✓'; }
+.pb-nav-num { font-size: 9px; opacity: 0.6; display: block; margin-bottom: 1px; }
+
+/* Stage content */
+.pb-content { flex: 1; overflow-y: auto; padding: 18px 16px 20px; }
+
+.pb-stage-hdr { margin-bottom: 14px; }
+.pb-stage-tag { font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+.pb-stage-title { font-size: 20px; font-weight: 800; color: #1e1b4b; line-height: 1.2; margin-bottom: 4px; }
+.pb-stage-title span { font-weight: 300; }
+.pb-stage-desc { font-size: 12px; color: #64748b; line-height: 1.4; }
+
+/* Activity panels */
+.pb-act-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.pb-act-panel { background: #f8fafc; border-radius: 8px; padding: 12px; border: 1px solid #f1f5f9; }
+.pb-act-title { font-size: 10px; font-weight: 700; text-decoration: underline; color: #1e293b; text-align: center; margin-bottom: 8px; }
+.pb-act-item { font-size: 10.5px; color: #374151; padding: 3px 0; line-height: 1.4; border-bottom: 1px solid #f1f5f9; display: flex; gap: 5px; }
+.pb-act-item:last-child { border-bottom: none; }
+.pb-act-item.section-hdr { font-size: 9.5px; color: #94a3b8; font-style: italic; padding-top: 6px; border-bottom: none; display: block; }
+.pb-act-dot { color: #818cf8; flex-shrink: 0; margin-top: 1px; font-size: 9px; }
+.pb-empty { font-size: 10px; color: #cbd5e1; font-style: italic; padding: 4px 0; }
+
+/* Exit criteria panels */
+.pb-exit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.pb-milestones { background: #4f46e5; border-radius: 8px; padding: 12px; color: #fff; }
+.pb-sf-fields { background: #1e1b4b; border-radius: 8px; padding: 12px; color: #fff; }
+.pb-exit-title { font-size: 10px; font-weight: 700; text-decoration: underline; text-align: center; margin-bottom: 8px; opacity: 0.9; }
+.pb-exit-item { font-size: 10px; padding: 3px 0; line-height: 1.4; border-bottom: 1px solid rgba(255,255,255,0.12); display: flex; gap: 5px; }
+.pb-exit-item:last-child { border-bottom: none; }
+.pb-exit-dot { flex-shrink: 0; margin-top: 1px; font-size: 9px; opacity: 0.7; }
+.pb-sf-name { font-weight: 700; }
+.pb-sf-detail { font-weight: 300; opacity: 0.75; }
+
+/* Playbook nav */
+.pb-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid #f1f5f9; flex-shrink: 0; padding: 10px 16px; border-top: 1px solid #e2e8f0; background: #fff; }
+.pb-btn {
+  display: flex; align-items: center; gap: 5px; padding: 7px 14px;
+  border-radius: 6px; border: 1px solid #e2e8f0; background: #fff;
+  cursor: pointer; font-size: 11px; font-weight: 600; color: #475569;
+  transition: all 0.15s;
+}
+.pb-btn:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; }
+.pb-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.pb-btn.next-btn { background: #1e1b4b; color: #fff; border-color: #1e1b4b; }
+.pb-btn.next-btn:hover:not(:disabled) { background: #312e81; }
+.pb-stage-counter { font-size: 11px; color: #94a3b8; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div id="hdr">
+  <div class="brand">
+    <span class="brand-star">✦</span> firstup
+    <span class="brand-divider">|</span>
+    <span class="brand-sub">Sales Process</span>
+  </div>
+  <div class="tab-pills">
+    <button class="tab-pill active" onclick="setTab('journey')">Journey</button>
+    <button class="tab-pill" onclick="setTab('playbook')">Playbook</button>
+  </div>
+</div>
+
+<!-- JOURNEY TAB -->
+<div class="view active" id="view-journey">
+  <div class="journey-canvas" id="journey-canvas"></div>
+  <div id="drawer">
+    <div class="drawer-hd">
+      <span class="drawer-badge" id="drawer-badge"></span>
+      <span class="drawer-title" id="drawer-title"></span>
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-desc" id="drawer-desc"></div>
+      <div class="drawer-cols" id="drawer-cols"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYBOOK TAB -->
+<div class="view" id="view-playbook">
+  <div class="pb-nav-bar" id="pb-nav-bar"></div>
+  <div class="pb-content" id="pb-content"></div>
+  <div class="pb-footer">
+    <button class="pb-btn" id="pb-prev" onclick="pbNav(-1)">← Prev</button>
+    <span class="pb-stage-counter" id="pb-counter"></span>
+    <button class="pb-btn next-btn" id="pb-next" onclick="pbNav(1)">Next →</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+//  PLAYBOOK DATA
+// ════════════════════════════════════════
+const STAGES = [
+  { num:0, name:'Handoff', color:'#4f46e5',
+    desc:'Stage 0 is for booking the first meeting with the AE.',
+    sales:[
+      {b:'SDR/CSM/Partner Manager schedules initial meeting',t:' with customer & AE within next 30 days'},
+      {b:'Identifies initial pain signals',t:' and forms a hypothesis on the interest of the customer per initial exchange (phone, email, LinkedIn)'},
+      {b:'AE accepts',t:' calendar booking, reviews opportunity, and progresses to Stage 1'},
+      {b:'AE preps',t:' for initial discovery meeting'},
+    ],
+    xfn:[],
+    milestones:['Customer & AE have confirmed meeting','Meeting is scheduled within next 30 days'],
+    sf:[
+      {f:'Close Date',d:'estimate established'},
+      {f:'Meeting Booked',d:'(not held) logged as an activity'},
+      {f:'Sales Notes',d:'include notes on initial interaction, hypothesis of pain or interest in Firstup'},
+    ]},
+
+  { num:1, name:'Qualify', color:'#0891b2',
+    desc:'Stage 1 is for discovery, qualification, and ROI hypothesis development.',
+    sales:[
+      {b:'AE leads discovery',t:' to qualify customer'},
+      {b:'AE begins Account Planning'},
+      {b:'AE forms ROI hypothesis',t:' (outside-in, not ratified yet)'},
+      {section:'Additional Best Practices'},
+      {t:'Customer quantifies impact with metrics'},
+      {t:'Identify status quo state or competition'},
+      {t:'Identify Compelling Event'},
+      {t:'Begin Stakeholder mapping in Account Plan file'},
+    ],
+    xfn:[
+      {b:'SC coordinates with AE',t:' to schedule ✨ Solution Discovery ✨ call to gather requirements for initial demo'},
+    ],
+    milestones:[
+      'Initial meeting has been held with the customer & AE',
+      'Customer has articulated the current state pain',
+      'AE & Customer have defined and committed to a next step (e.g. Solution Discovery call)',
+      'AE documented a solution hypothesis',
+    ],
+    sf:[
+      {f:'Identify Pain',d:'as articulated by the customer'},
+      {f:'Why Now',d:'per timeline, urgency, or compelling event'},
+      {f:'Why Change',d:'impact of leaving as-is'},
+      {f:'Meeting Held',d:'logged as an activity'},
+      {f:'Next Steps',d:'detailed with dates & names'},
+      {f:'Sales Notes',d:'include the solution hypothesis'},
+      {f:'Account Plan Doc Link',d:'with Stakeholder Map Draft begun (Account Object)'},
+      {f:'Close Date',d:'is confirmed and up-to-date'},
+    ]},
+
+  { num:2, name:'Business Case', color:'#7c3aed',
+    desc:'Stage 2 is for stakeholder development, solution development, initial pricing, and process mapping.',
+    sales:[
+      {b:'AE identifies a Champion',t:' that introduces additional stakeholders who participate in further discovery'},
+      {b:'AE creates Initial Mutual Action Plan',t:' (MAP)'},
+      {b:'AE drafts first quote',t:', though not yet delivered'},
+      {t:'Customer outlines Decision Process & Paper Process'},
+      {t:'Customer confirms budget'},
+      {b:'Customer & Firstup execute MNDA'},
+      {b:'🔴 If >$100k ARR,',t:' AE facilitates executive introductions'},
+      {section:'Additional Best Practices'},
+      {t:'Customer confirms Compelling Event'},
+      {t:'AE identifies Customer References'},
+    ],
+    xfn:[
+      {b:'SC holds ✨ Solution Discovery ✨ call',t:' to map functional requirements to design first demo'},
+      {b:'SC delivers first demo',t:' per learnings from the SD Call'},
+      {t:'If needed, Deal Desk approves initial quote (deals outside typical pricing parameters)'},
+      {t:'If a workshop is requested by AE, BVC is introduced'},
+    ],
+    milestones:[
+      'Champion introduced >1 stakeholder',
+      'Champion identified Economic Buyer and their value drivers',
+      'Customer shared an estimated timeline',
+      'Customer articulated Positive Business Outcomes (After Scenario)',
+      'Customer participated in the Solution Discovery call',
+      'Customer participated in First Demo call',
+      'Customer executed MNDA',
+      '🔴 If >$100K ARR: Customer & Firstup executives are introduced and engaged',
+    ],
+    sf:[
+      {f:'Why Firstup',d:'differentiation as a solution'},
+      {f:'Champion',d:'contact identified & confirmed (introduced stakeholders, named EB, coaching AE)'},
+      {f:'Primary Competitor',d:'status quo or potential competitor identified'},
+      {f:'Economic Buyer',d:'contact entered as ID\'d by customer'},
+      {f:'After Scenario',d:'as articulated by customer'},
+      {f:'Close Date, Sales Note, Next Steps, Rep Forecast',d:'are up-to-date and re-confirmed'},
+    ]},
+
+  { num:3, name:'Validate Solution', color:'#059669',
+    desc:'Stage 3 is for solution validation, executive alignment, initial commercials, and post-sale preparation.',
+    sales:[
+      {b:'AE documents Decision Criteria, Decision Process, Success Metrics,',t:' and procurement mechanics'},
+      {b:'AE ensures final technical and infosec requirements',t:' have been captured and addressed by SC'},
+      {b:'AE finalizes stakeholder map & MAP',t:' with Customer'},
+      {t:'If <$100K, AE introduces execs via CEO intro email and coordinates an executive alignment meeting'},
+      {b:'AE identifies customers\' legal contacts'},
+      {t:'AE validates final commercial scope and presents Order Form to the customer'},
+      {t:'Customer and AE outline implementation timeline'},
+      {section:'Additional Best Practices'},
+      {t:'AE facilitates customer references'},
+    ],
+    xfn:[
+      {b:'SC supports heavily',t:' through technical and functional requirement gathering, completes infosec requirement requests, and final solution validation via the Solution Design & Handoff Document'},
+      {b:'Deal Desk',t:' supports custom commercial terms as needed'},
+      {t:'Strategic/optional introduction to Service Delivery or Customer Success teams if post-sale support is a selling point/concern on a strategic deal'},
+    ],
+    milestones:[
+      'Customer articulated Decision Criteria and quantified the Success Metrics',
+      'Customer outlined Decision Process step-by-step (functions, names, and dated timeline)',
+      'Economic Buyer is engaged directly',
+      'Customer outlined procurement mechanics (e.g. MSA requirements, legal redline timeline, signature authority)',
+      'Customers\' infosec contact(s) are engaged directly',
+      'Customer indicated Firstup as their Vendor of Choice',
+      'Customer participated in final ✨ Solution Validation ✨ call confirming final scope of functional requirements to complete the SD&H document with SC',
+    ],
+    sf:[
+      {f:'Decision Criteria',d:'required capabilities and evaluation scorecard, as articulated by the customer'},
+      {f:'Decision Process',d:'step-by-step with names + dates'},
+      {f:'Paper Process',d:'paper requirements, legal review required, contacts ID\'d including signatory, and timeline detailed'},
+      {f:'Economic Buyer',d:'contact confirmed & actively engaged'},
+      {f:'Champion Score',d:'tested under pressure (navigated internal objections and access across the business)'},
+      {f:'Metrics',d:'success metrics as jointly agreed with buyer'},
+      {f:'IT/Security Contact',d:'contact for issues or breach'},
+      {f:'Close Date, Sales Note, Next Steps, Rep Forecast',d:'are confirmed accurate and up-to-date'},
+    ]},
+
+  { num:4, name:'Propose', color:'#d97706',
+    desc:'Stage 4 is for commercial negotiation, legal finalization, and post-sale success preparation.',
+    sales:[
+      {t:'Customer introduces legal and procurement contacts; ',b:'AE facilitates coordination as necessary'},
+      {b:'AE and customer negotiate final terms'},
+      {b:'AE collects Purchase Order,',t:' if required by customer'},
+      {b:'AE validates positive business outcomes and metrics',t:' for customer\'s success outcomes in partnership with SC team'},
+    ],
+    xfn:[
+      {b:'Deal Desk',t:' supports commercial strategy, custom terms, and non-standard approvals as necessary'},
+      {b:'Legal',t:' is engaged with customer\'s legal team on documents like MSA and DPA'},
+    ],
+    milestones:['Customer and Firstup execute Order Form and MSA'],
+    sf:[
+      {f:'Accounting Contact'},
+      {f:'Accounts Payable Contact'},
+      {f:'Auto-Renew'},
+      {f:'Payment Terms'},
+      {f:'Billing Schedule'},
+      {f:'Primary Quote'},
+      {f:'Primary Time Zone'},
+    ]},
+
+  { num:5, name:'Close', color:'#16a34a',
+    desc:'Stage 5 is the final review prior to officially booking as ARR and the handoff to post-sale teams.',
+    sales:[
+      {b:'AE introduces Customer Success Manager',t:' and facilitates coordination of kickoff meeting with Solution Delivery team'},
+    ],
+    xfn:[
+      {b:'Deal Desk / Finance',t:' complete the "Deal Perfection" review process and book deal'},
+      {b:'CS',t:' begins relationship with customer and coordinates the first QBR'},
+      {b:'SD team',t:' reviews SD&HD with SC and coordinates with customer for implementation'},
+    ],
+    milestones:[
+      'Signed Order Form and MSA on file',
+      'Deal Perfection review completed by Deal Desk/Finance',
+      'CSM introduced to customer',
+      'CS kickoff and first QBR scheduled',
+    ],
+    sf:[
+      {f:'Booking Recorded',d:'in Salesforce and revenue systems'},
+      {f:'CSM Assignment',d:'confirmed in Gainsight'},
+      {f:'SD&H Document',d:'completed by SC and transferred to SD team'},
+    ]},
+];
+
+// ════════════════════════════════════════
+//  JOURNEY DATA
+// ════════════════════════════════════════
+const JOURNEY_NODES = {
+  inbound: {
+    badge:'Inbound', badgeColor:'#be185d',
+    title:'Lead Enters',
+    desc:'Leads enter from multiple inbound and outbound sources. Inbound leads are created in Marketo; SDR-prospected leads are manually created via Zoominfo, LinkedIn, or Salesforce.',
+    keyPoints:['Form Submit / Demo Request','Webinar Registration','Event Attendance','List Import','SDR Outbound Prospecting (Zoominfo, LinkedIn Sales Nav)'],
+    tools:['Marketo','Salesforce','ZoomInfo','LinkedIn Sales Nav']
+  },
+  processing: {
+    badge:'Processing', badgeColor:'#7c3aed',
+    title:'Created in Marketo → Salesforce',
+    desc:'All inbound leads are created in Marketo first, then synced to Salesforce as Leads. SDR-prospected contacts are created directly in Salesforce. Zoominfo enrichment runs automatically on new records.',
+    keyPoints:['Marketo → Salesforce sync (automated)','Zoominfo enrichment appends firmographic data','Ringblead deduplication runs on new contacts','SDR-sourced leads created directly in SFDC'],
+    tools:['Marketo','Salesforce','ZoomInfo','Ringblead']
+  },
+  scoring: {
+    badge:'Lead Scoring', badgeColor:'#7c3aed',
+    title:'Behavioral Scoring',
+    desc:'Marketo scores leads based on behavioral engagement (content downloads, webinar attendance, page visits, email opens) and firmographic fit. Score threshold determines routing.',
+    keyPoints:['Behavioral score: content, webinars, page visits, email engagement','Firmographic fit: industry, size, tech stack','Score > threshold → MQL routing to SDR','Score = 0 / no activity → TOF Nurture track'],
+    tools:['Marketo','Salesforce']
+  },
+  mql: {
+    badge:'MQL', badgeColor:'#d97706',
+    title:'MQL → SDR Assignment',
+    desc:'Leads passing the scoring threshold become Marketing Qualified Leads (MQLs) and are routed to the SDR queue via Ringblead. Ringblead assigns based on territory rules and rep availability.',
+    keyPoints:['MQL threshold met → status updated in SFDC','Ringblead assigns to SDR by territory / round-robin','SDR notified via Groove and Salesforce task','SLA: SDR must follow up within 4 hours'],
+    tools:['Salesforce','Ringblead','Groove']
+  },
+  sdr: {
+    badge:'SDR Qualification', badgeColor:'#d97706',
+    title:'SDR Outreach & Discovery',
+    desc:'SDRs execute multi-touch outreach via Groove sequences (email + call + LinkedIn). Discovery calls use BANT/MEDDIC to qualify interest, pain, timeline, and authority.',
+    keyPoints:['Groove sequence launched: email + call + LinkedIn','Discovery call: pain signals, buying timeline, authority','Qualified → SQL created + Stage 0 opportunity opened','Not ready → Nurture track','Bad fit → Rejected status + removed from flow'],
+    tools:['Groove','Salesforce','Gong','LinkedIn Sales Nav']
+  },
+  s0: { badge:'Stage 0', badgeColor:'#4f46e5', title:'Handoff', desc:'Meeting confirmed with AE within 30 days. AE accepts, reviews the opportunity, and preps for initial discovery.', keyPoints:['SDR/CSM schedules initial meeting with AE within 30 days','AE accepts calendar booking and reviews opportunity','Hypothesis of pain and interest documented in Sales Notes','Close Date estimate entered in Salesforce'], tools:['Salesforce','Groove','Chili Piper'] },
+  s1: { badge:'Stage 1', badgeColor:'#0891b2', title:'Qualify', desc:'AE leads discovery to qualify the customer and develop an initial ROI hypothesis. SC schedules a Solution Discovery call.', keyPoints:['AE leads discovery — qualify customer','Begin Account Planning in SFDC','ROI hypothesis formed (outside-in)','SC schedules Solution Discovery call','Identify Pain, Why Now, Why Change documented in SFDC'], tools:['Salesforce','Gong','Miro'] },
+  s2: { badge:'Stage 2', badgeColor:'#7c3aed', title:'Business Case', desc:'Champion identified, MAP created, first demo delivered, MNDA executed, budget confirmed. Solution Discovery call held by SC.', keyPoints:['Champion identified and introduced >1 stakeholder','Mutual Action Plan (MAP) created by AE','SC holds Solution Discovery call + delivers First Demo','MNDA executed between Customer and Firstup','Budget confirmed by customer','First quote drafted (not yet delivered)'], tools:['Salesforce','Docusign','Gong'] },
+  s3: { badge:'Stage 3', badgeColor:'#059669', title:'Validate Solution', desc:'Decision Criteria, Decision Process, and Success Metrics documented. SC completes infosec review and Solution Design & Handoff document. Vendor of Choice confirmed.', keyPoints:['Decision Criteria and Success Metrics documented','Economic Buyer directly engaged','Infosec/IT contacts engaged by SC','Final Solution Validation call held','Customer indicates Firstup as Vendor of Choice','Order Form presented to customer'], tools:['Salesforce','Notion','Gong'] },
+  s4: { badge:'Stage 4', badgeColor:'#d97706', title:'Propose', desc:'Final commercial terms negotiated, legal engaged on MSA/DPA, Order Form and MSA executed by both parties.', keyPoints:['AE and customer negotiate final commercial terms','Legal engaged on MSA and DPA','Deal Desk approves non-standard terms','PO collected if required','Order Form and MSA executed'], tools:['Salesforce','Docusign','Ironclad'] },
+  s5: { badge:'Stage 5', badgeColor:'#16a34a', title:'Close', desc:'Deal Perfection review completed, ARR booked, CSM introduced, CS kickoff and first QBR scheduled. SD team coordinates implementation.', keyPoints:['Deal Desk / Finance complete "Deal Perfection" review','Deal officially booked as ARR','AE introduces CSM to customer','CS begins relationship — first QBR scheduled','SD team reviews SD&H document with SC','Implementation kickoff coordinated'], tools:['Salesforce','Gainsight','Asana'] },
+};
+
+// ════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════
+let currentPbStage = 0;
+let pbDone = [];
+let activeJourneyNode = null;
+
+// ════════════════════════════════════════
+//  TAB SWITCHER
+// ════════════════════════════════════════
+function setTab(t) {
+  document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelector(`[onclick="setTab('${t}')"]`).classList.add('active');
+  document.getElementById(`view-${t}`).classList.add('active');
+}
+
+// ════════════════════════════════════════
+//  JOURNEY RENDERING
+// ════════════════════════════════════════
+function buildJourney() {
+  const canvas = document.getElementById('journey-canvas');
+
+  // Phase 1: Inbound Sources
+  canvas.innerHTML += `
+    <div class="phase">
+      <div class="phase-hd" style="background:#be185d">📥 Inbound Sources</div>
+      <div class="source-cluster">
+        ${['📝 Form Submit','📋 List Import','🎯 Webinar','🏛 Event','🔍 SDR Outbound'].map((s,i)=>
+          `<div class="source-chip" onclick="showNode('inbound')">${s}</div>`).join('')}
+      </div>
+    </div>`;
+
+  // Arrow down
+  canvas.innerHTML += `<div class="arr-d">↓</div>`;
+
+  // Phase 2: Processing
+  canvas.innerHTML += `
+    <div class="phase">
+      <div class="phase-hd" style="background:#7c3aed">⚙ Processing</div>
+      <div class="flow-row">
+        ${nodeCard('processing','🟣','Marketo → SFDC','Lead created & synced','#7c3aed')}
+        <span class="arr-r">→</span>
+        ${nodeCard('scoring','🔢','Lead Scoring','Behavioral threshold','#7c3aed')}
+        <span class="arr-r">→</span>
+        ${nodeCard('mql','✅','MQL','Ringblead assigns SDR','#d97706')}
+      </div>
+      <div class="off-ramps">
+        <div class="off-ramp">
+          <span class="off-ramp-arrow">↑</span>
+          <div class="off-ramp-chip" style="border-color:#94a3b8;color:#64748b;background:#f8fafc" onclick="showOffRamp('nurture-tof')">TOF Nurture (low score)</div>
+        </div>
+      </div>
+    </div>`;
+
+  canvas.innerHTML += `<div class="arr-d">↓</div>`;
+
+  // Phase 3: SDR Qualification
+  canvas.innerHTML += `
+    <div class="phase">
+      <div class="phase-hd" style="background:#d97706">🔍 SDR Qualification</div>
+      <div class="flow-row">
+        ${nodeCard('sdr','📞','SDR Outreach','Groove sequence + discovery','#d97706')}
+      </div>
+      <div class="off-ramps" style="margin-top:4px">
+        <div class="off-ramp">
+          <span class="off-ramp-arrow">↑</span>
+          <div class="off-ramp-chip" style="border-color:#94a3b8;color:#64748b;background:#f8fafc" onclick="showOffRamp('nurture-sdr')">Nurture (not ready)</div>
+        </div>
+        <div class="off-ramp">
+          <span class="off-ramp-arrow">↑</span>
+          <div class="off-ramp-chip" style="border-color:#f87171;color:#b91c1c;background:#fef2f2" onclick="showOffRamp('rejected')">Rejected (bad fit)</div>
+        </div>
+      </div>
+    </div>`;
+
+  canvas.innerHTML += `<div class="arr-d" style="margin-left:0;text-align:left;padding-left:40px">↓</div>`;
+
+  // Phase 4: Sales Pipeline
+  canvas.innerHTML += `
+    <div class="phase">
+      <div class="phase-hd" style="background:#1e1b4b">💼 Sales Pipeline</div>
+      <div class="stage-pipe" id="stage-pipe"></div>
+    </div>`;
+
+  // Build stage pipeline
+  const pipe = document.getElementById('stage-pipe');
+  STAGES.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'st-node'; div.id = `st-${s.num}`;
+    div.style.borderTopColor = s.color; div.style.color = s.color;
+    div.innerHTML = `<div class="st-num">Stage ${s.num}</div><div class="st-name">${s.name}</div>`;
+    div.onclick = () => showNode(`s${s.num}`);
+    pipe.appendChild(div);
+    if (i < STAGES.length - 1) {
+      const arr = document.createElement('div'); arr.className = 'st-arr'; arr.textContent = '›';
+      pipe.appendChild(arr);
+    }
+  });
+
+  // Closed Won
+  const arrFinal = document.createElement('div'); arrFinal.className = 'st-arr'; arrFinal.textContent = '›';
+  pipe.appendChild(arrFinal);
+  const closedNode = document.createElement('div');
+  closedNode.className = 'closed-node';
+  closedNode.innerHTML = `<div style="font-size:16px;margin-bottom:2px">🎉</div><div>Closed Won</div>`;
+  closedNode.onclick = () => showOffRamp('closed-won');
+  pipe.appendChild(closedNode);
+
+  // Off-ramp from stages
+  canvas.innerHTML += `
+    <div style="margin-top:6px;padding-left:0">
+      <div class="off-ramps" style="margin-left:0">
+        <div class="off-ramp">
+          <span class="off-ramp-arrow">↑</span>
+          <div class="off-ramp-chip" style="border-color:#f87171;color:#b91c1c;background:#fef2f2" onclick="showOffRamp('closed-lost')">Closed Lost (any stage)</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function nodeCard(id, icon, title, sub, color) {
+  return `<div class="flow-node" id="fn-${id}" style="color:${color};border-color:#e2e8f0" onclick="showNode('${id}')">
+    <span class="fn-icon">${icon}</span>
+    <div class="fn-title">${title}</div>
+    <div class="fn-sub">${sub}</div>
+  </div>`;
+}
+
+function showNode(id) {
+  // Deselect prev
+  if (activeJourneyNode) {
+    const prev = document.getElementById(`fn-${activeJourneyNode}`) || document.getElementById(`st-${activeJourneyNode.replace('s','')}`);
+    if (prev) prev.classList.remove('sel');
+  }
+  activeJourneyNode = id;
+
+  const data = JOURNEY_NODES[id];
+  if (!data) return;
+
+  // Select current
+  const el = document.getElementById(`fn-${id}`) || (id.startsWith('s') && id.length<=3 ? document.getElementById(`st-${id.replace('s','')}`) : null);
+  if (el) { el.classList.add('sel'); el.style.borderColor = data.badgeColor; }
+
+  // Populate drawer
+  const badge = document.getElementById('drawer-badge');
+  badge.textContent = data.badge;
+  badge.style.background = data.badgeColor + '22';
+  badge.style.color = data.badgeColor;
+  document.getElementById('drawer-title').textContent = data.title;
+  document.getElementById('drawer-desc').textContent = data.desc;
+  const cols = document.getElementById('drawer-cols');
+  cols.innerHTML = `
+    <div>
+      <div class="drawer-col-hd">Key Activities</div>
+      ${data.keyPoints.map(p=>`<div class="drawer-item">${p}</div>`).join('')}
+    </div>
+    <div>
+      <div class="drawer-col-hd">Tools Used</div>
+      ${data.tools.map(t=>`<div class="drawer-item">${t}</div>`).join('')}
+    </div>`;
+  const drawer = document.getElementById('drawer');
+  drawer.style.borderTopColor = data.badgeColor;
+  drawer.classList.add('open');
+}
+
+function showOffRamp(type) {
+  const OFF_RAMPS = {
+    'nurture-tof': { badge:'TOF Nurture', badgeColor:'#64748b', title:'Top of Funnel Nurture', desc:'Leads with low behavioral scores (no engagement activity) are placed in a TOF Nurture track. They remain in Marketo and receive ongoing content campaigns. Re-enter scoring if engagement increases.', keyPoints:['Enrolled in Marketo nurture track','Receives ongoing content / email campaigns','Re-scores automatically if engagement resumes','SDR can manually re-activate with manager approval'], tools:['Marketo','Salesforce'] },
+    'nurture-sdr': { badge:'SDR Nurture', badgeColor:'#64748b', title:'SDR Nurture (Not Ready)', desc:'Prospects who are interested but not ready to buy now (budget not approved, wrong timing, needs more research). SDR logs reason and contact is placed back into nurture flow.', keyPoints:['SDR logs "Not Ready" disposition in Groove','Contact moved to nurture lifecycle stage','Automated re-engagement sequence after 30-60 days','SDR reviews nurture contacts monthly for re-activation'], tools:['Groove','Salesforce','Marketo'] },
+    'rejected': { badge:'Rejected', badgeColor:'#dc2626', title:'Rejected', desc:'Leads that are confirmed bad fit (wrong industry, size, use case, or unresponsive after full sequence). These are disqualified and removed from active flow to protect data quality.', keyPoints:['SDR logs rejection reason in Groove / Salesforce','Contact status set to Rejected','Removed from all active Groove sequences','Record retained in SFDC for future reference'], tools:['Groove','Salesforce'] },
+    'closed-lost': { badge:'Closed Lost', badgeColor:'#dc2626', title:'Closed Lost', desc:'Opportunities that did not close due to competitive loss, no decision, budget freeze, or champion departure. Loss reasons must be documented in Salesforce for win/loss analysis.', keyPoints:['AE documents loss reason in required SFDC field','Opportunity closed with loss reason and competitor noted','Win/loss debrief with manager within 1 week','CS/SDR may run a re-engagement program 6-12 months later'], tools:['Salesforce','Gong'] },
+    'closed-won': { badge:'Closed Won 🎉', badgeColor:'#16a34a', title:'Closed Won', desc:'Deal is signed, booked as ARR, and customer is handed off to CS and Solution Delivery for onboarding. AE introduces CSM and facilitates the kickoff meeting.', keyPoints:['Order Form and MSA fully executed','Deal Desk completes "Deal Perfection" review','ARR officially booked in Salesforce and revenue system','AE introduces CSM to customer','CS schedules first QBR','SD team begins implementation coordination with SC'], tools:['Salesforce','Gainsight','Asana','DocuSign'] },
+  };
+  const data = OFF_RAMPS[type];
+  if (!data) return;
+  document.getElementById('drawer-badge').textContent = data.badge;
+  document.getElementById('drawer-badge').style.background = data.badgeColor + '22';
+  document.getElementById('drawer-badge').style.color = data.badgeColor;
+  document.getElementById('drawer-title').textContent = data.title;
+  document.getElementById('drawer-desc').textContent = data.desc;
+  document.getElementById('drawer-cols').innerHTML = `
+    <div>
+      <div class="drawer-col-hd">What Happens</div>
+      ${data.keyPoints.map(p=>`<div class="drawer-item">${p}</div>`).join('')}
+    </div>
+    <div>
+      <div class="drawer-col-hd">Tools</div>
+      ${data.tools.map(t=>`<div class="drawer-item">${t}</div>`).join('')}
+    </div>`;
+  const drawer = document.getElementById('drawer');
+  drawer.style.borderTopColor = data.badgeColor;
+  drawer.classList.add('open');
+}
+
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  if (activeJourneyNode) {
+    const el = document.getElementById(`fn-${activeJourneyNode}`);
+    if (el) { el.classList.remove('sel'); el.style.borderColor = '#e2e8f0'; }
+    const sel = document.getElementById(`st-${activeJourneyNode.replace('s','')}`);
+    if (sel) sel.classList.remove('sel');
+    activeJourneyNode = null;
+  }
+}
+
+// ════════════════════════════════════════
+//  PLAYBOOK RENDERING
+// ════════════════════════════════════════
+function buildPlaybookNav() {
+  const bar = document.getElementById('pb-nav-bar');
+  bar.innerHTML = '';
+  STAGES.forEach((s,i) => {
+    const div = document.createElement('div');
+    div.className = 'pb-nav-item' + (i===currentPbStage?' active':'') + (pbDone.includes(i)?' done':'');
+    div.innerHTML = `<span class="pb-nav-num">Stage ${s.num}</span>${s.name}`;
+    div.onclick = () => { currentPbStage = i; renderPlaybook(); };
+    bar.appendChild(div);
+  });
+}
+
+function renderPlaybook() {
+  buildPlaybookNav();
+  const s = STAGES[currentPbStage];
+  const content = document.getElementById('pb-content');
+
+  // Sales activities HTML
+  const salesHtml = s.sales.map(item => {
+    if (item.section) return `<div class="pb-act-item section-hdr">${item.section}</div>`;
+    const text = (item.b ? `<strong>${item.b}</strong>` : '') + (item.t||'');
+    return `<div class="pb-act-item"><span class="pb-act-dot">●</span><span>${text}</span></div>`;
+  }).join('');
+
+  // Cross-functional HTML
+  const xfnHtml = s.xfn.length ? s.xfn.map(item => {
+    const text = (item.b ? `<strong>${item.b}</strong>` : '') + (item.t||'');
+    return `<div class="pb-act-item"><span class="pb-act-dot">●</span><span>${text}</span></div>`;
+  }).join('') : `<div class="pb-empty">No cross-functional activities at this stage.</div>`;
+
+  // Milestones
+  const msHtml = s.milestones.map(m =>
+    `<div class="pb-exit-item"><span class="pb-exit-dot">●</span><span>${m}</span></div>`).join('');
+
+  // SF Fields
+  const sfHtml = s.sf.map(f =>
+    `<div class="pb-exit-item"><span class="pb-exit-dot">●</span><span><span class="pb-sf-name">${f.f}</span>${f.d ? `<span class="pb-sf-detail"> — ${f.d}</span>` : ''}</span></div>`).join('');
+
+  content.innerHTML = `
+    <div class="pb-stage-hdr">
+      <div class="pb-stage-tag" style="color:${s.color}">Stage ${s.num}</div>
+      <div class="pb-stage-title"><span>${s.num} – </span>${s.name}</div>
+      <div class="pb-stage-desc">${s.desc}</div>
+    </div>
+
+    <div class="pb-act-grid">
+      <div class="pb-act-panel">
+        <div class="pb-act-title">Sales Activities</div>
+        ${salesHtml}
+      </div>
+      <div class="pb-act-panel">
+        <div class="pb-act-title">Cross-Functional Activities</div>
+        ${xfnHtml}
+      </div>
+    </div>
+
+    <div style="font-size:10px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#94a3b8;margin-bottom:8px">
+      Stage ${s.num} → ${s.num+1 < STAGES.length ? s.num+1 : '✓'} Exit Criteria
+    </div>
+    <div class="pb-exit-grid">
+      <div class="pb-milestones">
+        <div class="pb-exit-title">Required Milestones</div>
+        ${msHtml}
+      </div>
+      <div class="pb-sf-fields">
+        <div class="pb-exit-title">Required Salesforce Fields</div>
+        ${sfHtml}
+      </div>
+    </div>`;
+
+  // Update nav buttons
+  document.getElementById('pb-prev').disabled = currentPbStage === 0;
+  document.getElementById('pb-next').textContent = currentPbStage === STAGES.length-1 ? '✓ Done' : 'Next →';
+  document.getElementById('pb-next').disabled = false;
+  document.getElementById('pb-counter').textContent = `${currentPbStage+1} / ${STAGES.length}`;
+}
+
+function pbNav(dir) {
+  if (dir > 0 && !pbDone.includes(currentPbStage)) pbDone.push(currentPbStage);
+  const next = currentPbStage + dir;
+  if (next < 0 || next >= STAGES.length) return;
+  currentPbStage = next;
+  renderPlaybook();
+  document.getElementById('pb-content').scrollTop = 0;
+}
+
+// ════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════
+buildJourney();
+renderPlaybook();
+</script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "04 · Sales Execution · Close Plan Builder",
+  "schemaVersion": 1,
+  "description": "04 · Sales Execution · Close Plan Builder — mutual action plan with milestones, stakeholder engagement tracker, champion health score, and deal close probability derived from milestone completion."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>Close Plan Builder</title>
+<style>
+:root{color-scheme:light;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;line-height:1.5;}
+.top{background:#0D1E5C;color:#fff;padding:12px 16px;}
+.top-row{display:flex;align-items:center;gap:10px;margin-bottom:3px;}
+.top-title{font-size:14px;font-weight:700;}
+.lytx-dot{width:8px;height:8px;border-radius:50%;background:#009FD9;flex-shrink:0;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.45);}
+.new-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#009FD9;color:#fff;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;}
+.content{padding:14px 16px;max-width:1060px;margin:0 auto;}
+.deal-tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;}
+.dt{font-size:11px;font-weight:600;padding:5px 13px;border-radius:7px;border:0.5px solid #e2e8f0;background:#fff;color:#64748b;cursor:pointer;display:flex;align-items:center;gap:6px;}
+.dt.active{background:#0D1E5C;color:#fff;border-color:#0D1E5C;}
+.prob-dot{width:8px;height:8px;border-radius:50%;}
+.layout{display:grid;grid-template-columns:1fr 280px;gap:12px;align-items:start;}
+.left{display:flex;flex-direction:column;gap:10px;}
+.card{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;overflow:hidden;}
+.card-hdr{padding:9px 13px;background:#f8fafc;border-bottom:0.5px solid #e2e8f0;font-size:11px;font-weight:700;color:#1e293b;display:flex;align-items:center;justify-content:space-between;}
+.card-body{padding:12px 13px;}
+.milestone-list{display:flex;flex-direction:column;gap:6px;}
+.ms{display:grid;grid-template-columns:20px 1fr auto auto auto;gap:8px;align-items:center;padding:7px 10px;border-radius:7px;border:0.5px solid #e2e8f0;background:#fff;}
+.ms:hover{background:#fafbff;}
+.ms.done-ms{background:#f0fdf4;border-color:#bbf7d0;}
+.ms.overdue-ms{background:#fff5f5;border-color:#fecaca;}
+.ms-check{width:18px;height:18px;border-radius:4px;border:1.5px solid #d1d5db;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;}
+.ms-check.checked{background:#15803d;border-color:#15803d;color:#fff;}
+.ms-info{flex:1;}
+.ms-name{font-size:11px;font-weight:600;color:#1e293b;}
+.ms-owner-badge{font-size:9px;padding:2px 7px;border-radius:5px;white-space:nowrap;}
+.own-lytx{background:#dbeafe;color:#1e40af;}
+.own-cust{background:#fef9c3;color:#92400e;}
+.own-joint{background:#ede9fe;color:#5b21b6;}
+.ms-date{font-size:10px;color:#64748b;white-space:nowrap;}
+.ms-date.overdue{color:#dc2626;font-weight:700;}
+.ms-date.soon{color:#d97706;font-weight:600;}
+.ms-type{font-size:9px;padding:1px 6px;border-radius:4px;white-space:nowrap;}
+.t-call{background:#dbeafe;color:#1e40af;}
+.t-doc{background:#fef9c3;color:#92400e;}
+.t-demo{background:#dcfce7;color:#15803d;}
+.t-legal{background:#fce7f3;color:#9d174d;}
+.t-sign{background:#ede9fe;color:#5b21b6;}
+.stakeholder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;}
+.sh-card{border:0.5px solid #e2e8f0;border-radius:8px;padding:9px 11px;}
+.sh-name{font-size:12px;font-weight:600;color:#1e293b;}
+.sh-role{font-size:10px;color:#94a3b8;margin-top:1px;}
+.sh-tags{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;}
+.sh-tag{font-size:9px;padding:1px 6px;border-radius:4px;font-weight:600;}
+.tag-champ{background:#dcfce7;color:#15803d;}
+.tag-eco{background:#ede9fe;color:#5b21b6;}
+.tag-user{background:#dbeafe;color:#1e40af;}
+.tag-legal{background:#fce7f3;color:#9d174d;}
+.tag-blocker{background:#fee2e2;color:#991b1b;}
+.tag-neutral{background:#f1f5f9;color:#64748b;}
+.sh-eng{margin-top:6px;display:flex;align-items:center;gap:5px;}
+.eng-bar-track{flex:1;height:4px;background:#f1f5f9;border-radius:2px;overflow:hidden;}
+.eng-bar-fill{height:100%;border-radius:2px;}
+.eng-pct{font-size:9px;font-weight:700;}
+.right-col{display:flex;flex-direction:column;gap:10px;}
+.prob-card{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;overflow:hidden;}
+.pc-hdr{padding:9px 13px;background:#0D1E5C;color:#fff;font-size:11px;font-weight:700;}
+.pc-body{padding:14px 13px;}
+.big-prob{font-size:46px;font-weight:800;text-align:center;line-height:1;}
+.prob-lbl{font-size:10px;color:#94a3b8;text-align:center;margin-top:2px;}
+.prob-gauge{margin:12px 0;height:7px;background:#f1f5f9;border-radius:4px;overflow:hidden;}
+.prob-fill{height:100%;border-radius:4px;transition:width .4s;}
+.close-date-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-top:6px;padding-top:8px;border-top:0.5px solid #f1f5f9;}
+.ms-summary{margin-top:10px;font-size:10px;color:#64748b;}
+.ms-summary span{font-weight:700;color:#1e293b;}
+.deal-meta{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:12px 13px;}
+.dm-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:0.5px solid #f8fafc;}
+.dm-row:last-child{border-bottom:none;}
+.dm-lbl{font-size:10px;color:#94a3b8;}
+.dm-val{font-size:11px;font-weight:600;color:#1e293b;}
+.champ-card{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:12px 13px;}
+.champ-hdr{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;margin-bottom:8px;}
+.champ-name{font-size:13px;font-weight:700;color:#1e293b;}
+.champ-title{font-size:10px;color:#64748b;margin-bottom:8px;}
+.champ-dims{display:flex;flex-direction:column;gap:5px;}
+.ch-row{display:flex;align-items:center;gap:6px;}
+.ch-label{font-size:10px;color:#64748b;width:70px;flex-shrink:0;}
+.ch-bar-track{flex:1;height:4px;background:#f1f5f9;border-radius:2px;overflow:hidden;}
+.ch-bar-fill{height:100%;border-radius:2px;}
+.ch-val{font-size:9px;font-weight:700;width:24px;text-align:right;}
+</style></head><body>
+<div class="top">
+  <div class="top-row">
+    <div class="lytx-dot"></div>
+    <div class="top-title">Close Plan Builder <span class="new-tag">New</span></div>
+  </div>
+  <div class="top-sub">Mutual action plan for late-stage deals. Agreed milestones, stakeholder mapping, champion health, and close probability — built for the last 30 days of every deal.</div>
+</div>
+<div class="content">
+  <div class="deal-tabs" id="dealTabs"></div>
+  <div class="layout">
+    <div class="left">
+      <div class="card">
+        <div class="card-hdr"><span>📋 Mutual Action Plan</span><span id="ms-progress" style="font-size:10px;color:#64748b;font-weight:400;"></span></div>
+        <div class="card-body"><div class="milestone-list" id="milestoneList"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr">👥 Stakeholder Map</div>
+        <div class="card-body"><div class="stakeholder-grid" id="stakeholderGrid"></div></div>
+      </div>
+    </div>
+    <div class="right-col">
+      <div class="prob-card">
+        <div class="pc-hdr">Close Probability</div>
+        <div class="pc-body">
+          <div class="big-prob" id="bigProb">—</div>
+          <div class="prob-lbl">based on milestone completion</div>
+          <div class="prob-gauge"><div class="prob-fill" id="probFill"></div></div>
+          <div class="close-date-row"><span style="color:#94a3b8;">Target Close</span><span id="closeDate" style="font-weight:700;"></span></div>
+          <div class="ms-summary" id="msSummary"></div>
+        </div>
+      </div>
+      <div class="champ-card" id="champCard"></div>
+      <div class="deal-meta" id="dealMeta"></div>
+    </div>
+  </div>
+</div>
+<script>
+const DEALS = [
+  {
+    name:'Anderson Trucking', arr:'$148K', stage:'Stage 4', close:'Jun 15', arr_label:'$148,000',
+    champion:{name:'Jim Anderson', title:'CEO, Anderson Trucking', access:90, urgency:85, influence:95, equipped:80},
+    milestones:[
+      {name:'Pilot kickoff + success criteria agreed', type:'demo', owner:'Joint', date:'Apr 21', done:true},
+      {name:'Pilot results review call', type:'call', owner:'Lytx', date:'May 9', done:true},
+      {name:'ROI summary delivered to CEO', type:'doc', owner:'Lytx', date:'May 14', done:true},
+      {name:'Go/No-Go decision by customer', type:'call', owner:'Cust', date:'May 15', done:false, overdue:false, soon:true},
+      {name:'MSA redline sent to legal', type:'legal', owner:'Lytx', date:'May 19', done:false},
+      {name:'Legal review complete', type:'legal', owner:'Cust', date:'May 30', done:false},
+      {name:'PO issued + contract signed', type:'sign', owner:'Cust', date:'Jun 15', done:false},
+    ],
+    stakeholders:[
+      {name:'Jim Anderson', role:'CEO', tags:['champ','eco'], eng:95},
+      {name:'Karen Mills', role:'VP Operations', tags:['user'], eng:80},
+      {name:'Todd Briggs', role:'General Counsel', tags:['legal'], eng:45},
+      {name:'Rachel Cho', role:'IT Director', tags:['user'], eng:70},
+    ]
+  },
+  {
+    name:'Werner Enterprises', arr:'$287K', stage:'Stage 3', close:'Jun 30', arr_label:'$287,000',
+    champion:{name:'Sam Wheeler', title:'VP Operations, Werner', access:70, urgency:65, influence:60, equipped:55},
+    milestones:[
+      {name:'Discovery call with VP Ops completed', type:'call', owner:'Lytx', date:'Apr 15', done:true},
+      {name:'Custom demo — fleet coaching module', type:'demo', owner:'Lytx', date:'Apr 28', done:true},
+      {name:'Exec sponsor meeting (CFO)', type:'call', owner:'Joint', date:'May 12', done:false, overdue:true},
+      {name:'Business case document delivered', type:'doc', owner:'Lytx', date:'May 20', done:false},
+      {name:'Security & compliance review', type:'legal', owner:'Cust', date:'Jun 5', done:false},
+      {name:'Procurement review + contract', type:'sign', owner:'Cust', date:'Jun 30', done:false},
+    ],
+    stakeholders:[
+      {name:'Sam Wheeler', role:'VP Operations', tags:['champ'], eng:70},
+      {name:'Beth Larson', role:'CFO', tags:['eco'], eng:20},
+      {name:'Mike Torres', role:'Dir. Safety', tags:['user'], eng:85},
+      {name:'Procurement', role:'Vendor Mgmt', tags:['blocker'], eng:30},
+    ]
+  },
+];
+let activeDeal=0;
+function probColor(p){return p>=75?'#15803d':p>=50?'#d97706':'#dc2626';}
+function engColor(e){return e>=70?'#15803d':e>=40?'#d97706':'#dc2626';}
+function calcProb(deal){
+  const total=deal.milestones.length;const done=deal.milestones.filter(m=>m.done).length;
+  const base=Math.round(done/total*100);
+  const champBoost=Math.round(((deal.champion.access+deal.champion.urgency+deal.champion.influence+deal.champion.equipped)/400)*15);
+  return Math.min(98,base+champBoost);
+}
+function renderTabs(){
+  document.getElementById('dealTabs').innerHTML=DEALS.map((d,i)=>{const p=calcProb(d);const c=probColor(p);return `<div class="dt ${i===activeDeal?'active':''}" onclick="setDeal(${i})"><div class="prob-dot" style="background:${c};"></div>${d.name} <span style="font-size:10px;opacity:.7;">${p}%</span></div>`;}).join('');
+}
+function renderMilestones(){
+  const deal=DEALS[activeDeal];const done=deal.milestones.filter(m=>m.done).length;
+  document.getElementById('ms-progress').textContent=`${done}/${deal.milestones.length} complete`;
+  const typeMap={call:{cls:'t-call',lbl:'Call'},doc:{cls:'t-doc',lbl:'Document'},demo:{cls:'t-demo',lbl:'Demo'},legal:{cls:'t-legal',lbl:'Legal'},sign:{cls:'t-sign',lbl:'Signature'}};
+  const ownerMap={Joint:{cls:'own-joint',lbl:'Joint'},Lytx:{cls:'own-lytx',lbl:'Lytx'},Cust:{cls:'own-cust',lbl:'Customer'}};
+  document.getElementById('milestoneList').innerHTML=deal.milestones.map((m,i)=>{
+    const tm=typeMap[m.type];const om=ownerMap[m.owner];
+    const dclass=m.done?'done-ms':m.overdue?'overdue-ms':'';
+    const dateclass=m.overdue?'overdue':m.soon?'soon':'';
+    const dateTxt=m.overdue?`⚠ ${m.date} OVERDUE`:m.soon?`⚡ ${m.date} DUE SOON`:m.date;
+    return `<div class="ms ${dclass}"><div class="ms-check ${m.done?'checked':''}" onclick="toggleMs(${i})">${m.done?'✓':''}</div><div class="ms-info"><div class="ms-name" style="${m.done?'text-decoration:line-through;color:#94a3b8;':''}">${m.name}</div></div><span class="ms-type ${tm.cls}">${tm.lbl}</span><span class="ms-owner-badge ${om.cls}">${om.lbl}</span><span class="ms-date ${dateclass}">${dateTxt}</span></div>`;
+  }).join('');
+}
+function renderStakeholders(){
+  const deal=DEALS[activeDeal];
+  const tagMap={champ:{cls:'tag-champ',lbl:'Champion'},eco:{cls:'tag-eco',lbl:'Econ. Buyer'},user:{cls:'tag-user',lbl:'End User'},legal:{cls:'tag-legal',lbl:'Legal'},blocker:{cls:'tag-blocker',lbl:'Blocker'},neutral:{cls:'tag-neutral',lbl:'Neutral'}};
+  document.getElementById('stakeholderGrid').innerHTML=deal.stakeholders.map(s=>{
+    const tags=s.tags.map(t=>`<span class="sh-tag ${tagMap[t].cls}">${tagMap[t].lbl}</span>`).join('');
+    return `<div class="sh-card"><div class="sh-name">${s.name}</div><div class="sh-role">${s.role}</div><div class="sh-tags">${tags}</div><div class="sh-eng"><div class="eng-bar-track"><div class="eng-bar-fill" style="width:${s.eng}%;background:${engColor(s.eng)};"></div></div><span class="eng-pct" style="color:${engColor(s.eng)};">${s.eng}%</span></div><div style="font-size:9px;color:#94a3b8;margin-top:2px;">Engagement</div></div>`;
+  }).join('');
+}
+function renderRight(){
+  const deal=DEALS[activeDeal];const p=calcProb(deal);const c=probColor(p);
+  document.getElementById('bigProb').textContent=p+'%';document.getElementById('bigProb').style.color=c;
+  document.getElementById('probFill').style.width=p+'%';document.getElementById('probFill').style.background=c;
+  document.getElementById('closeDate').textContent=deal.close;
+  const done=deal.milestones.filter(m=>m.done).length;
+  document.getElementById('msSummary').innerHTML=`<span>${done}</span> of <span>${deal.milestones.length}</span> milestones complete · Champion score <span>${Math.round((deal.champion.access+deal.champion.urgency+deal.champion.influence+deal.champion.equipped)/4)}%</span>`;
+  const ch=deal.champion;const dims=[{lbl:'Access',val:ch.access},{lbl:'Urgency',val:ch.urgency},{lbl:'Influence',val:ch.influence},{lbl:'Equipped',val:ch.equipped}];
+  document.getElementById('champCard').innerHTML=`<div class="champ-hdr">Champion Health</div><div class="champ-name">${ch.name}</div><div class="champ-title">${ch.title}</div><div class="champ-dims">${dims.map(d=>`<div class="ch-row"><div class="ch-label">${d.lbl}</div><div class="ch-bar-track"><div class="ch-bar-fill" style="width:${d.val}%;background:${engColor(d.val)};"></div></div><div class="ch-val" style="color:${engColor(d.val)};">${d.val}</div></div>`).join('')}</div>`;
+  document.getElementById('dealMeta').innerHTML=`<div class="dm-row"><span class="dm-lbl">Account</span><span class="dm-val">${deal.name}</span></div><div class="dm-row"><span class="dm-lbl">ARR</span><span class="dm-val">${deal.arr_label}</span></div><div class="dm-row"><span class="dm-lbl">Stage</span><span class="dm-val">${deal.stage}</span></div><div class="dm-row"><span class="dm-lbl">Target Close</span><span class="dm-val">${deal.close}</span></div>`;
+}
+function setDeal(i){activeDeal=i;renderAll();}
+function toggleMs(i){DEALS[activeDeal].milestones[i].done=!DEALS[activeDeal].milestones[i].done;renderAll();}
+function renderAll(){renderTabs();renderMilestones();renderStakeholders();renderRight();}
+renderAll();
+</script>
+</body></html>

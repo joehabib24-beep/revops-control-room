@@ -1,0 +1,466 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "06 · Performance · Sales Rep Scorecard",
+  "schemaVersion": 1,
+  "description": "Interactive weekly sales rep scorecard with Team Snapshot (all reps at-a-glance), per-rep Metrics, Coaching, Tools, and Resources tabs. Lytx fleet safety sales context throughout."
+}
+</script>
+<html lang="en" class="lytx-fleet"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Lytx Sales Scorecard</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+<style>
+:root{color-scheme:dark;
+  --navy:#0A1F3D;--blue:#0070CC;--orange:#F47920;--teal:#00AECD;
+  --green:#12B669;--yellow:#F59E0B;--red:#E53935;
+  --bg:#F3F7FB;--card:rgba(12,22,40,.92);--border:#DDE4ED;
+  --text:#0A1F3D;--mid:#4A6080;--light:#8A9BB0;
+  --navy2:#122949;--blue-light:#E8F3FC;--orange-light:#FEF3E8;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.app{display:flex;height:100vh;overflow:hidden;}
+.sidebar{width:228px;min-width:228px;background:var(--navy);display:flex;flex-direction:column;overflow-y:auto;}
+.sidebar-logo{padding:16px 14px 12px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;}
+.lytx-mark{width:32px;height:32px;background:var(--orange);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:rgba(12,22,40,.92);letter-spacing:-.5px;flex-shrink:0;}
+.lytx-wordmark{display:flex;flex-direction:column;}
+.lytx-wordmark span:first-child{font-size:14px;font-weight:800;color:rgba(12,22,40,.92);letter-spacing:.5px;}
+.lytx-wordmark span:last-child{font-size:9px;color:rgba(255,255,255,.45);letter-spacing:.3px;margin-top:1px;}
+.sidebar-week{padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.06);}
+.sidebar-week p{font-size:10px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.5px;}
+.sidebar-week span{font-size:11px;color:rgba(255,255,255,.55);margin-top:2px;display:block;}
+.rep-list{flex:1;padding:6px 0;}
+.manager-btn{width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:4px;border-left:3px solid transparent;transition:background .15s;}
+.manager-btn:hover{background:rgba(255,255,255,.05);}
+.manager-btn.active{background:rgba(0,112,204,.2);border-left-color:var(--orange);}
+.manager-btn.active .manager-label{color:rgba(12,22,40,.92);}
+.manager-label{font-size:12px;font-weight:700;color:rgba(255,255,255,.45);}
+.rep-btn{width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:9px 14px;display:flex;align-items:center;gap:10px;border-left:3px solid transparent;transition:background .15s;}
+.rep-btn:hover{background:rgba(255,255,255,.05);}
+.rep-btn.active{background:rgba(0,112,204,.2);border-left-color:var(--orange);}
+.rep-btn.active .rep-name{color:rgba(12,22,40,.92);}
+.rep-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:rgba(12,22,40,.92);flex-shrink:0;}
+.rep-info{flex:1;min-width:0;}
+.rep-name{font-size:12px;font-weight:600;color:rgba(255,255,255,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rep-score-badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;color:rgba(12,22,40,.92);}
+.sidebar-footer{padding:10px 14px;border-top:1px solid rgba(255,255,255,.06);}
+.sidebar-footer p{font-size:9px;color:rgba(255,255,255,.25);line-height:1.5;}
+.main{flex:1;overflow-y:auto;background:var(--bg);}
+.page{display:none;padding:20px;background:var(--bg);}
+.page.active{display:block;}
+.header-card{background:var(--navy);border-radius:12px;padding:20px 24px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;}
+.header-card::before{content:'';position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(244,121,32,.08);}
+.header-card::after{content:'';position:absolute;right:60px;bottom:-60px;width:120px;height:120px;border-radius:50%;background:rgba(0,112,204,.07);}
+.header-left h1{font-size:22px;font-weight:800;color:rgba(12,22,40,.92);}
+.header-left .subtitle{font-size:12px;color:rgba(255,255,255,.45);margin-top:3px;}
+.header-left .week{font-size:11px;color:rgba(255,255,255,.3);margin-top:2px;}
+.composite-box{text-align:right;position:relative;z-index:1;}
+.composite-num{font-size:40px;font-weight:900;line-height:1;}
+.composite-label{font-size:10px;color:rgba(255,255,255,.4);margin-top:2px;}
+.rank-badge{display:inline-block;font-size:11px;font-weight:700;color:var(--teal);margin-top:4px;}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.tile{background:var(--card);border-radius:10px;padding:14px 12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.3);border:1px solid var(--border);}
+.tile-label{font-size:10px;color:var(--light);font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.tile-pct{font-size:24px;font-weight:900;margin:6px 0 4px;}
+.tile-badge{display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;color:rgba(12,22,40,.92);}
+.tabs{display:flex;gap:4px;margin-bottom:14px;background:var(--card);border-radius:8px;padding:4px;}
+.tab-btn{flex:1;padding:7px 0;font-size:11px;font-weight:600;border:none;background:none;cursor:pointer;border-radius:6px;color:var(--mid);transition:all .15s;}
+.tab-btn.active{background:rgba(0,112,204,.12);color:var(--blue);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.metrics-section{background:var(--card);border-radius:10px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.3);border:1px solid var(--border);}
+.metrics-section-header{background:rgba(0,112,204,.15);padding:9px 14px;border-bottom:1px solid rgba(0,112,204,.3);}
+.metrics-section-header h3{font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.5px;}
+.mhdr{display:grid;grid-template-columns:1fr 80px 80px 80px 90px 80px;padding:6px 14px;gap:8px;background:var(--card);border-bottom:1px solid var(--border);}
+.mhdr span{font-size:9px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:.4px;}
+.mhdr span:not(:first-child){text-align:center;}
+.metric-row{display:grid;grid-template-columns:1fr 80px 80px 80px 90px 80px;align-items:center;padding:9px 14px;border-bottom:1px solid rgba(30,53,88,0.5);gap:8px;}
+.metric-row:last-child{border-bottom:none;}
+.metric-name{font-size:12px;font-weight:600;color:var(--text);}
+.metric-val{font-size:12px;font-weight:700;color:var(--text);text-align:right;}
+.metric-target{font-size:10px;color:var(--light);text-align:center;}
+.metric-avg{font-size:10px;color:var(--light);text-align:center;}
+.metric-pct{font-size:11px;font-weight:700;text-align:center;}
+.status-pill{display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;color:rgba(12,22,40,.92);white-space:nowrap;}
+.coaching-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.coaching-card{background:var(--card);border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.3);border:1px solid var(--border);}
+.coaching-card h4{font-size:12px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.coaching-card h4 .icon{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.coaching-item{padding:8px 0;border-bottom:1px solid rgba(30,53,88,0.5);font-size:11px;color:var(--mid);line-height:1.55;}
+.coaching-item:last-child{border-bottom:none;padding-bottom:0;}
+.coaching-item strong{color:var(--text);font-weight:600;display:block;margin-bottom:2px;}
+.risk-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid rgba(30,53,88,0.5);align-items:flex-start;}
+.risk-item:last-child{border-bottom:none;padding-bottom:0;}
+.risk-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.risk-text{font-size:11px;color:var(--mid);line-height:1.5;}
+.risk-text strong{color:var(--text);font-weight:600;display:block;margin-bottom:1px;}
+.tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}
+.tool-card{background:var(--card);border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.3);border:1px solid var(--border);}
+.tool-name{font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:6px;}
+.tool-desc{font-size:10px;color:var(--mid);line-height:1.5;margin-bottom:8px;}
+.tool-action{font-size:10px;font-weight:600;color:var(--orange);padding:4px 10px;border:1.5px solid var(--orange);border-radius:6px;display:inline-block;cursor:pointer;}
+.docs-list{background:var(--card);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.3);border:1px solid var(--border);}
+.doc-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid rgba(30,53,88,0.5);cursor:pointer;transition:background .15s;}
+.doc-item:last-child{border-bottom:none;}
+.doc-item:hover{background:rgba(0,112,204,.06);}
+.doc-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.doc-info{flex:1;}
+.doc-title{font-size:12px;font-weight:600;color:var(--text);}
+.doc-meta{font-size:10px;color:var(--light);margin-top:1px;}
+.doc-tag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;background:var(--blue-light);color:var(--blue);}
+.manager-table{width:100%;border-collapse:collapse;font-size:11px;}
+.manager-table th{background:var(--navy);color:rgba(12,22,40,.92);font-weight:700;padding:9px 10px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.4px;}
+.manager-table td{padding:9px 10px;border-bottom:1px solid rgba(30,53,88,0.5);vertical-align:middle;}
+.summary-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.summary-tile{background:var(--card);border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.3);border:1px solid var(--border);}
+.st-label{font-size:10px;color:var(--light);font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.st-val{font-size:22px;font-weight:900;color:var(--text);margin:4px 0 2px;}
+.st-sub{font-size:10px;color:var(--light);}
+.bg-green{background:var(--green);}.bg-yellow{background:var(--yellow);}.bg-red{background:var(--red);}
+/* Team Snapshot */
+.snapshot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:16px;}
+.snap-card{background:var(--card);border-radius:10px;padding:14px;border:1px solid var(--border);border-left:4px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer;transition:all .15s;}
+.snap-card:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,.15);}
+.snap-card.on-track{border-left-color:var(--green);}
+.snap-card.at-risk{border-left-color:var(--yellow);}
+.snap-card.behind{border-left-color:var(--red);}
+.snap-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;}
+.snap-territory{font-size:10px;color:var(--light);margin-bottom:8px;}
+.snap-score-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.snap-score{font-size:28px;font-weight:900;line-height:1;}
+.snap-rank{font-size:10px;color:var(--light);margin-top:2px;}
+.snap-bar-track{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:8px;}
+.snap-bar-fill{height:100%;border-radius:3px;transition:width .4s;}
+.snap-flag{font-size:10px;padding:4px 8px;border-radius:6px;font-weight:600;margin-top:4px;}
+.snap-flag.green{background:rgba(18,182,105,.1);color:var(--green);}
+.snap-flag.yellow{background:rgba(245,158,11,.1);color:var(--yellow);}
+.snap-flag.red{background:rgba(229,57,53,.1);color:var(--red);}
+.snap-label{font-size:9px;text-transform:uppercase;letter-spacing:.4px;color:var(--light);margin-bottom:2px;}
+</style>
+<style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="sidebar-logo"><div class="lytx-mark">L</div><div class="lytx-wordmark"><span>LYTX</span><span>Sales Scorecard</span></div></div>
+    <div class="sidebar-week"><p>Week of</p><span>Apr 14 – Apr 20, 2026</span></div>
+    <div class="rep-list">
+      <button class="manager-btn active" onclick="showPage('manager')"><div style="width:28px;height:28px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:12px;">📊</div><span class="manager-label">Team Overview</span></button>
+      <div id="rep-buttons"></div>
+    </div>
+    <div class="sidebar-footer"><p>Delivering Insights.<br/>Driving Results.™</p></div>
+  </div>
+
+  <div class="main">
+    <div class="page active" id="page-manager">
+      <div class="header-card">
+        <div class="header-left">
+          <h1>Fleet Safety Sales — Team Scorecard</h1>
+          <p class="subtitle">Enterprise Segment · North America</p>
+          <p class="week">Week of Apr 14 – Apr 20, 2026</p>
+        </div>
+        <div style="text-align:right;position:relative;z-index:1;">
+          <div style="font-size:11px;color:rgba(255,255,255,.35);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px;">5 AEs Tracked</div>
+          <div id="mgr-on-track" style="font-size:13px;font-weight:700;color:var(--green);"></div>
+          <div id="mgr-at-risk" style="font-size:13px;font-weight:700;color:var(--yellow);"></div>
+          <div id="mgr-behind" style="font-size:13px;font-weight:700;color:var(--red);"></div>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('manager','snapshot',this)">👥 Team Snapshot</button>
+        <button class="tab-btn" onclick="showTab('manager','overview',this)">📊 Full Overview</button>
+      </div>
+      <div class="tab-panel active" id="manager-snapshot"></div>
+      <div class="tab-panel" id="manager-overview">
+        <div class="summary-tiles" id="summary-tiles"></div>
+        <div style="background:var(--card);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.3);border:1px solid var(--border);margin-bottom:14px;">
+          <div style="padding:12px 14px;border-bottom:1px solid rgba(30,53,88,0.5);display:flex;align-items:center;justify-content:space-between;"><h3 style="font-size:13px;font-weight:700;">Team Leaderboard</h3><span style="font-size:10px;color:var(--light);">Ranked by Composite Score</span></div>
+          <table class="manager-table"><thead id="mgr-thead"></thead><tbody id="mgr-tbody"></tbody></table>
+        </div>
+        <div style="background:var(--card);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.3);border:1px solid var(--border);">
+          <div style="padding:12px 14px;border-bottom:1px solid rgba(30,53,88,0.5);"><h3 style="font-size:13px;font-weight:700;">Category Attainment vs. Target</h3></div>
+          <table class="manager-table"><thead id="cat-thead"></thead><tbody id="cat-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <div id="rep-pages"></div>
+  </div>
+</div>
+
+<script>
+const WEEK="Apr 14 – Apr 20, 2026";
+const TARGETS={calls:25,emails:75,demos:4,zi_searches:20,snav_views:35,opps:2,arr_pipeline:200,stage_moves:4,demo_to_opp:50,exec_engage:45,comp_win:35};
+const REPS=[
+  {name:"Sarah Chen",calls:28,emails:82,demos:5,zi_searches:22,snav_views:38,opps:3,arr_pipeline:240,stage_moves:5,demo_to_opp:60,exec_engage:52,comp_win:40},
+  {name:"Marcus Johnson",calls:21,emails:65,demos:3,zi_searches:14,snav_views:26,opps:2,arr_pipeline:155,stage_moves:4,demo_to_opp:44,exec_engage:36,comp_win:28},
+  {name:"Priya Patel",calls:15,emails:48,demos:2,zi_searches:10,snav_views:18,opps:1,arr_pipeline:85,stage_moves:2,demo_to_opp:38,exec_engage:28,comp_win:22},
+  {name:"Tyler Brooks",calls:32,emails:96,demos:6,zi_searches:27,snav_views:44,opps:4,arr_pipeline:320,stage_moves:7,demo_to_opp:67,exec_engage:58,comp_win:44},
+  {name:"Jenna Walsh",calls:23,emails:71,demos:4,zi_searches:18,snav_views:30,opps:2,arr_pipeline:175,stage_moves:4,demo_to_opp:50,exec_engage:42,comp_win:32},
+];
+const METRIC_GROUPS=[
+  {title:"Outbound Activity",metrics:[{label:"Discovery Calls",key:"calls",unit:"calls",icon:"📞"},{label:"Outreach Emails",key:"emails",unit:"emails",icon:"✉️"},{label:"Fleet Demos Run",key:"demos",unit:"demos",icon:"🎬"}]},
+  {title:"Tool Adoption",metrics:[{label:"ZoomInfo Fleet Searches",key:"zi_searches",unit:"searches",icon:"🔍"},{label:"Sales Nav Executive Views",key:"snav_views",unit:"views",icon:"💼"}]},
+  {title:"Pipeline Health",metrics:[{label:"Opps Created",key:"opps",unit:"opps",icon:"🎯"},{label:"ARR Pipeline Added",key:"arr_pipeline",unit:"$k",icon:"💰"},{label:"Stage Progressions",key:"stage_moves",unit:"moves",icon:"➡️"}]},
+  {title:"Conversion & Win Rates",metrics:[{label:"Demo → Opp Rate",key:"demo_to_opp",unit:"%",icon:"🔄"},{label:"Multi-Stakeholder Engage",key:"exec_engage",unit:"%",icon:"🤝"},{label:"Competitive Win Rate",key:"comp_win",unit:"%",icon:"🏆"}]},
+];
+const COACHING={
+  calls:{tip:"Research fleet size and safety incident history before every call. Use ZoomInfo's Fleet Size filter to target 100–500 vehicle accounts.",risk:"Fewer discovery conversations means fewer qualified demos. Every missed call is a deal that never starts."},
+  emails:{tip:"Lead with a vertical-specific stat. Target Safety Directors and Fleet Managers, not just gatekeepers.",risk:"Fleet safety buyers rarely come inbound. Low email volume makes you invisible to in-market Safety Directors."},
+  demos:{tip:"Lead every demo with the ROI Calculator tied to fleet size. Show Fatigue Detection and Coach Assist within the first 15 minutes.",risk:"Below-target demos means your pipeline thins out in 8–10 weeks. This is the #1 leading indicator of quarter-end ARR."},
+  zi_searches:{tip:"Use ZoomInfo's Fleet Size + Industry filters. Target Transportation, Waste Management, Utilities, and Construction with 100+ vehicles.",risk:"Stale prospect lists waste time on fleets that won't convert."},
+  snav_views:{tip:"Track Safety Directors and VP Fleet Operations at your target accounts. A new Safety Director is a buying trigger.",risk:"Missing buying triggers means Motive or Samsara gets to a new Safety Director first."},
+  opps:{tip:"Multi-thread every opportunity across at least 3 stakeholders: Safety Director, Fleet Manager, and CFO.",risk:"Low opp creation directly caps your attainable ARR quota."},
+  arr_pipeline:{tip:"Know your unit economics: a 500-vehicle fleet at $35/unit/month = $210k ARR. Focus on Tier 1 accounts.",risk:"Pipeline below 4x ARR quota coverage puts you at high miss risk."},
+  stage_moves:{tip:"Next-step discipline is everything in a 9–12 month enterprise cycle. Book the ROI workshop during the demo.",risk:"Stalled pipeline in a long enterprise cycle is quietly dying."},
+  demo_to_opp:{tip:"Open with ROI before showing product. 'What would a 20% reduction in at-fault accidents mean to your insurance costs this year?'",risk:"Low demo-to-opp means you're running demos with unqualified prospects."},
+  exec_engage:{tip:"If you're only talking to the Fleet Manager, you're in the wrong conversation. Safety Directors control the budget.",risk:"Single-threaded deals have a 3x higher loss rate."},
+  comp_win:{tip:"Against Motive: lead with video quality and LytxOne integration depth. Against Samsara: lead with 27 years of data and Coach Assist AI.",risk:"A win rate below 35% means you're losing the narrative in competitive evaluations."},
+};
+const TOOL_INFO={
+  "ZoomInfo":{desc:"Fleet Size + Industry filtering to find 100–500 vehicle accounts. Add Intent signals for 'fleet safety' and 'video telematics'.",color:"#0EA5E9"},
+  "Gong":{desc:"Record and review every demo and discovery call. Coach Assist flagging helps identify where fleet buyers disengage.",color:"#7C3AED"},
+  "LinkedIn Sales Navigator":{desc:"Track Safety Directors and VP Fleet Ops at target accounts. Job-change alerts are the most powerful buying trigger.",color:"#0077B5"},
+  "Salesforce":{desc:"Multi-thread your opp stakeholder map. Stage progression discipline and next-step documentation are non-negotiable.",color:"#00A1E0"},
+  "Lytx Demo Platform":{desc:"Certified demo environment for DriveCam, LytxOne, and Lytx+. Lead with the ROI Calculator.",color:"#F47920"},
+  "Outreach":{desc:"Approved Lytx email sequences by vertical. Track open and reply rates.",color:"#5D5FEF"},
+};
+
+function pct(a,t){return Math.min(Math.round(a/t*100),150);}
+function statusColor(p){return p>=90?"var(--green)":p>=70?"var(--yellow)":"var(--red)";}
+function statusLabel(p){return p>=90?"On Track":p>=70?"At Risk":"Behind";}
+function bgClass(p){return p>=90?"bg-green":p>=70?"bg-yellow":"bg-red";}
+function initials(n){return n.split(" ").map(w=>w[0]).join("");}
+function avatarColor(i){return["#0070CC","#F47920","#00AECD","#0A1F3D","#12B669"][i%5];}
+function composite(rep){let t=0,n=0;METRIC_GROUPS.forEach(g=>g.metrics.forEach(m=>{t+=pct(rep[m.key],TARGETS[m.key]);n++;}));return Math.round(t/n);}
+
+const teamAvgs={};
+Object.keys(TARGETS).forEach(k=>{teamAvgs[k]=Math.round(REPS.reduce((s,r)=>s+r[k],0)/REPS.length*10)/10;});
+REPS.forEach(r=>{r.composite=composite(r);});
+const ranked=[...REPS].sort((a,b)=>b.composite-a.composite);
+ranked.forEach((r,i)=>{r.rank=i+1;});
+
+// ── Sidebar ───────────────────────────────────────────────────────────────────
+const repBtns=document.getElementById("rep-buttons");
+ranked.forEach((rep,i)=>{
+  const btn=document.createElement("button");
+  btn.className="rep-btn";
+  btn.id=`btn-${rep.name.replace(/ /g,"-")}`;
+  btn.onclick=()=>showPage(rep.name.replace(/ /g,"-"));
+  btn.innerHTML=`<div class="rep-avatar" style="background:${avatarColor(i)}">${initials(rep.name)}</div>
+    <div class="rep-info"><div class="rep-name">${rep.name}</div>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:3px;">
+      <span class="rep-score-badge ${bgClass(rep.composite)}">${rep.composite}</span>
+      <span style="font-size:9px;color:rgba(255,255,255,.3)">#${rep.rank}</span>
+    </div></div>`;
+  repBtns.appendChild(btn);
+});
+
+// ── Manager page ──────────────────────────────────────────────────────────────
+const onT=ranked.filter(r=>r.composite>=90).length;
+const atR=ranked.filter(r=>r.composite>=70&&r.composite<90).length;
+const beh=ranked.filter(r=>r.composite<70).length;
+document.getElementById("mgr-on-track").textContent=`${onT} On Track`;
+document.getElementById("mgr-at-risk").textContent=`${atR} At Risk`;
+document.getElementById("mgr-behind").textContent=`${beh} Behind`;
+
+// ── Team Snapshot ─────────────────────────────────────────────────────────────
+function buildSnapshot(){
+  const container=document.getElementById("manager-snapshot");
+  const statusClass=p=>p>=90?"on-track":p>=70?"at-risk":"behind";
+
+  // Coaching intro
+  const intro=`<div style="display:flex;gap:12px;margin-bottom:14px;padding:12px 14px;background:var(--card);border-radius:10px;border:1px solid var(--border);">
+    <div style="display:flex;flex-direction:column;gap:4px;">
+      <div style="font-size:12px;font-weight:700;color:var(--text)">Pre-1:1 Prep — ${new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}</div>
+      <div style="font-size:11px;color:var(--mid)">Each card shows composite score, status, and the <strong>single biggest coaching focus</strong> for this week. Click any card to open the full scorecard.</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-shrink:0;align-items:center;">
+      <div style="text-align:center;padding:8px 12px;background:rgba(18,182,105,.08);border:1px solid rgba(18,182,105,.2);border-radius:8px;"><div style="font-size:20px;font-weight:900;color:var(--green)">${onT}</div><div style="font-size:9px;color:var(--green);font-weight:600;text-transform:uppercase">On Track</div></div>
+      <div style="text-align:center;padding:8px 12px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:8px;"><div style="font-size:20px;font-weight:900;color:var(--yellow)">${atR}</div><div style="font-size:9px;color:var(--yellow);font-weight:600;text-transform:uppercase">At Risk</div></div>
+      <div style="text-align:center;padding:8px 12px;background:rgba(229,57,53,.08);border:1px solid rgba(229,57,53,.2);border-radius:8px;"><div style="font-size:20px;font-weight:900;color:var(--red)">${beh}</div><div style="font-size:9px;color:var(--red);font-weight:600;text-transform:uppercase">Behind</div></div>
+    </div>
+  </div>`;
+
+  const cards=ranked.map((rep,i)=>{
+    const comp=rep.composite;
+    const sc=statusClass(comp);
+    const scColor=comp>=90?"var(--green)":comp>=70?"var(--yellow)":"var(--red)";
+    const pillClass=comp>=90?"bg-green":comp>=70?"bg-yellow":"bg-red";
+
+    // Find weakest metric
+    let weakest={label:'All metrics on track',pct:100,key:''};
+    METRIC_GROUPS.forEach(g=>g.metrics.forEach(m=>{const p=pct(rep[m.key],TARGETS[m.key]);if(p<weakest.pct){weakest={label:m.label,pct:p,key:m.key};}}));
+    const flagClass=weakest.pct>=90?"green":weakest.pct>=70?"yellow":"red";
+    const coaching=weakest.key?COACHING[weakest.key]?.tip||'':'All metrics on track this week.';
+
+    const catScores=METRIC_GROUPS.map(g=>{const scores=g.metrics.map(m=>pct(rep[m.key],TARGETS[m.key]));return Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);});
+
+    return `<div class="snap-card ${sc}" onclick="showPage('${rep.name.replace(/ /g,"-")}')">
+      <div class="snap-name">${rep.name}</div>
+      <div class="snap-territory">Enterprise Fleet · #${rep.rank} of ${REPS.length}</div>
+      <div class="snap-score-row">
+        <div><div class="snap-score" style="color:${scColor}">${comp}</div><div class="snap-rank"><span class="status-pill ${pillClass}">${statusLabel(comp)}</span></div></div>
+        <div style="display:flex;flex-direction:column;gap:3px;align-items:flex-end;">
+          ${catScores.map((s,ci)=>`<div style="display:flex;align-items:center;gap:4px;"><div style="font-size:8px;color:var(--light);width:52px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${METRIC_GROUPS[ci].title.split(' ')[0]}</div><div style="width:36px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;"><div style="height:100%;border-radius:2px;background:${statusColor(s)};width:${Math.min(s,100)}%"></div></div></div>`).join('')}
+        </div>
+      </div>
+      <div class="snap-bar-track"><div class="snap-bar-fill" style="width:${Math.min(comp,100)}%;background:${scColor}"></div></div>
+      <div class="snap-label">This week's focus</div>
+      <div class="snap-flag ${flagClass}">${weakest.key?weakest.label+' — '+weakest.pct+'% of target':'✓ All metrics on track'}</div>
+      <div style="font-size:10px;color:var(--mid);margin-top:5px;line-height:1.45">${coaching.substring(0,90)}${coaching.length>90?'…':''}</div>
+    </div>`;
+  }).join('');
+
+  container.innerHTML=intro+`<div class="snapshot-grid">${cards}</div>`;
+}
+buildSnapshot();
+
+// Summary tiles
+const stData=[
+  {label:"Team Avg Composite",val:Math.round(REPS.reduce((s,r)=>s+r.composite,0)/REPS.length),sub:"across all AEs"},
+  {label:"Total ARR Pipeline",val:"$"+REPS.reduce((s,r)=>s+r.arr_pipeline,0)+"k",sub:"added this week"},
+  {label:"Total Fleet Demos",val:REPS.reduce((s,r)=>s+r.demos,0),sub:"run this week"},
+  {label:"New Opps Created",val:REPS.reduce((s,r)=>s+r.opps,0),sub:"enterprise fleet opps"},
+];
+const stEl=document.getElementById("summary-tiles");
+stData.forEach(s=>{stEl.innerHTML+=`<div class="summary-tile"><div class="st-label">${s.label}</div><div class="st-val">${s.val}</div><div class="st-sub">${s.sub}</div></div>`;});
+
+const mgrCols=["Rank","AE","Score","Calls","Emails","Demos","ZI Searches","SNav Views","Opps","ARR $k","Win Rate","Status"];
+document.getElementById("mgr-thead").innerHTML=`<tr>${mgrCols.map(h=>`<th>${h}</th>`).join("")}</tr>`;
+const mTbody=document.getElementById("mgr-tbody");
+ranked.forEach(r=>{
+  const p=r.composite;
+  mTbody.innerHTML+=`<tr><td style="font-weight:700;color:var(--blue)">#${r.rank}</td><td style="font-weight:700">${r.name}</td>
+    <td><span class="status-pill ${bgClass(p)}">${p}</span></td>
+    <td>${r.calls}</td><td>${r.emails}</td><td>${r.demos}</td>
+    <td>${r.zi_searches}</td><td>${r.snav_views}</td><td>${r.opps}</td>
+    <td>$${r.arr_pipeline}k</td><td>${r.comp_win}%</td>
+    <td style="font-weight:700;color:${statusColor(p)}">${statusLabel(p)}</td></tr>`;
+});
+
+const catCols=["Category","Metric","Team Avg","Target","Attainment","Status"];
+document.getElementById("cat-thead").innerHTML=`<tr>${catCols.map(h=>`<th>${h}</th>`).join("")}</tr>`;
+const cTbody=document.getElementById("cat-tbody");
+METRIC_GROUPS.forEach(g=>{
+  g.metrics.forEach((m,i)=>{
+    const avg=teamAvgs[m.key],p=pct(avg,TARGETS[m.key]);
+    cTbody.innerHTML+=`<tr><td style="font-weight:700;color:var(--blue)">${i===0?g.title:""}</td><td>${m.label}</td>
+      <td style="text-align:center">${avg} ${m.unit}</td><td style="text-align:center">${TARGETS[m.key]}</td>
+      <td style="text-align:center;font-weight:700">${p}%</td>
+      <td style="font-weight:700;color:${statusColor(p)}">${statusLabel(p)}</td></tr>`;
+  });
+});
+
+// ── Rep pages ─────────────────────────────────────────────────────────────────
+const repPages=document.getElementById("rep-pages");
+ranked.forEach((rep,ri)=>{
+  const id=rep.name.replace(/ /g,"-");
+  const comp=rep.composite;
+  const catScores=METRIC_GROUPS.map(g=>{
+    const scores=g.metrics.map(m=>pct(rep[m.key],TARGETS[m.key]));
+    return{title:g.title,score:Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)};
+  });
+  const weakMetrics=[];
+  METRIC_GROUPS.forEach(g=>g.metrics.forEach(m=>{
+    const p=pct(rep[m.key],TARGETS[m.key]);
+    if(p<90)weakMetrics.push({...m,pct:p,actual:rep[m.key],target:TARGETS[m.key]});
+  }));
+
+  const tilesHTML=catScores.map(cs=>`<div class="tile">
+    <div class="tile-label">${cs.title}</div>
+    <div class="tile-pct" style="color:${statusColor(cs.score)}">${cs.score}%</div>
+    <span class="tile-badge ${bgClass(cs.score)}">${statusLabel(cs.score)}</span></div>`).join("");
+
+  const metricsHTML=METRIC_GROUPS.map(g=>`<div class="metrics-section">
+    <div class="metrics-section-header"><h3>${g.title}</h3></div>
+    <div class="mhdr"><span>Metric</span><span>Actual</span><span>Target</span><span>Team Avg</span><span>vs Target</span><span>Status</span></div>
+    ${g.metrics.map(m=>{const p=pct(rep[m.key],TARGETS[m.key]),avg=teamAvgs[m.key];
+      return`<div class="metric-row">
+        <div class="metric-name">${m.icon} ${m.label}</div>
+        <div class="metric-val">${rep[m.key]} ${m.unit}</div>
+        <div class="metric-target">${TARGETS[m.key]}</div>
+        <div class="metric-avg">${avg}</div>
+        <div class="metric-pct" style="color:${statusColor(p)}">${p}%</div>
+        <div><span class="status-pill ${bgClass(p)}">${statusLabel(p)}</span></div>
+      </div>`;}).join("")}</div>`).join("");
+
+  const coachingHTML=weakMetrics.length===0
+    ?`<div style="padding:30px;text-align:center;color:var(--green);font-weight:700;font-size:14px;">🎉 All metrics on track — outstanding week!</div>`
+    :`<div class="coaching-grid">
+      <div class="coaching-card"><h4><div class="icon" style="background:#FEF3E8">🎯</div>Coaching Focus Areas</h4>
+        ${weakMetrics.slice(0,6).map(m=>{const c=COACHING[m.key];return`<div class="coaching-item">
+          <strong>${m.label} — ${m.pct}% of target</strong>${c?c.tip:"Review activity and identify blockers."}</div>`;}).join("")}
+      </div>
+      <div class="coaching-card"><h4><div class="icon" style="background:#FEE2E2">⚠️</div>What's at Risk</h4>
+        ${weakMetrics.slice(0,6).map(m=>{const c=COACHING[m.key];return`<div class="risk-item">
+          <div class="risk-dot" style="background:${statusColor(m.pct)}"></div>
+          <div class="risk-text"><strong>${m.label}</strong>${c?c.risk:"Continued underperformance may impact ARR quota."}</div></div>`;}).join("")}
+      </div></div>`;
+
+  const toolsNeeded=[...new Set(weakMetrics.flatMap(m=>{const c=COACHING[m.key];return Object.keys(TOOL_INFO).filter(t=>c&&c.tip&&c.tip.includes(t));}).filter(Boolean))];
+  const allTools=toolsNeeded.length>0?toolsNeeded.slice(0,3):Object.keys(TOOL_INFO).slice(0,3);
+  const toolsHTML=`<div class="tools-grid">${allTools.map(t=>{const info=TOOL_INFO[t]||{desc:"Fleet sales tool.",color:"var(--blue)"};
+    return`<div class="tool-card"><div class="tool-name"><span style="width:10px;height:10px;border-radius:50%;background:${info.color};display:inline-block;"></span>${t}</div>
+      <div class="tool-desc">${info.desc}</div><span class="tool-action">How to use →</span></div>`;}).join("")}</div>`;
+
+  const docsHTML=`<div class="docs-list">${[
+    {title:"Lytx Sales Playbook 2026",cat:"Playbook",icon:"📚"},
+    {title:"Fleet Safety Discovery Framework",cat:"Playbook",icon:"🎯"},
+    {title:"LytxOne Launch Enablement",cat:"Training",icon:"🚀"},
+    {title:"Competitive Battle Cards — Motive & Samsara",cat:"Resource",icon:"⚔️"},
+  ].map(d=>`<div class="doc-item">
+    <div class="doc-icon" style="background:var(--blue-light)">${d.icon}</div>
+    <div class="doc-info"><div class="doc-title">${d.title}</div><div class="doc-meta">${d.cat}</div></div>
+    <span class="doc-tag">${d.cat}</span></div>`).join("")}</div>`;
+
+  const page=document.createElement("div");
+  page.className="page";
+  page.id=`page-${id}`;
+  page.innerHTML=`
+    <div class="header-card">
+      <div class="header-left">
+        <h1>${rep.name}</h1>
+        <p class="subtitle">Account Executive · Fleet Safety · Enterprise Segment</p>
+        <p class="week">Week of ${WEEK}</p>
+      </div>
+      <div class="composite-box">
+        <div class="composite-num" style="color:${statusColor(comp)}">${comp}</div>
+        <div class="composite-label">Composite Score</div>
+        <div class="rank-badge">#${rep.rank} of ${REPS.length} AEs · ${statusLabel(comp)}</div>
+      </div>
+    </div>
+    <div class="tiles">${tilesHTML}</div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('${id}','metrics',this)">📊 Metrics</button>
+      <button class="tab-btn" onclick="showTab('${id}','coaching',this)">🎯 Coaching</button>
+      <button class="tab-btn" onclick="showTab('${id}','tools',this)">🔧 Tools</button>
+      <button class="tab-btn" onclick="showTab('${id}','docs',this)">📚 Resources</button>
+    </div>
+    <div class="tab-panel active" id="${id}-metrics">${metricsHTML}</div>
+    <div class="tab-panel" id="${id}-coaching">${coachingHTML}</div>
+    <div class="tab-panel" id="${id}-tools">${toolsHTML}</div>
+    <div class="tab-panel" id="${id}-docs">${docsHTML}</div>`;
+  repPages.appendChild(page);
+});
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".rep-btn,.manager-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("page-"+id).classList.add("active");
+  const btn=document.getElementById("btn-"+id)||document.querySelector(".manager-btn");
+  if(btn)btn.classList.add("active");
+}
+function showTab(repId,tabName,btn){
+  document.querySelectorAll(`#page-${repId} .tab-panel`).forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(`#page-${repId} .tab-btn`).forEach(b=>b.classList.remove("active"));
+  document.getElementById(`${repId}-${tabName}`).classList.add("active");
+  btn.classList.add("active");
+}
+</script>
+</body></html>

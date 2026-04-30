@@ -1,0 +1,216 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "09 · Post-Sale · Customer Intelligence Feedback",
+  "schemaVersion": 1,
+  "description": "Gap 8 Fix — connects Post-Sale outcomes (churn signals, expansion wins, post-close objections) back into ICP Scoring (Layer 02) and Win/Loss Intelligence (Layer 06). Tabs: Renewal Patterns · ICP Calibration · W/L Feed."
+}
+</script>
+<html lang="en" class="lytx-fleet"><head><meta charset="UTF-8"><title>Customer Intelligence Feedback</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+<style>
+:root{color-scheme:dark;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#050a14;color:#f0f6ff;font-size:13px;line-height:1.5;}
+.top{background:#0f172a;color:rgba(12,22,40,.92);padding:10px 16px 0;}
+.top-row{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;flex-wrap:wrap;gap:8px;}
+.top-title{font-size:13px;font-weight:700;}.top-sub{font-size:10px;color:rgba(255,255,255,.4);margin-top:1px;}
+.gap-tag{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:2px 8px;border-radius:99px;background:rgba(234,88,12,.25);color:#fdba74;border:1px solid rgba(234,88,12,.35);}
+.tab-bar{display:flex;border-top:1px solid rgba(255,255,255,.1);overflow-x:auto;}
+.tab{font-size:11px;font-weight:500;padding:7px 13px;cursor:pointer;color:rgba(255,255,255,.5);border-bottom:2px solid transparent;white-space:nowrap;}
+.tab:hover{color:rgba(255,255,255,.8);}.tab.active{color:rgba(12,22,40,.92);border-bottom-color:#ea580c;}
+.view{display:none;}.view.active{display:block;}
+.pg{padding:14px 16px;max-width:860px;margin:0 auto;}
+/* stats */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.stat{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:9px;padding:10px 12px;text-align:center;}
+.sv{font-size:20px;font-weight:800;}.sl{font-size:10px;color:#8aaccc;margin-top:1px;}
+/* table */
+.tbl-wrap{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:10px;overflow:hidden;margin-bottom:12px;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;min-width:700px;}
+thead th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#8aaccc;padding:8px 10px;background:#050a14;border-bottom:0.5px solid rgba(30,53,88,.85);text-align:left;white-space:nowrap;}
+tbody tr{border-bottom:0.5px solid rgba(30,53,88,.35);}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover td{background:#fafafa;}
+td{padding:7px 10px;font-size:11px;color:rgba(240,246,255,.85);vertical-align:top;}
+.out-won{background:#dcfce7;color:#15803d;font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap;}
+.out-churn{background:#fee2e2;color:#991b1b;font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap;}
+.out-expand{background:#dbeafe;color:#1e40af;font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap;}
+.out-risk{background:#fef3c7;color:#92400e;font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap;}
+.tier-p1{font-weight:700;color:#059669;}.tier-p2{font-weight:700;color:#0891b2;}.tier-p3{font-weight:700;color:#8aaccc;}
+.hb{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;}
+.hb-g{background:#dcfce7;color:#166534;}.hb-y{background:#fef3c7;color:#92400e;}.hb-r{background:#fee2e2;color:#991b1b;}
+/* section headers */
+.sec{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#8aaccc;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.sec::after{content:'';flex:1;height:0.5px;background:rgba(30,53,88,.85);}
+/* calibration cards */
+.cal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;}
+.cal-card{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:10px;padding:12px 14px;}
+.cal-attr{font-size:12px;font-weight:700;color:#f0f6ff;margin-bottom:6px;}
+.cal-bars{display:flex;flex-direction:column;gap:4px;}
+.bar-row{display:flex;align-items:center;gap:8px;}
+.bar-lbl{font-size:10px;color:#8aaccc;width:120px;flex-shrink:0;}
+.bar-track{flex:1;height:7px;background:rgba(30,53,88,.35);border-radius:99px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:99px;}
+.bar-pct{font-size:9px;font-weight:700;color:#8aaccc;width:30px;text-align:right;flex-shrink:0;}
+.rec-box{background:rgba(251,191,36,.10);border:1px solid #fdba74;border-radius:8px;padding:10px 12px;margin-top:8px;display:flex;gap:8px;}
+.rec-icon{font-size:14px;flex-shrink:0;}.rec-body{font-size:11px;color:rgba(251,191,36,.95);line-height:1.55;}
+.rec-body strong{color:#7c2d12;}
+/* weight adjust */
+.weight-table{width:100%;border-collapse:collapse;background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:10px;overflow:hidden;}
+.weight-table th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#8aaccc;background:#050a14;padding:7px 10px;border-bottom:0.5px solid rgba(30,53,88,.85);text-align:left;}
+.weight-table td{padding:7px 10px;font-size:11px;border-bottom:0.5px solid rgba(30,53,88,.35);vertical-align:middle;}
+.weight-table tr:last-child td{border-bottom:none;}
+.delta-up{color:#16a34a;font-weight:700;}.delta-dn{color:#dc2626;font-weight:700;}.delta-nc{color:#8aaccc;}
+.conf{font-size:9px;font-weight:700;padding:2px 6px;border-radius:99px;}
+.conf-h{background:#dcfce7;color:#166634;}.conf-m{background:#fef3c7;color:#92400e;}.conf-l{background:rgba(30,53,88,.35);color:#8aaccc;}
+.apply-btn{font-size:10px;font-weight:700;padding:5px 13px;border-radius:6px;border:1px solid #ea580c;background:rgba(251,191,36,.10);color:#ea580c;cursor:pointer;font-family:inherit;transition:all .12s;}
+.apply-btn:hover{background:#ea580c;color:rgba(12,22,40,.92);}
+/* WL feed */
+.wl-card{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:10px;padding:12px 14px;margin-bottom:8px;}
+.wl-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px;}
+.wl-acct{font-size:12px;font-weight:700;color:#f0f6ff;flex:1;}
+.wl-body{font-size:11px;color:#475569;line-height:1.6;}
+.wl-body strong{color:#f0f6ff;}
+.wl-tag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;margin-left:6px;}
+.wl-action{margin-top:8px;padding:7px 10px;background:#f0fdf4;border:0.5px solid #bbf7d0;border-radius:6px;font-size:10px;font-weight:600;color:#15803d;}
+.layer-arrow{display:flex;align-items:center;gap:8px;font-size:10px;color:#8aaccc;margin:4px 0 10px;}
+.layer-arrow::before,.layer-arrow::after{content:'';flex:1;height:0.5px;background:rgba(30,53,88,.85);}
+</style><style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head><body>
+<div class="top">
+  <div class="top-row">
+    <div><div class="top-title">Customer Intelligence Feedback <span class="gap-tag">Gap 8 Fix · 09→02&amp;06</span></div><div class="top-sub">Connects Post-Sale outcomes back into ICP Scoring and Win/Loss Intelligence</div></div>
+  </div>
+  <div class="tab-bar">
+    <div class="tab active" onclick="sw('rp',this)">Renewal Patterns</div>
+    <div class="tab" onclick="sw('ic',this)">ICP Calibration</div>
+    <div class="tab" onclick="sw('wl',this)">W/L Feed</div>
+  </div>
+</div>
+
+<!-- RENEWAL PATTERNS -->
+<div class="view active" id="view-rp"><div class="pg">
+<div class="stat-row" style="margin-top:14px;">
+  <div class="stat"><div class="sv" style="color:#16a34a;">23</div><div class="sl">Renewals Tracked</div></div>
+  <div class="stat"><div class="sv" style="color:#dc2626;">4</div><div class="sl">Churned</div></div>
+  <div class="stat"><div class="sv" style="color:#2563eb;">8</div><div class="sl">Expansions</div></div>
+  <div class="stat"><div class="sv" style="color:#d97706;">3</div><div class="sl">At-Risk</div></div>
+</div>
+<div class="sec">Post-Sale Account Outcomes</div>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Account</th><th>ICP Tier</th><th>Fleet Size</th><th>Champion Role</th><th>Industry</th><th>Outcome</th><th>Health</th><th>Signal for ICP</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Pacific Coast Freight</strong></td><td class="tier-p1">P1</td><td>200+ trucks</td><td>Safety Manager</td><td>LTL Freight</td><td><span class="out-expand">Expanded +$42K</span></td><td><span class="hb hb-g">Strong</span></td><td>Safety Manager champion → high expansion rate</td></tr>
+    <tr><td><strong>Summit Hauling Co.</strong></td><td class="tier-p1">P1</td><td>150–200 trucks</td><td>VP Operations</td><td>Regional Carrier</td><td><span class="out-won">Renewed on time</span></td><td><span class="hb hb-g">Strong</span></td><td>VP Ops economic buyer → faster renewal cycles</td></tr>
+    <tr><td><strong>Heartland Express</strong></td><td class="tier-p2">P2</td><td>75–100 trucks</td><td>Fleet Manager</td><td>Dry Van</td><td><span class="out-churn">Churned → Motive</span></td><td><span class="hb hb-r">Lost</span></td><td>Fleet Manager only — no exec sponsor = churn risk</td></tr>
+    <tr><td><strong>Great Plains Carriers</strong></td><td class="tier-p2">P2</td><td>50–75 trucks</td><td>Safety Manager</td><td>Refrigerated</td><td><span class="out-risk">At Risk</span></td><td><span class="hb hb-y">Soft</span></td><td>Single-threaded; Safety mgr left company Q1</td></tr>
+    <tr><td><strong>Gulf Coast Transport</strong></td><td class="tier-p1">P1</td><td>300+ trucks</td><td>CTO + VP Ops</td><td>Intermodal</td><td><span class="out-expand">Expanded +$88K</span></td><td><span class="hb hb-g">Strong</span></td><td>Multi-threaded exec access → strongest retention signal</td></tr>
+    <tr><td><strong>Lone Star Logistics</strong></td><td class="tier-p1">P1</td><td>100–150 trucks</td><td>VP Safety</td><td>Flatbed</td><td><span class="out-won">Renewed on time</span></td><td><span class="hb hb-g">Strong</span></td><td>VP Safety = high ICP fit confirmed post-close</td></tr>
+    <tr><td><strong>Atlantic Delivery</strong></td><td class="tier-p3">P3</td><td>20–30 trucks</td><td>Owner/Operator</td><td>Last Mile</td><td><span class="out-churn">Churned → Samsara</span></td><td><span class="hb hb-r">Lost</span></td><td>Small fleet, price-sensitive — P3 score validated</td></tr>
+    <tr><td><strong>Northeast Courier</strong></td><td class="tier-p3">P3</td><td>15–25 trucks</td><td>Operations Mgr</td><td>Parcel</td><td><span class="out-churn">Churned → price</span></td><td><span class="hb hb-r">Lost</span></td><td>P3 below 25 trucks correlating with churn</td></tr>
+    <tr><td><strong>Midwest Freight Co.</strong></td><td class="tier-p2">P2</td><td>80–100 trucks</td><td>Safety Director</td><td>Bulk</td><td><span class="out-expand">Expanded +$31K</span></td><td><span class="hb hb-g">Strong</span></td><td>Safety Director + 80+ trucks = strong retention profile</td></tr>
+  </tbody>
+</table></div>
+<div class="rec-box"><div class="rec-icon">💡</div><div class="rec-body"><strong>Pattern surfaced:</strong> 100% of churned accounts were single-threaded with no VP-level sponsor. 100% of expanded accounts had Safety Manager or VP-level champion. Fleet size below 30 trucks correlates with price sensitivity and churn. → See ICP Calibration tab for recommended weight updates.</div></div>
+</div></div>
+
+<!-- ICP CALIBRATION -->
+<div class="view" id="view-ic"><div class="pg" style="padding-top:14px;">
+<div class="layer-arrow">Post-Sale outcomes (09) → ICP Scoring weight adjustments (02)</div>
+<div class="sec">Attribute Retention Correlation</div>
+<div class="cal-grid">
+  <div class="cal-card">
+    <div class="cal-attr">Champion Role at Close</div>
+    <div class="cal-bars">
+      <div class="bar-row"><div class="bar-lbl">VP Safety / VP Ops</div><div class="bar-track"><div class="bar-fill" style="width:95%;background:#16a34a;"></div></div><div class="bar-pct" style="color:#16a34a;">95%</div></div>
+      <div class="bar-row"><div class="bar-lbl">Safety Director</div><div class="bar-track"><div class="bar-fill" style="width:87%;background:#16a34a;"></div></div><div class="bar-pct" style="color:#16a34a;">87%</div></div>
+      <div class="bar-row"><div class="bar-lbl">Safety Manager</div><div class="bar-track"><div class="bar-fill" style="width:78%;background:#d97706;"></div></div><div class="bar-pct" style="color:#d97706;">78%</div></div>
+      <div class="bar-row"><div class="bar-lbl">Fleet Manager only</div><div class="bar-track"><div class="bar-fill" style="width:34%;background:#dc2626;"></div></div><div class="bar-pct" style="color:#dc2626;">34%</div></div>
+      <div class="bar-row"><div class="bar-lbl">Owner/Operator</div><div class="bar-track"><div class="bar-fill" style="width:22%;background:#dc2626;"></div></div><div class="bar-pct" style="color:#dc2626;">22%</div></div>
+    </div>
+  </div>
+  <div class="cal-card">
+    <div class="cal-attr">Fleet Size</div>
+    <div class="cal-bars">
+      <div class="bar-row"><div class="bar-lbl">300+ trucks</div><div class="bar-track"><div class="bar-fill" style="width:98%;background:#16a34a;"></div></div><div class="bar-pct" style="color:#16a34a;">98%</div></div>
+      <div class="bar-row"><div class="bar-lbl">100–300 trucks</div><div class="bar-track"><div class="bar-fill" style="width:89%;background:#16a34a;"></div></div><div class="bar-pct" style="color:#16a34a;">89%</div></div>
+      <div class="bar-row"><div class="bar-lbl">50–100 trucks</div><div class="bar-track"><div class="bar-fill" style="width:71%;background:#d97706;"></div></div><div class="bar-pct" style="color:#d97706;">71%</div></div>
+      <div class="bar-row"><div class="bar-lbl">25–50 trucks</div><div class="bar-track"><div class="bar-fill" style="width:48%;background:#d97706;"></div></div><div class="bar-pct" style="color:#d97706;">48%</div></div>
+      <div class="bar-row"><div class="bar-lbl">Under 25 trucks</div><div class="bar-track"><div class="bar-fill" style="width:18%;background:#dc2626;"></div></div><div class="bar-pct" style="color:#dc2626;">18%</div></div>
+    </div>
+  </div>
+  <div class="cal-card">
+    <div class="cal-attr">Multi-Threading (exec contacts)</div>
+    <div class="cal-bars">
+      <div class="bar-row"><div class="bar-lbl">3+ exec contacts</div><div class="bar-track"><div class="bar-fill" style="width:97%;background:#16a34a;"></div></div><div class="bar-pct" style="color:#16a34a;">97%</div></div>
+      <div class="bar-row"><div class="bar-lbl">2 exec contacts</div><div class="bar-track"><div class="bar-fill" style="width:82%;background:#16a34a;"></div></div><div class="bar-pct" style="color:#16a34a;">82%</div></div>
+      <div class="bar-row"><div class="bar-lbl">1 exec contact</div><div class="bar-track"><div class="bar-fill" style="width:44%;background:#dc2626;"></div></div><div class="bar-pct" style="color:#dc2626;">44%</div></div>
+      <div class="bar-row"><div class="bar-lbl">Single-threaded</div><div class="bar-track"><div class="bar-fill" style="width:21%;background:#dc2626;"></div></div><div class="bar-pct" style="color:#dc2626;">21%</div></div>
+    </div>
+  </div>
+  <div class="cal-card">
+    <div class="cal-attr">Industry</div>
+    <div class="cal-bars">
+      <div class="bar-row"><div class="bar-lbl">Intermodal / LTL</div><div class="bar-track"><div class="bar-fill" style="width:93%;background:#16a34a;"></div></div><div class="bar-pct" style="color:#16a34a;">93%</div></div>
+      <div class="bar-row"><div class="bar-lbl">Regional Carrier</div><div class="bar-track"><div class="bar-fill" style="width:84%;background:#16a34a;"></div></div><div class="bar-pct" style="color:#16a34a;">84%</div></div>
+      <div class="bar-row"><div class="bar-lbl">Refrigerated / Bulk</div><div class="bar-track"><div class="bar-fill" style="width:76%;background:#d97706;"></div></div><div class="bar-pct" style="color:#d97706;">76%</div></div>
+      <div class="bar-row"><div class="bar-lbl">Last Mile / Parcel</div><div class="bar-track"><div class="bar-fill" style="width:29%;background:#dc2626;"></div></div><div class="bar-pct" style="color:#dc2626;">29%</div></div>
+    </div>
+  </div>
+</div>
+<div class="sec">Recommended ICP Weight Adjustments → Account Scoring Matrix</div>
+<table class="weight-table">
+  <thead><tr><th>ICP Attribute</th><th>Current Weight</th><th>Recommended</th><th>Delta</th><th>Confidence</th><th>Basis</th><th></th></tr></thead>
+  <tbody>
+    <tr><td><strong>Fleet size &gt; 100 trucks</strong></td><td>15 pts</td><td>20 pts</td><td class="delta-up">▲ +5</td><td><span class="conf conf-h">High</span></td><td>89%+ retention at 100+ trucks</td><td><button class="apply-btn" onclick="this.textContent='Applied ✓';this.style.background='#ea580c';this.style.color='rgba(12,22,40,.92)';">Apply</button></td></tr>
+    <tr><td><strong>VP-level safety champion</strong></td><td>12 pts</td><td>18 pts</td><td class="delta-up">▲ +6</td><td><span class="conf conf-h">High</span></td><td>95% retention with VP Safety champion</td><td><button class="apply-btn" onclick="this.textContent='Applied ✓';this.style.background='#ea580c';this.style.color='rgba(12,22,40,.92)';">Apply</button></td></tr>
+    <tr><td><strong>Multi-threaded (2+ execs)</strong></td><td>10 pts</td><td>15 pts</td><td class="delta-up">▲ +5</td><td><span class="conf conf-h">High</span></td><td>100% of churns were single-threaded</td><td><button class="apply-btn" onclick="this.textContent='Applied ✓';this.style.background='#ea580c';this.style.color='rgba(12,22,40,.92)';">Apply</button></td></tr>
+    <tr><td><strong>Fleet Manager only (no exec)</strong></td><td>8 pts</td><td>3 pts</td><td class="delta-dn">▼ −5</td><td><span class="conf conf-h">High</span></td><td>34% retention — strong churn predictor</td><td><button class="apply-btn" onclick="this.textContent='Applied ✓';this.style.background='#ea580c';this.style.color='rgba(12,22,40,.92)';">Apply</button></td></tr>
+    <tr><td><strong>Last Mile / Parcel industry</strong></td><td>10 pts</td><td>5 pts</td><td class="delta-dn">▼ −5</td><td><span class="conf conf-m">Medium</span></td><td>29% retention — small fleet / price-sensitive</td><td><button class="apply-btn" onclick="this.textContent='Applied ✓';this.style.background='#ea580c';this.style.color='rgba(12,22,40,.92)';">Apply</button></td></tr>
+    <tr><td><strong>Under 25 trucks</strong></td><td>5 pts</td><td>0 pts</td><td class="delta-dn">▼ −5</td><td><span class="conf conf-h">High</span></td><td>18% retention — recommend excluding from P1/P2</td><td><button class="apply-btn" onclick="this.textContent='Applied ✓';this.style.background='#ea580c';this.style.color='rgba(12,22,40,.92)';">Apply</button></td></tr>
+  </tbody>
+</table>
+</div></div>
+
+<!-- WIN/LOSS FEED -->
+<div class="view" id="view-wl"><div class="pg" style="padding-top:14px;">
+<div class="layer-arrow">Post-Sale patterns (09) → Win/Loss Intelligence updates (06)</div>
+<div class="sec">Post-Close Intelligence — What We Learned After the Signature</div>
+<div class="wl-card">
+  <div class="wl-top"><div class="wl-acct">Heartland Express → Churned to Motive</div><span class="out-churn">Churn</span></div>
+  <div class="wl-body">CS team learned post-churn: <strong>Motive offered a dedicated fleet manager portal</strong> that Lytx doesn't have. The Fleet Manager champion (no exec sponsor) drove the switch after their Safety Director left. Initial win was driven by pricing — not value alignment. <strong>Decision maker changed 3 months post-close.</strong></div>
+  <div class="wl-action">→ Win/Loss update: Add "champion role at close" as a required field. Flag single-threaded deals above $30K for multi-threading coaching before close.</div>
+</div>
+<div class="wl-card">
+  <div class="wl-top"><div class="wl-acct">Gulf Coast Transport → Expanded +$88K</div><span class="out-expand">Expansion</span></div>
+  <div class="wl-body">Expansion driver: <strong>CTO-level relationship established in Year 1 created a direct line for new product discussion</strong>. Safety AI module sold directly in a 20-min call — no new procurement cycle. Key pattern: accounts with CTO access expand at 2.4× the rate of non-CTO accounts within 18 months.</div>
+  <div class="wl-action">→ Win/Loss update: Add "executive sponsor present at 90-day QBR" as a leading indicator of expansion. Flag in Renewal Tracker for proactive upsell motion.</div>
+</div>
+<div class="wl-card">
+  <div class="wl-top"><div class="wl-acct">Atlantic Delivery → Churned to Samsara</div><span class="out-churn">Churn</span></div>
+  <div class="wl-body">Churned citing price — but CS call revealed <strong>Samsara offered free ELD hardware bundling</strong>, which hit differently for a 20-truck owner-operator. Lytx won the sales cycle on feature richness, but the account was never really a P1 fit. <strong>We over-invested in a P3 deal.</strong></div>
+  <div class="wl-action">→ Win/Loss update: Under-25-truck accounts should be flagged pre-close as churn risk. Recommend reducing sales cycle investment for sub-30-truck prospects — fast-track or pass.</div>
+</div>
+<div class="wl-card">
+  <div class="wl-top"><div class="wl-acct">Great Plains Carriers → At Risk</div><span class="out-risk">At Risk</span></div>
+  <div class="wl-body">Safety Manager who championed the deal left in Q1. Replacement has no relationship with Lytx. <strong>No executive sponsor was built during the sales cycle</strong> — the original champion was also the economic buyer. Renewal is at risk with no internal advocate.</div>
+  <div class="wl-action">→ Win/Loss update: Add "executive sponsor engaged by Month 3" as a required CS milestone. Where champion is also economic buyer, flag for exec-level relationship building within 60 days of close.</div>
+</div>
+<div style="height:20px;"></div>
+</div></div>
+
+<script>
+function sw(id,tab){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  tab.classList.add('active');
+}
+</script>
+</body></html>

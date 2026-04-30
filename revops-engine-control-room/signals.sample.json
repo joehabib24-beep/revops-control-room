@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-04-30T11:44:00Z",
+  "window": "daily",
+  "notes": "Sample signals file. Copy to signals.json and edit values. The control room will load signals.json at runtime (no build step).",
+  "systems": {
+    "forecast-commit-tracker": {
+      "status": "watch",
+      "why": "Commit bands drifting in East; manager rollup mismatch.",
+      "severity": 58,
+      "delta": -6
+    },
+    "revenue-command-center": {
+      "status": "critical",
+      "why": "Late-stage concentration; commit slippage cluster.",
+      "severity": 88,
+      "delta": +9
+    },
+    "lytx-territory-analytics": {
+      "status": "critical",
+      "why": "Whitespace gap widening in enterprise segment.",
+      "severity": 81,
+      "delta": +5
+    },
+    "renewal-expansion-tracker": {
+      "status": "critical",
+      "why": "At-risk renewal ARR crosses threshold; top 5 accounts stalled.",
+      "severity": 92,
+      "delta": +12
+    }
+  }
+}
+

@@ -1,0 +1,835 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Sales Process Map",
+  "schemaVersion": 1,
+  "description": "Interactive Sales Planning & Execution process map — 8 stages, 8 roles, 32 nodes. Click any node for full detail. Toggle Handoff Arrows, Health Status, and Failure States layers from the toolbar."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Planning & Execution Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: #EEF2F7;
+  color: #374151;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOP BAR ── */
+#topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  height: 50px;
+  background: #FFFFFF;
+  border-bottom: 1px solid #D0D9E4;
+  flex-shrink: 0;
+  overflow-x: auto;
+  box-shadow: 0 1px 3px rgba(30,58,95,0.08);
+}
+#topbar h1 { font-size: 13px; font-weight: 700; color: #1A2B3C; white-space: nowrap; }
+.topbar-sep { width: 1px; height: 18px; background: #D0D9E4; flex-shrink: 0; }
+.topbar-label { font-size: 10px; color: #9ca3af; white-space: nowrap; }
+.btn-group { display: flex; gap: 3px; }
+
+.tb-btn {
+  padding: 3px 9px; border-radius: 20px; border: 1px solid #D0D9E4;
+  background: transparent; color: #4A6080; cursor: pointer;
+  font-size: 10px; font-weight: 500; transition: all 0.15s; white-space: nowrap;
+}
+.tb-btn:hover { border-color: #4285F4; color: #4285F4; }
+.tb-btn.active { background: #1557B0; border-color: #1557B0; color: #fff; }
+.tb-btn.toggle-health.active  { background: #34A853; border-color: #34A853; }
+.tb-btn.toggle-failures.active { background: #EA4335; border-color: #EA4335; }
+.tb-btn.toggle-arrows.active  { background: #7c3aed; border-color: #7c3aed; }
+
+/* ── GRID WRAPPER ── */
+#grid-wrapper { overflow: auto; flex: 1; position: relative; }
+
+#arrow-svg {
+  position: absolute; top: 0; left: 0;
+  pointer-events: none; z-index: 25; overflow: visible;
+}
+
+/* ── TABLE ── */
+#ptable { border-collapse: separate; border-spacing: 0; min-width: 1600px; }
+
+.stage-th {
+  position: sticky; top: 0; z-index: 20;
+  padding: 8px 12px 7px; text-align: left;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+  border-bottom: 2px solid; border-right: 1px solid #D0D9E4;
+  background: #FFFFFF; min-width: 200px; white-space: nowrap;
+  box-shadow: 0 1px 0 #D0D9E4;
+}
+.stage-th .stage-num { display: block; font-size: 9px; font-weight: 500; opacity: 0.55; margin-bottom: 1px; }
+.stage-th .stage-sub { display: block; font-size: 9px; font-weight: 400; color: #9ca3af; margin-top: 2px; text-transform: none; letter-spacing: 0.02em; }
+
+.corner-th {
+  position: sticky; top: 0; left: 0; z-index: 30;
+  background: #FFFFFF; border-bottom: 1px solid #D0D9E4; border-right: 1px solid #D0D9E4;
+  min-width: 118px; padding: 10px; font-size: 10px; color: #9ca3af;
+}
+
+.role-td {
+  position: sticky; left: 0; z-index: 10;
+  background: #FFFFFF; border-right: 1px solid #D0D9E4; border-bottom: 1px solid #D0D9E4;
+  padding: 10px 8px; min-width: 118px; vertical-align: top;
+  box-shadow: 1px 0 0 #D0D9E4;
+}
+.role-icon { font-size: 15px; display: block; margin-bottom: 4px; }
+.role-name { font-size: 10.5px; font-weight: 600; color: #111827; line-height: 1.3; }
+.role-sub  { font-size: 9px; color: #9ca3af; margin-top: 2px; }
+
+.cell-td {
+  padding: 7px; border-right: 1px solid #D0D9E4; border-bottom: 1px solid #D0D9E4;
+  vertical-align: top; min-height: 90px; transition: background 0.15s;
+}
+.cell-td.dimmed { opacity: 0.12; }
+.cs0 { background: rgba(236,72,153,0.04); }
+.cs1 { background: rgba(59,130,246,0.04); }
+.cs2 { background: rgba(139,92,246,0.04); }
+.cs3 { background: rgba(245,158,11,0.04); }
+.cs4 { background: rgba(16,185,129,0.04); }
+.cs5 { background: rgba(239,68,68,0.04); }
+.cs6 { background: rgba(6,182,212,0.04); }
+.cs7 { background: rgba(249,115,22,0.04); }
+
+/* ── NODE ── */
+.node {
+  background: #FFFFFF; border-radius: 7px; padding: 9px 9px 7px;
+  cursor: pointer; border-left: 3px solid transparent; margin-bottom: 6px;
+  transition: background 0.12s, transform 0.12s, box-shadow 0.12s;
+  position: relative; box-shadow: 0 1px 3px rgba(30,58,95,0.07);
+}
+.node:last-child { margin-bottom: 0; }
+.node:hover { background: #F8FAFB; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(30,58,95,0.1); }
+.node.active { box-shadow: 0 0 0 2px #4285F4; background: #EEF2F7; }
+
+.node-title { font-size: 11px; font-weight: 700; color: #111827; margin-bottom: 3px; line-height: 1.3; }
+.node-desc  { font-size: 10px; color: #6b7280; line-height: 1.4; margin-bottom: 5px; }
+.tools-row  { display: flex; flex-wrap: wrap; gap: 3px; }
+.tool-tag   { font-size: 9px; padding: 1px 5px; border-radius: 3px; background: #E4EBF3; color: #6b7280; border: 1px solid #D0D9E4; white-space: nowrap; }
+
+/* Health dot */
+.health-dot {
+  position: absolute; top: 8px; right: 8px;
+  width: 8px; height: 8px; border-radius: 50%;
+  display: none; box-shadow: 0 0 5px currentColor;
+}
+.health-dot.h-green  { background: #34A853; color: #34A853; }
+.health-dot.h-yellow { background: #FBBC04; color: #FBBC04; }
+.health-dot.h-red    { background: #EA4335; color: #EA4335; }
+body.show-health .health-dot { display: block; }
+
+/* Failure banner */
+.failure-banner {
+  display: none; margin-top: 6px;
+  background: #FCE8E6; border: 1px solid #EA4335;
+  border-radius: 4px; padding: 5px 7px;
+  font-size: 9px; color: #b91c1c; line-height: 1.4;
+}
+.failure-banner::before { content: '⚠ '; }
+body.show-failures .failure-banner { display: block; }
+
+/* Handoff badge */
+.handoff-badge {
+  position: absolute; bottom: -1px; right: 6px;
+  font-size: 8px; background: #7c3aed; color: #ede9fe;
+  padding: 1px 5px; border-radius: 3px 3px 0 0;
+  display: none; white-space: nowrap;
+}
+body.show-arrows .handoff-badge { display: block; }
+
+/* ── DETAIL PANEL ── */
+#detail-panel {
+  position: fixed; right: -460px; top: 50px; bottom: 0; width: 440px;
+  background: #FFFFFF; border-left: 1px solid #D0D9E4;
+  overflow-y: auto; transition: right 0.25s cubic-bezier(0.25,0.46,0.45,0.94);
+  z-index: 100; padding: 20px 18px 30px;
+  box-shadow: -4px 0 16px rgba(30,58,95,0.08);
+}
+#detail-panel.open { right: 0; }
+#panel-close {
+  position: absolute; top: 14px; right: 14px;
+  background: none; border: none; color: #9ca3af;
+  cursor: pointer; font-size: 18px; line-height: 1; padding: 4px;
+  border-radius: 4px;
+}
+#panel-close:hover { color: #374151; background: #E4EBF3; }
+
+.p-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.07em;
+  text-transform: uppercase; margin-bottom: 12px;
+}
+.p-title  { font-size: 17px; font-weight: 700; color: #111827; margin-bottom: 3px; }
+.p-owner  { font-size: 12px; color: #6b7280; margin-bottom: 16px; }
+
+.p-health-bar {
+  display: none; align-items: center; gap: 10px; margin-bottom: 14px;
+  padding: 8px 12px; border-radius: 6px; background: #F4F8FD;
+  border: 1px solid #D0D9E4;
+}
+body.show-health .p-health-bar { display: flex; }
+.p-health-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; }
+.p-health-select {
+  margin-left: auto; background: #FFFFFF; border: 1px solid #D0D9E4;
+  color: #374151; font-size: 11px; border-radius: 4px; padding: 3px 8px; cursor: pointer;
+}
+
+.p-section { margin-bottom: 18px; }
+.p-sec-hd {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: #9ca3af; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #E4EBF3;
+}
+.p-act { display: flex; gap: 8px; padding: 5px 0; font-size: 12px; color: #374151; line-height: 1.4; border-bottom: 1px solid #E4EBF3; }
+.p-act:last-child { border-bottom: none; }
+.p-arrow { color: #4285F4; flex-shrink: 0; margin-top: 1px; }
+
+.p-tools-detailed { display: flex; flex-direction: column; gap: 5px; }
+.p-tool-row { background: #F4F8FD; border-radius: 5px; padding: 7px 10px; border: 1px solid #E4EBF3; }
+.p-tool-name { font-size: 11px; font-weight: 600; color: #111827; }
+.p-tool-why  { font-size: 10px; color: #6b7280; margin-top: 2px; line-height: 1.3; }
+
+.p-io { display: flex; gap: 8px; }
+.p-io-box { flex: 1; background: #F4F8FD; border-radius: 6px; padding: 10px; border: 1px solid #E4EBF3; }
+.p-io-title { font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: #9ca3af; margin-bottom: 6px; }
+.p-io-item  { font-size: 11px; color: #374151; padding: 2px 0; display: flex; gap: 5px; }
+.p-io-bullet { color: #4285F4; flex-shrink: 0; }
+
+.p-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.p-kpi  { background: #F4F8FD; border-radius: 5px; padding: 8px 10px; border: 1px solid #E4EBF3; }
+.p-kpi-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 0.07em; color: #9ca3af; margin-bottom: 3px; }
+.p-kpi-val { font-size: 11px; font-weight: 600; color: #111827; line-height: 1.3; }
+
+.p-failure {
+  background: #FCE8E6; border: 1px solid #EA4335;
+  border-radius: 6px; padding: 10px 12px;
+}
+.p-failure-hd { font-size: 10px; font-weight: 700; color: #EA4335; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px; }
+.p-fail-item { display: flex; gap: 8px; padding: 5px 0; font-size: 11px; color: #7f1d1d; line-height: 1.4; border-bottom: 1px solid #EA4335; }
+.p-fail-item:last-child { border-bottom: none; }
+.p-fail-icon { flex-shrink: 0; color: #EA4335; }
+.p-fail-action { color: #b91c1c; font-size: 10px; margin-top: 2px; display: block; }
+
+.p-hint { font-size: 10px; color: #d1d5db; margin-top: 6px; }
+
+.p-handoffs { display: flex; flex-direction: column; gap: 4px; }
+.p-handoff  { display: flex; align-items: flex-start; gap: 7px; padding: 6px 9px; background: #F4F8FD; border-radius: 4px; border: 1px solid #E4EBF3; font-size: 11px; color: #6b7280; }
+.p-handoff-icon { color: #34A853; flex-shrink: 0; }
+
+.empty-cell { height: 6px; }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <h1>⚡ Sales Planning &amp; Execution Map</h1>
+  <div class="topbar-sep"></div>
+  <span class="topbar-label">Role:</span>
+  <div class="btn-group" id="role-filters"></div>
+  <div class="topbar-sep"></div>
+  <span class="topbar-label">Layers:</span>
+  <div class="btn-group">
+    <button class="tb-btn toggle-arrows"   id="btn-arrows"   onclick="toggleLayer('arrows')">↗ Handoff Arrows</button>
+    <button class="tb-btn toggle-health"   id="btn-health"   onclick="toggleLayer('health')">● Health Status</button>
+    <button class="tb-btn toggle-failures" id="btn-failures" onclick="toggleLayer('failures')">⚠ Failure States</button>
+  </div>
+</div>
+
+<div id="grid-wrapper">
+  <svg id="arrow-svg"></svg>
+  <table id="ptable"><thead id="pthead"></thead><tbody id="ptbody"></tbody></table>
+</div>
+
+<div id="detail-panel">
+  <button id="panel-close" onclick="closePanel()">✕</button>
+  <div id="panel-content"></div>
+</div>
+
+<script>
+const STAGES = [
+  { id:0, name:'Strategic Inputs',       color:'#db2777', abbr:'PRE',   sub:'Board / Product / Finance' },
+  { id:1, name:'Planning & Strategy',    color:'#2563eb', abbr:'PLAN',  sub:'Annual GTM alignment' },
+  { id:2, name:'Demand Generation',      color:'#7c3aed', abbr:'DG',    sub:'Pipeline creation' },
+  { id:3, name:'Lead Qualification',     color:'#d97706', abbr:'QUAL',  sub:'MQL → SQL → Opportunity' },
+  { id:4, name:'Opportunity Management', color:'#059669', abbr:'OPP',   sub:'Discovery → POC → Proposal' },
+  { id:5, name:'Negotiation & Close',    color:'#dc2626', abbr:'CLOSE', sub:'Procurement → Signature' },
+  { id:6, name:'Onboarding & Handoff',   color:'#0891b2', abbr:'OB',    sub:'Kickoff → First Value' },
+  { id:7, name:'Expansion & Renewal',    color:'#ea580c', abbr:'EXP',   sub:'Grow & Retain ARR' },
+];
+
+const ROLES = [
+  { id:0, icon:'🏛',  name:'Board / Exec / Product', sub:'CEO · CFO · CPO'       },
+  { id:1, icon:'🏆',  name:'Leadership / GTM',        sub:'CRO · VP Sales'        },
+  { id:2, icon:'📣',  name:'Marketing',               sub:'Demand Gen · PMM'      },
+  { id:3, icon:'🔍',  name:'SDR / BDR',               sub:'Outbound & Inbound'    },
+  { id:4, icon:'💼',  name:'Account Executive',       sub:'AE · Enterprise'       },
+  { id:5, icon:'⚙️',  name:'Solutions Engineer',      sub:'SE · Pre-Sales'        },
+  { id:6, icon:'📊',  name:'Revenue Operations',      sub:'RevOps · Deal Desk'    },
+  { id:7, icon:'🌟',  name:'Customer Success',        sub:'CSM · Implementation'  },
+];
+
+const NODES = [
+  { id:'n00', s:0, r:0, title:'Board Targets & Funding', health:'green',
+    desc:'Board sets revenue, growth, and investment targets that drive all GTM decisions',
+    acts:['Set annual ARR target and growth goals','Approve headcount and budget plan','Define market expansion priorities (geo, segment)','Determine pricing and margin guardrails','Communicate investor narrative and milestones'],
+    toolsDetail:[{name:'Excel / Sheets',why:'Financial modeling and scenario planning'},{name:'Tableau',why:'Historical performance review'},{name:'Board decks',why:'Target communication to exec team'}],
+    ins:['Investor thesis','Market opportunity analysis','Prior-year performance'],
+    outs:['ARR target','Budget envelope','Approved headcount plan'],
+    kpis:['ARR target ($)','YoY growth %','Approved headcount'],
+    failures:[{trigger:'Targets set without bottoms-up validation',action:'RevOps runs capacity model to pressure-test top-down number before GTM planning begins'},{trigger:'Budget approved late in fiscal year',action:'Accelerate territory planning using estimated quotas; revisit once finalized'}],
+    handoffs:['Leadership: GTM Strategy planning'] },
+
+  { id:'n04b', s:0, r:0, title:'Product Roadmap & Pricing', health:'yellow',
+    desc:'Product and Finance define the solution portfolio, packaging, and pricing that sales takes to market',
+    acts:['Finalize product roadmap for the fiscal year','Define SKUs, packages, and add-ons','Set list pricing and discount guardrails','Publish competitive differentiation points','Align on GA dates for new products / features'],
+    toolsDetail:[{name:'Productboard',why:'Roadmap management and prioritization'},{name:'Confluence',why:'Internal packaging documentation'},{name:'CPQ',why:'Pricing rules pushed to sales tools'}],
+    ins:['Customer feedback','Win/loss analysis','Competitive landscape'],
+    outs:['Approved price book','Product one-pagers','Competitive battlecards'],
+    kpis:['Pricing model coverage','Win rate vs. top competitor','New product attach rate'],
+    failures:[{trigger:'Pricing not in CPQ by sales kickoff',action:'RevOps publishes interim discount matrix in Notion; CPQ update escalated to Product Ops'},{trigger:'Roadmap promises made by reps without GA date',action:'SE team issues roadmap commit policy; customer commitments tracked in CRM'}],
+    handoffs:['Marketing: ICP & messaging','AE: Territory planning','RevOps: Quota modeling'] },
+
+  { id:'n01', s:1, r:1, title:'GTM Strategy', health:'green',
+    desc:'Set revenue targets, market segmentation, sales motion, and competitive positioning for the year',
+    acts:['Define annual revenue targets by segment, geo, and motion','Segment markets (TAM / SAM / SOM) with addressability scores','Align sales motion — PLG, SLG, Channel, or hybrid','Allocate headcount and budget across segments','Determine pricing strategy and packaging tiers','Run SKO (Sales Kickoff) to align the full team'],
+    toolsDetail:[{name:'Salesforce',why:'Historical pipeline and win-rate analysis'},{name:'Clari',why:'Forecasting model calibration'},{name:'Tableau',why:'Market and segment performance dashboards'},{name:'Notion',why:'GTM strategy doc and distribution'}],
+    ins:['Board ARR target','Market research','Prior-year actuals','Competitive intel'],
+    outs:['GTM plan document','Revenue model by segment','Budget allocation','SKO agenda'],
+    kpis:['Revenue target ($)','YoY growth %','Coverage by motion (SLG/PLG/Channel)'],
+    failures:[{trigger:'Strategy set top-down without sales input',action:'Mandatory bottoms-up territory plan session with AEs before quotas are locked'},{trigger:'GTM motion mismatch with ICP buying behavior',action:'Run win/loss analysis; adjust motion and SDR/AE ratio within 60 days'}],
+    handoffs:['Marketing: ICP & persona mapping','RevOps: Quota modeling','AE: Territory planning'] },
+
+  { id:'n02', s:1, r:2, title:'ICP & Persona Mapping', health:'green',
+    desc:'Define ideal customer profile, buyer personas, messaging, and content strategy for the year',
+    acts:['Analyze top 20% of customers by ARR and NPS — what do they share?','Define negative-ICP criteria to cut waste','Map buyer committee: champion, economic buyer, influencer, blocker','Build persona cards with pain points, goals, objections per role','Create value-prop messaging matrix (persona × pain × solution)','Plan content calendar aligned to each buying stage'],
+    toolsDetail:[{name:'6sense',why:'Intent data to validate ICP assumptions'},{name:'ZoomInfo',why:'Firmographic data for ICP scoring'},{name:'HubSpot',why:'Lead scoring configuration and persona segmentation'},{name:'Notion',why:'Persona card library and messaging playbook'}],
+    ins:['GTM strategy','Win/loss analysis','Customer interviews (6–10/quarter)'],
+    outs:['ICP scoring criteria','Persona card library','Messaging playbook','Content calendar'],
+    kpis:['ICP match rate % (target >70% of pipeline)','Persona coverage of buying committee','Message test open/reply rates'],
+    failures:[{trigger:'ICP defined once and never revisited',action:'Quarterly ICP review tied to win/loss data; update scoring model in HubSpot'},{trigger:'Messaging resonates with champion but not economic buyer',action:'Build separate economic buyer persona with CFO/VP-level pain framing'}],
+    handoffs:['SDR/BDR: Outbound sequences','Marketing: Campaign briefs'] },
+
+  { id:'n03', s:1, r:4, title:'Territory & Account Planning', health:'green',
+    desc:'AEs build territory plans with tiered target account lists and coverage strategies aligned to quota',
+    acts:['Analyze territory for whitespace and prior-year coverage gaps','Tier target accounts: T1 (10), T2 (30), T3 (60+)','Deep-research T1 accounts: org, initiatives, tech stack, triggers','Identify economic buyers and champion entry points','Set individual pipeline, meetings, and logo targets','Align coverage model and outbound plays with SDR partner'],
+    toolsDetail:[{name:'Salesforce',why:'Prior year pipeline and account history'},{name:'ZoomInfo',why:'Account intel, org charts, contact data'},{name:'LinkedIn Sales Nav',why:'Real-time buying signals and stakeholder mapping'},{name:'6sense',why:'Account intent scores to prioritize T1 list'}],
+    ins:['GTM strategy','ICP criteria','Quota assignment from RevOps'],
+    outs:['Territory plan deck (reviewed by manager)','Prioritized T1/T2/T3 account list','Coverage model with SDR'],
+    kpis:['Territory pipeline coverage (3–4×)','T1 engagement rate %','Self-sourced pipeline ($)'],
+    failures:[{trigger:'Territory plan never reviewed or updated after Q1',action:'Quarterly territory checkpoint in 1:1; update TAL based on wins, losses, and new intent signals'},{trigger:'SDR and AE outbound not coordinated on same accounts',action:'Weekly pod sync (AE + SDR) with shared Salesforce account view'}],
+    handoffs:['SDR/BDR: Outbound sequencing on TAL','Stage 2: Demand Gen'] },
+
+  { id:'n04c', s:1, r:6, title:'Quota & Capacity Modeling', health:'yellow',
+    desc:'RevOps builds quota assignments, ramp schedules, and pipeline coverage benchmarks',
+    acts:['Model quota scenarios (P50 / P75 / P90) for each segment','Build rep capacity plan: ramp curves, attrition assumptions, backfill time','Calculate required pipeline coverage by stage and segment','Set stage-conversion benchmarks from prior 4 quarters','Define CRM data standards and required close-plan fields','Configure forecasting categories (Commit / Best Case / Pipeline)'],
+    toolsDetail:[{name:'Salesforce',why:'Historical win rates and pipeline data'},{name:'Clari',why:'Forecast model setup and scenario testing'},{name:'Excel',why:'Capacity modeling and bottoms-up quota build'},{name:'Xactly',why:'Quota assignment and attainment tracking'}],
+    ins:['Board revenue target','Historical win rates by segment','Headcount plan'],
+    outs:['Quota assignments per rep','Pipeline coverage targets','Forecasting framework doc'],
+    kpis:['Required coverage ratio','Quota attainment distribution','Ramp effectiveness (month 3 vs. target)'],
+    failures:[{trigger:'Quota set without capacity model — number is too high',action:'Escalate to CRO with capacity gap analysis; request headcount or quota relief'},{trigger:'Coverage ratio targets inconsistent across managers',action:'RevOps publishes unified coverage standards; Clari configured to enforce them'}],
+    handoffs:['Leadership: Quota review and sign-off','AE: Quota communication and territory plan'] },
+
+  { id:'n05', s:2, r:2, title:'Campaigns & ABM', health:'yellow',
+    desc:'Execute multi-channel demand programs targeting ICP accounts across paid, content, events, and ABM',
+    acts:['Run paid digital (Google, LinkedIn, Meta) aligned to ICP firmographics','Launch 1:1 ABM plays for T1 accounts with personalized content and ads','Produce and syndicate thought-leadership (blog, reports, webinars)','Host and attend field events tied to pipeline targets','Execute segmented email nurture tracks by persona and funnel stage','Manage partner co-marketing and content syndication'],
+    toolsDetail:[{name:'HubSpot / Marketo',why:'Email nurture, lead capture, and campaign analytics'},{name:'6sense',why:'ABM targeting and account-level intent signals'},{name:'LinkedIn Campaign Manager',why:'Persona-targeted paid ads and InMail'},{name:'Demandbase',why:'Account-level ad targeting for ABM programs'},{name:'Qualified',why:'Real-time chat and conversion on high-intent web visitors'}],
+    ins:['ICP criteria','Persona messaging playbook','Content library','T1 account list'],
+    outs:['Inbound MQLs','Attributed pipeline ($)','Brand awareness metrics'],
+    kpis:['MQL volume vs. target','Cost per MQL','Campaign-attributed pipeline ($)','MQL→SQL conversion %'],
+    failures:[{trigger:'High MQL volume but low SQL conversion',action:'Audit ICP match of MQLs; tighten lead scoring threshold; review SDR follow-up quality'},{trigger:'ABM spend on accounts with no engagement',action:'Rotate T1 list quarterly using intent signals; pause spend on low-intent accounts'}],
+    handoffs:['SDR/BDR: Inbound MQL follow-up within SLA','RevOps: Attribution tracking'] },
+
+  { id:'n06', s:2, r:3, title:'Outbound Prospecting', health:'green',
+    desc:'SDRs execute targeted, personalized multi-touch sequences to generate meetings from the TAL',
+    acts:['Build prospect lists from TAL using ZoomInfo + LinkedIn Sales Nav','Research accounts: funding news, hiring signals, tech stack changes','Launch multi-touch sequences (email + call + LinkedIn + video)','Write hyper-personalized T1 messages (≤ 3 per rep per day)','Execute structured cold calls with BANT/MEDDIC discovery questions','Manage objection handling and re-engagement for cold prospects'],
+    toolsDetail:[{name:'Outreach / Salesloft',why:'Sequence management, step automation, and analytics'},{name:'ZoomInfo',why:'Contact data, direct dials, and buying signals'},{name:'LinkedIn Sales Nav',why:'Prospecting, InMail, and engagement tracking'},{name:'Orum',why:'Parallel dialing to increase live-connect rate'},{name:'Gong',why:'Call recording and SDR coaching on discovery quality'}],
+    ins:['T1/T2 target account list','ICP criteria','Messaging playbook','Buying trigger alerts'],
+    outs:['Booked discovery meetings (with show rate)','SQLs created in CRM','Outbound pipeline ($)'],
+    kpis:['Sequences launched/week','Reply rate % (target >8%)','Meeting booked rate','Show rate % (target >80%)'],
+    failures:[{trigger:'Meeting show rate below 70%',action:'Add confirmation sequence (24hr + 1hr reminders); SDR makes confirmation call day before'},{trigger:'Reply rates declining month-over-month',action:'Rotate messaging; A/B test subject lines; shorten emails; increase call volume on same accounts'}],
+    handoffs:['AE: Discovery call handoff with notes','Stage 3: Qualification'] },
+
+  { id:'n07', s:2, r:4, title:'Strategic Outbound (AE)', health:'green',
+    desc:'AEs pursue named accounts through executive relationships, referrals, and partner channels',
+    acts:['Executive-to-executive outreach on T1 strategic accounts','Activate referral network and warm introduction programs','Engage partner ecosystem (GSIs, ISVs) for co-sourced opportunities','Attend 2–3 targeted conferences/events per quarter','Send personalized video messages (Vidyard) to senior stakeholders','Follow up on content engagement and event attendee lists'],
+    toolsDetail:[{name:'LinkedIn Sales Nav',why:'Executive mapping and outreach on named accounts'},{name:'Vidyard',why:'Personalized video for VP/C-suite outreach'},{name:'Salesforce',why:'Activity logging and pipeline attribution'},{name:'Outreach',why:'Coordinated sequences with SDR counterpart'}],
+    ins:['Named T1 account list','Exec relationships','Partner introductions','Event attendee lists'],
+    outs:['Self-sourced meetings','Partner-sourced opportunities','Event-sourced pipeline'],
+    kpis:['Self-sourced pipeline % (target 20–30%)','Partner-sourced pipeline ($)','AE outbound activity rate'],
+    failures:[{trigger:'AE fully dependent on SDR for pipeline',action:'Set self-sourced pipeline minimum (e.g. 1.5× quota); coach in 1:1'},{trigger:'Partner-sourced deals not progressing',action:'Partner QBR to diagnose — usually a joint discovery or SE coverage issue'}],
+    handoffs:['Stage 3: Qualification'] },
+
+  { id:'n08', s:2, r:6, title:'Pipeline Coverage Monitoring', health:'yellow',
+    desc:'RevOps tracks pipeline creation vs. targets and keeps leadership ahead of coverage gaps',
+    acts:['Monitor inbound MQL volume and pipeline creation daily','Track outbound pipeline vs. coverage targets by segment and rep','Validate lead routing rules and territory alignment weekly','Publish sourcing-channel attribution report','Alert leadership when pipeline coverage drops below 2.5× with ≥4 weeks in quarter'],
+    toolsDetail:[{name:'Salesforce',why:'Source of truth for pipeline and lead data'},{name:'Clari',why:'Real-time coverage alerts and trend lines'},{name:'Tableau',why:'Attribution and channel performance dashboards'},{name:'Slack',why:'Automated gap alerts to leadership channel'}],
+    ins:['Pipeline creation targets','CRM data','Campaign spend data'],
+    outs:['Daily pipeline coverage report','Channel attribution data','Gap alerts'],
+    kpis:['Pipeline coverage vs. target','Lead routing accuracy %','New pipeline by source (%)'],
+    failures:[{trigger:'Coverage gap identified with < 4 weeks left in quarter',action:'Emergency pipeline sprint: all reps add 5 net-new opps; Marketing accelerates bottom-of-funnel spend'},{trigger:'Attribution data inaccurate (all leads show as "direct")',action:'Audit UTM tagging and Salesforce lead source field; fix HubSpot → Salesforce sync mapping'}],
+    handoffs:['Leadership: Weekly pipeline review call','Marketing: Budget reallocation decisions'] },
+
+  { id:'n09', s:3, r:2, title:'Lead Scoring & MQL Handoff', health:'green',
+    desc:'Marketing scores inbound leads and routes qualified MQLs to SDRs within SLA',
+    acts:['Score leads on firmographic fit (40 pts) + behavioral engagement (60 pts)','Apply MQL threshold: score ≥75 AND ICP-fit company','Route MQLs to correct SDR by territory rules in Salesforce','Pass context notes on prospect activity history to SDR','Track MQL→SQL conversion weekly; tune scoring model quarterly'],
+    toolsDetail:[{name:'HubSpot',why:'Lead scoring and nurture workflow automation'},{name:'Marketo',why:'Behavioral scoring and campaign membership'},{name:'6sense',why:'Account-level intent to boost scoring on high-intent accounts'},{name:'Chili Piper',why:'Instant meeting booking from forms for demo requests'}],
+    ins:['Form fills, demo requests, content downloads','Firmographic enrichment data'],
+    outs:['Qualified MQLs in CRM with context','Routing confirmation to SDR'],
+    kpis:['Lead→MQL rate %','MQL→SQL rate % (target >30%)','Time to route (target <4 hrs)'],
+    failures:[{trigger:'MQL→SQL conversion below 20%',action:'Audit ICP match of MQLs; raise scoring threshold; interview SDRs on rejection reasons'},{trigger:'Routing errors sending leads to wrong reps',action:'Audit Salesforce territory rules; add fallback queue monitored by RevOps'}],
+    handoffs:['SDR/BDR: Follow up within 4-hour SLA'] },
+
+  { id:'n10', s:3, r:3, title:'Discovery Call & SQL Creation', health:'green',
+    desc:'SDRs run structured discovery calls to qualify prospects and create sales-ready SQLs',
+    acts:['Conduct 20–30 min discovery using MEDDIC framework','Confirm pain, initiative, buying timeline, and budget range','Validate purchasing authority and decision process','Identify competitive landscape and incumbent solutions','Disqualify non-ICP or low-priority prospects decisively','Book AE discovery meeting via Chili Piper for qualified prospects'],
+    toolsDetail:[{name:'Gong',why:'Call recording for SDR coaching and quality review'},{name:'Salesforce',why:'SQL creation with MEDDIC fields and discovery notes'},{name:'Chili Piper',why:'Frictionless AE calendar booking from discovery call'},{name:'Outreach',why:'Post-call follow-up sequence and task management'}],
+    ins:['MQL or outbound-sourced prospect','Account research','Discovery call playbook'],
+    outs:['SQL in CRM with complete MEDDIC notes','AE discovery meeting confirmed'],
+    kpis:['Discovery→SQL conversion %','SQL→meeting show rate % (target >80%)','Avg qual cycle time (days)'],
+    failures:[{trigger:'SDR passes SQLs without complete MEDDIC notes',action:'Block SQL stage advance in Salesforce until required fields filled; review in weekly team meeting'},{trigger:'AE rejects >40% of SQLs',action:'SDR manager and AE manager listen to same 5 discovery calls together; recalibrate SQL criteria'}],
+    handoffs:['AE: SQL review within 24 hours','Stage 4: Opportunity Management'] },
+
+  { id:'n11', s:3, r:4, title:'SQL Review & First Meeting', health:'green',
+    desc:'AE reviews SQLs, accepts/rejects with documented reasoning, and runs first live discovery session',
+    acts:['Review SDR discovery notes and MEDDIC scoring within 24 hrs','Accept or reject SQL with documented reason code (required field)','Run initial AE discovery meeting — deeper MEDDIC validation','Assess whether opportunity warrants SE and POC investment','Determine deal size range and complexity','Create opportunity record with stage, close date, and amount estimates'],
+    toolsDetail:[{name:'Salesforce',why:'SQL acceptance/rejection workflow and opportunity creation'},{name:'Gong',why:'Review SDR discovery recording before first meeting'},{name:'Chorus',why:'AE call recording and deal intelligence'}],
+    ins:['SDR SQL with MEDDIC notes','Account research','SDR discovery recording'],
+    outs:['Accepted/rejected SQL (with reason)','Open opportunity in CRM','AE discovery notes'],
+    kpis:['SQL acceptance rate % (low <50% signals SDR quality issue)','SQL rejection reason distribution','Time to first AE meeting (target <3 days from SQL)'],
+    failures:[{trigger:'AE accepts all SQLs to avoid conflict — pipeline inflated',action:'RevOps audits stage-1 opportunity conversion; coach AE on pipeline hygiene'},{trigger:'AE meeting held 7+ days after SQL creation',action:'SLA escalation alert from RevOps; manager follow-up within 24 hrs of alert'}],
+    handoffs:['Stage 4: Deep discovery and needs assessment'] },
+
+  { id:'n12', s:3, r:6, title:'Conversion & SLA Tracking', health:'green',
+    desc:'RevOps monitors funnel conversion rates and enforces SLA compliance across qualification',
+    acts:['Track MQL→SQL→Opp conversion rates in weekly RevOps review','Monitor SLA compliance (4-hr follow-up, 24-hr acceptance, 3-day first meeting)','Flag stalled leads and overdue SQLs to SDR and AE managers','Publish weekly pipeline health report','Identify conversion bottlenecks and recommend process fixes quarterly'],
+    toolsDetail:[{name:'Salesforce',why:'Funnel stage and timestamp data for SLA measurement'},{name:'Clari',why:'Stage conversion trend lines and rep-level benchmarking'},{name:'Tableau',why:'Funnel visualization for leadership review'},{name:'Slack',why:'Automated SLA breach notifications to managers'}],
+    ins:['Lead and opportunity timestamps','SLA benchmarks'],
+    outs:['Funnel conversion report','SLA scorecard','Bottleneck analysis with recommended fixes'],
+    kpis:['Stage conversion rates','SLA compliance % (target >90%)','Avg days per stage vs. benchmark'],
+    failures:[{trigger:'Conversion data unavailable due to bad CRM hygiene',action:'RevOps enforces required stage fields; runs data quality sprint with SDR/AE teams'},{trigger:'SLA compliance reported but not acted on',action:'Escalation path: breach → manager alert → CRO visibility if not resolved in 48 hrs'}],
+    handoffs:['SDR managers: Coaching on SLA misses','Leadership: Weekly funnel review'] },
+
+  { id:'n13', s:4, r:4, title:'Deep Discovery & MEDDIC', health:'green',
+    desc:'AE conducts multi-threaded discovery to complete the MEDDIC picture and build a deal thesis',
+    acts:['Map full buying committee and org structure (enter in Salesforce)','Quantify business impact: cost of inaction + value of solving the pain','Identify and develop champion — test by asking for internal introductions','Understand formal decision criteria and evaluation scoring methodology','Assess competitive threats and build differentiation strategy','Confirm measurable success metrics and desired outcomes timeline'],
+    toolsDetail:[{name:'Gong',why:'Discovery call analysis and coaching on MEDDIC gaps'},{name:'Salesforce',why:'MEDDIC scorecard fields and opportunity plan'},{name:'Miro',why:'Live stakeholder mapping and org chart whiteboarding with prospect'},{name:'LinkedIn Sales Nav',why:'Multi-threading — identifying additional stakeholders to engage'}],
+    ins:['Initial SQL','SDR discovery notes','AE first-meeting notes'],
+    outs:['Complete MEDDIC scorecard','Opportunity plan doc','Stakeholder map'],
+    kpis:['MEDDIC completeness score (target >70% before Stage 3)','Champion strength rating (1–5)','Competitive position assessment'],
+    failures:[{trigger:'Only one contact engaged — single-threaded deal',action:'AE + manager build multi-thread plan; use champion to broker introductions to economic buyer within 2 weeks'},{trigger:'Pain confirmed but no quantified business impact',action:'Request access to data or internal sponsor for discovery workshop; without impact quantification, deal will stall at proposal stage'}],
+    handoffs:['SE: Technical discovery session (schedule within 1 week)','AE: Demo preparation'] },
+
+  { id:'n14', s:4, r:4, title:'Demo & Value Presentation', health:'green',
+    desc:"AE delivers a tailored demo aligned to the prospect's use cases, pain points, and success metrics",
+    acts:['Prepare custom demo environment with prospect-specific data/scenarios','Deliver solution demo mapped directly to top 3 pain points from discovery','Bring SE to address technical questions in real time','Present ROI/business case framework with prospect\'s own metrics','Gather structured feedback using scoring framework (1–5 per criterion)','Agree explicitly on next steps and timeline before ending call'],
+    toolsDetail:[{name:'Gong / Chorus',why:'Demo recording for deal review and prospect follow-up'},{name:'Navattic / Consensus',why:'Leave-behind interactive demo for prospects to share internally'},{name:'Google Slides',why:'Business value and ROI presentation'},{name:'Zoom',why:'Remote delivery with screen share and participant engagement tracking'}],
+    ins:['MEDDIC scorecard','Discovery notes','Custom demo environment'],
+    outs:['Demo feedback captured (score per criterion)','Evaluation criteria list','Confirmed next steps'],
+    kpis:['Demo→POC conversion rate % (target >60%)','Demo score (avg ≥3.5/5)','Days to next confirmed step (target <5)'],
+    failures:[{trigger:'Demo is generic — not tailored to prospect use case',action:'Block demo scheduling until discovery score >60%; AE presents use-case map in pre-call prep'},{trigger:'Prospect goes dark after demo',action:'Champion outreach within 48 hrs; offer Navattic leave-behind for internal sharing; set 5-day check-in sequence'}],
+    handoffs:['SE: POC scoping and execution','AE: Business case build'] },
+
+  { id:'n15', s:4, r:5, title:'Technical Discovery & POC', health:'yellow',
+    desc:'SE leads technical evaluation, integration design, and a scoped POC to achieve technical win',
+    acts:['Run technical deep-dive with prospect\'s architecture/IT team','Map integration requirements, APIs, data flows, and security model','Co-design POC success criteria with prospect (must be binary pass/fail)','Execute POC within agreed timeline — default 21 days, max 30','Document technical risks and mitigation plans in Notion','Respond to security questionnaires, RFPs, and compliance requests'],
+    toolsDetail:[{name:'Notion',why:'POC scoping doc, success criteria, and status tracking'},{name:'Confluence',why:'Technical architecture documentation shared with prospect'},{name:'GitHub',why:'POC code and integration artifacts'},{name:'Salesforce',why:'Technical sign-off milestone and POC outcome logged'},{name:'SecurityScorecard',why:'Security posture review for enterprise deals'}],
+    ins:['Demo feedback','Technical requirements doc','Integration specs'],
+    outs:['POC results report','Technical sign-off','Security review completion','Integration scoping doc'],
+    kpis:['POC success rate % (target >75%)','Time to technical win (target <30 days)','Security review cycle time'],
+    failures:[{trigger:'POC drags past 30 days without milestone update',action:'SE + AE escalate to manager; reassess POC scope — shrink to single use case; set hard deadline with mutual agreement'},{trigger:'Technical champion leaves during POC',action:'SE maps backup contact in org; AE re-introduces SE to new technical lead within 3 days'}],
+    handoffs:['AE: Business case and proposal creation','Stage 5: Close'] },
+
+  { id:'n16', s:4, r:4, title:'Business Case & Proposal', health:'green',
+    desc:'AE builds ROI-backed business case, presents to economic buyer, and prepares commercial proposal',
+    acts:['Quantify ROI using prospect\'s own data from discovery and POC','Build value realization timeline: 30/60/90/180-day milestone map','Multi-thread: present business case to economic buyer (not just champion)','Prepare commercial proposal with 3 pricing options (Good/Better/Best)','Run internal deal review with manager before presenting to prospect','Align on procurement and legal timeline and requirements upfront'],
+    toolsDetail:[{name:'Proposify',why:'Branded proposal creation and electronic acceptance'},{name:'Google Slides',why:'Business case and value presentation'},{name:'Salesforce',why:'Opportunity stage advancement and deal review record'},{name:'Clari',why:'Deal scoring and forecast category update'}],
+    ins:['POC results','MEDDIC scorecard','Pricing guidelines / CPQ'],
+    outs:['Business case document','Commercial proposal (3-option)','Internal deal review notes'],
+    kpis:['Economic buyer engagement rate','Proposal→close conversion % (target >40%)','Proposal revision rounds (target <2)'],
+    failures:[{trigger:'Proposal sent via email with no presentation meeting',action:'Always present proposals live; use Proposify analytics to see if prospect opened/shared — if no open in 48 hrs, call champion'},{trigger:'Economic buyer rejects business case metrics',action:'Go back to discovery with economic buyer directly; re-quantify using their preferred metrics (headcount savings, revenue impact, risk reduction)'}],
+    handoffs:['Leadership: Deal strategy review and exec sponsorship request','Stage 5: Negotiation & Close'] },
+
+  { id:'n17', s:4, r:1, title:'Deal Reviews & Coaching', health:'green',
+    desc:'Leadership conducts structured weekly deal reviews and injects coaching, exec sponsorship, and resources',
+    acts:['Run weekly pipeline review with each AE using MEDDIC scorecard','Provide structured coaching on stalled and at-risk opportunities','Assign executive sponsorship to T1 strategic and expansion deals','Give competitive guidance and deal-strategy adjustments','Make resource decisions: SE hours, marketing support, exec meetings','Categorize deals: Commit / Best Case / Pipeline for forecast'],
+    toolsDetail:[{name:'Salesforce',why:'MEDDIC scorecard and opportunity plan review'},{name:'Clari',why:'Deal risk score and forecast category management'},{name:'Gong',why:'Review key discovery and demo calls pre-coaching session'},{name:'Slack',why:'Async deal advice and exec intro coordination'}],
+    ins:['Pipeline report','MEDDIC scores','Forecast submissions','Gong call recordings'],
+    outs:['Coaching notes in Salesforce','Exec sponsorship assignments','Resource allocation decisions'],
+    kpis:['Win rate % by segment (track vs. prior quarter)','Avg deal size ($)','Forecast accuracy (±5% target)'],
+    failures:[{trigger:'Deal review becomes status update instead of coaching',action:'Manager uses MEDDIC-gap questioning framework; meeting template with required coaching questions'},{trigger:'At-risk deal not flagged until last 2 weeks of quarter',action:'Clari deal-risk alerts configured for >20 days no activity; manager auto-tagged in Slack'}],
+    handoffs:['AE: Updated deal strategy and action items','RevOps: Forecast update'] },
+
+  { id:'n18', s:4, r:6, title:'Forecasting & Deal Scoring', health:'yellow',
+    desc:'RevOps manages weekly forecast submissions, AI deal scoring, and pipeline gap identification',
+    acts:['Collect and validate weekly forecast submissions (Commit / Best Case / Pipeline)','Apply Clari AI deal scoring to surface risk in Commit category','Identify at-risk deals: no activity >14 days, no next step, single-threaded','Build and distribute forecast call deck every Monday','Track forecast accuracy vs. actuals quarterly; publish to leadership'],
+    toolsDetail:[{name:'Clari',why:'AI-driven deal scoring, forecast rollups, and risk surfacing'},{name:'Salesforce',why:'Source of truth for opportunity data and stage history'},{name:'Einstein Analytics',why:'Rep-level forecast accuracy and deal pattern analysis'},{name:'Tableau',why:'Forecast vs. actuals dashboard for leadership'}],
+    ins:['AE forecast submissions','CRM opportunity data','Historical win/loss patterns'],
+    outs:['Weekly forecast report','Deal risk digest','Pipeline gap analysis with recommendations'],
+    kpis:['Forecast accuracy % (target ±5% of actual)','At-risk pipeline identified ($)','Commit reliability (forecast→actual close rate)'],
+    failures:[{trigger:'Forecast accuracy worse than ±15% consistently',action:'Audit Clari configuration; run forecast calibration workshop with AEs; add close-plan validation to Commit criteria'},{trigger:'Deals in Commit with no updated close date or next step',action:'RevOps blocks Commit category in Salesforce if next step date is >7 days old'}],
+    handoffs:['Leadership: Monday forecast call'] },
+
+  { id:'n19', s:5, r:4, title:'Negotiation & Procurement', health:'green',
+    desc:'AE manages commercial negotiation, procurement and legal review, and executes the mutual close plan',
+    acts:['Present and defend pricing with value/ROI anchor (not discounting first)','Navigate procurement: identify DRI, required vendor forms, timeline','Work deal desk for non-standard pricing or term approvals','Manage contract redlines with legal — use Ironclad for tracking','Build concession strategy: multi-year, payment terms, seats over discounts','Drive mutual close plan (MCP) with champion and executive sponsor'],
+    toolsDetail:[{name:'Salesforce',why:'Close plan milestones and stage management'},{name:'DocuSign',why:'Contract execution and signature workflow'},{name:'Ironclad',why:'Contract negotiation, redline tracking, and legal collaboration'},{name:'CPQ (Conga / SFDC)',why:'Accurate quote generation with guardrails on discounting'}],
+    ins:['Approved commercial proposal','Legal contract templates','Pricing approval from deal desk'],
+    outs:['Signed contract','Closed-Won opportunity in Salesforce','Booking confirmation'],
+    kpis:['Win rate % (total and by segment)','Avg discount % (target <15%)','Sales cycle length (days)','Contract cycle time (target <10 days)'],
+    failures:[{trigger:'Deal stalls in legal/procurement with no end date',action:'AE engages champion to set hard internal deadline; offer to work directly with their legal team; escalate to exec sponsor if >3 weeks'},{trigger:'Last-minute discount request from prospect',action:'Respond with multi-year option or additional value (services, training) rather than pure discount; require VP approval for >20% discount'}],
+    handoffs:['CS: Onboarding kickoff scheduling','RevOps: Booking processing and commission trigger'] },
+
+  { id:'n20', s:5, r:5, title:'Final Technical Sign-Off', health:'green',
+    desc:'SE provides final technical validation, clears security reviews, and scopes implementation for the contract',
+    acts:['Obtain written technical sign-off from prospect\'s IT/security team','Complete outstanding security questionnaire items (SOC2, GDPR, HIPAA etc.)','Scope integration and implementation requirements for SOW/contract','Confirm all technical requirements are reflected in contract language','Support infosec review calls with CISO/CTO as needed'],
+    toolsDetail:[{name:'Notion',why:'Technical sign-off document and implementation scope'},{name:'Salesforce',why:'Technical win milestone logged'},{name:'SecurityScorecard',why:'Security posture validation for enterprise compliance requirements'},{name:'Slack',why:'Fast async resolution of security questions between teams'}],
+    ins:['Open technical questions from procurement','Security review requests','Contract draft'],
+    outs:['Technical sign-off (written)','Implementation scope doc','Security clearance confirmation'],
+    kpis:['Technical objection clearance rate %','Security review cycle time (target <10 days)'],
+    failures:[{trigger:'Security review re-opened after close',action:'SE maintains a security FAQ doc updated quarterly; proactively share before security review starts'},{trigger:'SOW scope creep added at last minute by prospect',action:'AE and SE hold firm on original scope; any additions priced as PS engagement'}],
+    handoffs:['AE: Contract finalization and signature'] },
+
+  { id:'n21', s:5, r:1, title:'Deal Approval & Exec Close', health:'green',
+    desc:'Leadership provides deal approvals, joins executive close calls, and ensures all exceptions are signed off',
+    acts:['Review and approve non-standard pricing, payment terms, or SLA exceptions','Join executive-level close call as deal sponsor when requested','Sign off on strategic exceptions and custom contract terms','Announce wins to team (Slack #wins channel) and nominate for case study','Conduct win/loss debrief within 1 week of close outcome'],
+    toolsDetail:[{name:'Salesforce',why:'Deal exception approval workflow'},{name:'Slack',why:'#wins channel announcement and team recognition'},{name:'Email',why:'Exec-to-exec correspondence for close calls'}],
+    ins:['Deal desk exception request','AE close call prep brief'],
+    outs:['Approval or rejection with documented reason','Exec alignment email to prospect','Win/loss debrief notes'],
+    kpis:['Deal approval turnaround (target <4 hrs)','Exception approval rate % (monitor for scope creep)','Win/loss debrief completion rate'],
+    failures:[{trigger:'Approval bottleneck delays close past quarter-end',action:'RevOps builds pre-approved exception matrix for common requests; only true exceptions need sign-off'},{trigger:'Win/loss debrief never completed',action:'RevOps sends automated reminder 5 days post-close; required field in Salesforce before opportunity is fully closed'}],
+    handoffs:['AE: Final contract execution'] },
+
+  { id:'n22', s:5, r:6, title:'Deal Desk & Booking', health:'green',
+    desc:'RevOps manages deal desk approvals, processes bookings, and ensures CRM completeness at close',
+    acts:['Review deal for pricing and approval policy compliance','Process booking in Salesforce and revenue system (NetSuite/Zuora)','Validate all required CRM fields are complete at Closed-Won','Trigger automated CS onboarding workflow and handoff tasks','Update quota attainment and commission in Xactly/Spiff','Publish daily booking flash to leadership during quarter-end'],
+    toolsDetail:[{name:'Salesforce CPQ / Conga',why:'Quote-to-cash automation and discount validation'},{name:'Xactly / Spiff',why:'Commission calculation and quota attainment tracking'},{name:'NetSuite / Zuora',why:'Revenue booking and recognition'},{name:'Slack',why:'Daily booking flash to leadership #revenue channel'}],
+    ins:['Signed contract','Closed-Won opportunity'],
+    outs:['Booking recorded in all systems','Commission triggered','CS handoff workflow started','ARR updated in revenue dashboard'],
+    kpis:['Booking processing time (target <4 hrs same day)','Booking accuracy %','CRM completeness score at close (target 100%)'],
+    failures:[{trigger:'Booking discrepancy between Salesforce and finance system',action:'RevOps runs monthly booking reconciliation; root-cause audit for each discrepancy'},{trigger:'CS onboarding not triggered within 24 hrs of close',action:'Salesforce workflow reviewed; add RevOps as fallback notification recipient'}],
+    handoffs:['CS: Kickoff scheduling (target <48 hrs after booking)','Finance: ARR and revenue recognition'] },
+
+  { id:'n23', s:6, r:4, title:'Internal CS Handoff', health:'yellow',
+    desc:'AE formally transfers the new customer to CS with complete deal context, contacts, and success criteria',
+    acts:['Complete internal handoff doc (deal summary, key contacts, red flags, success criteria)','Join kickoff call to introduce CS team and transfer relationship warmly','Share all discovery notes, business case, MEDDIC scorecard, and contract','Remain available for 30 days for CS and customer questions','Introduce executive sponsor to CS leadership counterpart'],
+    toolsDetail:[{name:'Salesforce',why:'Handoff task completion tracking and opportunity record transfer'},{name:'Gainsight',why:'Account creation and success criteria setup'},{name:'Google Docs',why:'Internal handoff document template'},{name:'Slack',why:'AE-to-CSM direct channel for async questions in first 30 days'}],
+    ins:['Signed contract','Discovery and MEDDIC notes','Business case','Stakeholder map'],
+    outs:['Completed CS handoff doc','Warm introduction email','Success criteria transferred to Gainsight'],
+    kpis:['Handoff doc completion rate (100% required before CS kickoff)','CS-rated handoff quality score (target ≥4/5)'],
+    failures:[{trigger:'Handoff doc not completed before kickoff — CS flying blind',action:'Block CS kickoff scheduling in CRM until handoff doc is marked complete by AE manager'},{trigger:'AE unavailable for kickoff call introduction',action:'Handoff intro can be async via Loom video; AE manager attends as backup'}],
+    handoffs:['CS: Kickoff and implementation start'] },
+
+  { id:'n24', s:6, r:7, title:'Kickoff & Implementation', health:'green',
+    desc:'CS runs a structured kickoff and manages technical implementation to verified first value',
+    acts:['Conduct executive kickoff meeting (goal alignment, relationship, timeline)','Build joint success plan with measurable milestones and owner accountability','Assign implementation resources and publish project timeline in Asana','Manage technical onboarding with SE support for integration work','Deliver role-based training sessions for admins and end users','Track and log first-value milestone (specific, agreed definition)'],
+    toolsDetail:[{name:'Gainsight',why:'Success plan, milestone tracking, and health score management'},{name:'Asana',why:'Implementation project management and task ownership'},{name:'Notion',why:'Onboarding playbook and training materials'},{name:'Zoom',why:'Kickoff and training session delivery'},{name:'Pendo',why:'In-product adoption tracking and guidance'}],
+    ins:['CS handoff document','Signed contract','Success criteria','Implementation scope'],
+    outs:['Signed success plan','Implementation milestone tracker','First-value logged in Gainsight'],
+    kpis:['Time to first value (target ≤30 days)','Onboarding completion rate %','Initial adoption score (% of licensed seats active)'],
+    failures:[{trigger:'Implementation stalls past 45 days — customer frustrated',action:'Escalate to CS manager; bring in implementation specialist; host emergency alignment call with executive sponsor'},{trigger:'Customer staff turnover during onboarding',action:'CSM re-runs abbreviated kickoff with new stakeholders; updates success plan and contacts in Gainsight'}],
+    handoffs:['CS: Ongoing health monitoring and QBR cycle','RevOps: Health score baseline setup'] },
+
+  { id:'n25', s:6, r:6, title:'Onboarding Metrics & Data Sync', health:'green',
+    desc:'RevOps ensures Salesforce→Gainsight data accuracy and tracks onboarding health metrics',
+    acts:['Verify Salesforce→Gainsight data sync within 24 hrs of booking','Set up customer health score baseline (product, engagement, support, sentiment)','Track onboarding milestone completion in weekly RevOps review','Alert CS leadership when account has no first-value logged after 35 days','Publish onboarding completion rate dashboard monthly'],
+    toolsDetail:[{name:'Salesforce',why:'Source of truth — account, contract, and contact data'},{name:'Gainsight',why:'Customer health framework and milestone configuration'},{name:'Tableau',why:'Onboarding funnel and time-to-value dashboard'}],
+    ins:['Closed-won CRM data','CS handoff documents'],
+    outs:['Health score baseline','Onboarding dashboard','Stalled-onboarding alerts'],
+    kpis:['Data sync accuracy % (target 100%)','Onboarding completion rate %','Avg time to first value (days)'],
+    failures:[{trigger:'Gainsight missing accounts due to sync failure',action:'RevOps daily sync validation check; PagerDuty alert if sync fails'},{trigger:'Health score not configured — CSM operating without data',action:'Health score setup SLA: 48 hrs after booking; RevOps escalates misses to CS Ops manager'}],
+    handoffs:['CS: Proactive health outreach for low-health accounts'] },
+
+  { id:'n26', s:7, r:7, title:'Ongoing Success & QBRs', health:'green',
+    desc:'CS delivers continuous value, runs QBRs, monitors health, and surfaces expansion signals to AE',
+    acts:['Conduct monthly check-ins and quarterly business reviews (QBRs)','Monitor product adoption and usage daily in Gainsight/Pendo','Proactively reach out when health score drops below threshold (e.g. <60)','Run NPS/CSAT surveys quarterly; close the loop on all detractors in 5 days','Flag expansion signals to AE: usage >80% of limit, new department, exec request','Develop customer champions and nominate advocates for case studies/references'],
+    toolsDetail:[{name:'Gainsight',why:'Health scoring, playbook automation, and expansion signal detection'},{name:'Pendo',why:'In-product usage and adoption tracking'},{name:'Zendesk',why:'Support ticket monitoring to catch adoption or satisfaction issues'},{name:'Salesforce',why:'Expansion opportunity creation from CSM expansion flags'},{name:'Zoom',why:'QBR delivery and executive alignment calls'}],
+    ins:['Success plan','Usage and adoption data','Health scores','Support ticket trends'],
+    outs:['QBR deck with outcomes vs. plan','Expansion flags pushed to AE','Renewal forecast update in CRM'],
+    kpis:['NPS (target >40)','CSAT score (target >4/5)','Product adoption % (target >70% of seats)','Expansion pipeline sourced ($)'],
+    failures:[{trigger:'QBR cancelled by customer — engagement declining',action:'CSM escalates to CS manager; executive sponsor from vendor side reaches out; diagnose if this is value, relationship, or product issue'},{trigger:'Health score drops but CSM takes no action for 2 weeks',action:'Gainsight automated playbook triggers CSM task; manager review if task not completed in 3 days'}],
+    handoffs:['AE: Expansion opportunity creation','AE: Renewal process start (90 days before expiry)'] },
+
+  { id:'n27', s:7, r:4, title:'Expansion & Upsell', health:'yellow',
+    desc:'AE executes upsell and cross-sell motions using CS-sourced expansion signals and realized value data',
+    acts:['Review CS-flagged expansion signals in weekly CS–AE sync','Run expansion discovery with economic buyer — frame around new ROI','Present new use cases, products, or seat/module expansion options','Build incremental business case using actual realized value data from success plan','Negotiate expansion commercial terms (multi-year incentive preferred)','Align CS on updated success plan scope post-expansion'],
+    toolsDetail:[{name:'Salesforce',why:'Expansion opportunity creation and pipeline tracking'},{name:'Gainsight',why:'Realized value data and usage metrics for expansion business case'},{name:'Gong',why:'Expansion call recording and coaching'},{name:'DocuSign',why:'Expansion order execution'}],
+    ins:['CS expansion flags','Health scores','Usage vs. license limits','Renewal date'],
+    outs:['Expansion opportunity in CRM','Signed expansion order','Net revenue expansion logged'],
+    kpis:['Net Revenue Retention (NRR) % (target >115%)','Expansion ACV ($)','Expansion sales cycle (days)','Upsell conversion rate %'],
+    failures:[{trigger:'AE pushes expansion before customer has achieved first value',action:'RevOps blocks expansion opportunity creation until first-value milestone is logged in Gainsight'},{trigger:'Expansion deal rejected despite strong usage signals',action:'Diagnose: pricing, timing, or stakeholder issue; CS + AE debrief with champion to understand true blocker'}],
+    handoffs:['RevOps: Expansion booking processing','CS: Updated success plan reflecting new scope'] },
+
+  { id:'n28', s:7, r:4, title:'Renewal Management', health:'yellow',
+    desc:'AE manages the renewal process proactively to ensure on-time, full-value contract renewal',
+    acts:['Open renewal opportunity in CRM 90 days before expiry (automated alert)','Review health score, NPS, and QBR outcomes with CS before outreach','Confirm ROI achieved vs. success plan — use data, not assumption','Address any open issues, support escalations, or satisfaction gaps first','Negotiate renewal terms: multi-year pricing, payment terms, scope adjustments','Execute renewal contract and confirm budget cycle alignment'],
+    toolsDetail:[{name:'Salesforce',why:'Renewal pipeline tracking and 90/60/30-day alert automation'},{name:'Gainsight',why:'Health data, success plan outcomes, and NPS for renewal prep'},{name:'Clari',why:'Renewal forecast and at-risk renewal identification'},{name:'DocuSign',why:'Renewal contract execution'}],
+    ins:['Renewal date alert (90/60/30 days)','Health scores','QBR outcomes','NPS data'],
+    outs:['Renewed and signed contract','Renewal rate logged','Churn risk mitigated'],
+    kpis:['Gross Revenue Retention (GRR) % (target >90%)','Logo retention %','On-time renewal % (target >85%)','Churn rate %'],
+    failures:[{trigger:'Renewal not started until 30 days before expiry',action:'RevOps enforces 90-day renewal creation SLA; manager accountability for any renewal not opened on time'},{trigger:'Customer requests steep discount at renewal',action:'Diagnose root cause: value realization, budget constraint, or competitive pressure; involve CS and executive sponsor before any discount discussion'}],
+    handoffs:['RevOps: Renewal booking','CS: Next-cycle success plan refresh'] },
+
+  { id:'n29', s:7, r:1, title:'Executive QBRs & Next-Cycle Planning', health:'green',
+    desc:'Leadership runs executive QBRs with top accounts and feeds learnings into the next GTM planning cycle',
+    acts:['Conduct exec QBRs for top 20% of ARR accounts (strategic accounts)','Review cohort-level NRR, GRR, and expansion trends with CS leadership','Identify churn patterns that signal ICP or motion misalignment','Participate in at-risk renewal calls as executive sponsor','Feed retention and expansion learnings into next-year GTM planning'],
+    toolsDetail:[{name:'Salesforce',why:'Strategic account pipeline and revenue history'},{name:'Gainsight',why:'Cohort health analysis and expansion trend data'},{name:'Tableau',why:'Executive retention and NRR dashboards'},{name:'Google Slides',why:'Executive QBR presentation delivery'}],
+    ins:['Account health data','NRR/GRR metrics','Customer feedback (NPS)','Win/loss on renewals'],
+    outs:['Executive QBR presentations','Strategic account insights','GTM planning adjustments'],
+    kpis:['NRR % (target >115%)','GRR % (target >90%)','CLV by segment','Net new ARR from expansion vs. target'],
+    failures:[{trigger:'CRO never joins renewal or expansion calls — customers feel deprioritized',action:'Establish executive sponsor program: CRO assigned to top 10 accounts; quarterly touchpoints in calendar'},{trigger:"GTM planning doesn't incorporate renewal/expansion learnings",action:'Formal feedback loop: CS and CS leadership present retention learnings in annual planning session'}],
+    handoffs:['Stage 0/1: GTM Strategy — closes the planning loop'] },
+
+  { id:'n30', s:7, r:6, title:'Renewal Pipeline & Revenue Analytics', health:'green',
+    desc:'RevOps tracks renewal pipeline, churn risk signals, and expansion metrics for leadership reporting',
+    acts:['Maintain renewal pipeline view in Salesforce with probability weighting','Track early-warning churn signals: usage <30%, health <50, support escalations, no QBR','Report NRR, GRR, and expansion vs. targets in weekly leadership review','Reconcile renewal bookings with Finance for ARR accuracy','Analyze win/loss on renewals quarterly and distribute to CS leadership'],
+    toolsDetail:[{name:'Salesforce',why:'Renewal pipeline management and stage tracking'},{name:'Gainsight',why:'Churn risk scoring and early warning signals'},{name:'Clari',why:'Renewal forecast accuracy and at-risk identification'},{name:'Tableau',why:'NRR/GRR dashboard for board and leadership reporting'},{name:'NetSuite',why:'ARR reconciliation with finance'}],
+    ins:['Health scores','Renewal dates','Contract values','Usage data'],
+    outs:['Renewal forecast (by month)','Churn-at-risk report','NRR/GRR dashboard'],
+    kpis:['Renewal forecast accuracy (target ±5%)','Churn $ at risk (identified early)','NRR/GRR vs. target'],
+    failures:[{trigger:'Churn identified only after contract expiry',action:'Implement 90-day churn-risk playbook in Gainsight; CS manager weekly review of all red accounts'},{trigger:'NRR reporting inconsistent between RevOps and Finance',action:'Agree on single ARR definition and calculation methodology; RevOps and Finance co-own NRR dashboard'}],
+    handoffs:['Leadership: Monthly ARR board reporting','Stage 1: Planning inputs for next fiscal year'] },
+];
+
+const HANDOFF_ARROWS = [
+  { from:'n00',  to:'n01',  label:'Board Targets',    color:'#db2777' },
+  { from:'n04b', to:'n02',  label:'Price Book',        color:'#db2777' },
+  { from:'n04b', to:'n03',  label:'Territory Inputs',  color:'#db2777' },
+  { from:'n05',  to:'n09',  label:'MQL',               color:'#7c3aed' },
+  { from:'n09',  to:'n10',  label:'MQL Handoff',       color:'#d97706' },
+  { from:'n06',  to:'n10',  label:'Outbound Lead',     color:'#7c3aed' },
+  { from:'n10',  to:'n11',  label:'SQL',               color:'#d97706' },
+  { from:'n11',  to:'n13',  label:'Accepted Opp',      color:'#059669' },
+  { from:'n13',  to:'n15',  label:'Tech Discovery',    color:'#059669' },
+  { from:'n15',  to:'n16',  label:'Tech Win',          color:'#059669' },
+  { from:'n16',  to:'n19',  label:'Proposal',          color:'#059669' },
+  { from:'n19',  to:'n23',  label:'CS Handoff',        color:'#dc2626' },
+  { from:'n19',  to:'n22',  label:'Booking',           color:'#dc2626' },
+  { from:'n22',  to:'n24',  label:'Onboard Trigger',   color:'#0891b2' },
+  { from:'n23',  to:'n24',  label:'Warm Intro',        color:'#0891b2' },
+  { from:'n24',  to:'n26',  label:'Active Customer',   color:'#0891b2' },
+  { from:'n26',  to:'n27',  label:'Expansion Flag',    color:'#ea580c' },
+  { from:'n26',  to:'n28',  label:'Renewal Signal',    color:'#ea580c' },
+  { from:'n29',  to:'n01',  label:'Loop Back',         color:'#ea580c' },
+];
+
+let activeRole = null;
+let activeNode = null;
+const layers = { arrows: false, health: false, failures: false };
+const nodeHealthState = {};
+NODES.forEach(n => { nodeHealthState[n.id] = n.health || 'green'; });
+
+function renderHeader() {
+  const f = document.getElementById('role-filters');
+  const allBtn = document.createElement('button');
+  allBtn.className = 'tb-btn active'; allBtn.textContent = 'All'; allBtn.dataset.role = '0';
+  allBtn.onclick = () => setRole(null); f.appendChild(allBtn);
+  ROLES.forEach(r => {
+    const b = document.createElement('button');
+    b.className = 'tb-btn'; b.textContent = `${r.icon} ${r.name.split(' ')[0]}`;
+    b.title = r.name; b.dataset.role = r.id; b.onclick = () => setRole(r.id); f.appendChild(b);
+  });
+}
+
+function renderTable() {
+  const thead = document.getElementById('pthead');
+  const tr = document.createElement('tr');
+  const corner = document.createElement('th'); corner.className = 'corner-th'; corner.textContent = 'Role / Stage →'; tr.appendChild(corner);
+  STAGES.forEach(s => {
+    const th = document.createElement('th'); th.className = 'stage-th';
+    th.style.borderBottomColor = s.color; th.style.color = s.color;
+    th.innerHTML = `<span class="stage-num">Stage ${s.id}</span>${s.name}<span class="stage-sub">${s.sub}</span>`;
+    tr.appendChild(th);
+  });
+  thead.appendChild(tr);
+
+  const tbody = document.getElementById('ptbody');
+  ROLES.forEach(role => {
+    const row = document.createElement('tr'); row.dataset.role = role.id;
+    const roleTd = document.createElement('td'); roleTd.className = 'role-td';
+    roleTd.innerHTML = `<span class="role-icon">${role.icon}</span><div class="role-name">${role.name}</div><div class="role-sub">${role.sub}</div>`;
+    row.appendChild(roleTd);
+
+    STAGES.forEach(stage => {
+      const td = document.createElement('td');
+      td.className = `cell-td cs${stage.id}`; td.dataset.stage = stage.id; td.dataset.role = role.id;
+      const nodesHere = NODES.filter(n => n.s === stage.id && n.r === role.id);
+      if (!nodesHere.length) { td.innerHTML = '<div class="empty-cell"></div>'; }
+      else {
+        nodesHere.forEach(n => {
+          const el = document.createElement('div');
+          el.className = 'node'; el.id = `node-${n.id}`;
+          el.style.borderLeftColor = STAGES[n.s].color; el.dataset.nodeId = n.id;
+          const toolsHTML = n.toolsDetail.slice(0,3).map(t => `<span class="tool-tag">${t.name}</span>`).join('');
+          const more = n.toolsDetail.length > 3 ? `<span class="tool-tag">+${n.toolsDetail.length-3}</span>` : '';
+          const failText = n.failures && n.failures[0] ? n.failures[0].trigger : '';
+          const outArrows = HANDOFF_ARROWS.filter(a => a.from === n.id);
+          const badgeText = outArrows.length ? `↗ ${outArrows[0].label}` : '';
+          el.innerHTML = `
+            <div class="health-dot h-${nodeHealthState[n.id]}"></div>
+            ${badgeText ? `<div class="handoff-badge">${badgeText}</div>` : ''}
+            <div class="node-title">${n.title}</div>
+            <div class="node-desc">${n.desc}</div>
+            <div class="tools-row">${toolsHTML}${more}</div>
+            ${failText ? `<div class="failure-banner">${failText}</div>` : ''}`;
+          el.onclick = e => { e.stopPropagation(); openPanel(n.id); };
+          td.appendChild(el);
+        });
+      }
+      row.appendChild(td);
+    });
+    tbody.appendChild(row);
+  });
+  document.getElementById('grid-wrapper').addEventListener('click', closePanel);
+}
+
+function drawArrows() {
+  const svg = document.getElementById('arrow-svg'); svg.innerHTML = '';
+  if (!layers.arrows) return;
+  const wrapper = document.getElementById('grid-wrapper');
+  const sl = wrapper.scrollLeft, st = wrapper.scrollTop;
+  const wr = wrapper.getBoundingClientRect();
+  const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+  const usedColors = new Set(HANDOFF_ARROWS.map(a => a.color));
+  usedColors.forEach(color => {
+    const sid = color.replace('#','');
+    const m = document.createElementNS('http://www.w3.org/2000/svg','marker');
+    m.setAttribute('id',`ah-${sid}`); m.setAttribute('markerWidth','8'); m.setAttribute('markerHeight','6');
+    m.setAttribute('refX','7'); m.setAttribute('refY','3'); m.setAttribute('orient','auto');
+    const p = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+    p.setAttribute('points','0 0, 8 3, 0 6'); p.setAttribute('fill', color);
+    m.appendChild(p); defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+  HANDOFF_ARROWS.forEach(arrow => {
+    const fe = document.getElementById(`node-${arrow.from}`);
+    const te = document.getElementById(`node-${arrow.to}`);
+    if (!fe || !te) return;
+    const fr = fe.getBoundingClientRect(), tr2 = te.getBoundingClientRect();
+    const x1 = fr.right - wr.left + sl, y1 = fr.top + fr.height/2 - wr.top + st;
+    const x2 = tr2.left - wr.left + sl, y2 = tr2.top + tr2.height/2 - wr.top + st;
+    const dx = x2 - x1;
+    const cx1 = x1 + Math.abs(dx)*0.5, cy1 = y1;
+    const cx2 = x2 - Math.abs(dx)*0.5, cy2 = y2;
+    const sid = arrow.color.replace('#','');
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',`M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`);
+    path.setAttribute('stroke', arrow.color); path.setAttribute('stroke-width','1.5');
+    path.setAttribute('fill','none'); path.setAttribute('stroke-dasharray','4 3');
+    path.setAttribute('opacity','0.65'); path.setAttribute('marker-end',`url(#ah-${sid})`);
+    svg.appendChild(path);
+    const mx = (x1+x2)/2, my = (y1+y2)/2;
+    const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    rect.setAttribute('x', mx-28); rect.setAttribute('y', my-9);
+    rect.setAttribute('width','56'); rect.setAttribute('height','14'); rect.setAttribute('rx','3');
+    rect.setAttribute('fill','#FFFFFF'); rect.setAttribute('stroke', arrow.color);
+    rect.setAttribute('stroke-width','0.8'); rect.setAttribute('opacity','0.95');
+    svg.appendChild(rect);
+    const txt = document.createElementNS('http://www.w3.org/2000/svg','text');
+    txt.setAttribute('x',mx); txt.setAttribute('y',my+1);
+    txt.setAttribute('text-anchor','middle'); txt.setAttribute('dominant-baseline','middle');
+    txt.setAttribute('font-size','7'); txt.setAttribute('fill', arrow.color);
+    txt.setAttribute('font-family','\'Inter\', sans-serif'); txt.setAttribute('font-weight','700');
+    txt.textContent = arrow.label; svg.appendChild(txt);
+  });
+  const table = document.getElementById('ptable');
+  svg.setAttribute('width', table.scrollWidth); svg.setAttribute('height', table.scrollHeight);
+}
+
+function toggleLayer(layer) {
+  layers[layer] = !layers[layer];
+  document.getElementById(`btn-${layer}`).classList.toggle('active', layers[layer]);
+  if (layer === 'health')   document.body.classList.toggle('show-health',   layers.health);
+  if (layer === 'failures') document.body.classList.toggle('show-failures', layers.failures);
+  if (layer === 'arrows')   document.body.classList.toggle('show-arrows',   layers.arrows);
+  if (layer === 'arrows') requestAnimationFrame(drawArrows);
+}
+
+function setRole(roleId) {
+  activeRole = roleId;
+  document.querySelectorAll('#role-filters .tb-btn').forEach(b => {
+    b.classList.toggle('active', roleId === null ? parseInt(b.dataset.role)===0 : parseInt(b.dataset.role)===roleId);
+  });
+  document.querySelectorAll('.cell-td').forEach(td => {
+    td.classList.toggle('dimmed', activeRole !== null && parseInt(td.dataset.role) !== activeRole);
+  });
+  if (layers.arrows) requestAnimationFrame(drawArrows);
+}
+
+function openPanel(nodeId) {
+  const n = NODES.find(x => x.id === nodeId); if (!n) return;
+  if (activeNode) { const p = document.getElementById(`node-${activeNode}`); if (p) p.classList.remove('active'); }
+  activeNode = nodeId;
+  const el = document.getElementById(`node-${nodeId}`); if (el) el.classList.add('active');
+  const stage = STAGES[n.s], role = ROLES[n.r], health = nodeHealthState[n.id];
+  const hl = {green:'On Track',yellow:'Needs Attention',red:'At Risk'};
+  const hc = {green:'#34A853',yellow:'#FBBC04',red:'#EA4335'};
+  const acts = n.acts.map(a=>`<div class="p-act"><span class="p-arrow">→</span>${a}</div>`).join('');
+  const tools = n.toolsDetail.map(t=>`<div class="p-tool-row"><div class="p-tool-name">${t.name}</div><div class="p-tool-why">${t.why}</div></div>`).join('');
+  const ins  = n.ins.map(i=>`<div class="p-io-item"><span class="p-io-bullet">◦</span>${i}</div>`).join('');
+  const outs = n.outs.map(o=>`<div class="p-io-item"><span class="p-io-bullet">◦</span>${o}</div>`).join('');
+  const kpis = n.kpis.map(k=>`<div class="p-kpi"><div class="p-kpi-lbl">Metric</div><div class="p-kpi-val">${k}</div></div>`).join('');
+  const fails= n.failures.map(f=>`<div class="p-fail-item"><span class="p-fail-icon">⚠</span><div><strong>${f.trigger}</strong><span class="p-fail-action">▶ ${f.action}</span></div></div>`).join('');
+  const handoffs = n.handoffs.map(h=>`<div class="p-handoff"><span class="p-handoff-icon">↳</span>${h}</div>`).join('');
+  document.getElementById('panel-content').innerHTML = `
+    <div class="p-badge" style="background:${stage.color}18;color:${stage.color}">Stage ${stage.id} · ${stage.abbr}</div>
+    <div class="p-title">${n.title}</div>
+    <div class="p-owner">${role.icon} ${role.name} · ${role.sub}</div>
+    <div class="p-health-bar" id="panel-health-bar">
+      <div style="width:8px;height:8px;border-radius:50%;background:${hc[health]};flex-shrink:0;box-shadow:0 0 5px ${hc[health]}66"></div>
+      <div class="p-health-label" style="color:${hc[health]}">${hl[health]}</div>
+      <select class="p-health-select" onchange="updateHealth('${n.id}',this.value)">
+        <option value="green"  ${health==='green' ?'selected':''}>🟢 On Track</option>
+        <option value="yellow" ${health==='yellow'?'selected':''}>🟡 Needs Attention</option>
+        <option value="red"    ${health==='red'   ?'selected':''}>🔴 At Risk</option>
+      </select>
+    </div>
+    <div class="p-section"><div class="p-sec-hd">Activities</div>${acts}</div>
+    <div class="p-section"><div class="p-sec-hd">Tools & Why They're Used Here</div><div class="p-tools-detailed">${tools}</div></div>
+    <div class="p-section"><div class="p-sec-hd">Inputs → Outputs</div>
+      <div class="p-io">
+        <div class="p-io-box"><div class="p-io-title">⬇ Inputs</div>${ins}</div>
+        <div class="p-io-box"><div class="p-io-title">⬆ Outputs</div>${outs}</div>
+      </div>
+    </div>
+    <div class="p-section"><div class="p-sec-hd">KPIs & Metrics</div><div class="p-kpis">${kpis}</div></div>
+    <div class="p-section"><div class="p-sec-hd">⚠ When Things Go Wrong</div>
+      <div class="p-failure"><div class="p-failure-hd">Failure States & Recovery Actions</div>${fails}</div>
+      ${!layers.failures?'<div class="p-hint">Enable "Failure States" layer to see inline warnings on map</div>':''}
+    </div>
+    <div class="p-section"><div class="p-sec-hd">Handoffs & Next Steps</div><div class="p-handoffs">${handoffs}</div></div>`;
+  document.getElementById('detail-panel').classList.add('open');
+}
+
+function closePanel() {
+  if (activeNode) { const el = document.getElementById(`node-${activeNode}`); if (el) el.classList.remove('active'); activeNode = null; }
+  document.getElementById('detail-panel').classList.remove('open');
+}
+
+function updateHealth(nodeId, value) {
+  nodeHealthState[nodeId] = value;
+  const dot = document.querySelector(`#node-${nodeId} .health-dot`);
+  if (dot) dot.className = `health-dot h-${value}`;
+}
+
+document.getElementById('grid-wrapper').addEventListener('scroll', () => { if (layers.arrows) requestAnimationFrame(drawArrows); });
+
+renderHeader();
+renderTable();
+</script>
+</body>
+</html>

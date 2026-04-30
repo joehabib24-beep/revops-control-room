@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Sales Rep Scorecard",
+  "schemaVersion": 1,
+  "description": "Interactive weekly sales rep scorecard with coaching insights, risk areas, tool recommendations, and documentation resources. Click through each rep to see their personalized breakdown."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Weekly Sales Scorecard</title>
+<style>
+:root{color-scheme:light;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F1F5F9;color:#0F172A;min-height:100vh;}
+.app{display:flex;height:100vh;overflow:hidden;}
+.sidebar{width:220px;min-width:220px;background:#0F172A;display:flex;flex-direction:column;overflow-y:auto;}
+.sidebar-header{padding:16px 14px 10px;border-bottom:1px solid #1E293B;}
+.sidebar-header h2{font-size:13px;font-weight:700;color:#fff;letter-spacing:.5px;text-transform:uppercase;}
+.sidebar-header p{font-size:10px;color:#64748B;margin-top:2px;}
+.rep-list{flex:1;padding:8px 0;}
+.rep-btn{width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:9px 14px;display:flex;align-items:center;gap:10px;transition:background .15s;border-left:3px solid transparent;}
+.rep-btn:hover{background:#1E293B;}
+.rep-btn.active{background:#1E293B;border-left-color:#6366F1;}
+.rep-btn.active .rep-name{color:#fff;}
+.rep-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;}
+.rep-info{flex:1;min-width:0;}
+.rep-name{font-size:12px;font-weight:600;color:#94A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rep-score-badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;color:#fff;}
+.manager-btn{width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #1E293B;margin-bottom:4px;border-left:3px solid transparent;}
+.manager-btn:hover{background:#1E293B;}
+.manager-btn.active{background:#1E293B;border-left-color:#6366F1;}
+.manager-label{font-size:12px;font-weight:700;color:#94A3B8;}
+.manager-btn.active .manager-label{color:#fff;}
+.main{flex:1;overflow-y:auto;background:#F1F5F9;}
+.page{display:none;padding:20px;}
+.page.active{display:block;}
+.header-card{background:#0F172A;border-radius:12px;padding:20px 24px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
+.header-left h1{font-size:22px;font-weight:800;color:#fff;}
+.header-left p{font-size:12px;color:#94A3B8;margin-top:3px;}
+.header-left .week{font-size:11px;color:#475569;margin-top:2px;}
+.composite-box{text-align:right;}
+.composite-num{font-size:38px;font-weight:900;line-height:1;}
+.composite-label{font-size:10px;color:#64748B;margin-top:2px;}
+.rank-badge{display:inline-block;font-size:11px;font-weight:700;color:#818CF8;margin-top:4px;}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.tile{background:#fff;border-radius:10px;padding:14px 12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.tile-label{font-size:10px;color:#64748B;font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.tile-pct{font-size:24px;font-weight:900;margin:6px 0 4px;}
+.tile-badge{display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff;}
+.tabs{display:flex;gap:4px;margin-bottom:14px;background:#E2E8F0;border-radius:8px;padding:4px;}
+.tab-btn{flex:1;padding:7px 0;font-size:11px;font-weight:600;border:none;background:none;cursor:pointer;border-radius:6px;color:#64748B;transition:all .15s;}
+.tab-btn.active{background:#fff;color:#0F172A;box-shadow:0 1px 3px rgba(0,0,0,.1);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.metrics-section{background:#fff;border-radius:10px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.metrics-section-header{background:#6366F1;padding:9px 14px;}
+.metrics-section-header h3{font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px;}
+.metric-row{display:grid;grid-template-columns:1fr 80px 80px 80px 90px 80px;align-items:center;padding:9px 14px;border-bottom:1px solid #F1F5F9;gap:8px;}
+.metric-row:last-child{border-bottom:none;}
+.metric-row:nth-child(even){background:#FAFAFA;}
+.metric-name{font-size:12px;font-weight:600;color:#0F172A;}
+.metric-val{font-size:12px;font-weight:700;color:#0F172A;text-align:right;}
+.metric-target{font-size:10px;color:#94A3B8;text-align:center;}
+.metric-avg{font-size:10px;color:#94A3B8;text-align:center;}
+.metric-pct{font-size:11px;font-weight:700;text-align:center;}
+.status-pill{display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff;white-space:nowrap;}
+.mhdr{display:grid;grid-template-columns:1fr 80px 80px 80px 90px 80px;padding:6px 14px;gap:8px;background:#F8FAFC;border-bottom:1px solid #E2E8F0;}
+.mhdr span{font-size:9px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.4px;}
+.mhdr span:not(:first-child){text-align:center;}
+.coaching-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.coaching-card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.coaching-card h4{font-size:12px;font-weight:700;color:#0F172A;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.coaching-card h4 .icon{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.coaching-item{padding:8px 0;border-bottom:1px solid #F1F5F9;font-size:11px;color:#475569;line-height:1.55;}
+.coaching-item:last-child{border-bottom:none;padding-bottom:0;}
+.coaching-item strong{color:#0F172A;font-weight:600;display:block;margin-bottom:2px;}
+.risk-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #F1F5F9;align-items:flex-start;}
+.risk-item:last-child{border-bottom:none;padding-bottom:0;}
+.risk-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.risk-text{font-size:11px;color:#475569;line-height:1.5;}
+.risk-text strong{color:#0F172A;font-weight:600;display:block;margin-bottom:1px;}
+.tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}
+.tool-card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.tool-card .tool-name{font-size:12px;font-weight:700;color:#0F172A;margin-bottom:4px;display:flex;align-items:center;gap:6px;}
+.tool-card .tool-desc{font-size:10px;color:#64748B;line-height:1.5;margin-bottom:8px;}
+.tool-card .tool-action{font-size:10px;font-weight:600;color:#6366F1;padding:4px 10px;border:1.5px solid #6366F1;border-radius:6px;display:inline-block;cursor:pointer;}
+.docs-list{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.doc-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #F1F5F9;cursor:pointer;transition:background .15s;}
+.doc-item:last-child{border-bottom:none;}
+.doc-item:hover{background:#F8FAFC;}
+.doc-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.doc-info{flex:1;}
+.doc-title{font-size:12px;font-weight:600;color:#0F172A;}
+.doc-meta{font-size:10px;color:#94A3B8;margin-top:1px;}
+.doc-tag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;background:#EEF2FF;color:#6366F1;}
+.manager-table{width:100%;border-collapse:collapse;font-size:11px;}
+.manager-table th{background:#0F172A;color:#fff;font-weight:700;padding:9px 10px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.4px;}
+.manager-table td{padding:9px 10px;border-bottom:1px solid #F1F5F9;vertical-align:middle;}
+.manager-table tr:nth-child(even) td{background:#FAFAFA;}
+.manager-table tr:hover td{background:#F1F5F9;}
+.summary-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.summary-tile{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.st-label{font-size:10px;color:#64748B;font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.st-val{font-size:22px;font-weight:900;color:#0F172A;margin:4px 0 2px;}
+.st-sub{font-size:10px;color:#94A3B8;}
+.on-track{color:#22C55E;}.at-risk{color:#F59E0B;}.behind{color:#EF4444;}
+.bg-green{background:#22C55E;}.bg-yellow{background:#F59E0B;}.bg-red{background:#EF4444;}
+
+/* ── How-To styles ── */
+.howto-persona-toggle{display:flex;gap:0;margin-bottom:20px;border-radius:10px;overflow:hidden;border:1.5px solid #E2E8F0;background:#fff;}
+.persona-btn{flex:1;padding:10px 8px;font-size:11px;font-weight:700;border:none;background:#fff;cursor:pointer;color:#64748B;transition:all .15s;border-right:1px solid #E2E8F0;letter-spacing:.3px;}
+.persona-btn:last-child{border-right:none;}
+.persona-btn.active.rep{background:#EEF2FF;color:#6366F1;}
+.persona-btn.active.mgr{background:#FFF7ED;color:#EA580C;}
+.persona-btn.active.ops{background:#F0FDF4;color:#16A34A;}
+.howto-content{display:none;}
+.howto-content.active{display:block;}
+.user-story-card{border-radius:12px;padding:18px 20px;margin-bottom:16px;display:flex;gap:16px;align-items:flex-start;}
+.user-story-card .story-icon{font-size:28px;flex-shrink:0;margin-top:2px;}
+.user-story-card .story-text h3{font-size:14px;font-weight:800;margin-bottom:5px;}
+.user-story-card .story-text p{font-size:12px;line-height:1.6;opacity:.9;}
+.step-guide{background:#fff;border-radius:10px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.step-guide h3{font-size:12px;font-weight:800;color:#0F172A;margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px;}
+.step-item{display:flex;gap:14px;margin-bottom:14px;align-items:flex-start;}
+.step-item:last-child{margin-bottom:0;}
+.step-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0;margin-top:1px;}
+.step-body h4{font-size:12px;font-weight:700;color:#0F172A;margin-bottom:3px;}
+.step-body p{font-size:11px;color:#475569;line-height:1.55;}
+.step-body .step-tip{display:inline-block;margin-top:6px;font-size:10px;font-weight:600;padding:3px 10px;border-radius:6px;color:#6366F1;background:#EEF2FF;}
+.section-explainer{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.se-card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.se-card .se-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.se-card .se-icon{font-size:16px;}
+.se-card .se-title{font-size:12px;font-weight:700;color:#0F172A;}
+.se-card .se-sub{font-size:10px;color:#94A3B8;font-weight:600;margin-bottom:6px;}
+.se-card p{font-size:11px;color:#475569;line-height:1.55;}
+.se-card .se-question{font-style:italic;font-size:10px;color:#64748B;background:#F8FAFC;border-radius:6px;padding:6px 10px;margin-top:8px;border-left:2px solid #CBD5E1;}
+.faq-section{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:14px;}
+.faq-section h3{font-size:12px;font-weight:800;color:#0F172A;padding:12px 14px;border-bottom:1px solid #F1F5F9;text-transform:uppercase;letter-spacing:.5px;}
+.faq-item{padding:11px 14px;border-bottom:1px solid #F1F5F9;cursor:pointer;}
+.faq-item:last-child{border-bottom:none;}
+.faq-q{font-size:11px;font-weight:600;color:#0F172A;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.faq-q .faq-chevron{color:#94A3B8;font-size:13px;transition:transform .2s;flex-shrink:0;}
+.faq-a{font-size:11px;color:#475569;line-height:1.6;margin-top:8px;display:none;}
+.faq-item.open .faq-a{display:block;}
+.faq-item.open .faq-chevron{transform:rotate(180deg);}
+.convo-card{background:#fff;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.convo-card h3{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;}
+.convo-item{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #F1F5F9;}
+.convo-item:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none;}
+.convo-situation{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;}
+.convo-script{font-size:11px;color:#475569;font-style:italic;background:#F8FAFC;border-radius:8px;padding:10px 12px;line-height:1.6;border-left:3px solid #E2E8F0;}
+.arch-card{background:#fff;border-radius:10px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.arch-card h3{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;}
+.arch-row{display:flex;align-items:center;gap:0;margin-bottom:8px;font-size:11px;}
+.arch-row:last-child{margin-bottom:0;}
+.arch-source{background:#EEF2FF;color:#6366F1;font-weight:700;padding:5px 10px;border-radius:6px 0 0 6px;min-width:120px;font-size:10px;}
+.arch-arrow{background:#E2E8F0;padding:5px 8px;color:#94A3B8;font-size:10px;}
+.arch-metrics{background:#F8FAFC;padding:5px 10px;border-radius:0 6px 6px 0;color:#475569;flex:1;font-size:10px;}
+.roadmap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.rm-card{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);position:relative;overflow:hidden;}
+.rm-card .rm-phase{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.rm-card .rm-title{font-size:11px;font-weight:700;color:#0F172A;margin-bottom:6px;}
+.rm-card .rm-desc{font-size:10px;color:#64748B;line-height:1.5;}
+.rm-card .rm-bar{position:absolute;bottom:0;left:0;right:0;height:3px;}
+.roi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+.roi-card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.roi-card .roi-stat{font-size:22px;font-weight:900;margin:4px 0;}
+.roi-card .roi-label{font-size:10px;color:#64748B;font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.roi-card .roi-detail{font-size:10px;color:#94A3B8;margin-top:4px;line-height:1.4;}
+.callout{border-radius:10px;padding:13px 15px;margin-bottom:14px;display:flex;gap:10px;align-items:flex-start;}
+.callout .c-icon{font-size:16px;flex-shrink:0;}
+.callout p{font-size:11px;line-height:1.6;}
+.callout strong{font-weight:700;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>Scorecard</h2>
+      <p>Apr 14–20, 2026</p>
+    </div>
+    <div class="rep-list">
+      <button class="manager-btn active" onclick="showPage('manager')">
+        <div style="width:28px;height:28px;border-radius:50%;background:#6366F1;display:flex;align-items:center;justify-content:center;font-size:12px;">📊</div>
+        <span class="manager-label">Team Overview</span>
+      </button>
+      <div id="rep-buttons"></div>
+    </div>
+  </div>
+  <div class="main">
+    <!-- Manager page -->
+    <div class="page active" id="page-manager">
+      <div class="header-card">
+        <div class="header-left">
+          <h1>Team Scorecard</h1>
+          <p>Manager Overview</p>
+          <p class="week">Week of Apr 14 – Apr 20, 2026</p>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;color:#64748B;margin-bottom:4px;">5 REPS TRACKED</div>
+          <div id="mgr-on-track" style="font-size:13px;font-weight:700;color:#22C55E;"></div>
+          <div id="mgr-at-risk" style="font-size:13px;font-weight:700;color:#F59E0B;"></div>
+          <div id="mgr-behind" style="font-size:13px;font-weight:700;color:#EF4444;"></div>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('manager','howto',this)">💡 How-To</button>
+        <button class="tab-btn" onclick="showTab('manager','overview',this)">📊 Overview</button>
+      </div>
+      <div class="tab-panel active" id="manager-howto"></div>
+      <div class="tab-panel" id="manager-overview">
+        <div class="summary-tiles" id="summary-tiles"></div>
+        <div style="background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:14px;">
+          <div style="padding:12px 14px;border-bottom:1px solid #F1F5F9;"><h3 style="font-size:13px;font-weight:700;">Team Leaderboard</h3></div>
+          <table class="manager-table"><thead id="mgr-thead"></thead><tbody id="mgr-tbody"></tbody></table>
+        </div>
+        <div style="background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);">
+          <div style="padding:12px 14px;border-bottom:1px solid #F1F5F9;"><h3 style="font-size:13px;font-weight:700;">Category Averages vs. Target</h3></div>
+          <table class="manager-table"><thead id="cat-thead"></thead><tbody id="cat-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <div id="rep-pages"></div>
+  </div>
+</div>
+
+<script>
+const WEEK="Apr 14 – Apr 20, 2026";
+const TARGETS={calls:50,emails:100,meetings:10,zi_searches:30,snav_views:40,opps_created:5,pipeline_k:100,stage_moves:8,mtg_to_opp:40,connect_rate:12,reply_rate:18};
+const REPS=[
+  {name:"Sarah Chen",    calls:54,emails:112,meetings:11,zi_searches:34,snav_views:45,opps_created:6,pipeline_k:128,stage_moves:10,mtg_to_opp:55,connect_rate:14,reply_rate:22},
+  {name:"Marcus Johnson",calls:47,emails:88, meetings:9, zi_searches:22,snav_views:31,opps_created:4,pipeline_k:82, stage_moves:7, mtg_to_opp:44,connect_rate:11,reply_rate:16},
+  {name:"Priya Patel",   calls:38,emails:70, meetings:7, zi_searches:18,snav_views:24,opps_created:3,pipeline_k:60, stage_moves:5, mtg_to_opp:43,connect_rate:9, reply_rate:14},
+  {name:"Tyler Brooks",  calls:61,emails:130,meetings:13,zi_searches:38,snav_views:52,opps_created:7,pipeline_k:155,stage_moves:12,mtg_to_opp:54,connect_rate:16,reply_rate:25},
+  {name:"Jenna Walsh",   calls:43,emails:95, meetings:8, zi_searches:28,snav_views:36,opps_created:4,pipeline_k:90, stage_moves:7, mtg_to_opp:50,connect_rate:12,reply_rate:19},
+];
+const METRIC_GROUPS=[
+  {title:"Activity Volume",metrics:[
+    {label:"Gong Calls",key:"calls",unit:"calls",icon:"📞"},
+    {label:"Emails Sent",key:"emails",unit:"emails",icon:"✉️"},
+    {label:"Meetings Held",key:"meetings",unit:"mtgs",icon:"📅"},
+  ]},
+  {title:"Tool Adoption",metrics:[
+    {label:"ZoomInfo Searches",key:"zi_searches",unit:"searches",icon:"🔍"},
+    {label:"Sales Nav Views",key:"snav_views",unit:"views",icon:"💼"},
+  ]},
+  {title:"Pipeline Health",metrics:[
+    {label:"Opps Created",key:"opps_created",unit:"opps",icon:"🎯"},
+    {label:"Pipeline Added",key:"pipeline_k",unit:"$k",icon:"💰"},
+    {label:"Stage Moves",key:"stage_moves",unit:"moves",icon:"➡️"},
+  ]},
+  {title:"Conversion Rates",metrics:[
+    {label:"Mtg → Opp %",key:"mtg_to_opp",unit:"%",icon:"🔄"},
+    {label:"Connect Rate %",key:"connect_rate",unit:"%",icon:"📡"},
+    {label:"Email Reply %",key:"reply_rate",unit:"%",icon:"↩️"},
+  ]},
+];
+const COACHING={
+  calls:{tip:"Block 9–11am and 1–3pm as dedicated call time. Treat them like meetings with yourself — no Slack, no email.",risk:"Fewer touches = slower pipeline build. Every missed call is a deal that never starts.",tools:["Gong","ZoomInfo"],docs:[{title:"Cold Call Talk Tracks",cat:"Playbook",icon:"📞"},{title:"Gong Call Review Guide",cat:"Training",icon:"🎧"}]},
+  emails:{tip:"Use sequences of 5–7 touches. Personalise the first line only — keep the rest templated and tight.",risk:"Low email volume reduces top-of-funnel leads. Prospects won't reach out first.",tools:["Outreach","ZoomInfo"],docs:[{title:"Email Sequencing Best Practices",cat:"Playbook",icon:"✉️"},{title:"Subject Line Swipe File",cat:"Resource",icon:"📝"}]},
+  meetings:{tip:"Send the calendar invite during the call, not after. Use a booking link to remove friction.",risk:"Every missed meeting is a week of delay in your pipeline. This compounds at quarter-end.",tools:["Gong","Chili Piper"],docs:[{title:"Discovery Call Framework",cat:"Playbook",icon:"📅"},{title:"Meeting Confirmation Templates",cat:"Template",icon:"📋"}]},
+  zi_searches:{tip:"Run 10 new ICP accounts through ZoomInfo every day. Use Intent data to find buyers who are actively researching.",risk:"Stale prospect lists waste your time on the wrong people. ZoomInfo keeps your lists live.",tools:["ZoomInfo"],docs:[{title:"ZoomInfo Intent Signals Guide",cat:"Training",icon:"🔍"},{title:"ICP Definition & Scoring",cat:"Strategy",icon:"🎯"}]},
+  snav_views:{tip:"Spend 15 minutes each morning in Sales Nav reviewing job changes and alerts for your target accounts.",risk:"Missing trigger events (new hire, new funding) means someone else gets there first.",tools:["LinkedIn Sales Navigator"],docs:[{title:"Sales Nav Advanced Search Tips",cat:"Training",icon:"💼"},{title:"Social Selling Index Guide",cat:"Resource",icon:"📊"}]},
+  opps_created:{tip:"Convert qualified discovery calls to opps same-day. If you can't MEDDIC it, you can't forecast it.",risk:"Low opp creation directly caps your attainable quota — there's no shortcut at quarter-end.",tools:["Salesforce","Gong"],docs:[{title:"MEDDIC Qualification Framework",cat:"Methodology",icon:"📋"},{title:"Opp Creation Checklist",cat:"Process",icon:"✅"}]},
+  pipeline_k:{tip:"Focus on Tier 1 ICP accounts. One large deal is worth ten small ones. Multi-thread every active opp.",risk:"Pipeline below 3x quota coverage = high miss probability. This is the #1 leading indicator of quota attainment.",tools:["Salesforce","ZoomInfo","Sales Navigator"],docs:[{title:"Pipeline Coverage Calculator",cat:"Tool",icon:"💰"},{title:"Multi-Threading Playbook",cat:"Strategy",icon:"🔗"}]},
+  stage_moves:{tip:"Always book the next step before you end every call. A deal without a next step is dying.",risk:"Stalled deals go dark or get lost to competition. Stage velocity predicts quarterly outcomes.",tools:["Gong","Salesforce"],docs:[{title:"Deal Progression Checklist",cat:"Process",icon:"➡️"},{title:"Stalled Deal Re-Engagement Templates",cat:"Template",icon:"💬"}]},
+  mtg_to_opp:{tip:"Review your last 5 Gong calls. Where do prospects hesitate? Refine your qualification questions.",risk:"Poor conversion means your activity numbers are misleading — you're busy but not effective.",tools:["Gong"],docs:[{title:"Discovery Question Bank",cat:"Playbook",icon:"🔄"},{title:"Qualification Scoring Rubric",cat:"Resource",icon:"📊"}]},
+  connect_rate:{tip:"Call at 8–9am, 11am–12pm, or 4–5pm. Test local presence dialing. Leave tight 20-second voicemails.",risk:"Low connect rate means you need 2x the calls for the same outcomes — you're working harder, not smarter.",tools:["Gong","ZoomInfo"],docs:[{title:"Best Times to Call by Industry",cat:"Research",icon:"📡"},{title:"Voicemail Script Templates",cat:"Template",icon:"📻"}]},
+  reply_rate:{tip:"Shorten your emails to 3–5 sentences. One CTA only. Test subject lines every 2 weeks.",risk:"No replies = no pipeline from email. You're invisible to the prospects who prefer async communication.",tools:["Outreach","ZoomInfo"],docs:[{title:"Email Copy Optimisation Guide",cat:"Playbook",icon:"↩️"},{title:"The 3-Line Cold Email Framework",cat:"Resource",icon:"✏️"}]},
+};
+const TOOL_INFO={
+  "Gong":{desc:"Record, transcribe and analyse every call. Use AI scorecards to identify coaching moments.",color:"#7C3AED"},
+  "ZoomInfo":{desc:"Find verified contact data, Intent signals, and build ICP-matched prospect lists.",color:"#0EA5E9"},
+  "LinkedIn Sales Navigator":{desc:"Track buyers, get trigger alerts, and send personalised InMail at scale.",color:"#0077B5"},
+  "Salesforce":{desc:"Keep your pipeline current. Use dashboards to track stage velocity and deal health.",color:"#00A1E0"},
+  "Outreach":{desc:"Automate multi-touch email and call sequences. Track engagement in real time.",color:"#5D5FEF"},
+  "Chili Piper":{desc:"Instant meeting scheduling from any web form or email. Reduces time-to-meeting.",color:"#FF4F00"},
+};
+
+function pct(a,t){return Math.min(Math.round(a/t*100),150);}
+function statusColor(p){return p>=90?"#22C55E":p>=70?"#F59E0B":"#EF4444";}
+function statusLabel(p){return p>=90?"On Track":p>=70?"At Risk":"Behind";}
+function bgClass(p){return p>=90?"bg-green":p>=70?"bg-yellow":"bg-red";}
+function initials(n){return n.split(" ").map(w=>w[0]).join("");}
+function avatarColor(i){return["#6366F1","#8B5CF6","#06B6D4","#10B981","#F59E0B"][i%5];}
+function composite(rep){let t=0,n=0;METRIC_GROUPS.forEach(g=>g.metrics.forEach(m=>{t+=pct(rep[m.key],TARGETS[m.key]);n++;}));return Math.round(t/n);}
+
+const teamAvgs={};
+Object.keys(TARGETS).forEach(k=>{teamAvgs[k]=Math.round(REPS.reduce((s,r)=>s+r[k],0)/REPS.length*10)/10;});
+REPS.forEach(r=>{r.composite=composite(r);});
+const ranked=[...REPS].sort((a,b)=>b.composite-a.composite);
+ranked.forEach((r,i)=>{r.rank=i+1;});
+
+// ── How-To content builder ────────────────────────────────────────────────────
+function buildHowTo(context){
+  // context = 'rep', 'manager', or 'manager-page'
+  const prefix=context==='manager-page'?'mgr-ht':'ht-'+context;
+  return `
+  <div class="howto-persona-toggle">
+    <button class="persona-btn rep ${context==='rep'?'active':''}" onclick="switchPersona('${prefix}','rep',this)">👤 Sales Rep</button>
+    <button class="persona-btn mgr ${context==='manager'||context==='manager-page'?'active':''}" onclick="switchPersona('${prefix}','mgr',this)">🧑‍💼 Manager</button>
+    <button class="persona-btn ops" onclick="switchPersona('${prefix}','ops',this)">⚙️ Rev Ops</button>
+  </div>
+
+  <!-- SALES REP VIEW -->
+  <div class="howto-content ${context==='rep'?'active':''}" id="${prefix}-rep">
+    <div class="user-story-card" style="background:linear-gradient(135deg,#EEF2FF,#E0E7FF);border:1px solid #C7D2FE;">
+      <div class="story-icon">👤</div>
+      <div class="story-text">
+        <h3 style="color:#4338CA;">Your User Story</h3>
+        <p style="color:#3730A3;"><em>"As a sales rep, I open this every Monday morning to know exactly where I stand, find the 1–2 things I should focus on this week, and walk into my 1:1 with my manager knowing what we're going to talk about — no surprises."</em></p>
+      </div>
+    </div>
+    <div class="callout" style="background:#FFF7ED;border:1px solid #FED7AA;">
+      <div class="c-icon">⚡</div>
+      <p style="color:#92400E;"><strong>Your Monday routine takes 5 minutes.</strong> Here's exactly how to use this scorecard to protect your quarter — not just report on it.</p>
+    </div>
+    <div class="step-guide">
+      <h3>Your 5-Minute Monday Routine</h3>
+      <div class="step-item">
+        <div class="step-num" style="background:#6366F1">1</div>
+        <div class="step-body">
+          <h4>Check your Composite Score (top right)</h4>
+          <p>This is your single health number for the week. <strong style="color:#22C55E">90+ = On Track.</strong> <strong style="color:#F59E0B">70–89 = At Risk</strong> — act now, not later. <strong style="color:#EF4444">Below 70 = Behind</strong> — you and your manager need to talk today.</p>
+          <span class="step-tip">💡 Don't panic if you're yellow or red. This tool exists so you can fix it early, not to punish you.</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num" style="background:#6366F1">2</div>
+        <div class="step-body">
+          <h4>Scan your 4 Category Tiles</h4>
+          <p>Which colour is dragging you down? Activity? Pipeline? Conversion? Pick the reddest tile — that's your focus area for the week. One thing, done well, beats five things done poorly.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num" style="background:#6366F1">3</div>
+        <div class="step-body">
+          <h4>Open the Coaching tab → find your top 2 focus areas</h4>
+          <p>The coaching tips are tied to <em>your actual numbers</em>, not generic advice. Read the "What's at Risk" column — it explains the downstream consequence if you ignore the gap.</p>
+          <span class="step-tip">💡 "At Risk" metrics left unaddressed become "Behind" metrics by week 3.</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num" style="background:#6366F1">4</div>
+        <div class="step-body">
+          <h4>Check the Tools tab for your weak areas</h4>
+          <p>You already have these tools — this tells you <em>which one to open first</em> and what to do with it. If you're behind on calls, open Gong. Behind on pipeline, open Salesforce + ZoomInfo.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num" style="background:#6366F1">5</div>
+        <div class="step-body">
+          <h4>Bring it to your 1:1</h4>
+          <p>Your manager is looking at the same data. Walk in having already read your Coaching tab — it turns a performance review into a problem-solving conversation. "I'm behind on pipeline. Here's my plan to close the gap." That's the rep who gets promoted.</p>
+        </div>
+      </div>
+    </div>
+    <h3 style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;color:#475569;">What Each Section Means For You</h3>
+    <div class="section-explainer">
+      <div class="se-card">
+        <div class="se-header"><span class="se-icon">📊</span><span class="se-title">Metrics Tab</span></div>
+        <div class="se-sub">Your full breakdown — no editing, no spin</div>
+        <p>Every number you logged last week, side-by-side with your target and what the team averaged. Green means keep going. Yellow means adjust this week. Red means this is your 1:1 agenda.</p>
+        <div class="se-question">"What if my numbers look wrong?" → Flag it to your manager or Rev Ops before your 1:1. Data disputes are fixable — surprises aren't.</div>
+      </div>
+      <div class="se-card">
+        <div class="se-header"><span class="se-icon">🎯</span><span class="se-title">Coaching Tab</span></div>
+        <div class="se-sub">Specific tips tied to your actual gaps</div>
+        <p>This isn't generic advice — it's generated from your weakest metrics. The "What's at Risk" side explains <em>why</em> each gap matters to your quota, not just your score.</p>
+        <div class="se-question">"I'm Behind — am I in trouble?" → No. Behind means you and your manager have work to do together. This tool is for coaching, not performance management.</div>
+      </div>
+      <div class="se-card">
+        <div class="se-header"><span class="se-icon">🔧</span><span class="se-title">Tools Tab</span></div>
+        <div class="se-sub">Your tech stack, pointed at your gaps</div>
+        <p>You already pay for these tools. This tab tells you which one to open today based on where you're struggling — not a list of every feature, just the right next action.</p>
+        <div class="se-question">"Which tool matters most?" → If pipeline is red, Salesforce + ZoomInfo first. If activity is red, Gong + Outreach. Start there.</div>
+      </div>
+      <div class="se-card">
+        <div class="se-header"><span class="se-icon">📚</span><span class="se-title">Resources Tab</span></div>
+        <div class="se-sub">Playbooks tied to your coaching areas</div>
+        <p>These aren't random docs — each one is linked to a specific gap in your scorecard. If you're behind on email reply rate, you'll see the email copy guide, not a call track.</p>
+        <div class="se-question">"Do I have to read all of these?" → No. Read the one that matches your biggest gap. One resource, applied this week, is worth ten saved to Notion.</div>
+      </div>
+    </div>
+    <div class="faq-section">
+      <h3>Common Questions</h3>
+      ${[
+        ["Does my manager see this?","Yes — your manager has a Team Overview showing every rep's scorecard. There are no surprises in your 1:1. That's a feature, not a bug: you both walk in looking at the same data."],
+        ["What's the most important metric?","Pipeline Added ($k) has the strongest correlation to hitting quota. If that tile is red, every other number is secondary. Fix pipeline first."],
+        ["How often does this update?","Every Monday morning, covering the prior week (Mon–Sun). You'll always know exactly where you stand heading into the new week."],
+        ["What if I had a tough week — will this follow me?","The scorecard shows one week at a time. Consistent patterns matter more than single weeks. One red week followed by two green weeks is a good story."],
+        ["Can I see how I rank vs. the team?","Yes — your rank is in the header (#X of 5). The full leaderboard is on the Team Overview page. Knowing your rank is motivating, not punitive."],
+      ].map(([q,a])=>`<div class="faq-item" onclick="toggleFaq(this)"><div class="faq-q">${q}<span class="faq-chevron">▾</span></div><div class="faq-a">${a}</div></div>`).join("")}
+    </div>
+  </div>
+
+  <!-- MANAGER VIEW -->
+  <div class="howto-content ${context==='manager'||context==='manager-page'?'active':''}" id="${prefix}-mgr">
+    <div class="user-story-card" style="background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border:1px solid #FED7AA;">
+      <div class="story-icon">🧑‍💼</div>
+      <div class="story-text">
+        <h3 style="color:#C2410C;">Your User Story</h3>
+        <p style="color:#9A3412;"><em>"As a manager, I use this scorecard to walk into every 1:1 with a specific coaching agenda — not gut feel — spend my time on the reps who need it most, and give feedback that's tied to data my reps can actually see and trust."</em></p>
+      </div>
+    </div>
+    <div class="callout" style="background:#F0FDF4;border:1px solid #BBF7D0;">
+      <div class="c-icon">🎯</div>
+      <p style="color:#15803D;"><strong>The goal isn't to surveil your reps — it's to remove the guesswork from coaching.</strong> When both you and your rep are looking at the same data, the conversation shifts from "you need to do better" to "here's exactly what to work on."</p>
+    </div>
+    <div class="step-guide">
+      <h3>Your Weekly Coaching Workflow (15 minutes)</h3>
+      <div class="step-item">
+        <div class="step-num" style="background:#EA580C">1</div>
+        <div class="step-body">
+          <h4>Open Team Overview → sort by composite score</h4>
+          <p>In 30 seconds you know who is On Track, At Risk, and Behind. This is your weekly triage. Don't start 1:1s without doing this first.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num" style="background:#EA580C">2</div>
+        <div class="step-body">
+          <h4>Prioritise your coaching time strategically</h4>
+          <p><strong>At Risk reps (yellow) = highest leverage.</strong> They're close to the line — a focused conversation this week can move them to green. Behind reps need structural support. On Track reps need recognition and replication.</p>
+          <span class="step-tip">📐 Rule of thumb: 50% of coaching time on At Risk, 30% on Behind, 20% on On Track.</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num" style="background:#EA580C">3</div>
+        <div class="step-body">
+          <h4>Click into each rep → open their Coaching tab before the 1:1</h4>
+          <p>The Coaching tab gives you a pre-built agenda. You're not winging it — you walk in knowing their 2–3 weakest areas, why they matter, and what specific actions to recommend.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num" style="background:#EA580C">4</div>
+        <div class="step-body">
+          <h4>Open with a question, not a lecture</h4>
+          <p>Start your 1:1 with <em>"I've looked at your scorecard — before I share what I'm seeing, what do YOU think is your biggest gap this week?"</em> This builds ownership. Then confirm or redirect using the data.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num" style="background:#EA580C">5</div>
+        <div class="step-body">
+          <h4>Close with one specific commitment</h4>
+          <p>"By next Monday, what's one thing you'll do differently?" Use the Tools tab to make the answer concrete — not "more calls" but "I'll block 9–11am in Gong and run 3 new prospect searches in ZoomInfo."</p>
+        </div>
+      </div>
+    </div>
+    <div class="convo-card">
+      <h3 style="color:#0F172A;">1:1 Conversation Starters by Situation</h3>
+      <div class="convo-item">
+        <div class="convo-situation" style="color:#EF4444;">🔴 Rep is Behind</div>
+        <div class="convo-script">"Your composite is at [X]. I want to understand what's happening before I share what I'm seeing. Walk me through what a typical Tuesday looks like for you right now."</div>
+      </div>
+      <div class="convo-item">
+        <div class="convo-situation" style="color:#F59E0B;">🟡 Rep is At Risk</div>
+        <div class="convo-script">"You're close — your activity is solid but pipeline is at [X]% of target. What's getting in the way of converting those meetings to opps? Let's look at your last 3 Gong calls together."</div>
+      </div>
+      <div class="convo-item">
+        <div class="convo-situation" style="color:#22C55E;">🟢 Rep is On Track</div>
+        <div class="convo-script">"You had a strong week — [X] composite, #[rank] on the team. What's working right now that you'd want to bottle? I want to share it with the team."</div>
+      </div>
+      <div class="convo-item">
+        <div class="convo-situation" style="color:#6366F1;">🔧 Rep disputes their numbers</div>
+        <div class="convo-script">"Let's not let data disputes derail what we're here to do. Flag it to me after, I'll loop in Rev Ops, and we'll get it corrected. For now — setting the numbers aside — where do YOU feel you're leaving the most on the table?"</div>
+      </div>
+    </div>
+    <div class="faq-section">
+      <h3>Common Manager Questions</h3>
+      ${[
+        ["How do I introduce this without it feeling like surveillance?","Frame it as a coaching tool, not a tracking tool. Try: 'This scorecard is how I stay in your corner — it tells me where to spend our time together so I'm coaching you on the right things, not guessing.' Reps respond well when they understand it benefits them."],
+        ["What if a rep consistently ignores their scorecard?","Make it part of your 1:1 ritual. 'Let's pull up your scorecard together' becomes the opening of every 1:1. When it's routine, it's not threatening — it's just how you operate."],
+        ["Can I set different targets per rep (ramp vs. tenured)?","Yes — work with Rev Ops to tier targets. New reps (0–6 months) should be at 60% of standard targets. Tenured reps at 100%. Enterprise reps may have lower activity but higher ACV thresholds."],
+        ["How do I use the leaderboard without creating toxic competition?","Use it to celebrate progress, not just rank. 'Marcus moved from #4 to #2 this week' is a better leaderboard story than just showing who's #1. Rank improvement matters as much as rank."],
+        ["What should I do if someone is Behind for 3 weeks straight?","That's a pattern, not a blip. At week 3: involve HR for a documented coaching plan. The scorecard becomes your evidence trail that support was offered and specific actions were agreed to."],
+      ].map(([q,a])=>`<div class="faq-item" onclick="toggleFaq(this)"><div class="faq-q">${q}<span class="faq-chevron">▾</span></div><div class="faq-a">${a}</div></div>`).join("")}
+    </div>
+  </div>
+
+  <!-- REV OPS VIEW -->
+  <div class="howto-content" id="${prefix}-ops">
+    <div class="user-story-card" style="background:linear-gradient(135deg,#F0FDF4,#DCFCE7);border:1px solid #BBF7D0;">
+      <div class="story-icon">⚙️</div>
+      <div class="story-text">
+        <h3 style="color:#15803D;">Your User Story</h3>
+        <p style="color:#166534;"><em>"As a Rev Ops leader, I need this scorecard to be a single source of truth — automated, accurate, and connected to our tech stack — so managers coach with confidence, reps trust the numbers, and leadership can forecast from leading indicators instead of lagging ones."</em></p>
+      </div>
+    </div>
+    <div class="callout" style="background:#EEF2FF;border:1px solid #C7D2FE;">
+      <div class="c-icon">🏗️</div>
+      <p style="color:#4338CA;"><strong>This scorecard is currently running on sample data.</strong> The section below covers the integration map, automation roadmap, target-setting framework, and governance model you'd need to make this production-ready — and the ROI case for prioritising it.</p>
+    </div>
+    <div class="arch-card">
+      <h3>Data Source Integration Map</h3>
+      <div class="arch-row"><div class="arch-source">Gong</div><div class="arch-arrow">→</div><div class="arch-metrics">Calls logged · Meetings held · Connect rate · Mtg→Opp conversion · Call recordings for coaching</div></div>
+      <div class="arch-row" style="margin-top:6px"><div class="arch-source">Salesforce</div><div class="arch-arrow">→</div><div class="arch-metrics">Opps created · Pipeline $ added · Stage moves · Activity logging (calls, emails if native)</div></div>
+      <div class="arch-row" style="margin-top:6px"><div class="arch-source">Outreach / Salesloft</div><div class="arch-arrow">→</div><div class="arch-metrics">Emails sent · Email reply rate · Sequence step completions</div></div>
+      <div class="arch-row" style="margin-top:6px"><div class="arch-source">ZoomInfo Admin</div><div class="arch-arrow">→</div><div class="arch-metrics">Searches run per user · Intent signals consumed · Contact exports</div></div>
+      <div class="arch-row" style="margin-top:6px"><div class="arch-source">Sales Navigator</div><div class="arch-arrow">→</div><div class="arch-metrics">Profile views · InMails sent · Saved leads & accounts (LinkedIn admin export)</div></div>
+    </div>
+    <div class="arch-card">
+      <h3>Recommended Master Sheet Structure</h3>
+      <p style="font-size:11px;color:#475569;line-height:1.6;margin-bottom:10px;">Your Google Sheet should have these tabs to feed this scorecard cleanly:</p>
+      ${[
+        ["Rep_Metadata","Name, Email, Role, Segment, Hire Date, Tier (Ramp/Tenured/Senior)"],
+        ["Targets","One row per rep tier × metric. Supports tiered targets without hard-coding."],
+        ["Week_[YYYY-WW]","Raw data tab per week: one row per rep, one column per metric. Never edit — append only."],
+        ["Scorecard_Latest","VLOOKUP/QUERY pulling current week. This is what the dashboard reads from."],
+        ["Historical","All weeks stacked — enables week-over-week trend analysis."],
+      ].map(([name,desc])=>`<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #F1F5F9;font-size:11px;align-items:flex-start;">
+        <code style="background:#F1F5F9;padding:2px 7px;border-radius:4px;font-size:10px;color:#6366F1;flex-shrink:0;margin-top:1px;">${name}</code>
+        <span style="color:#475569;">${desc}</span>
+      </div>`).join("")}
+    </div>
+    <h3 style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;color:#475569;">Automation Roadmap</h3>
+    <div class="roadmap-grid">
+      <div class="rm-card">
+        <div class="rm-phase" style="color:#64748B;">Phase 1 · Now</div>
+        <div class="rm-title">Manual Export</div>
+        <div class="rm-desc">Weekly CSV exports from each tool → paste into Google Sheet → scorecard auto-calculates. ~30 min/week.</div>
+        <div class="rm-bar" style="background:#94A3B8;"></div>
+      </div>
+      <div class="rm-card">
+        <div class="rm-phase" style="color:#F59E0B;">Phase 2 · 30 days</div>
+        <div class="rm-title">Zapier/Make Sync</div>
+        <div class="rm-desc">Automate Salesforce + Gong → Sheets pull on a Monday schedule. Eliminate manual data entry.</div>
+        <div class="rm-bar" style="background:#F59E0B;"></div>
+      </div>
+      <div class="rm-card">
+        <div class="rm-phase" style="color:#6366F1;">Phase 3 · 60 days</div>
+        <div class="rm-title">Auto PDF + Email</div>
+        <div class="rm-desc">Script generates rep PDFs + emails them Monday 8am. Manager gets team summary. Zero manual work.</div>
+        <div class="rm-bar" style="background:#6366F1;"></div>
+      </div>
+      <div class="rm-card">
+        <div class="rm-phase" style="color:#22C55E;">Phase 4 · 90 days</div>
+        <div class="rm-title">Live + Alerts</div>
+        <div class="rm-desc">Real-time dashboard + mid-week Slack alert if a rep is trending Behind. Manager gets early warning.</div>
+        <div class="rm-bar" style="background:#22C55E;"></div>
+      </div>
+    </div>
+    <div class="arch-card">
+      <h3>Target-Setting Framework</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:11px;">
+        <tr style="background:#F8FAFC;"><th style="padding:7px 10px;text-align:left;color:#64748B;font-size:10px;text-transform:uppercase;letter-spacing:.4px;">Tier</th><th style="padding:7px 10px;text-align:left;color:#64748B;font-size:10px;text-transform:uppercase;letter-spacing:.4px;">Criteria</th><th style="padding:7px 10px;text-align:left;color:#64748B;font-size:10px;text-transform:uppercase;letter-spacing:.4px;">Activity Targets</th><th style="padding:7px 10px;text-align:left;color:#64748B;font-size:10px;text-transform:uppercase;letter-spacing:.4px;">Pipeline Targets</th></tr>
+        ${[
+          ["Ramp","0–6 months","60% of standard","40% of standard"],
+          ["Developing","6–12 months","80% of standard","70% of standard"],
+          ["Tenured","12+ months","100% (standard)","100% (standard)"],
+          ["Enterprise","Any (large deal)","50% lower activity","150% pipeline $"],
+        ].map(([t,c,a,p])=>`<tr style="border-top:1px solid #F1F5F9;"><td style="padding:7px 10px;font-weight:600;color:#6366F1;">${t}</td><td style="padding:7px 10px;color:#475569;">${c}</td><td style="padding:7px 10px;color:#475569;">${a}</td><td style="padding:7px 10px;color:#475569;">${p}</td></tr>`).join("")}
+      </table>
+      <p style="font-size:10px;color:#94A3B8;margin-top:10px;">Review targets quarterly with sales leadership. Store in the Targets sheet tab — never hard-code per rep.</p>
+    </div>
+    <h3 style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;color:#475569;">ROI Case for Leadership</h3>
+    <div class="roi-grid">
+      <div class="roi-card"><div class="roi-label">Manager Time Saved</div><div class="roi-stat" style="color:#6366F1;">~2 hrs/wk</div><div class="roi-detail">Per manager, on 1:1 prep. 8 hrs/month back for each manager to spend on higher-leverage work.</div></div>
+      <div class="roi-card"><div class="roi-label">Rep Ramp Improvement</div><div class="roi-stat" style="color:#22C55E;">20–30%</div><div class="roi-detail">Industry benchmark for data-driven coaching on ramp time. Faster ramp = earlier quota contribution.</div></div>
+      <div class="roi-card"><div class="roi-label">Tool Adoption Lift</div><div class="roi-stat" style="color:#0EA5E9;">15–25%</div><div class="roi-detail">Visibility into ZoomInfo/Sales Nav usage creates natural accountability. You're paying for these seats — this makes sure they're used.</div></div>
+      <div class="roi-card"><div class="roi-label">Forecast Accuracy</div><div class="roi-stat" style="color:#F59E0B;">+18%</div><div class="roi-detail">Leading indicators (activity, pipeline) improve end-of-quarter forecast accuracy. Fewer last-week surprises.</div></div>
+    </div>
+    <div class="faq-section">
+      <h3>Rev Ops FAQs</h3>
+      ${[
+        ["How do we handle reps who aren't logging activity?","The scorecard makes it visible immediately — zero logged = zero score. That creates natural accountability without a separate enforcement process. Pair it with a clear activity logging SLA (all activity within 24h) and enforce it consistently."],
+        ["What if Gong and Salesforce data don't match?","Use Gong as source of truth for activity (calls, meetings), Salesforce for pipeline. Document your logic in a Data Dictionary tab in the master sheet. When disputes arise, you have a clear adjudication process."],
+        ["How do we handle data disputes without derailing coaching?","Create a simple dispute process: rep flags to manager within 48h → manager logs in a Disputes tab → Rev Ops reviews and corrects within 48h. Correction is retroactive. Disputes that aren't flagged within the week are locked."],
+        ["How do we add new metrics without breaking the scorecard?","Add a column to the Scorecard_Latest tab and a row to the Targets tab. The scoring logic is parameterised — new metrics auto-inherit the same color thresholds unless you override them."],
+        ["How do we present the ROI case to leadership?","Frame it as a coaching infrastructure investment, not a reporting tool. Lead with manager time savings and rep ramp improvement. Use the $k pipeline delta between On Track and Behind reps as your business case anchor."],
+      ].map(([q,a])=>`<div class="faq-item" onclick="toggleFaq(this)"><div class="faq-q">${q}<span class="faq-chevron">▾</span></div><div class="faq-a">${a}</div></div>`).join("")}
+    </div>
+  </div>`;
+}
+
+// ── Build sidebar ──────────────────────────────────────────────────────────
+const repBtns=document.getElementById("rep-buttons");
+ranked.forEach((rep,i)=>{
+  const btn=document.createElement("button");
+  btn.className="rep-btn";
+  btn.id=`btn-${rep.name.replace(/ /g,"-")}`;
+  btn.onclick=()=>showPage(rep.name.replace(/ /g,"-"));
+  btn.innerHTML=`<div class="rep-avatar" style="background:${avatarColor(i)}">${initials(rep.name)}</div>
+    <div class="rep-info"><div class="rep-name">${rep.name}</div>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:3px;">
+      <span class="rep-score-badge ${bgClass(rep.composite)}">${rep.composite}</span>
+      <span style="font-size:9px;color:#64748B">#${rep.rank}</span>
+    </div></div>`;
+  repBtns.appendChild(btn);
+});
+
+// ── Manager page ───────────────────────────────────────────────────────────
+const onT=ranked.filter(r=>r.composite>=90).length;
+const atR=ranked.filter(r=>r.composite>=70&&r.composite<90).length;
+const beh=ranked.filter(r=>r.composite<70).length;
+document.getElementById("mgr-on-track").textContent=`${onT} On Track`;
+document.getElementById("mgr-at-risk").textContent=`${atR} At Risk`;
+document.getElementById("mgr-behind").textContent=`${beh} Behind`;
+document.getElementById("manager-howto").innerHTML=buildHowTo('manager-page');
+
+const stData=[
+  {label:"Avg Composite",val:Math.round(REPS.reduce((s,r)=>s+r.composite,0)/REPS.length),sub:"team average"},
+  {label:"Total Pipeline",val:"$"+REPS.reduce((s,r)=>s+r.pipeline_k,0)+"k",sub:"added this week"},
+  {label:"Total Opps",val:REPS.reduce((s,r)=>s+r.opps_created,0),sub:"created this week"},
+  {label:"Total Meetings",val:REPS.reduce((s,r)=>s+r.meetings,0),sub:"held this week"},
+];
+const stEl=document.getElementById("summary-tiles");
+stData.forEach(s=>{stEl.innerHTML+=`<div class="summary-tile"><div class="st-label">${s.label}</div><div class="st-val">${s.val}</div><div class="st-sub">${s.sub}</div></div>`;});
+
+document.getElementById("mgr-thead").innerHTML=`<tr>${["Rank","Rep","Score","Calls","Emails","Meetings","ZI Searches","SNav Views","Opps","Pipeline","Status"].map(h=>`<th>${h}</th>`).join("")}</tr>`;
+const mTbody=document.getElementById("mgr-tbody");
+ranked.forEach(r=>{
+  const p=r.composite;
+  mTbody.innerHTML+=`<tr><td style="font-weight:700;color:#6366F1">#${r.rank}</td><td style="font-weight:700">${r.name}</td>
+    <td><span class="status-pill ${bgClass(p)}">${p}</span></td>
+    <td>${r.calls}</td><td>${r.emails}</td><td>${r.meetings}</td>
+    <td>${r.zi_searches}</td><td>${r.snav_views}</td><td>${r.opps_created}</td><td>$${r.pipeline_k}k</td>
+    <td style="font-weight:700;color:${statusColor(p)}">${statusLabel(p)}</td></tr>`;
+});
+
+document.getElementById("cat-thead").innerHTML=`<tr>${["Category","Metric","Team Avg","Target","Attainment","Status"].map(h=>`<th>${h}</th>`).join("")}</tr>`;
+const cTbody=document.getElementById("cat-tbody");
+METRIC_GROUPS.forEach(g=>{
+  g.metrics.forEach((m,i)=>{
+    const avg=teamAvgs[m.key],p=pct(avg,TARGETS[m.key]);
+    cTbody.innerHTML+=`<tr><td style="font-weight:700;color:#6366F1">${i===0?g.title:""}</td><td>${m.label}</td>
+      <td style="text-align:center">${avg} ${m.unit}</td><td style="text-align:center">${TARGETS[m.key]}</td>
+      <td style="text-align:center;font-weight:700">${p}%</td>
+      <td style="font-weight:700;color:${statusColor(p)}">${statusLabel(p)}</td></tr>`;
+  });
+});
+
+// ── Rep pages ──────────────────────────────────────────────────────────────
+const repPages=document.getElementById("rep-pages");
+ranked.forEach((rep,ri)=>{
+  const id=rep.name.replace(/ /g,"-");
+  const comp=rep.composite;
+  const catScores=METRIC_GROUPS.map(g=>{
+    const scores=g.metrics.map(m=>pct(rep[m.key],TARGETS[m.key]));
+    return{title:g.title,score:Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)};
+  });
+  const weakMetrics=[];
+  METRIC_GROUPS.forEach(g=>g.metrics.forEach(m=>{
+    const p=pct(rep[m.key],TARGETS[m.key]);
+    if(p<90)weakMetrics.push({...m,pct:p,actual:rep[m.key],target:TARGETS[m.key]});
+  }));
+  const tilesHTML=catScores.map(cs=>`<div class="tile"><div class="tile-label">${cs.title}</div>
+    <div class="tile-pct" style="color:${statusColor(cs.score)}">${cs.score}%</div>
+    <span class="tile-badge ${bgClass(cs.score)}">${statusLabel(cs.score)}</span></div>`).join("");
+  const metricsHTML=METRIC_GROUPS.map(g=>`<div class="metrics-section">
+    <div class="metrics-section-header"><h3>${g.title}</h3></div>
+    <div class="mhdr"><span>Metric</span><span>Actual</span><span>Target</span><span>Team Avg</span><span>vs Target</span><span>Status</span></div>
+    ${g.metrics.map(m=>{const p=pct(rep[m.key],TARGETS[m.key]),avg=teamAvgs[m.key];
+      return`<div class="metric-row">
+        <div class="metric-name">${m.icon} ${m.label}</div>
+        <div class="metric-val">${rep[m.key]} ${m.unit}</div>
+        <div class="metric-target">${TARGETS[m.key]}</div>
+        <div class="metric-avg">${avg}</div>
+        <div class="metric-pct" style="color:${statusColor(p)}">${p}%</div>
+        <div><span class="status-pill ${bgClass(p)}">${statusLabel(p)}</span></div>
+      </div>`;}).join("")}</div>`).join("");
+  const coachingAreas=weakMetrics.length===0
+    ?`<div style="padding:30px;text-align:center;color:#22C55E;font-weight:700;font-size:14px;">🎉 All metrics on track — great week!</div>`
+    :`<div class="coaching-grid">
+      <div class="coaching-card"><h4><div class="icon" style="background:#FEF3C7">🎯</div>Coaching Focus Areas</h4>
+        ${weakMetrics.slice(0,6).map(m=>{const c=COACHING[m.key];return`<div class="coaching-item"><strong>${m.label} — ${m.pct}% of target</strong>${c?c.tip:"Review activity and identify blockers."}</div>`;}).join("")}
+      </div>
+      <div class="coaching-card"><h4><div class="icon" style="background:#FEE2E2">⚠️</div>What's at Risk</h4>
+        ${weakMetrics.slice(0,6).map(m=>{const c=COACHING[m.key];return`<div class="risk-item"><div class="risk-dot" style="background:${statusColor(m.pct)}"></div>
+          <div class="risk-text"><strong>${m.label}</strong>${c?c.risk:"Continued underperformance may impact quota."}</div></div>`;}).join("")}
+      </div></div>`;
+  const toolsNeeded=[...new Set(weakMetrics.flatMap(m=>COACHING[m.key]?.tools||[]))];
+  const allTools=toolsNeeded.length>0?toolsNeeded:Object.keys(TOOL_INFO).slice(0,3);
+  const toolsHTML=`<div class="tools-grid">${allTools.map(t=>{const info=TOOL_INFO[t]||{desc:"Useful sales tool.",color:"#6366F1"};
+    return`<div class="tool-card"><div class="tool-name"><span style="width:10px;height:10px;border-radius:50%;background:${info.color};display:inline-block;"></span>${t}</div>
+      <div class="tool-desc">${info.desc}</div><span class="tool-action">How to use →</span></div>`;}).join("")}</div>`;
+  const docsNeeded=[...new Map(weakMetrics.flatMap(m=>(COACHING[m.key]?.docs||[]).map(d=>[d.title,d]))).values()];
+  const allDocs=docsNeeded.length>0?docsNeeded:[{title:"Sales Playbook 2026",cat:"Playbook",icon:"📚"},{title:"Quota Attainment Guide",cat:"Strategy",icon:"🎯"},{title:"Weekly 1:1 Framework",cat:"Process",icon:"📋"}];
+  const docsHTML=`<div class="docs-list">${allDocs.map(d=>`<div class="doc-item">
+    <div class="doc-icon" style="background:#EEF2FF">${d.icon}</div>
+    <div class="doc-info"><div class="doc-title">${d.title}</div><div class="doc-meta">${d.cat}</div></div>
+    <span class="doc-tag">${d.cat}</span></div>`).join("")}</div>`;
+
+  const page=document.createElement("div");
+  page.className="page";
+  page.id=`page-${id}`;
+  page.innerHTML=`
+    <div class="header-card">
+      <div class="header-left"><h1>${rep.name}</h1><p>Sales Rep Scorecard</p><p class="week">Week of ${WEEK}</p></div>
+      <div class="composite-box">
+        <div class="composite-num" style="color:${statusColor(comp)}">${comp}</div>
+        <div class="composite-label">Composite Score</div>
+        <div class="rank-badge">#${rep.rank} of ${REPS.length} reps</div>
+      </div>
+    </div>
+    <div class="tiles">${tilesHTML}</div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('${id}','howto',this)">💡 How-To</button>
+      <button class="tab-btn" onclick="showTab('${id}','metrics',this)">📊 Metrics</button>
+      <button class="tab-btn" onclick="showTab('${id}','coaching',this)">🎯 Coaching</button>
+      <button class="tab-btn" onclick="showTab('${id}','tools',this)">🔧 Tools</button>
+      <button class="tab-btn" onclick="showTab('${id}','docs',this)">📚 Resources</button>
+    </div>
+    <div class="tab-panel active" id="${id}-howto">${buildHowTo('rep')}</div>
+    <div class="tab-panel" id="${id}-metrics">${metricsHTML}</div>
+    <div class="tab-panel" id="${id}-coaching">${coachingAreas}</div>
+    <div class="tab-panel" id="${id}-tools">${toolsHTML}</div>
+    <div class="tab-panel" id="${id}-docs">${docsHTML}</div>`;
+  repPages.appendChild(page);
+});
+
+// ── Navigation ─────────────────────────────────────────────────────────────
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".rep-btn,.manager-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("page-"+id).classList.add("active");
+  const btn=document.getElementById("btn-"+id)||document.querySelector(".manager-btn");
+  if(btn)btn.classList.add("active");
+}
+function showTab(repId,tabName,btn){
+  document.querySelectorAll(`#page-${repId} .tab-panel`).forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(`#page-${repId} .tab-btn`).forEach(b=>b.classList.remove("active"));
+  document.getElementById(`${repId}-${tabName}`).classList.add("active");
+  btn.classList.add("active");
+}
+function switchPersona(prefix,persona,btn){
+  const parent=btn.closest('.tab-panel,.page');
+  parent.querySelectorAll('.howto-content').forEach(c=>c.classList.remove('active'));
+  parent.querySelectorAll('.persona-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`${prefix}-${persona}`).classList.add('active');
+  btn.classList.add('active');
+}
+function toggleFaq(el){
+  el.classList.toggle('open');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "04 · Sales Execution · Discovery Framework",
+  "schemaVersion": 1,
+  "description": "04 · Sales Execution · Discovery Framework — MEDDPICC-based qualification tool with per-dimension scoring, deal health summary, and discovery notes capture per account."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>Discovery Framework</title>
+<style>
+:root{color-scheme:light;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;line-height:1.5;}
+.top{background:#0D1E5C;color:#fff;padding:12px 16px;}
+.top-row{display:flex;align-items:center;gap:10px;margin-bottom:3px;}
+.top-title{font-size:14px;font-weight:700;}
+.lytx-dot{width:8px;height:8px;border-radius:50%;background:#009FD9;flex-shrink:0;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.45);}
+.new-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#009FD9;color:#fff;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;}
+.content{padding:14px 16px;max-width:1060px;margin:0 auto;}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+.stat{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:10px 12px;text-align:center;}
+.stat-val{font-size:18px;font-weight:800;}
+.stat-lbl{font-size:10px;color:#94a3b8;margin-top:1px;}
+.deal-tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap;align-items:center;}
+.dt{font-size:11px;font-weight:600;padding:5px 13px;border-radius:7px;border:0.5px solid #e2e8f0;background:#fff;color:#64748b;cursor:pointer;display:flex;align-items:center;gap:5px;}
+.dt.active{background:#0D1E5C;color:#fff;border-color:#0D1E5C;}
+.view-tabs{display:flex;gap:0;margin-bottom:14px;border:0.5px solid #e2e8f0;border-radius:8px;overflow:hidden;background:#fff;width:fit-content;}
+.vt{font-size:11px;font-weight:600;padding:6px 14px;cursor:pointer;color:#64748b;border-right:0.5px solid #e2e8f0;}
+.vt:last-child{border-right:none;}
+.vt.active{background:#0D1E5C;color:#fff;}
+.layout{display:grid;grid-template-columns:1fr 260px;gap:12px;align-items:start;}
+.medd-grid{display:flex;flex-direction:column;gap:8px;}
+
+/* CARD */
+.medd-card{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;overflow:hidden;}
+.medd-hdr{display:flex;align-items:center;gap:10px;padding:10px 13px;cursor:pointer;user-select:none;}
+.medd-hdr:hover{background:#fafbff;}
+.medd-letter{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;}
+.medd-info{flex:1;}
+.medd-name{font-size:12px;font-weight:700;color:#1e293b;}
+.medd-hint{font-size:10px;color:#94a3b8;}
+.score-dots{display:flex;gap:3px;align-items:center;}
+.sdot{width:11px;height:11px;border-radius:2px;cursor:pointer;}
+.medd-score-num{font-size:12px;font-weight:700;min-width:30px;text-align:right;}
+.expand-caret{font-size:10px;color:#94a3b8;margin-left:4px;transition:transform .2s;}
+.open-card .expand-caret{transform:rotate(90deg);}
+
+/* BODY — 2 columns: score+notes left, guide right */
+.medd-body{display:none;border-top:0.5px solid #f1f5f9;}
+.medd-body.open{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+.body-left{padding:12px 14px;border-right:0.5px solid #f1f5f9;}
+.body-right{padding:12px 14px;background:#fafbff;}
+
+.section-lbl{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;margin-bottom:6px;}
+.score-opts{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+.score-opt{display:flex;align-items:flex-start;gap:8px;padding:6px 9px;border-radius:6px;border:0.5px solid #e2e8f0;cursor:pointer;background:#fff;}
+.score-opt:hover{border-color:#009FD9;}
+.score-opt.selected{background:#0D1E5C;border-color:#0D1E5C;}
+.score-opt.selected .so-num{color:#fff;background:rgba(255,255,255,.2);}
+.score-opt.selected .so-text{color:#fff;}
+.score-opt.selected .so-example{color:rgba(255,255,255,.7);}
+.so-num{font-size:10px;font-weight:800;min-width:18px;color:#64748b;}
+.so-text{font-size:11px;font-weight:600;color:#1e293b;}
+.so-example{font-size:10px;color:#94a3b8;margin-top:2px;font-style:italic;line-height:1.4;}
+.notes-ta{width:100%;font-size:11px;font-family:inherit;border:0.5px solid #e2e8f0;border-radius:5px;padding:6px 8px;color:#1e293b;resize:vertical;min-height:60px;}
+.notes-ta:focus{outline:none;border-color:#009FD9;}
+.gap-alert{background:#fff7ed;border:0.5px solid #fed7aa;border-radius:6px;padding:7px 10px;font-size:10px;color:#92400e;margin-top:8px;line-height:1.45;}
+
+/* GUIDE PANEL */
+.q-list{margin-bottom:10px;}
+.q-item{display:flex;gap:7px;padding:5px 0;border-bottom:0.5px solid #f1f5f9;}
+.q-item:last-child{border-bottom:none;}
+.q-num{font-size:10px;font-weight:800;color:#009FD9;min-width:16px;margin-top:1px;}
+.q-text{font-size:11px;color:#1e293b;line-height:1.4;}
+.answer-box{border-radius:7px;padding:8px 10px;margin-bottom:6px;}
+.answer-box.good{background:#f0fdf4;border:0.5px solid #bbf7d0;}
+.answer-box.weak{background:#fff5f5;border:0.5px solid #fecaca;}
+.ab-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.ab-label.good-lbl{color:#15803d;}
+.ab-label.weak-lbl{color:#991b1b;}
+.ab-text{font-size:11px;color:#334155;line-height:1.45;font-style:italic;}
+.followon-list{display:flex;flex-direction:column;gap:3px;}
+.fo-item{font-size:10px;color:#5b21b6;padding:4px 8px;background:#ede9fe;border-radius:5px;line-height:1.4;}
+.fo-item::before{content:'↳ ';font-weight:700;}
+
+/* RIGHT COLUMN */
+.right-col{display:flex;flex-direction:column;gap:10px;}
+.score-card{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;overflow:hidden;}
+.sc-hdr{padding:9px 13px;background:#0D1E5C;color:#fff;font-size:11px;font-weight:700;}
+.sc-body{padding:12px 13px;}
+.big-score{font-size:42px;font-weight:800;text-align:center;line-height:1;}
+.score-lbl{font-size:10px;color:#94a3b8;text-align:center;margin-top:2px;}
+.verdict-badge{display:block;text-align:center;margin:10px auto 0;font-size:11px;font-weight:700;padding:5px 14px;border-radius:7px;width:fit-content;}
+.v-advance{background:#dcfce7;color:#15803d;}
+.v-develop{background:#fef9c3;color:#92400e;}
+.v-risk{background:#fee2e2;color:#991b1b;}
+.dim-bars{margin-top:12px;display:flex;flex-direction:column;gap:5px;}
+.dim-row{display:grid;grid-template-columns:90px 1fr 28px;gap:5px;align-items:center;}
+.dim-name{font-size:9px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bar-track{height:5px;background:#f1f5f9;border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;transition:width .25s;}
+.dim-pct{font-size:9px;font-weight:700;text-align:right;}
+.deal-meta{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:12px 13px;}
+.dm-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:0.5px solid #f8fafc;}
+.dm-row:last-child{border-bottom:none;}
+.dm-lbl{font-size:10px;color:#94a3b8;}
+.dm-val{font-size:11px;font-weight:600;color:#1e293b;}
+.gaps-card{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:12px 13px;}
+.gc-hdr{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;margin-bottom:8px;}
+.gap-item{font-size:10px;padding:4px 8px;background:#fff7ed;border-radius:5px;color:#92400e;margin-bottom:4px;border:0.5px solid #fed7aa;line-height:1.4;}
+</style></head><body>
+<div class="top">
+  <div class="top-row"><div class="lytx-dot"></div><div class="top-title">Discovery & Qualification Framework <span class="new-tag">New</span></div></div>
+  <div class="top-sub">MEDDPICC scoring + question guide. Expand any dimension to see what to ask, what a strong answer sounds like, and how to follow up when you get a vague one.</div>
+</div>
+<div class="content">
+  <div class="stat-row">
+    <div class="stat"><div class="stat-val" style="color:#15803d;" id="cnt-advance">—</div><div class="stat-lbl">✅ Ready to Advance</div></div>
+    <div class="stat"><div class="stat-val" style="color:#d97706;" id="cnt-develop">—</div><div class="stat-lbl">🟡 Needs Development</div></div>
+    <div class="stat"><div class="stat-val" style="color:#dc2626;" id="cnt-risk">—</div><div class="stat-lbl">🔴 High Risk</div></div>
+    <div class="stat"><div class="stat-val" style="color:#64748b;" id="avg-score">—</div><div class="stat-lbl">📊 Avg Qual Score</div></div>
+  </div>
+  <div class="deal-tabs" id="dealTabs"></div>
+  <div class="layout">
+    <div class="medd-grid" id="meddGrid"></div>
+    <div class="right-col">
+      <div class="score-card">
+        <div class="sc-hdr">Qualification Score</div>
+        <div class="sc-body">
+          <div class="big-score" id="bigScore">—</div>
+          <div class="score-lbl">out of 100</div>
+          <div class="verdict-badge" id="verdictBadge">—</div>
+          <div class="dim-bars" id="dimBars"></div>
+        </div>
+      </div>
+      <div class="gaps-card" id="gapsCard"></div>
+      <div class="deal-meta" id="dealMeta"></div>
+    </div>
+  </div>
+</div>
+<script>
+const DIMS=[
+  {key:'M',letter:'M',name:'Metrics',hint:'What success looks like in numbers',
+   questions:['What does success look like for you — and how would you measure it?','What\'s the cost of doing nothing for another 12 months?','If you hit your goal, what changes in your business?','What\'s the number your exec team is tracking this year on safety?'],
+   strong:{label:'Locked (4/4) sounds like:',text:'"We had 5 at-fault accidents last year costing us $2.1M in insurance and liability. If we cut that 60%, that\'s $1.26M back. Our insurer will drop our premium 18% with footage documentation."'},
+   weak:{label:'Weak (0–1) sounds like:',text:'"We just want to improve safety" or "I\'d have to check on the exact numbers." No quantification = no urgency = deal will stall.'},
+   followon:['Can you help me understand what that costs you today — in real dollars?','Who on your team would know the actual incident cost breakdown?','If we showed your CFO a $X ROI, would that move the decision faster?'],
+   flag:'No quantified metric = no urgency. This deal will die at the CFO level.'},
+  {key:'E',letter:'E',name:'Economic Buyer',hint:'Who controls the budget and signs?',
+   questions:['Who owns the final "yes" on this decision?','Has budget been set aside for this, or does it need to be approved?','Have you done projects like this before — who approved the spend?','When you bring this to leadership, who\'s the person most likely to push back?'],
+   strong:{label:'Locked (4/4) sounds like:',text:'"The CFO approves anything over $100K. I\'ve worked with her before — she needs a clear ROI model and payback period. I can get you 30 minutes with her before we finalize."'},
+   weak:{label:'Weak (0–1) sounds like:',text:'"I\'m not sure yet" or "It usually goes through a committee." If you don\'t know who signs, you\'re selling to the wrong person.'},
+   followon:['Can we get time on the calendar with [economic buyer] before we finalize the proposal?','What does [economic buyer] care most about — ROI, risk reduction, operational efficiency?','Have they funded anything similar in the last 12 months?'],
+   flag:'If you haven\'t met the economic buyer, the deal is not real. Do not advance to proposal stage.'},
+  {key:'D',letter:'D',name:'Decision Criteria',hint:'What are they evaluating? What does "good" look like?',
+   questions:['If you were scoring vendors, what are the 3 most important things on your scorecard?','What would make this a clear win for your team vs. just okay?','Is there anything that would be a dealbreaker — something that would automatically disqualify a vendor?','How are you thinking about implementation complexity as a factor?'],
+   strong:{label:'Locked (4/4) sounds like:',text:'"Our top 3 are: driver coaching AI quality, real-time alert review dashboard, and ease of install on our existing trucks. Implementation timeline matters — we need to be live before our insurance renewal in September."'},
+   weak:{label:'Weak (0–1) sounds like:',text:'"We\'ll know it when we see it" or "Just the best overall package." Vague criteria = evaluation by gut, not logic — and gut decisions favor the incumbent.'},
+   followon:['Can you rank those for me — what\'s the single most important one?','Who else on your team has input on what "good" looks like?','Is there something a current vendor is doing that you wish they\'d do differently?'],
+   flag:'If decision criteria are vague, your proposal will be compared on price alone.'},
+  {key:'D2',letter:'D',name:'Decision Process',hint:'Steps, timeline, stakeholders, and approval chain',
+   questions:['Walk me through how you\'ve made purchases like this in the past — what are the typical steps?','Who else needs to be involved before a final decision?','What\'s your target go-live date, and what does the timeline look like working backwards?','Is there a formal procurement or legal review step?'],
+   strong:{label:'Locked (4/4) sounds like:',text:'"Step 1 is ops approval (Karen, done). Step 2 is a legal review — usually 2 weeks. Step 3 is CFO sign-off, which she does fast if the ROI model is clean. We\'re targeting a May 15 decision and July 1 go-live."'},
+   weak:{label:'Weak (0–1) sounds like:',text:'"We\'ll probably decide in Q2" or "I just need to run it by a few people." No defined steps = phantom pipeline. Deals without clear process stall at 60-90%.'},
+   followon:['Is there a procurement team that needs to be involved at any point?','What happened with the last major vendor decision — what slowed it down?','Can you help me map out the steps so I can support you through each one?'],
+   flag:'No decision process = no close date. This deal will not close when the CRM says it will.'},
+  {key:'P',letter:'P',name:'Identify Pain',hint:'Core business pain driving this. Why now?',
+   questions:['What triggered you to start looking at this now — was there a specific event?','What happens if this problem isn\'t solved in the next 6 months?','Is this a priority for leadership, or more of a "nice to have" for your team?','How long has this been a problem — what\'s kept you from solving it before?'],
+   strong:{label:'Locked (4/4) sounds like:',text:'"We had 3 at-fault accidents in Q1. Our insurance is up 40%. The board wants a plan before Q3. My job is on the line if Q2 looks the same as Q1."'},
+   weak:{label:'Weak (0–1) sounds like:',text:'"We\'ve been meaning to look at this" or "Safety is always a priority for us." No personal urgency + no business event = low probability of closing.'},
+   followon:['What\'s the cost to you personally if this doesn\'t get solved?','Has your exec team set a deadline or milestone around this?','When you say safety is a priority — is there a budget and a deadline, or is it still being defined?'],
+   flag:'Pain without urgency doesn\'t close deals. Find the event that made this urgent.'},
+  {key:'I',letter:'I',name:'Champion',hint:'Who is selling for you internally?',
+   questions:['Is there someone on your team who would be a strong advocate for moving forward with Lytx?','When you bring this to leadership, who\'s going to be in your corner?','Would your champion be willing to take a reference call from another fleet?','What does your champion need from me to make the internal case?'],
+   strong:{label:'Locked (4/4) sounds like:',text:'"Jim [CEO] is fully on board and will push it through. He already mentioned it to the board. He\'s willing to give you a reference call and will close this himself if procurement drags."'},
+   weak:{label:'Weak (0–1) sounds like:',text:'"I think people generally support it" or "The team is excited." Enthusiasm is not a champion. A champion has power and is willing to use it.'},
+   followon:['Would you be comfortable setting up a call between me and [champion] directly?','What would your champion need to see to feel confident selling this internally?','Can you give me a sense of how much influence [champion] has with the CFO?'],
+   flag:'Deals without an active champion close at 12%. Do not advance without one.'},
+  {key:'C',letter:'C',name:'Competition',hint:'Who else are they evaluating?',
+   questions:['Are you looking at any other vendors at the same time?','Have you already done demos with anyone else — what did you think?','What did the current solution do well? What was missing?','If you weren\'t talking to Lytx, who else would you call?'],
+   strong:{label:'Locked (4/4) sounds like:',text:'"We looked at Samsara and Netradyne. Samsara is our frontrunner besides you. They\'re stronger on ELD but weaker on coaching intelligence — that\'s why we\'re still talking to you."'},
+   weak:{label:'Weak (0–1) sounds like:',text:'"We\'re not really looking at anyone else" or "We haven\'t done demos yet." Both can be true — and both are red flags. If they\'re not comparing, they\'re not buying.'},
+   followon:['What would Samsara [or competitor] need to do for you to pick them over us?','Is there an incumbent vendor whose contract is coming up?','What would make this decision easy for you — is there something we could do that Samsara can\'t?'],
+   flag:'If you don\'t know the competitive landscape, you\'ll lose to it. Always ask directly.'},
+  {key:'C2',letter:'C',name:'Close Plan',hint:'Mutual action plan agreed? Is the timeline real?',
+   questions:['Can we build a shared timeline together — what needs to happen on your side before a decision?','Is there a date that would be too late — a go-live that would cause a problem if missed?','What would need to be true for you to feel confident saying yes?','If the ROI model and reference check out, is there anything else that would slow this down?'],
+   strong:{label:'Locked (4/4) sounds like:',text:'"Yes — pilot results by May 15, legal review by May 30, CFO sign-off June 1, PO by June 15. If the pilot numbers look like the Heartland case study, we\'re good."'},
+   weak:{label:'Weak (0–1) sounds like:',text:'"We\'ll decide sometime in Q2" or "Let\'s see how the demo goes." Verbal close dates without mutual commitment are aspirations, not forecasts.'},
+   followon:['Can I send you a draft mutual action plan today and we can adjust it on our next call?','What\'s the one thing that would most likely cause the timeline to slip?','Do you have budget authority to move when the decision is made, or does PO need separate approval?'],
+   flag:'No mutual close plan = your CRM close date is fiction.'},
+];
+
+const DEALS=[
+  {name:'Werner Enterprises',arr:'$287K',stage:'Stage 3',close:'Jun 30',scores:{M:3,E:2,D:2,D2:1,P:4,I:3,C:2,C2:1},notes:{M:'Fleet reduced accidents 22% at Heartland — Werner targeting similar',E:'CFO involved in last call, need exec alignment',D:'',D2:'3-step: Ops approval → Legal → CFO sign',P:'DOT compliance pressure + driver cam mandates in key states',I:'Sam Wheeler (VP Ops) is internal champion',C:'Up against Samsara, differentiated on driver coaching AI',C2:''}},
+  {name:'Old Dominion Freight',arr:'$512K',stage:'Stage 2',close:'Jul 31',scores:{M:2,E:1,D:1,D2:1,P:3,I:2,C:1,C2:0},notes:{M:'',E:'',D:'',D2:'',P:'High turnover + recent accident spike',I:'',C:'',C2:''}},
+  {name:'Anderson Trucking',arr:'$148K',stage:'Stage 3',close:'Jun 15',scores:{M:4,E:3,D:3,D2:3,P:4,I:4,C:3,C2:2},notes:{M:'$2.1M in preventable accident costs last 12mo — targeting 60% reduction',E:'CEO is our champion. Budget approved.',D:'Must have driver coaching + real-time alerts',D2:'Pilot → Legal → PO by Jun 15',P:'3 at-fault accidents in Q1, insurance up 40%',I:'CEO Jim Anderson — fully engaged',C:'Evaluated Mobileye — rejected on coaching capability',C2:'Pilot kicked off Apr 21, go/no-go May 15'}},
+  {name:'Covenant Logistics',arr:'$203K',stage:'Stage 2',close:'Aug 15',scores:{M:1,E:2,D:2,D2:1,P:2,I:1,C:2,C2:0},notes:{M:'',E:'Sponsor is Dir. Safety — no budget authority confirmed',D:'',D2:'',P:'Safety compliance — reactive, not urgent',I:'No confirmed champion yet',C:'Samsara incumbent — renewal coming up',C2:''}},
+];
+
+let activeDeal=0, openDim=null;
+
+function scoreColor(s){return s===0?'#9ca3af':s===1?'#f59e0b':s===2?'#fb923c':s===3?'#34d399':'#10b981';}
+function calcScore(deal){const vals=Object.values(deal.scores);return Math.round(vals.reduce((a,b)=>a+b,0)/vals.length/4*100);}
+function verdict(sc){return sc>=70?{cls:'v-advance',txt:'✅ Ready to Advance'}:sc>=45?{cls:'v-develop',txt:'🟡 Needs Development'}:{cls:'v-risk',txt:'🔴 High Risk — Do Not Advance'};}
+
+function renderTabs(){
+  document.getElementById('dealTabs').innerHTML=DEALS.map((d,i)=>{const sc=calcScore(d);return`<div class="dt ${i===activeDeal?'active':''}" onclick="setDeal(${i})">${d.name}<span style="font-size:9px;${i===activeDeal?'opacity:.8':''}">${sc}</span></div>`;}).join('');
+  const scores=DEALS.map(d=>calcScore(d));
+  document.getElementById('cnt-advance').textContent=scores.filter(s=>s>=70).length;
+  document.getElementById('cnt-develop').textContent=scores.filter(s=>s>=45&&s<70).length;
+  document.getElementById('cnt-risk').textContent=scores.filter(s=>s<45).length;
+  document.getElementById('avg-score').textContent=Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
+}
+
+function renderMedd(){
+  const deal=DEALS[activeDeal];
+  document.getElementById('meddGrid').innerHTML=DIMS.map(dim=>{
+    const sc=deal.scores[dim.key];
+    const isOpen=openDim===dim.key;
+    const dots=[0,1,2,3,4].map(v=>`<div class="sdot" onclick="setScore('${dim.key}',${v},event)" style="background:${v<=sc?scoreColor(sc):'#e2e8f0'};width:${v===sc?13:10}px;height:${v===sc?13:10}px;border-radius:2px;" title="${v}/4"></div>`).join('');
+    const noteVal=deal.notes[dim.key]||'';
+    return`<div class="medd-card ${isOpen?'open-card':''}">
+      <div class="medd-hdr" onclick="toggleDim('${dim.key}')">
+        <div class="medd-letter" style="background:${scoreColor(sc)}22;color:${scoreColor(sc)};">${dim.letter}</div>
+        <div class="medd-info"><div class="medd-name">${dim.name}</div><div class="medd-hint">${dim.hint}</div></div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="score-dots">${dots}</div>
+          <div class="medd-score-num" style="color:${scoreColor(sc)};">${sc}/4</div>
+          <div class="expand-caret">${isOpen?'▼':'▶'}</div>
+        </div>
+      </div>
+      ${isOpen?`<div class="medd-body open">
+        <div class="body-left">
+          <div class="section-lbl">Score This Dimension</div>
+          <div class="score-opts">
+            ${[
+              {v:0,lbl:'Unknown',ex:'Haven\'t asked yet, or got no answer.'},
+              {v:1,lbl:'Mentioned',ex:'They said something but it\'s vague or unconfirmed.'},
+              {v:2,lbl:'Confirmed',ex:'We have a specific answer, but it\'s soft or incomplete.'},
+              {v:3,lbl:'Qualified',ex:'Clear, specific, verified — but not locked in with mutual agreement.'},
+              {v:4,lbl:'Locked',ex:'Explicit, mutual, confirmed — we could defend this in a deal review.'},
+            ].map(o=>`<div class="score-opt ${sc===o.v?'selected':''}" onclick="setScore('${dim.key}',${o.v},event)">
+              <div class="so-num">${o.v}</div>
+              <div><div class="so-text">${o.lbl}</div><div class="so-example">${o.ex}</div></div>
+            </div>`).join('')}
+          </div>
+          <div class="section-lbl">Your Discovery Notes</div>
+          <textarea class="notes-ta" placeholder="What have you confirmed? What did they actually say?" onchange="setNote('${dim.key}',this.value)">${noteVal}</textarea>
+          ${sc<=1?`<div class="gap-alert">⚠️ <strong>Gap flagged:</strong> ${dim.flag}</div>`:''}
+        </div>
+        <div class="body-right">
+          <div class="section-lbl">Questions to Ask</div>
+          <div class="q-list">${dim.questions.map((q,i)=>`<div class="q-item"><div class="q-num">Q${i+1}</div><div class="q-text">${q}</div></div>`).join('')}</div>
+          <div class="section-lbl" style="margin-top:8px;">What a Locked Answer Sounds Like</div>
+          <div class="answer-box good"><div class="ab-label good-lbl">✅ 4/4 Answer</div><div class="ab-text">${dim.strong.text}</div></div>
+          <div class="answer-box weak"><div class="ab-label weak-lbl">🔴 Weak Answer</div><div class="ab-text">${dim.weak.text}</div></div>
+          <div class="section-lbl" style="margin-top:8px;">Follow-On Probes</div>
+          <div class="followon-list">${dim.followon.map(f=>`<div class="fo-item">${f}</div>`).join('')}</div>
+        </div>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderScore(){
+  const deal=DEALS[activeDeal];const sc=calcScore(deal);const v=verdict(sc);
+  document.getElementById('bigScore').textContent=sc;
+  document.getElementById('bigScore').style.color=sc>=70?'#15803d':sc>=45?'#d97706':'#dc2626';
+  const vb=document.getElementById('verdictBadge');vb.textContent=v.txt;vb.className='verdict-badge '+v.cls;
+  document.getElementById('dimBars').innerHTML=DIMS.map(dim=>{const s=deal.scores[dim.key];return`<div class="dim-row"><div class="dim-name">${dim.name}</div><div class="bar-track"><div class="bar-fill" style="width:${s/4*100}%;background:${scoreColor(s)};"></div></div><div class="dim-pct" style="color:${scoreColor(s)};">${s}/4</div></div>`;}).join('');
+  const gaps=DIMS.filter(d=>deal.scores[d.key]<=1);
+  document.getElementById('gapsCard').innerHTML=gaps.length?`<div class="gc-hdr">⚠ Discovery Gaps (${gaps.length})</div>${gaps.map(d=>`<div class="gap-item">${d.name}: ${d.flag}</div>`).join('')}`:'<div class="gc-hdr" style="color:#15803d;">✅ No Critical Gaps</div><div style="font-size:11px;color:#15803d;text-align:center;padding:8px;">All dimensions scored 2+</div>';
+  const d=deal;
+  document.getElementById('dealMeta').innerHTML=`<div class="dm-row"><span class="dm-lbl">Account</span><span class="dm-val">${d.name}</span></div><div class="dm-row"><span class="dm-lbl">ARR</span><span class="dm-val">${d.arr}</span></div><div class="dm-row"><span class="dm-lbl">Stage</span><span class="dm-val">${d.stage}</span></div><div class="dm-row"><span class="dm-lbl">Target Close</span><span class="dm-val">${d.close}</span></div><div class="dm-row"><span class="dm-lbl">Qual Score</span><span class="dm-val" style="color:${sc>=70?'#15803d':sc>=45?'#d97706':'#dc2626'}">${sc}/100</span></div>`;
+}
+
+function renderAll(){renderTabs();renderMedd();renderScore();}
+function setDeal(i){activeDeal=i;openDim=null;renderAll();}
+function toggleDim(key){openDim=openDim===key?null:key;renderAll();}
+function setScore(key,val,e){e.stopPropagation();DEALS[activeDeal].scores[key]=val;renderAll();}
+function setNote(key,val){DEALS[activeDeal].notes[key]=val;}
+renderAll();
+</script>
+</body></html>

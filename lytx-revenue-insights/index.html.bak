@@ -1,0 +1,186 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "07 · Insights · Revenue Insights",
+  "schemaVersion": 1,
+  "description": "Revenue Insights — persona-specific analytics built on the GTM Playbook: Deal Risk Alerts (critical/at-risk deals + MEDDPICC completeness), War Room Prep (GTM cadence agenda + forecast accuracy tracking), My Numbers (rep personal dashboard with quota progress and activity vs targets), Rev Ops Quality (data quality scorecard + forecast submission compliance + coverage gap monitor)."
+}
+</script>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Revenue Insights</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#080f1e;--surface:#102035;--card:#172840;--border:#1e3558;--blue:#009CDE;--teal:#4BBEE3;--purple:#7C9FD4;--orange:#f59e0b;--green:#34d399;--red:#f87171;--yellow:#fbbf24;--text:#f0f6ff;--muted:#8aaccc;--dim:#4f728a;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.5;}
+.topbar{background:rgba(8,15,30,.97);border-bottom:1px solid var(--border);padding:0 1.25rem;display:flex;align-items:center;gap:.75rem;height:50px;position:sticky;top:0;z-index:200;overflow-x:auto;}
+.logo{font-weight:800;font-size:.9rem;color:var(--blue);white-space:nowrap;flex-shrink:0;}
+.logo span{color:var(--muted);font-weight:400;}
+.tabs{display:flex;flex-shrink:0;}
+.tb{padding:0 .9rem;height:50px;display:flex;align-items:center;font-size:.78rem;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;}
+.tb:hover{color:var(--text);}
+.tb.active{color:var(--blue);border-bottom-color:var(--blue);}
+.page{display:none;padding:1.25rem;max-width:1400px;margin:0 auto;}
+.page.active{display:block;}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.875rem;margin-bottom:1.25rem;}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.875rem 1rem;}
+.kpi-label{font-size:.67rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem;}
+.kpi-val{font-size:1.4rem;font-weight:800;}
+.kpi-sub{font-size:.7rem;color:var(--dim);margin-top:.1rem;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.card-head{padding:.875rem 1.1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-weight:600;font-size:.88rem;}
+.card-sub{font-size:.73rem;color:var(--muted);margin-top:.1rem;}
+.card-body{padding:1rem 1.1rem;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;}
+.tag{font-size:.65rem;font-weight:600;padding:.15rem .5rem;border-radius:999px;display:inline-flex;align-items:center;}
+.tblue{background:rgba(0,156,222,.12);color:var(--blue);border:1px solid rgba(0,156,222,.25);}
+.tgreen{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.25);}
+.torange{background:rgba(245,158,11,.12);color:var(--orange);border:1px solid rgba(245,158,11,.25);}
+.tred{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.25);}
+@media(max-width:900px){.g2{grid-template-columns:1fr;}}
+</style></head><body>
+<div class="topbar">
+  <div class="logo">Revenue <span>Insights</span></div>
+  <div class="tabs">
+    <div class="tb active" data-page="dealrisk" style="color:var(--red);">⚠ Deal Risk</div>
+    <div class="tb" data-page="warroom" style="color:var(--yellow);">🚨 War Room</div>
+    <div class="tb" data-page="mynumbers">🎯 My Numbers</div>
+    <div class="tb" data-page="revops">⚙️ Rev Ops Quality</div>
+  </div>
+</div>
+
+<div class="page active" id="page-dealrisk">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem;"><div><div style="font-size:1.3rem;font-weight:700;color:var(--red);">⚠ Deal Risk Alerts</div><div style="font-size:.82rem;color:var(--muted)">Deals needing immediate attention — stalls, missing MEDDPICC, no next step, aging close dates</div></div><span class="tag tred" id="risk-count">Loading...</span></div>
+  <div class="kpi-row" id="dr-kpis"></div>
+  <div class="g2" style="margin-bottom:1.1rem;"><div class="card"><div class="card-head"><div class="card-title">🔴 Critical — Action Required Today</div><div class="card-sub">Missing next step, no activity 60+ days, or close date passed</div></div><div class="card-body" id="dr-critical"></div></div><div class="card"><div class="card-head"><div class="card-title">🟡 At Risk — Action Required This Week</div><div class="card-sub">Missing MEDDPICC on $100K+ deals, activity slowing, close date within 30 days</div></div><div class="card-body" id="dr-atrisk"></div></div></div>
+  <div class="card"><div class="card-head"><div class="card-title">MEDDPICC Completeness — All $100K+ Deals</div><div class="card-sub">Per GTM playbook: all components must be populated and maintained for opportunities ≥$100K ARR</div></div><div class="card-body" id="dr-meddpicc"></div></div>
+</div>
+
+<div class="page" id="page-warroom">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem;"><div><div style="font-size:1.3rem;font-weight:700;color:var(--yellow);">🚨 War Room Prep</div><div style="font-size:.82rem;color:var(--muted)">GTM Playbook cadence: Wk 1,2,10,11 — Thursday standup · Wk 12,13 — Daily · Slipped deals + key open deals</div></div><span class="tag tyellow" style="background:rgba(251,191,36,.12);color:var(--yellow);border:1px solid rgba(251,191,36,.25);">Q2 2026 · Week 8 of 13</span></div>
+  <div class="kpi-row" id="wr-kpis"></div>
+  <div class="g2" style="margin-bottom:1.1rem;"><div class="card"><div class="card-head"><div class="card-title">📋 Today's Agenda — Deals to Review</div><div class="card-sub">Slipped + at-risk deals first, then key open opportunities</div></div><div class="card-body" id="wr-agenda"></div></div><div class="card"><div class="card-head"><div class="card-title">📈 GTM Benchmark Tracking</div><div class="card-sub">Pipeline coverage, forecast accuracy, meeting conversion vs. GTM deck targets</div></div><div class="card-body" id="wr-tracking"></div></div></div>
+  <div class="card"><div class="card-head"><div class="card-title">Forecast Accuracy — GTM Deck Compliance</div><div class="card-sub">Target: ±10% of Week 2 forecast · ±5% of Week 10 forecast · AEs/KAMs submit every Thursday in Xactly · Managers by Friday</div></div><div class="card-body" id="wr-forecast"></div></div>
+</div>
+
+<div class="page" id="page-mynumbers">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem;"><div><div style="font-size:1.3rem;font-weight:700;">🎯 My Numbers</div><div style="font-size:.82rem;color:var(--muted)">Personal rep dashboard — quota progress, deal health, activity vs. targets, MEDDPICC compliance</div></div><div style="display:flex;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;" id="my-rep-sel"></div></div>
+  <div class="kpi-row" id="my-kpis"></div>
+  <div class="g2" style="margin-bottom:1.1rem;"><div class="card"><div class="card-head"><div class="card-title">Quota Progress — YTD</div><div class="card-sub">Closed ARR + weighted pipeline vs. annual quota · Seeded quota for FY27</div></div><div class="card-body" id="my-quota"></div></div><div class="card"><div class="card-head"><div class="card-title">My Active Deals — Health Check</div><div class="card-sub">Stage · Age · Last activity · MEDDPICC completeness · Next step status</div></div><div class="card-body" id="my-deals"></div></div></div>
+  <div class="card"><div class="card-head"><div class="card-title">Activity This Week vs. Targets</div><div class="card-sub">Calls · Emails · Meetings · Reply rate · Inbound fleet lead response time SLA</div></div><div class="card-body" id="my-activity"></div></div>
+</div>
+
+<div class="page" id="page-revops">
+  <div style="margin-bottom:1.25rem;"><div style="font-size:1.3rem;font-weight:700;">⚙️ Rev Ops Quality Dashboard</div><div style="font-size:.82rem;color:var(--muted)">Data quality · Routing accuracy · Coverage gaps · Forecast submission compliance · MEDDPICC health</div></div>
+  <div class="kpi-row" id="ro-kpis"></div>
+  <div class="g2" style="margin-bottom:1.1rem;"><div class="card"><div class="card-head"><div class="card-title">Fleet Data Quality — SFDC Required Fields</div><div class="card-sub">Fleet_Count__c, BillingState, Industry — required for inbound routing accuracy (GTM Playbook)</div></div><div class="card-body" id="ro-quality"></div></div><div class="card"><div class="card-head"><div class="card-title">Forecast Submission Compliance</div><div class="card-sub">AEs/KAMs submit every Thursday in Xactly · Managers by Friday · Per GTM Playbook</div></div><div class="card-body" id="ro-forecast"></div></div></div>
+  <div class="card"><div class="card-head"><div class="card-title">Coverage Gap Monitor — Unrouted Fleet Accounts</div><div class="card-sub">Accounts with no Territory__c assigned — Flow 6 (nightly detection) output · Target: zero persistent gaps</div></div><div class="card-body" id="ro-gaps"></div></div>
+</div>
+
+<script>
+const BLUE='#009CDE',TEAL='#4BBEE3',PURPLE='#7C9FD4',ORANGE='#f59e0b',GREEN='#34d399',RED='#f87171',YELLOW='#fbbf24',MUTED='#8aaccc',DIM='#4f728a';
+function nav(page){document.querySelectorAll('.tb').forEach(t=>t.classList.toggle('active',t.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));if(page==='dealrisk')renderDealRisk();else if(page==='warroom')renderWarRoom();else if(page==='mynumbers')renderMyNumbers();else if(page==='revops')renderRevOps();}
+document.querySelectorAll('.tb').forEach(t=>t.addEventListener('click',()=>nav(t.dataset.page)));
+const fmt$=v=>v>=1?`$${v.toFixed(1)}M`:`$${Math.round(v*1000)}K`;
+function kpi(l,v,s,c=BLUE){return`<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-val" style="color:${c}">${v}</div><div class="kpi-sub">${s}</div></div>`;}
+const allDeals=[
+  {name:'Sysco Corp (NE)',rep:'Marcus R.',rc:BLUE,acv:280000,stage:'Negotiation',close:'2026-05-15',age:62,lastAct:3,nextStep:true,medd:[95,90,88,85,80,92,95,70],tier:'A'},
+  {name:'XPO Logistics NE',rep:'Marcus R.',rc:BLUE,acv:185000,stage:'Proposal',close:'2026-06-30',age:34,lastAct:5,nextStep:true,medd:[80,75,70,65,60,78,82,55],tier:'A'},
+  {name:'Waste Connections NE',rep:'Marcus R.',rc:BLUE,acv:92000,stage:'Proposal',close:'2026-07-15',age:28,lastAct:12,nextStep:false,medd:[65,50,60,45,40,62,70,0],tier:'B'},
+  {name:'Werner Enterprises SE',rep:'Tanya L.',rc:TEAL,acv:188000,stage:'Negotiation',close:'2026-05-20',age:78,lastAct:1,nextStep:true,medd:[92,88,85,82,88,90,93,75],tier:'B'},
+  {name:'D.R. Horton Fleet',rep:'Tanya L.',rc:TEAL,acv:88000,stage:'Proposal',close:'2026-06-28',age:41,lastAct:8,nextStep:true,medd:[75,70,68,60,55,72,78,0],tier:'B'},
+  {name:'Clean Harbors SE',rep:'Tanya L.',rc:TEAL,acv:72000,stage:'Discovery',close:'2026-08-15',age:19,lastAct:65,nextStep:false,medd:[40,0,35,0,0,45,30,0],tier:'B'},
+  {name:'Amazon Logistics West',rep:'Sam C.',rc:PURPLE,acv:420000,stage:'Negotiation',close:'2026-05-30',age:94,lastAct:2,nextStep:true,medd:[98,95,92,90,95,96,97,85],tier:'A'},
+  {name:'ABM Industries',rep:'Sam C.',rc:PURPLE,acv:310000,stage:'Proposal',close:'2026-07-01',age:55,lastAct:4,nextStep:true,medd:[88,85,82,78,80,85,90,65],tier:'A'},
+  {name:'PG&E Fleet',rep:'Sam C.',rc:PURPLE,acv:185000,stage:'Discovery',close:'2026-08-15',age:22,lastAct:14,nextStep:true,medd:[60,40,55,35,0,65,58,0],tier:'A'},
+  {name:'Heartland Express',rep:'Jake W.',rc:ORANGE,acv:82000,stage:'Proposal',close:'2026-06-15',age:33,lastAct:7,nextStep:true,medd:[70,65,62,58,60,68,72,0],tier:'B'},
+  {name:'Gordon Food Service',rep:'Jake W.',rc:ORANGE,acv:95000,stage:'Discovery',close:'2026-08-01',age:21,lastAct:45,nextStep:false,medd:[50,30,45,0,0,55,40,0],tier:'A'},
+  {name:'Ryder Supply Chain',rep:'Jake W.',rc:ORANGE,acv:38000,stage:'Discovery',close:'2026-09-30',age:16,lastAct:62,nextStep:false,medd:[0,0,0,0,0,0,0,0],tier:'C'},
+  {name:'CEMEX USA SW',rep:'Anika K.',rc:GREEN,acv:55000,stage:'Discovery',close:'2026-08-30',age:18,lastAct:9,nextStep:true,medd:[45,30,40,0,0,50,42,0],tier:'C'},
+  {name:'Arizona Pub. Service',rep:'Anika K.',rc:GREEN,acv:41000,stage:'Discovery',close:'2026-09-15',age:14,lastAct:72,nextStep:false,medd:[0,0,0,0,0,0,0,0],tier:'C'},
+];
+const MEDD_LABELS=['M','E','D','DC','P','I','C','Co'];
+function meddAvg(d){return Math.round(d.reduce((a,v)=>a+v,0)/d.length);}
+function meddColor(s){return s>=80?GREEN:s>=60?TEAL:s>=40?ORANGE:RED;}
+function repAvatar(d){return`<div style="width:22px;height:22px;border-radius:50%;background:${d.rc}20;color:${d.rc};display:flex;align-items:center;justify-content:center;font-size:.58rem;font-weight:700;flex-shrink:0;">${d.rep.split(' ').map(n=>n[0]).join('')}</div>`;}
+function renderDealRisk(){
+  const critical=allDeals.filter(d=>!d.nextStep||d.lastAct>=60);
+  const bigDels=allDeals.filter(d=>d.acv>=100000);
+  const atRisk=allDeals.filter(d=>!critical.includes(d)&&(bigDels.includes(d)&&meddAvg(d.medd)<70||d.lastAct>=30));
+  document.getElementById('risk-count').textContent=`${critical.length+atRisk.length} deals need attention`;
+  document.getElementById('dr-kpis').innerHTML=[
+    kpi('Critical — Today',critical.length,'Missing next step or 60+ days no activity',RED),
+    kpi('At Risk — This Week',atRisk.length,'MEDDPICC gaps or activity slowing',ORANGE),
+    kpi('No Next Step',allDeals.filter(d=>!d.nextStep).length,'Deals with no scheduled follow-up',RED),
+    kpi('MEDDPICC <70%',bigDels.filter(d=>meddAvg(d.medd)<70).length,'On $100K+ deals per GTM playbook',ORANGE),
+    kpi('Avg Deal Age',Math.round(allDeals.reduce((a,d)=>a+d.age,0)/allDeals.length)+' days','Target: close cycles per stage benchmarks',TEAL),
+    kpi('Activity >30 days',allDeals.filter(d=>d.lastAct>30).length,'Fleet deals go cold quickly — act now',RED),
+  ].join('');
+  const dc=(d,type)=>{const ms=meddAvg(d.medd),issues=[];if(!d.nextStep)issues.push(`<span style="color:${RED};font-weight:600;font-size:.68rem;">⚠ No next step</span>`);if(d.lastAct>=60)issues.push(`<span style="color:${RED};font-weight:600;font-size:.68rem;">⚠ No activity ${d.lastAct}d</span>`);else if(d.lastAct>=30)issues.push(`<span style="color:${ORANGE};font-weight:600;font-size:.68rem;">△ ${d.lastAct}d since activity</span>`);if(d.acv>=100000&&ms<70)issues.push(`<span style="color:${ORANGE};font-weight:600;font-size:.68rem;">⚠ MEDDPICC ${ms}%</span>`);return`<div style="border:1px solid ${type==='c'?'rgba(248,113,113,.25)':'rgba(245,158,11,.2)'};border-radius:8px;padding:.75rem;margin-bottom:.4rem;background:${type==='c'?'rgba(248,113,113,.04)':'rgba(245,158,11,.03)'}"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.25rem;"><div style="display:flex;align-items:center;gap:.4rem;">${repAvatar(d)}<span style="font-weight:600;font-size:.82rem;">${d.name}</span></div><div style="text-align:right"><div style="font-weight:700;color:${BLUE};font-size:.82rem;">$${(d.acv/1000).toFixed(0)}K</div><div style="font-size:.68rem;color:var(--muted)">${d.stage} · Age ${d.age}d</div></div></div><div style="display:flex;flex-wrap:wrap;gap:.3rem">${issues.join('')}</div></div>`;};
+  document.getElementById('dr-critical').innerHTML=critical.length?critical.map(d=>dc(d,'c')).join(''):`<div style="padding:2rem;text-align:center;color:var(--dim)">✓ No critical deals right now</div>`;
+  document.getElementById('dr-atrisk').innerHTML=atRisk.length?atRisk.map(d=>dc(d,'r')).join(''):`<div style="padding:2rem;text-align:center;color:var(--dim)">✓ No at-risk deals this week</div>`;
+  document.getElementById('dr-meddpicc').innerHTML=`<div style="display:grid;grid-template-columns:1.5fr repeat(8,1fr);gap:.3rem;padding:.4rem 0;border-bottom:1px solid var(--border);font-size:.62rem;color:var(--dim);font-weight:600;text-transform:uppercase;"><span>Deal</span>${MEDD_LABELS.map(f=>`<span style="text-align:center">${f}</span>`).join('')}</div>`+bigDels.map(d=>`<div style="display:grid;grid-template-columns:1.5fr repeat(8,1fr);gap:.3rem;padding:.5rem 0;border-bottom:1px solid rgba(30,53,88,.4);align-items:center;font-size:.76rem;"><div><div style="font-weight:500">${d.name}</div><div style="font-size:.68rem;color:var(--muted)">${d.rep} · $${(d.acv/1000).toFixed(0)}K</div></div>${d.medd.map(v=>`<div style="text-align:center"><span style="font-size:.72rem;font-weight:700;color:${meddColor(v)}">${v||'—'}</span></div>`).join('')}</div>`).join('');
+}
+function renderWarRoom(){
+  const slipped=allDeals.filter(d=>!d.nextStep||d.lastAct>45).sort((a,b)=>b.acv-a.acv);
+  const key=allDeals.filter(d=>d.stage==='Negotiation'||d.stage==='Proposal').sort((a,b)=>b.acv-a.acv);
+  document.getElementById('wr-kpis').innerHTML=[
+    kpi('Current Week','8 of 13',`Next War Room: Week 10 (June 9)`,YELLOW),
+    kpi('Agenda Items',slipped.length+key.slice(0,5).length,'Slipped + key open deals to review',RED),
+    kpi('Portfolio Coverage','153%','$8.4M pipeline vs. $5.5M quota',GREEN),
+    kpi('Week 8 Forecast','$8.4M','vs. W2 forecast of $7.5M (+$0.9M)',GREEN),
+    kpi('QTD Slippage','$1.1M','47% from Southeast — split needed',ORANGE),
+    kpi('Forecast Accuracy','±8% W2 avg','Target: ≤±10% per GTM playbook',GREEN),
+  ].join('');
+  document.getElementById('wr-agenda').innerHTML=`<div style="font-size:.72rem;font-weight:700;color:${RED};text-transform:uppercase;letter-spacing:.07em;margin-bottom:.5rem">🔴 Slipped / At-Risk — Discuss First</div>`+slipped.slice(0,4).map(d=>`<div style="border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:.7rem;margin-bottom:.4rem;background:rgba(245,158,11,.04)"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.2rem"><div style="display:flex;align-items:center;gap:.4rem">${repAvatar(d)}<span style="font-weight:600;font-size:.82rem">${d.name}</span></div><div style="text-align:right"><div style="font-weight:700;color:${BLUE};font-size:.82rem">$${(d.acv/1000).toFixed(0)}K</div></div></div><div style="font-size:.72rem;color:var(--muted)">${d.rep} · ${d.stage} · Age: ${d.age}d · Last activity: ${d.lastAct}d ago${!d.nextStep?` · <strong style="color:${RED}">No next step</strong>`:''}</div></div>`).join('')+`<div style="font-size:.72rem;font-weight:700;color:${GREEN};text-transform:uppercase;letter-spacing:.07em;margin:.75rem 0 .5rem">🟢 Key Open Deals — Status Update</div>`+key.slice(0,5).map(d=>`<div style="border:1px solid var(--border);border-radius:8px;padding:.7rem;margin-bottom:.4rem"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.2rem"><div style="display:flex;align-items:center;gap:.4rem">${repAvatar(d)}<span style="font-weight:600;font-size:.82rem">${d.name}</span></div><div style="text-align:right"><div style="font-weight:700;color:${BLUE};font-size:.82rem">$${(d.acv/1000).toFixed(0)}K</div><div style="font-size:.68rem;color:var(--muted)">${d.stage}</div></div></div><div style="font-size:.72rem;color:var(--muted)">${d.rep} · Close: ${d.close} · Last activity: ${d.lastAct}d ago · MEDDPICC: ${meddAvg(d.medd)}%</div></div>`).join('');
+  document.getElementById('wr-tracking').innerHTML=[['Pipeline Coverage','153%','≥150% target',GREEN],['Forecast Accuracy W2','±8%','Target ≤±10% per GTM deck',GREEN],['Forecast Accuracy W7','±4%','Target ≤±5% from W10',GREEN],['Meeting → Opp Conv.','68%','Benchmark: 60%+',GREEN],['MEDDPICC $100K+','74%','Target: 100%',ORANGE],['Inbound SLA (avg)','5.8h','Target: <4 hours',ORANGE]].map(([l,v,t,c])=>`<div style="display:flex;align-items:center;justify-content:space-between;font-size:.78rem;padding:.4rem 0;border-bottom:1px solid rgba(30,53,88,.3)"><span style="color:var(--muted)">${l}</span><div style="text-align:right"><span style="font-weight:700;color:${c}">${v}</span><span style="font-size:.68rem;color:var(--dim);margin-left:.4rem">${t}</span></div></div>`).join('');
+  const fRows=[{r:'Marcus R.',c:BLUE,w2:7.5,act:7.31,acc:2.5},{r:'Tanya L.',c:TEAL,w2:8.1,act:7.15,acc:11.7},{r:'Sam C.',c:PURPLE,w2:7.8,act:8.1,acc:3.8},{r:'Jake W.',c:ORANGE,w2:4.75,act:4.38,acc:7.8},{r:'Anika K.',c:GREEN,w2:2.25,act:1.9,acc:15.6}];
+  document.getElementById('wr-forecast').innerHTML=`<div style="display:grid;grid-template-columns:110px 1fr 75px 75px 80px;gap:.5rem;padding:.3rem 0;border-bottom:1px solid var(--border);font-size:.63rem;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.05em"><span>Rep</span><span>W2 Accuracy</span><span style="text-align:right">W2 Forecast</span><span style="text-align:right">W8 Actual</span><span style="text-align:right">Status</span></div>`+fRows.map(r=>{const ok=r.acc<=10;return`<div style="display:grid;grid-template-columns:110px 1fr 75px 75px 80px;gap:.5rem;align-items:center;padding:.5rem 0;border-bottom:1px solid rgba(30,53,88,.4);font-size:.78rem"><div style="font-weight:500;color:${r.c}">${r.r}</div><div style="display:flex;align-items:center;gap:.4rem"><div style="flex:1;height:6px;background:var(--card);border-radius:3px;overflow:hidden"><div style="height:100%;width:${Math.min(r.acc/20*100,100)}%;background:${ok?GREEN:RED};border-radius:3px"></div></div><span style="font-size:.7rem;font-weight:700;color:${ok?GREEN:RED};min-width:35px">±${r.acc}%</span></div><div style="text-align:right;color:var(--muted)">$${r.w2.toFixed(1)}M</div><div style="text-align:right;font-weight:600">$${r.act.toFixed(2)}M</div><div style="text-align:right"><span style="font-size:.7rem;font-weight:600;padding:.1rem .4rem;border-radius:4px;background:${ok?'rgba(52,211,153,.1)':'rgba(248,113,113,.1)'};color:${ok?GREEN:RED}">${ok?'✓ ≤±10%':'⚠ Over ±10%'}</span></div></div>`;}).join('');
+}
+let myRep='Marcus R.';
+const repData={
+  'Marcus R.':{c:BLUE,t:'NE Enterprise',quota:1300,closed:620,pipe:2.1,winRate:18,medd:81,sla:3.2,tgt:{touches:200,calls:50,emails:100,meetings:12},act:{touches:182,calls:44,emails:98,meetings:12,reply:29}},
+  'Tanya L.':{c:TEAL,t:'SE Mid-Atlantic',quota:1500,closed:510,pipe:2.8,winRate:15,medd:72,sla:5.8,tgt:{touches:200,calls:50,emails:100,meetings:12},act:{touches:241,calls:58,emails:132,meetings:9,reply:18}},
+  'Sam C.':{c:PURPLE,t:'West Coast Strategic',quota:1200,closed:690,pipe:2.2,winRate:18,medd:88,sla:2.1,tgt:{touches:150,calls:40,emails:80,meetings:14},act:{touches:148,calls:35,emails:82,meetings:14,reply:37}},
+  'Jake W.':{c:ORANGE,t:'Central & Midwest',quota:900,closed:210,pipe:0.9,winRate:15,medd:45,sla:8.4,tgt:{touches:200,calls:50,emails:100,meetings:10},act:{touches:109,calls:24,emails:62,meetings:5,reply:14}},
+  'Anika K.':{c:GREEN,t:'Southwest Growth',quota:600,closed:130,pipe:0.4,winRate:13,medd:38,sla:11.2,tgt:{touches:150,calls:40,emails:80,meetings:10},act:{touches:95,calls:21,emails:54,meetings:4,reply:13}},
+};
+function renderMyNumbers(){
+  document.getElementById('my-rep-sel').innerHTML=Object.keys(repData).map(r=>`<button onclick="myRep='${r}';renderMyNumbers()" style="padding:.35rem .75rem;font-size:.72rem;font-weight:600;cursor:pointer;color:${myRep===r?'#0f172a':'var(--muted)'};background:${myRep===r?repData[r].c:'transparent'};border:none;font-family:inherit;transition:all .15s;">${r.split(' ')[0]}</button>`).join('');
+  const d=repData[myRep],c=d.c,att=Math.round(d.closed/(d.quota/1000)*100),cov=Math.round(d.pipe/(d.quota/1000)*100),myD=allDeals.filter(dl=>dl.rep===myRep);
+  document.getElementById('my-kpis').innerHTML=[
+    kpi('Quota','$'+(d.quota/1000).toFixed(1)+'M','Annual target for FY2026',c),
+    kpi('Closed ARR','$'+(d.closed/1000).toFixed(0)+'K',att+'% attainment YTD',att>=50?GREEN:ORANGE),
+    kpi('Open Pipeline','$'+d.pipe.toFixed(1)+'M',cov+'% coverage vs. quota',cov>=150?GREEN:ORANGE),
+    kpi('Win Rate',d.winRate+'%','ICP benchmark: A=18% B=15%',d.winRate>=18?GREEN:d.winRate>=15?TEAL:ORANGE),
+    kpi('MEDDPICC $100K+',d.medd+'%','All components required per GTM playbook',d.medd>=80?GREEN:d.medd>=60?ORANGE:RED),
+    kpi('Inbound SLA',d.sla+'h','Response time target: <4 hours per GTM deck',d.sla<=4?GREEN:d.sla<=8?ORANGE:RED),
+  ].join('');
+  document.getElementById('my-quota').innerHTML=[
+    ['Closed ARR',Math.round(att),GREEN,'$'+(d.closed/1000).toFixed(0)+'K of $'+(d.quota/1000).toFixed(1)+'M quota'],
+    ['Open Pipeline',Math.min(Math.round(cov/2),100),BLUE,'$'+d.pipe.toFixed(1)+'M ('+cov+'% coverage)'],
+    ['Seeded FY27 Quota',Math.min(100,100),TEAL,'Est. $'+(Math.round(d.closed*1.44/1000))+'K based on closed ARR × 1.44× growth'],
+  ].map(([l,pct,col,desc])=>`<div style="margin-bottom:.875rem"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.3rem"><span style="font-weight:500">${l}</span><span style="font-weight:600;color:${col}">${desc}</span></div><div style="height:10px;background:var(--card);border-radius:5px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${col};border-radius:5px"></div></div></div>`).join('');
+  document.getElementById('my-deals').innerHTML=myD.length?myD.map(dl=>{const ms=meddAvg(dl.medd);return`<div style="border:1px solid ${dl.lastAct>30||!dl.nextStep?'rgba(245,158,11,.2)':'var(--border)'};border-radius:8px;padding:.7rem;margin-bottom:.4rem;background:${dl.lastAct>30?'rgba(245,158,11,.03)':'transparent'}"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.2rem"><div style="font-weight:600;font-size:.82rem">${dl.name}</div><div style="text-align:right"><div style="font-weight:700;color:${BLUE};font-size:.82rem">$${(dl.acv/1000).toFixed(0)}K</div><div style="font-size:.68rem;color:var(--muted)">${dl.stage}</div></div></div><div style="display:flex;gap:.5rem;flex-wrap:wrap;font-size:.7rem"><span style="color:var(--muted)">Age: ${dl.age}d</span><span style="color:${dl.lastAct>30?RED:dl.lastAct>14?ORANGE:'var(--muted)'}">Last act: ${dl.lastAct}d</span><span style="color:${meddColor(ms)}">MEDD: ${ms}%</span>${!dl.nextStep?`<span style="color:${RED};font-weight:600">⚠ No next step</span>`:''}</div></div>`;}).join(''):`<div style="padding:2rem;text-align:center;color:var(--dim)">No active deals</div>`;
+  document.getElementById('my-activity').innerHTML=[['📞 Calls',d.act.calls,d.tgt.calls],['✉️ Emails',d.act.emails,d.tgt.emails],['💼 Total Touches',d.act.touches,d.tgt.touches],['🤝 Meetings Booked',d.act.meetings,d.tgt.meetings],['📊 Reply Rate %',d.act.reply,20],['⏱ Inbound SLA (hrs)',d.sla,4]].map(([l,actual,target])=>{const pct=Math.min(Math.round(actual/target*100),120),col=pct>=100?GREEN:pct>=75?TEAL:pct>=50?ORANGE:RED;return`<div style="margin-bottom:.75rem"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.25rem"><span style="font-weight:500">${l}</span><span style="font-weight:600;color:${col}">${actual} <span style="color:var(--dim);font-weight:400">/ ${target} target</span></span></div><div style="height:8px;background:var(--card);border-radius:4px;overflow:hidden"><div style="height:100%;width:${Math.min(pct,100)}%;background:${col};border-radius:4px"></div></div></div>`;}).join('');
+}
+function renderRevOps(){
+  document.getElementById('ro-kpis').innerHTML=[
+    kpi('Fleet_Count__c','89%','1,108 / 1,248 accounts populated',89>=95?GREEN:ORANGE),
+    kpi('BillingState Valid','94%','75 accounts with non-standard state codes',94>=95?GREEN:ORANGE),
+    kpi('Industry Mapped','82%','224 unmapped to vertical picklist',82>=90?GREEN:ORANGE),
+    kpi('Unrouted Accounts','23','Zero is the target — Flow 6 nightly detection',RED),
+    kpi('Routing Accuracy','94%','7 of last 120 inbounds routed incorrectly',94>=95?GREEN:ORANGE),
+    kpi('MEDDPICC $100K+','74%','11 of 13 qualifying deals have field gaps',74>=90?GREEN:ORANGE),
+  ].join('');
+  const fields=[['Fleet_Count__c','1,108/1,248',89,GREEN,'Primary segmentation field — 750+=Enterprise, 200-749=Mid-Market, 0-199=Small'],['BillingState','1,173/1,248',94,ORANGE,'75 using full state names not 2-letter codes — routing fails for these accounts'],['Industry (vertical picklist)','1,024/1,248',82,ORANGE,'Unmapped: "Transportation", "Trucking" → should be "Freight" in picklist'],['NumberOfEmployees','1,182/1,248',95,GREEN,'Secondary signal — ZI Enriched Fleet Size uses this as fallback per data policy'],['Territory__c lookup','1,225/1,248',98,GREEN,'23 unrouted accounts — see Coverage Gap Monitor below for root causes']];
+  document.getElementById('ro-quality').innerHTML=`<div style="margin-bottom:.5rem;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--dim)">Field Completeness — Routing Required Fields</div>`+fields.map(([f,count,pct,c,desc])=>`<div style="margin-bottom:.7rem"><div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:.15rem"><span style="font-family:'Courier New',monospace;color:${c}">${f}</span><span style="font-weight:600;color:${c}">${count} (${pct}%)</span></div><div style="height:6px;background:var(--card);border-radius:3px;overflow:hidden;margin-bottom:.2rem"><div style="height:100%;width:${pct}%;background:${c};border-radius:3px"></div></div><div style="font-size:.68rem;color:var(--dim)">${desc}</div></div>`).join('');
+  const reps=['Marcus R.','Tanya L.','Sam C.','Jake W.','Anika K.'];
+  const sub={w1:[1,1,1,1,1],w2:[1,1,1,1,0],w3:[1,1,1,0,1],w4:[1,1,1,1,1],w5:[1,1,1,1,1],w6:[1,0,1,1,1],w7:[1,1,1,0,1],w8:[1,1,1,1,0]};
+  const wks=Object.keys(sub);
+  document.getElementById('ro-forecast').innerHTML=`<div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);margin-bottom:.5rem">Xactly Submission Log Wk 1–8 · ✓ = Submitted · ✕ = Missed</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.78rem"><thead><tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:.4rem .75rem;color:var(--dim);font-size:.67rem;font-weight:600;text-transform:uppercase">Rep</th>${wks.map(w=>`<th style="text-align:center;padding:.4rem;color:var(--dim);font-size:.67rem;font-weight:600">${w.toUpperCase()}</th>`).join('')}<th style="text-align:center;padding:.4rem;color:var(--dim);font-size:.67rem;font-weight:600">Rate</th></tr></thead><tbody>${reps.map((r,ri)=>{const tot=wks.reduce((a,w)=>a+sub[w][ri],0),rate=Math.round(tot/wks.length*100);return`<tr style="border-bottom:1px solid rgba(30,53,88,.4)"><td style="padding:.4rem .75rem;font-weight:500">${r}</td>${wks.map(w=>`<td style="text-align:center;padding:.4rem;font-size:.78rem;color:${sub[w][ri]?GREEN:RED};font-weight:700">${sub[w][ri]?'✓':'✕'}</td>`).join('')}<td style="text-align:center;padding:.4rem"><span style="font-size:.75rem;font-weight:700;color:${rate>=90?GREEN:rate>=75?ORANGE:RED}">${rate}%</span></td></tr>`;}).join('')}</tbody></table></div>`;
+  const gaps=[{a:'SE Freight Carrier (1 account)',t:'SE Mid-Atlantic',i:'BillingState=FL but no Sub_Territory__c match — Industry field blank',d:8},{a:'Central Valley Fleet (3 accounts)',t:'Central & Midwest',i:'Industry=null — cannot route to freight sub-territory',d:14},{a:'TX Construction Co. (6 accounts)',t:'Southwest Growth',i:'Fleet_Count__c last validated 18+ months ago — exceeds ±50% variance threshold',d:22},{a:'NE Region Fleet (7 accounts)',t:'NE Enterprise',i:'Parent hierarchy ambiguous — multiple active child accounts, needs KAM alignment',d:5},{a:'Pacific NW Utilities (4 accounts)',t:'West Coast Strategic',i:'NumberOfEmployees blank — defaulting to SMB routing incorrectly',d:31},{a:'Mid-Atlantic Construction (2 accounts)',t:'SE Mid-Atlantic',i:'Account created from Web-to-Lead but BillingState missing — Flow 3 could not match',d:3}];
+  document.getElementById('ro-gaps').innerHTML=`<div style="margin-bottom:.5rem;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--dim)">23 Unrouted Accounts — Root Cause Breakdown</div>`+gaps.map(g=>`<div style="border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:.75rem;margin-bottom:.4rem;background:rgba(245,158,11,.03)"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.2rem"><div style="font-weight:600;font-size:.82rem">${g.a}</div><span style="font-size:.68rem;font-weight:600;color:${g.d>20?RED:g.d>10?ORANGE:TEAL};background:${g.d>20?'rgba(248,113,113,.1)':'rgba(245,158,11,.1)'};padding:.1rem .4rem;border-radius:4px">${g.d}d unrouted</span></div><div style="font-size:.72rem;color:var(--muted)">${g.t} · ${g.i}</div></div>`).join('');
+}
+renderDealRisk();
+</script></body></html>

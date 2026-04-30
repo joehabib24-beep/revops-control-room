@@ -1,0 +1,543 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Boss Tour Talk Track",
+  "schemaVersion": 1,
+  "description": "60-minute talk track for walking a new boss through GTM Engineer artifacts. Ordered by narrative arc: role framing → business understanding → tools built → operating model. Includes timing, talking points, and back-pocket artifacts."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>Boss Tour — Talk Track</title>
+<style>
+:root{color-scheme:light;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;line-height:1.5;}
+.top-bar{background:#1e293b;color:#fff;padding:10px 18px 0;position:sticky;top:0;z-index:10;}
+.top-row{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;}
+.top-title{font-size:14px;font-weight:600;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.4);margin-top:1px;}
+.pills{display:flex;gap:5px;flex-wrap:wrap;}
+.pill{font-size:10px;font-weight:500;padding:3px 8px;border-radius:99px;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.55);}
+.pill.total{background:rgba(255,255,255,.12);color:#fff;font-weight:600;}
+.tab-bar{display:flex;gap:0;border-top:1px solid rgba(255,255,255,.1);}
+.tab{font-size:11px;font-weight:500;padding:7px 16px;cursor:pointer;color:rgba(255,255,255,.5);border-bottom:2px solid transparent;transition:all .15s;user-select:none;}
+.tab:hover{color:rgba(255,255,255,.8);}
+.tab.active{color:#fff;border-bottom:2px solid #6366f1;}
+.tab.active.pm{border-bottom-color:#f59e0b;}
+.view{display:none;}
+.view.active{display:block;}
+.content{padding:14px 16px;max-width:700px;margin:0 auto;}
+
+/* ── THE PITCH ── */
+.pitch{background:#0f172a;border-radius:14px;padding:26px 28px 22px;margin-bottom:22px;border:1px solid rgba(255,255,255,.07);}
+.pitch-eyebrow{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#818cf8;margin-bottom:14px;}
+.pitch-headline{font-size:28px;font-weight:900;color:#fff;line-height:1.2;margin-bottom:8px;letter-spacing:-.3px;}
+.pitch-headline .hl{color:#fbbf24;}
+.pitch-sub{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:20px;line-height:1.6;}
+.pitch-rule{height:1px;background:rgba(255,255,255,.07);margin-bottom:20px;}
+.pitch-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.pitch-col{border-radius:10px;padding:14px 15px;}
+.pitch-col-lbl{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px;}
+.pitch-col ul{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.pitch-col ul li{font-size:11px;line-height:1.5;display:flex;gap:7px;align-items:flex-start;}
+.pitch-col ul li .li-dot{flex-shrink:0;margin-top:5px;width:4px;height:4px;border-radius:50%;}
+.pitch-closer{font-size:16px;font-weight:800;color:#fff;line-height:1.45;padding:16px 18px;background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);border-radius:10px;letter-spacing:-.1px;margin-bottom:20px;}
+.pitch-closer .hl{color:#fbbf24;}
+
+/* ── DATA BLUEPRINT ── */
+.blueprint-eyebrow{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#34d399;margin-bottom:10px;}
+.blueprint-headline{font-size:20px;font-weight:800;color:#fff;line-height:1.3;margin-bottom:16px;letter-spacing:-.2px;}
+.blueprint-headline .hl{color:#fbbf24;}
+.blueprint-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.blueprint-col{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:13px 14px;}
+.blueprint-col-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.4);margin-bottom:10px;}
+.blueprint-col ul{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.blueprint-col ul li{font-size:11px;line-height:1.5;color:rgba(255,255,255,.7);display:flex;gap:7px;align-items:flex-start;}
+.blueprint-col ul li .li-dot{flex-shrink:0;margin-top:5px;width:4px;height:4px;border-radius:50%;background:#34d399;}
+
+/* ── Talk Track styles ── */
+.act{margin-bottom:18px;}
+.act-hdr{display:flex;align-items:flex-start;gap:9px;margin-bottom:9px;}
+.act-bar{width:3px;border-radius:2px;flex-shrink:0;margin-top:2px;align-self:stretch;}
+.act-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:1px;}
+.act-name{font-size:14px;font-weight:600;color:#1e293b;}
+.act-hint{font-size:11px;color:#94a3b8;margin-top:1px;}
+.stop{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;margin-bottom:7px;overflow:hidden;}
+.stop-hd{display:flex;align-items:center;gap:9px;padding:9px 12px;cursor:pointer;user-select:none;}
+.stop-hd:hover{background:#fafafa;}
+.num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;}
+.stop-title{font-size:13px;font-weight:500;flex:1;}
+.min-badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:99px;white-space:nowrap;}
+.chev{font-size:10px;color:#cbd5e1;transition:transform .18s;flex-shrink:0;}
+.chev.open{transform:rotate(180deg);}
+.stop-bd{display:none;padding:0 12px 11px 43px;}
+.stop-bd.open{display:block;}
+.pts{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.pts li{display:flex;gap:7px;font-size:12px;color:#334155;line-height:1.55;}
+.dot{width:5px;height:5px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.cue{margin-top:9px;padding:7px 10px;border-radius:6px;font-size:11px;font-style:italic;border-left:2px solid;line-height:1.55;}
+.div-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:#94a3b8;text-align:center;margin:4px 0 9px;display:flex;align-items:center;gap:8px;}
+.div-lbl::before,.div-lbl::after{content:'';flex:1;height:0.5px;background:#e2e8f0;}
+.bp{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;padding:11px 13px;}
+.bp-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;margin-bottom:7px;}
+.bp-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.bp-chip{font-size:11px;padding:3px 9px;border-radius:99px;border:0.5px solid #e2e8f0;color:#64748b;background:#f8fafc;}
+.closing{margin-top:10px;padding:10px 13px;background:#f0fdf4;border:0.5px solid #bbf7d0;border-radius:9px;}
+.closing-ttl{font-size:11px;font-weight:600;color:#15803d;margin-bottom:4px;}
+.closing-body{font-size:12px;color:#166534;line-height:1.55;}
+
+/* ── PM View styles ── */
+.pm-content{padding:14px 16px;max-width:760px;margin:0 auto;}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px;}
+.stat-card{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;padding:11px 13px;text-align:center;}
+.stat-val{font-size:18px;font-weight:700;color:#1e293b;}
+.stat-lbl{font-size:10px;color:#94a3b8;margin-top:2px;font-weight:500;}
+.pm-section-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#64748b;margin-bottom:10px;margin-top:20px;display:flex;align-items:center;gap:8px;}
+.pm-section-title::after{content:'';flex:1;height:0.5px;background:#e2e8f0;}
+.timeline{display:flex;flex-direction:column;gap:0;}
+.tl-row{display:flex;align-items:stretch;gap:12px;position:relative;}
+.tl-left{display:flex;flex-direction:column;align-items:center;width:36px;flex-shrink:0;}
+.tl-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;z-index:1;}
+.tl-line{flex:1;width:2px;background:#e2e8f0;margin:0 auto;}
+.tl-last .tl-line{display:none;}
+.tl-body{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;padding:10px 13px;margin-bottom:8px;flex:1;}
+.tl-phase{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px;}
+.tl-label{font-size:13px;font-weight:600;color:#1e293b;}
+.tl-timing{font-size:10px;color:#94a3b8;margin-top:1px;}
+.tl-items{font-size:11px;color:#475569;margin-top:5px;line-height:1.6;}
+.week-grid{display:flex;flex-direction:column;gap:4px;}
+.week-row{display:flex;gap:8px;align-items:flex-start;background:#fff;border:0.5px solid #e2e8f0;border-radius:8px;padding:8px 11px;}
+.week-tag{font-size:10px;font-weight:700;color:#6366f1;background:#eef2ff;border-radius:5px;padding:2px 7px;white-space:nowrap;min-width:56px;text-align:center;margin-top:1px;}
+.week-focus{font-size:11px;color:#334155;line-height:1.55;flex:1;}
+.pm-stop{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;margin-bottom:8px;overflow:hidden;}
+.pm-stop-hd{display:flex;align-items:center;gap:9px;padding:10px 13px;cursor:pointer;user-select:none;}
+.pm-stop-hd:hover{background:#fafafa;}
+.pm-stop-bd{display:none;border-top:0.5px solid #f1f5f9;}
+.pm-stop-bd.open{display:block;}
+.pm-rows{width:100%;}
+.pm-row{display:flex;border-bottom:0.5px solid #f1f5f9;}
+.pm-row:last-child{border-bottom:none;}
+.pm-key{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:8px 12px;width:130px;flex-shrink:0;display:flex;align-items:flex-start;padding-top:10px;}
+.pm-val{font-size:11px;color:#334155;padding:8px 12px 8px 0;flex:1;line-height:1.6;}
+.pm-val ul{list-style:none;display:flex;flex-direction:column;gap:3px;}
+.pm-val ul li{display:flex;gap:6px;}
+.pm-val ul li::before{content:'·';color:#94a3b8;flex-shrink:0;}
+.loe-badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 9px;border-radius:99px;}
+.risk-table{width:100%;border-collapse:collapse;background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;overflow:hidden;}
+.risk-table th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;background:#f8fafc;padding:8px 11px;text-align:left;border-bottom:0.5px solid #e2e8f0;}
+.risk-table td{font-size:11px;padding:8px 11px;border-bottom:0.5px solid #f1f5f9;vertical-align:top;line-height:1.55;color:#334155;}
+.risk-table tr:last-child td{border-bottom:none;}
+.risk-table tr:nth-child(even) td{background:#fafafa;}
+.prob-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap;}
+.guardrails{display:flex;flex-direction:column;gap:6px;}
+.guardrail{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:10px 13px;display:flex;gap:10px;align-items:flex-start;}
+.guardrail-icon{font-size:14px;flex-shrink:0;margin-top:1px;}
+.guardrail-text{font-size:12px;color:#334155;line-height:1.6;}
+.guardrail-text strong{color:#1e293b;}
+</style>
+</head><body>
+
+<div class="top-bar">
+  <div class="top-row">
+    <div>
+      <div class="top-title">Boss Tour — Talk Track</div>
+      <div class="top-sub">Monday · 60 min · 9 stops</div>
+    </div>
+    <div class="pills">
+      <div class="pill">Act 1 · 5 min</div>
+      <div class="pill">Act 2 · 15 min</div>
+      <div class="pill">Act 3 · 28 min</div>
+      <div class="pill">Act 4 · 10 min</div>
+      <div class="pill total">60 min total</div>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <div class="tab active" id="tab-tt" onclick="switchTab('tt')">Talk Track</div>
+    <div class="tab pm" id="tab-pm" onclick="switchTab('pm')">&#128203; Project Plan</div>
+  </div>
+</div>
+
+<!-- TALK TRACK VIEW -->
+<div class="view active" id="view-tt">
+<div class="content">
+
+<!-- ══ THE PITCH ══ -->
+<div class="pitch" style="margin-top:14px;">
+  <div class="pitch-eyebrow">The Framing — Lead With This</div>
+  <div class="pitch-headline">Imagine if IT, Legal &amp; Budget<br>had <span class="hl">zero weight</span> on what tools<br>you could invest <span class="hl">time</span> in.</div>
+  <div class="pitch-sub">You don't have to imagine. That's already what this is.</div>
+  <div class="pitch-rule"></div>
+
+  <div class="pitch-compare">
+    <div class="pitch-col" style="background:rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.2);">
+      <div class="pitch-col-lbl" style="color:#f87171;">The Alternative: 6-Figure SaaS</div>
+      <ul>
+        <li><div class="li-dot" style="background:#f87171;"></div><span style="color:rgba(255,255,255,.6);">6 months of procurement</span></li>
+        <li><div class="li-dot" style="background:#f87171;"></div><span style="color:rgba(255,255,255,.6);">Vendor reviews, DPAs, legal sign-off</span></li>
+        <li><div class="li-dot" style="background:#f87171;"></div><span style="color:rgba(255,255,255,.6);">6-month implementation + PS fees</span></li>
+        <li><div class="li-dot" style="background:#f87171;"></div><span style="color:rgba(255,255,255,.6);">40% of reps never adopt it</span></li>
+        <li><div class="li-dot" style="background:#f87171;"></div><span style="color:rgba(255,255,255,.6);">Support tickets you don't control</span></li>
+        <li><div class="li-dot" style="background:#f87171;"></div><span style="color:rgba(255,255,255,.6);">Annual renewal where vendor holds leverage</span></li>
+      </ul>
+    </div>
+    <div class="pitch-col" style="background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.25);">
+      <div class="pitch-col-lbl" style="color:#a5b4fc;">What This Actually Is</div>
+      <ul>
+        <li><div class="li-dot" style="background:#a5b4fc;"></div><span style="color:rgba(255,255,255,.7);">No new vendors, no procurement motion</span></li>
+        <li><div class="li-dot" style="background:#a5b4fc;"></div><span style="color:rgba(255,255,255,.7);">Built on tools already purchased &amp; approved</span></li>
+        <li><div class="li-dot" style="background:#a5b4fc;"></div><span style="color:rgba(255,255,255,.7);">Data stays in Excel + existing AI stack</span></li>
+        <li><div class="li-dot" style="background:#a5b4fc;"></div><span style="color:rgba(255,255,255,.7);">No new IT or legal surface area</span></li>
+        <li><div class="li-dot" style="background:#a5b4fc;"></div><span style="color:rgba(255,255,255,.7);">Something breaks? Fixed in hours, not tickets</span></li>
+        <li><div class="li-dot" style="background:#a5b4fc;"></div><span style="color:rgba(255,255,255,.7);">Logic is transparent — not a vendor black box</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pitch-closer">
+    Built on tools we already own. No new IT or legal surface area. Stood up in <span class="hl">days, not quarters</span> — at a fraction of the cost, with <span class="hl">none of the adoption risk.</span>
+  </div>
+
+  <!-- ══ DATA BLUEPRINT ══ -->
+  <div class="pitch-rule"></div>
+  <div class="blueprint-eyebrow">And Before You Ask —</div>
+  <div class="blueprint-headline">We already have the blueprint of <span class="hl">what to pull</span>,<br><span class="hl">where to get it</span>, and <span class="hl">how we leverage</span> each piece.</div>
+  <div class="blueprint-grid">
+    <div class="blueprint-col">
+      <div class="blueprint-col-lbl">📋 What to Pull</div>
+      <ul>
+        <li><div class="li-dot"></div><span>Opportunity history &amp; stage progression</span></li>
+        <li><div class="li-dot"></div><span>Account firmographics &amp; fleet signals</span></li>
+        <li><div class="li-dot"></div><span>Rep activity logs (calls, meetings, emails)</span></li>
+        <li><div class="li-dot"></div><span>Quota &amp; attainment data</span></li>
+        <li><div class="li-dot"></div><span>Existing territory assignments</span></li>
+      </ul>
+    </div>
+    <div class="blueprint-col">
+      <div class="blueprint-col-lbl">📍 Where to Get It</div>
+      <ul>
+        <li><div class="li-dot"></div><span>Salesforce CRM (primary source)</span></li>
+        <li><div class="li-dot"></div><span>HubSpot / Marketo (MAP)</span></li>
+        <li><div class="li-dot"></div><span>Outreach / Salesloft (SEP)</span></li>
+        <li><div class="li-dot"></div><span>Finance / HRIS for quota &amp; comp</span></li>
+        <li><div class="li-dot"></div><span>Existing spreadsheets &amp; exports</span></li>
+      </ul>
+    </div>
+    <div class="blueprint-col">
+      <div class="blueprint-col-lbl">⚙️ Powers Each Tool</div>
+      <ul>
+        <li><div class="li-dot"></div><span>Scoring Matrix ← firmographics + opp history</span></li>
+        <li><div class="li-dot"></div><span>Territory Planner ← accounts + headcount</span></li>
+        <li><div class="li-dot"></div><span>Command Center ← pipeline + activity signals</span></li>
+        <li><div class="li-dot"></div><span>Rep Scorecard ← activity logs + quota data</span></li>
+        <li><div class="li-dot"></div><span>Process Map ← stage data + interviews</span></li>
+      </ul>
+    </div>
+  </div>
+  <!-- ══ END DATA BLUEPRINT ══ -->
+
+</div>
+<!-- ══ END PITCH ══ -->
+
+<div class="act">
+  <div class="act-hdr">
+    <div class="act-bar" style="background:#6366f1;"></div>
+    <div>
+      <div class="act-label" style="color:#6366f1;">Act 1 · 5 min</div>
+      <div class="act-name">Frame the role</div>
+      <div class="act-hint">Open strong — show you've already done the thinking</div>
+    </div>
+  </div>
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#eef2ff;color:#4338ca;">1</div>
+      <div class="stop-title">GTM Engineer Onboarding Playbook</div>
+      <div class="min-badge" style="background:#eef2ff;color:#4338ca;">5 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#6366f1;"></div><span>Built this from the JD and every doc he shared — it's my operating manual for the first 90 days, not a slide deck.</span></li>
+        <li><div class="dot" style="background:#6366f1;"></div><span>I've already catalogued 15 recurring pain-point patterns in the data, each with a detection query and a fix template ready to go.</span></li>
+        <li><div class="dot" style="background:#6366f1;"></div><span>Walk through the 30/60/90 section — invite him to push back on your priorities.</span></li>
+      </ul>
+      <div class="cue" style="background:#eef2ff;color:#3730a3;border-color:#a5b4fc;">"Before I show you what I've built, I want to make sure we're aligned on how I've framed the role. Happy to adjust any of this based on what you're seeing."</div>
+    </div>
+  </div>
+</div>
+
+<div class="act">
+  <div class="act-hdr">
+    <div class="act-bar" style="background:#0891b2;"></div>
+    <div>
+      <div class="act-label" style="color:#0891b2;">Act 2 · 15 min</div>
+      <div class="act-name">Prove business understanding</div>
+      <div class="act-hint">Show you've mapped the business before changing anything</div>
+    </div>
+  </div>
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#ecfeff;color:#0e7490;">2</div>
+      <div class="stop-title">Revenue Process Map</div>
+      <div class="min-badge" style="background:#ecfeff;color:#0e7490;">8 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#0891b2;"></div><span>This is the "knowing" doc — every revenue stage, who owns it, which tools touch it, the SF fields that matter, and exit criteria. One source of truth.</span></li>
+        <li><div class="dot" style="background:#0891b2;"></div><span>I've surfaced 12 open unknowns — gaps where I don't have a clear answer yet. Use these to invite his input and show intellectual honesty.</span></li>
+        <li><div class="dot" style="background:#0891b2;"></div><span>The RACI matrix shows where accountability is fuzzy — flag one or two as quick alignment opportunities.</span></li>
+      </ul>
+      <div class="cue" style="background:#ecfeff;color:#164e63;border-color:#67e8f9;">"I didn't want to start moving things until I understood how revenue actually works here. I have 12 open questions — your answers will shape what I prioritize first."</div>
+    </div>
+  </div>
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#ecfeff;color:#0e7490;">3</div>
+      <div class="stop-title">Revenue Tech Stack Explorer</div>
+      <div class="min-badge" style="background:#ecfeff;color:#0e7490;">7 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#0891b2;"></div><span>Full workflow map of every tool across the funnel — shows redundancy, gaps, and where data hand-offs break down.</span></li>
+        <li><div class="dot" style="background:#0891b2;"></div><span>The consolidation matrix highlights tools that could be replaced — opens a conversation about budget and vendor relationships he might have context on.</span></li>
+        <li><div class="dot" style="background:#0891b2;"></div><span>Good moment to ask: "Are there contracts or tools on your radar I should know about before I go deeper here?"</span></li>
+      </ul>
+      <div class="cue" style="background:#ecfeff;color:#164e63;border-color:#67e8f9;">"I mapped the stack as a workflow, not just a list — it's easier to see the gaps that way."</div>
+    </div>
+  </div>
+</div>
+
+<div class="act">
+  <div class="act-hdr">
+    <div class="act-bar" style="background:#059669;"></div>
+    <div>
+      <div class="act-label" style="color:#059669;">Act 3 · 28 min</div>
+      <div class="act-name">Show what you've built</div>
+      <div class="act-hint">The proof-of-work section — let the tools speak</div>
+    </div>
+  </div>
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#f0fdf4;color:#15803d;">4</div>
+      <div class="stop-title">Account Scoring Matrix</div>
+      <div class="min-badge" style="background:#f0fdf4;color:#15803d;">7 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#059669;"></div><span>Built directly from the FY26 GTM Operating Playbook — translates your ICP definition into a scoreable, repeatable framework with Lytx fleet signals weighted in.</span></li>
+        <li><div class="dot" style="background:#059669;"></div><span>Score a real account live so he sees it working — show how P1/P2/P3 tier designations are earned, not assigned by feel.</span></li>
+        <li><div class="dot" style="background:#059669;"></div><span>The implication: reps stop relying on gut feel for prioritization. Coverage decisions become defensible.</span></li>
+      </ul>
+      <div class="cue" style="background:#f0fdf4;color:#14532d;border-color:#86efac;">"This is what I'd use to stack-rank any territory and make sure we're not burning cycles on accounts that don't fit the profile."</div>
+    </div>
+  </div>
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#f0fdf4;color:#15803d;">5</div>
+      <div class="stop-title">Lytx Territory Planner</div>
+      <div class="min-badge" style="background:#f0fdf4;color:#15803d;">7 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#059669;"></div><span>Territory DNA view shows exactly how each rep's book is composed — fleet segment mix, account density, inbound hit rate.</span></li>
+        <li><div class="dot" style="background:#059669;"></div><span>The scenario builder lets us model territory changes before making them — run a live "what if" to show how the impact shakes out.</span></li>
+        <li><div class="dot" style="background:#059669;"></div><span>Executive risk matrix flags which territories need attention — good entry point for discussing specific reps or regions he's already watching.</span></li>
+      </ul>
+      <div class="cue" style="background:#f0fdf4;color:#14532d;border-color:#86efac;">"Before anyone's territory changes, I want to be able to model it here first so we see the impact before we pull the trigger."</div>
+    </div>
+  </div>
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#f0fdf4;color:#15803d;">6</div>
+      <div class="stop-title">Revenue Command Center</div>
+      <div class="min-badge" style="background:#f0fdf4;color:#15803d;">7 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#059669;"></div><span>Forecast/commit engine, deal health heatmap, and renewal radar in one place — this is what replaces a Clari dependency for day-to-day pipeline reviews.</span></li>
+        <li><div class="dot" style="background:#059669;"></div><span>The deal health view is the most valuable — surfaces at-risk deals before they slip, based on MEDDPICC completeness and activity signals.</span></li>
+        <li><div class="dot" style="background:#059669;"></div><span>Renewal radar is worth flagging to CS and Finance — ask if there are stakeholders who should have access to this view.</span></li>
+      </ul>
+      <div class="cue" style="background:#f0fdf4;color:#14532d;border-color:#86efac;">"The deal health heatmap is where I'd focus your attention — it tells you which deals are in trouble before the rep does."</div>
+    </div>
+  </div>
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#f0fdf4;color:#15803d;">7</div>
+      <div class="stop-title">Sales Rep Scorecard</div>
+      <div class="min-badge" style="background:#f0fdf4;color:#15803d;">7 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#059669;"></div><span>Weekly rep-level view with coaching insights built in — not just quota attainment but leading indicators: activity trends, pipeline creation rate, meeting quality.</span></li>
+        <li><div class="dot" style="background:#059669;"></div><span>Click through to any rep for their personalized breakdown. Pair with the Territory Planner to tell apart rep underperformance from a bad book.</span></li>
+        <li><div class="dot" style="background:#059669;"></div><span>Ask him: "Is this the format you'd want heading into manager 1:1s, or is there a different cut that would be more useful?"</span></li>
+      </ul>
+      <div class="cue" style="background:#f0fdf4;color:#14532d;border-color:#86efac;">"This is built so you can walk into any manager 1:1 with the coaching conversation already structured."</div>
+    </div>
+  </div>
+</div>
+
+<div class="act">
+  <div class="act-hdr">
+    <div class="act-bar" style="background:#d97706;"></div>
+    <div>
+      <div class="act-label" style="color:#d97706;">Act 4 · 10 min</div>
+      <div class="act-name">Show how you operate</div>
+      <div class="act-hint">Leave him confident you have a system, not just tools</div>
+    </div>
+  </div>
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#fffbeb;color:#b45309;">8</div>
+      <div class="stop-title">GTM Engineer Dashboard</div>
+      <div class="min-badge" style="background:#fffbeb;color:#b45309;">5 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#d97706;"></div><span>My daily command center — dynamic priorities, weekly cadence, and role pillar maturity all in one view. Built directly from the JD.</span></li>
+        <li><div class="dot" style="background:#d97706;"></div><span>The maturity tracker shows where I am across each pillar — it's how I hold myself accountable to the 90-day plan without needing a status meeting.</span></li>
+        <li><div class="dot" style="background:#d97706;"></div><span>Show him the 1:1 prep section at the bottom — ask if that format works for your weekly syncs with him.</span></li>
+      </ul>
+      <div class="cue" style="background:#fffbeb;color:#78350f;border-color:#fcd34d;">"I want you to always know what I'm working on and why. This is how I plan to make that visible without it requiring a meeting."</div>
+    </div>
+  </div>
+  <div class="stop">
+    <div class="stop-hd" onclick="tog(this)">
+      <div class="num" style="background:#fffbeb;color:#b45309;">9</div>
+      <div class="stop-title">RevOps Pain Point Tracker</div>
+      <div class="min-badge" style="background:#fffbeb;color:#b45309;">5 min</div>
+      <div class="chev">&#9660;</div>
+    </div>
+    <div class="stop-bd">
+      <ul class="pts">
+        <li><div class="dot" style="background:#d97706;"></div><span>How I intake and prioritize GTM problems — every pain point gets a priority score and effort size before I commit to it.</span></li>
+        <li><div class="dot" style="background:#d97706;"></div><span>Show him the backlog. If anything should jump to the top or drop off, this is the moment to surface that.</span></li>
+        <li><div class="dot" style="background:#d97706;"></div><span>The principle: I want to be solving the highest-value problems, not the loudest ones. This tool enforces that discipline.</span></li>
+      </ul>
+      <div class="cue" style="background:#fffbeb;color:#78350f;border-color:#fcd34d;">"If you ever see something that should jump to the top of this list, drop it in here — and I'll have context queued up on the tradeoffs."</div>
+    </div>
+  </div>
+</div>
+
+<div class="div-lbl">back pocket — mention but don't open unless he asks</div>
+<div class="bp">
+  <div class="bp-lbl">Keep ready if he digs in</div>
+  <div class="bp-chips">
+    <div class="bp-chip">Pipeline Intelligence Hub</div>
+    <div class="bp-chip">Lytx Revenue Analytics</div>
+    <div class="bp-chip">Lytx Revenue Insights</div>
+    <div class="bp-chip">Sales Process Map</div>
+    <div class="bp-chip">Salesforce RevOps Schema</div>
+    <div class="bp-chip">Salesforce Target Toolkit</div>
+    <div class="bp-chip">Lytx Sales Navigator</div>
+    <div class="bp-chip">GTM Planning Studio</div>
+    <div class="bp-chip">RevOps AI Field Guide</div>
+  </div>
+</div>
+<div class="closing">
+  <div class="closing-ttl">Closing ask — last 2 min</div>
+  <div class="closing-body">"Based on everything you've seen — what's the one thing you'd want me to go deeper on first? And are there stakeholders beyond you and the sales team I should be building these views for?"</div>
+</div>
+</div>
+</div>
+
+<!-- PROJECT PLAN VIEW -->
+<div class="view" id="view-pm">
+<div class="pm-content">
+<div class="stat-grid" style="margin-top:14px;">
+  <div class="stat-card"><div class="stat-val">9</div><div class="stat-lbl">Deliverables</div></div>
+  <div class="stat-card"><div class="stat-val">8 wks</div><div class="stat-lbl">Target Runway</div></div>
+  <div class="stat-card"><div class="stat-val">~40 days</div><div class="stat-lbl">Total LOE</div></div>
+  <div class="stat-card"><div class="stat-val">6</div><div class="stat-lbl">Major Milestones</div></div>
+</div>
+<div class="pm-section-title">LOE Key <span style="font-size:10px;color:#94a3b8;font-weight:400;text-transform:none;letter-spacing:0;">— add 30–40% buffer if running alongside other duties</span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+  <span class="loe-badge" style="background:#dcfce7;color:#166534;">S · 1–2 days</span>
+  <span class="loe-badge" style="background:#dbeafe;color:#1e40af;">M · 2–4 days</span>
+  <span class="loe-badge" style="background:#fef9c3;color:#854d0e;">L · 5–7 days</span>
+  <span class="loe-badge" style="background:#ffe4e6;color:#9f1239;">XL · 8–10 days</span>
+</div>
+<div class="pm-section-title" style="margin-top:18px;">Milestones</div>
+<div class="timeline">
+  <div class="tl-row"><div class="tl-left"><div class="tl-dot" style="background:#ccfbf1;color:#0f766e;">P1</div><div class="tl-line"></div></div><div class="tl-body"><div class="tl-phase" style="color:#0d9488;">Phase 1</div><div class="tl-label">Foundation Set</div><div class="tl-timing">End of Week 1</div><div class="tl-items">Onboarding Playbook complete · Pain Point Tracker live · All access requests submitted · Stakeholder intros done</div></div></div>
+  <div class="tl-row"><div class="tl-left"><div class="tl-dot" style="background:#dbeafe;color:#1d4ed8;">P2</div><div class="tl-line"></div></div><div class="tl-body"><div class="tl-phase" style="color:#2563eb;">Phase 2</div><div class="tl-label">Business Mapped</div><div class="tl-timing">End of Week 2</div><div class="tl-items">Revenue Process Map reviewed by leadership · Tech Stack Explorer complete · GTM Dashboard v1 live</div></div></div>
+  <div class="tl-row"><div class="tl-left"><div class="tl-dot" style="background:#ede9fe;color:#6d28d9;">P3</div><div class="tl-line"></div></div><div class="tl-body"><div class="tl-phase" style="color:#7c3aed;">Phase 3</div><div class="tl-label">Scoring Live</div><div class="tl-timing">End of Week 5</div><div class="tl-items">Account Scoring Matrix in Salesforce · Top accounts tiered · ICP alignment complete</div></div></div>
+  <div class="tl-row"><div class="tl-left"><div class="tl-dot" style="background:#ede9fe;color:#6d28d9;">P4</div><div class="tl-line"></div></div><div class="tl-body"><div class="tl-phase" style="color:#7c3aed;">Phase 4</div><div class="tl-label">Territory Delivered</div><div class="tl-timing">End of Week 6</div><div class="tl-items">Territory v1 signed off by Sales VP · Assignments loaded in CRM · Rep comms sent</div></div></div>
+  <div class="tl-row"><div class="tl-left"><div class="tl-dot" style="background:#ffedd5;color:#c2410c;">P5</div><div class="tl-line"></div></div><div class="tl-body"><div class="tl-phase" style="color:#ea580c;">Phase 5</div><div class="tl-label">Dashboards Shipped</div><div class="tl-timing">End of Week 7</div><div class="tl-items">Revenue Command Center live in weekly forecast call · Sales Rep Scorecard in manager 1:1 cadence</div></div></div>
+  <div class="tl-row tl-last"><div class="tl-left"><div class="tl-dot" style="background:#dcfce7;color:#15803d;">P6</div><div class="tl-line"></div></div><div class="tl-body"><div class="tl-phase" style="color:#16a34a;">Phase 6</div><div class="tl-label">Boss Tour Ready</div><div class="tl-timing">Week 8</div><div class="tl-items">Full 9-stop talk track rehearsed · Back-pocket tools prepped · Closing ask framed</div></div></div>
+</div>
+<div class="pm-section-title" style="margin-top:20px;">Week-by-Week Focus</div>
+<div class="week-grid">
+  <div class="week-row"><div class="week-tag">Week 1</div><div class="week-focus">Submit all access requests · Stakeholder intros · Launch Pain Point Tracker · Begin Onboarding Playbook · Start Tech Stack audit · Book alignment sessions for Weeks 2–3</div></div>
+  <div class="week-row"><div class="week-tag">Week 2</div><div class="week-focus">Finalize Revenue Process Map · Complete Tech Stack Explorer · Build GTM Dashboard v1 · First intake review with stakeholders</div></div>
+  <div class="week-row"><div class="week-tag">Week 3</div><div class="week-focus">Begin Account Scoring Matrix — run ICP alignment session · Salesforce data audit · Define scoring criteria with Sales + Marketing</div></div>
+  <div class="week-row"><div class="week-tag">Week 4</div><div class="week-focus">Finalize Account Scoring Matrix · Load tiers to Salesforce · Begin Territory Planner (whitespace + capacity model)</div></div>
+  <div class="week-row"><div class="week-tag">Week 5</div><div class="week-focus">Territory v1 to leadership · Begin Revenue Command Center (metric definitions first) · Begin Rep Scorecard</div></div>
+  <div class="week-row"><div class="week-tag">Week 6</div><div class="week-focus">Territory revisions + sign-off · Command Center build continues · Scorecard pilot with 1 team</div></div>
+  <div class="week-row"><div class="week-tag">Week 7</div><div class="week-focus">Revenue Command Center live · Rep Scorecard in weekly cadence · Polish all 9 talk track stops</div></div>
+  <div class="week-row"><div class="week-tag">Week 8</div><div class="week-focus">Boss Tour rehearsal · Back-pocket tools ready · Present to leadership</div></div>
+</div>
+<div class="pm-section-title" style="margin-top:20px;">Deliverable Details</div>
+<div class="pm-stop"><div class="pm-stop-hd" onclick="ptog(this)"><div class="num" style="background:#eef2ff;color:#4338ca;">1</div><div class="stop-title">GTM Engineer Onboarding Playbook</div><span class="loe-badge" style="background:#dcfce7;color:#166534;">S · 1–2 days</span><div style="font-size:10px;color:#94a3b8;margin-left:6px;">Week 1</div><div class="chev" style="margin-left:8px;">&#9660;</div></div><div class="pm-stop-bd"><div class="pm-rows"><div class="pm-row"><div class="pm-key" style="color:#0d9488;">Scope In</div><div class="pm-val">Role definition &amp; expectations · Tool access checklist · Stakeholder map · 30/60/90-day plan · GTM process primer · Internal glossary</div></div><div class="pm-row"><div class="pm-key" style="color:#64748b;">Scope Out</div><div class="pm-val">Deep process redesign · Cross-functional training programs</div></div><div class="pm-row"><div class="pm-key" style="color:#dc2626;">Blockers</div><div class="pm-val"><ul><li>Existing docs scattered or missing — may require tribal-knowledge interviews</li><li>Role expectations not fully formalized by hiring manager</li><li>HR onboarding materials may not reflect current GTM toolset</li></ul></div></div><div class="pm-row"><div class="pm-key" style="color:#d97706;">Dependencies</div><div class="pm-val">Job description · Org chart · Existing GTM docs · Manager availability for review</div></div><div class="pm-row"><div class="pm-key" style="color:#16a34a;">Done When</div><div class="pm-val">Playbook reviewed and signed off by manager · All access requests submitted</div></div></div></div></div>
+<div class="pm-stop"><div class="pm-stop-hd" onclick="ptog(this)"><div class="num" style="background:#ecfeff;color:#0e7490;">2</div><div class="stop-title">Revenue Process Map</div><span class="loe-badge" style="background:#dbeafe;color:#1e40af;">M · 2–4 days</span><div style="font-size:10px;color:#94a3b8;margin-left:6px;">Weeks 1–2</div><div class="chev" style="margin-left:8px;">&#9660;</div></div><div class="pm-stop-bd"><div class="pm-rows"><div class="pm-row"><div class="pm-key" style="color:#0d9488;">Scope In</div><div class="pm-val">Lead-to-close workflow · Handoff points (Marketing → SDR → AE → CS) · Current-state documentation · Gap analysis · Salesforce stage alignment · RACI matrix</div></div><div class="pm-row"><div class="pm-key" style="color:#64748b;">Scope Out</div><div class="pm-val">Future-state process redesign · Change management plan</div></div><div class="pm-row"><div class="pm-key" style="color:#dc2626;">Blockers</div><div class="pm-val"><ul><li>Stakeholder availability — requires 3–5 interviews across Sales, Marketing, CS</li><li>Undocumented tribal knowledge; process may differ from what's in Salesforce</li><li>SF stage definitions may not reflect actual deal progression</li></ul></div></div><div class="pm-row"><div class="pm-key" style="color:#d97706;">Dependencies</div><div class="pm-val">Salesforce view access · Calendar time with GTM leaders</div></div><div class="pm-row"><div class="pm-key" style="color:#16a34a;">Done When</div><div class="pm-val">Map reviewed by Sales + Marketing leadership · Gaps and open questions documented</div></div></div></div></div>
+<div class="pm-stop"><div class="pm-stop-hd" onclick="ptog(this)"><div class="num" style="background:#ecfeff;color:#0e7490;">3</div><div class="stop-title">Revenue Tech Stack Explorer</div><span class="loe-badge" style="background:#dbeafe;color:#1e40af;">M · 2–4 days</span><div style="font-size:10px;color:#94a3b8;margin-left:6px;">Weeks 1–2</div><div class="chev" style="margin-left:8px;">&#9660;</div></div><div class="pm-stop-bd"><div class="pm-rows"><div class="pm-row"><div class="pm-key" style="color:#0d9488;">Scope In</div><div class="pm-val">Full GTM tool audit (CRM, MAP, SEP, enrichment, BI, enablement) · Integration map · Ownership/admin matrix · License and cost visibility · Redundancy analysis</div></div><div class="pm-row"><div class="pm-key" style="color:#64748b;">Scope Out</div><div class="pm-val">Tool rationalization recommendations · Contract renegotiation</div></div><div class="pm-row"><div class="pm-key" style="color:#dc2626;">Blockers</div><div class="pm-val"><ul><li>Admin access to tools may require IT/Security approval (allow 3–5 days)</li><li>No central tool registry likely exists — discovery may take longer</li><li>Some tools may have lapsed licenses or unknown ownership</li></ul></div></div><div class="pm-row"><div class="pm-key" style="color:#d97706;">Dependencies</div><div class="pm-val">IT cooperation · Vendor login credentials · Finance contact for cost data</div></div><div class="pm-row"><div class="pm-key" style="color:#16a34a;">Done When</div><div class="pm-val">Full stack documented · Tool ownership assigned · Integration gaps flagged</div></div></div></div></div>
+<div class="pm-stop"><div class="pm-stop-hd" onclick="ptog(this)"><div class="num" style="background:#f0fdf4;color:#15803d;">4</div><div class="stop-title">Account Scoring Matrix</div><span class="loe-badge" style="background:#fef9c3;color:#854d0e;">L · 5–7 days</span><div style="font-size:10px;color:#94a3b8;margin-left:6px;">Weeks 3–5</div><div class="chev" style="margin-left:8px;">&#9660;</div></div><div class="pm-stop-bd"><div class="pm-rows"><div class="pm-row"><div class="pm-key" style="color:#0d9488;">Scope In</div><div class="pm-val">ICP definition · Firmographic/technographic/behavioral scoring criteria · Model build · Salesforce field mapping + sync · Account tier output (P1/P2/P3)</div></div><div class="pm-row"><div class="pm-key" style="color:#64748b;">Scope Out</div><div class="pm-val">ML-based predictive scoring · Third-party intent data integration (Phase 2)</div></div><div class="pm-row"><div class="pm-key" style="color:#dc2626;">Blockers</div><div class="pm-val"><ul><li>ICP not formally defined — requires cross-functional alignment session (book 2 hrs)</li><li>Limited historical win/loss data may weaken model accuracy</li><li>Salesforce data quality issues (missing firmographics, duplicates)</li><li>Sales + Marketing alignment on scoring weights often contentious</li></ul></div></div><div class="pm-row"><div class="pm-key" style="color:#d97706;">Dependencies</div><div class="pm-val">Salesforce admin access · Historical opportunity data · Leadership alignment session</div></div><div class="pm-row"><div class="pm-key" style="color:#16a34a;">Done When</div><div class="pm-val">Scoring model live in Salesforce · Top 100 accounts tiered · Reviewed by Sales leadership</div></div></div></div></div>
+<div class="pm-stop"><div class="pm-stop-hd" onclick="ptog(this)"><div class="num" style="background:#f0fdf4;color:#15803d;">5</div><div class="stop-title">Lytx Territory Planner</div><span class="loe-badge" style="background:#fef9c3;color:#854d0e;">L · 5–7 days</span><div style="font-size:10px;color:#94a3b8;margin-left:6px;">Weeks 4–6</div><div class="chev" style="margin-left:8px;">&#9660;</div></div><div class="pm-stop-bd"><div class="pm-rows"><div class="pm-row"><div class="pm-key" style="color:#0d9488;">Scope In</div><div class="pm-val">Account segmentation by geo/vertical/size · Rep capacity model · Whitespace analysis · Fairness scoring · Territory assignment output</div></div><div class="pm-row"><div class="pm-key" style="color:#64748b;">Scope Out</div><div class="pm-val">Compensation modeling · Quota setting</div></div><div class="pm-row"><div class="pm-key" style="color:#dc2626;">Blockers</div><div class="pm-val"><ul><li>Dirty account data — duplicates, missing industry/geo fields block segmentation</li><li>Rep headcount uncertainty (open reqs) complicates capacity modeling</li><li>Leadership may require multiple revision rounds on fairness/equity</li><li>Political sensitivity — rep pushback on territory changes is likely</li></ul></div></div><div class="pm-row"><div class="pm-key" style="color:#d97706;">Dependencies</div><div class="pm-val">Clean Salesforce account data · Current headcount plan · Leadership buy-in on carving methodology</div></div><div class="pm-row"><div class="pm-key" style="color:#16a34a;">Done When</div><div class="pm-val">Territory v1 signed off by Sales VP · Assignments loaded into CRM</div></div></div></div></div>
+<div class="pm-stop"><div class="pm-stop-hd" onclick="ptog(this)"><div class="num" style="background:#f0fdf4;color:#15803d;">6</div><div class="stop-title">Revenue Command Center</div><span class="loe-badge" style="background:#ffe4e6;color:#9f1239;">XL · 8–10 days</span><div style="font-size:10px;color:#94a3b8;margin-left:6px;">Weeks 5–7</div><div class="chev" style="margin-left:8px;">&#9660;</div></div><div class="pm-stop-bd"><div class="pm-rows"><div class="pm-row"><div class="pm-key" style="color:#0d9488;">Scope In</div><div class="pm-val">Real-time pipeline health · Forecast vs. actuals · Stage conversion rates · Deal velocity · Rep attainment · Coverage ratios — unified in a single BI view</div></div><div class="pm-row"><div class="pm-key" style="color:#64748b;">Scope Out</div><div class="pm-val">Bottom-up financial forecasting model · ERP/Finance system integration</div></div><div class="pm-row"><div class="pm-key" style="color:#dc2626;">Blockers</div><div class="pm-val"><ul><li>KPIs and metric definitions not agreed upon — misalignment kills adoption</li><li>Salesforce data hygiene issues require remediation before dashboards are trustworthy</li><li>BI tool access/license may need approval (Tableau, Looker, etc.)</li><li>ETL work may be required if data lives outside Salesforce</li><li>"One version of truth" conflicts between Sales and Finance are common</li></ul></div></div><div class="pm-row"><div class="pm-key" style="color:#d97706;">Dependencies</div><div class="pm-val">BI tool license · Clean Salesforce data · Agreed metric definitions doc · IT approval</div></div><div class="pm-row"><div class="pm-key" style="color:#16a34a;">Done When</div><div class="pm-val">Dashboard live and reviewed in weekly forecast call · Stakeholder sign-off on definitions</div></div></div></div></div>
+<div class="pm-stop"><div class="pm-stop-hd" onclick="ptog(this)"><div class="num" style="background:#f0fdf4;color:#15803d;">7</div><div class="stop-title">Sales Rep Scorecard</div><span class="loe-badge" style="background:#fef9c3;color:#854d0e;">L · 5–7 days</span><div style="font-size:10px;color:#94a3b8;margin-left:6px;">Weeks 5–7</div><div class="chev" style="margin-left:8px;">&#9660;</div></div><div class="pm-stop-bd"><div class="pm-rows"><div class="pm-row"><div class="pm-key" style="color:#0d9488;">Scope In</div><div class="pm-val">Activity metrics (calls, meetings, emails) · Pipeline metrics (creation, coverage, conversion) · Quota attainment · Benchmarks · Weekly cadence output per rep</div></div><div class="pm-row"><div class="pm-key" style="color:#64748b;">Scope Out</div><div class="pm-val">Automated coaching triggers · HR performance management integration</div></div><div class="pm-row"><div class="pm-key" style="color:#dc2626;">Blockers</div><div class="pm-val"><ul><li>Activity tracking may not be set up in SEP (Outreach/Salesloft) — data gap risk</li><li>Comp plan/quota details often restricted — may need HR/legal review</li><li>Rep and manager resistance to visibility ("surveillance" perception)</li><li>What "good" looks like (benchmarks) likely undefined</li></ul></div></div><div class="pm-row"><div class="pm-key" style="color:#d97706;">Dependencies</div><div class="pm-val">Activity tracking tool data · Quota data · Manager alignment session · HR/legal clearance</div></div><div class="pm-row"><div class="pm-key" style="color:#16a34a;">Done When</div><div class="pm-val">Scorecard reviewed with first-line managers · Incorporated into weekly 1:1 cadence</div></div></div></div></div>
+<div class="pm-stop"><div class="pm-stop-hd" onclick="ptog(this)"><div class="num" style="background:#fffbeb;color:#b45309;">8</div><div class="stop-title">GTM Engineer Dashboard</div><span class="loe-badge" style="background:#dcfce7;color:#166534;">S · 1–2 days</span><div style="font-size:10px;color:#94a3b8;margin-left:6px;">Weeks 2–3</div><div class="chev" style="margin-left:8px;">&#9660;</div></div><div class="pm-stop-bd"><div class="pm-rows"><div class="pm-row"><div class="pm-key" style="color:#0d9488;">Scope In</div><div class="pm-val">Active projects view · Request queue · WIP items · Sprint-style prioritization · Stakeholder-visible status</div></div><div class="pm-row"><div class="pm-key" style="color:#64748b;">Scope Out</div><div class="pm-val">Team-wide project management system</div></div><div class="pm-row"><div class="pm-key" style="color:#dc2626;">Blockers</div><div class="pm-val"><ul><li>Requires role clarity and agreed-upon GTM Eng success metrics first</li><li>Depends on Pain Point Tracker (stop 9) being live as the intake channel</li></ul></div></div><div class="pm-row"><div class="pm-key" style="color:#d97706;">Dependencies</div><div class="pm-val">Stop 9 (Pain Point Tracker) · Defined GTM Eng KPIs · Collaboration tool access</div></div><div class="pm-row"><div class="pm-key" style="color:#16a34a;">Done When</div><div class="pm-val">Dashboard shared with manager · Reviewed in weekly sync</div></div></div></div></div>
+<div class="pm-stop"><div class="pm-stop-hd" onclick="ptog(this)"><div class="num" style="background:#fffbeb;color:#b45309;">9</div><div class="stop-title">RevOps Pain Point Tracker</div><span class="loe-badge" style="background:#dcfce7;color:#166534;">S · 1–2 days</span><div style="font-size:10px;color:#94a3b8;margin-left:6px;">Weeks 1–2</div><div class="chev" style="margin-left:8px;">&#9660;</div></div><div class="pm-stop-bd"><div class="pm-rows"><div class="pm-row"><div class="pm-key" style="color:#0d9488;">Scope In</div><div class="pm-val">Intake form/channel · Categorization framework · Prioritization matrix (impact × effort) · Status tracking · Stakeholder comms loop</div></div><div class="pm-row"><div class="pm-key" style="color:#64748b;">Scope Out</div><div class="pm-val">Full ITSM/ticketing system · SLA enforcement</div></div><div class="pm-row"><div class="pm-key" style="color:#dc2626;">Blockers</div><div class="pm-val"><ul><li>Low adoption risk if not socialized — needs executive air cover from Day 1</li><li>Intake channel must be decided and announced before anyone can use it</li></ul></div></div><div class="pm-row"><div class="pm-key" style="color:#d97706;">Dependencies</div><div class="pm-val">Stakeholder buy-in · Tool choice (Notion/Asana/SF Cases) · Announcement to sales team</div></div><div class="pm-row"><div class="pm-key" style="color:#16a34a;">Done When</div><div class="pm-val">Tracker live · Communicated to all GTM stakeholders · First 5 items logged</div></div></div></div></div>
+
+<div class="pm-section-title" style="margin-top:20px;">Risk Register</div>
+<table class="risk-table">
+  <thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Salesforce data quality</strong></td><td><span class="prob-badge" style="background:#fee2e2;color:#991b1b;">High</span></td><td><span class="prob-badge" style="background:#fee2e2;color:#991b1b;">High</span></td><td>Audit data in Week 1 · Document gaps · Set expectations before building</td></tr>
+    <tr><td><strong>Stakeholder bandwidth</strong></td><td><span class="prob-badge" style="background:#fef9c3;color:#854d0e;">Med</span></td><td><span class="prob-badge" style="background:#fee2e2;color:#991b1b;">High</span></td><td>Book alignment sessions in Week 1 before calendars fill · Use async review where possible</td></tr>
+    <tr><td><strong>Tool access delays</strong></td><td><span class="prob-badge" style="background:#fef9c3;color:#854d0e;">Med</span></td><td><span class="prob-badge" style="background:#fef9c3;color:#854d0e;">Med</span></td><td>Submit all access requests Day 1 · Escalate to manager if blocked after 72 hrs</td></tr>
+    <tr><td><strong>ICP / KPI misalignment</strong></td><td><span class="prob-badge" style="background:#fee2e2;color:#991b1b;">High</span></td><td><span class="prob-badge" style="background:#fee2e2;color:#991b1b;">High</span></td><td>Run dedicated alignment sessions before building scoring or dashboards · Document every decision</td></tr>
+    <tr><td><strong>Rep resistance to scorecard</strong></td><td><span class="prob-badge" style="background:#fef9c3;color:#854d0e;">Med</span></td><td><span class="prob-badge" style="background:#fef9c3;color:#854d0e;">Med</span></td><td>Involve first-line managers early · Frame as coaching not surveillance · Pilot with 1 team first</td></tr>
+    <tr><td><strong>Scope creep / ad-hoc requests</strong></td><td><span class="prob-badge" style="background:#fee2e2;color:#991b1b;">High</span></td><td><span class="prob-badge" style="background:#fef9c3;color:#854d0e;">Med</span></td><td>All requests go through Pain Point Tracker · Nothing gets picked up outside the sprint without manager approval</td></tr>
+    <tr><td><strong>Back-pocket tools not polished</strong></td><td><span class="prob-badge" style="background:#dcfce7;color:#166534;">Low</span></td><td><span class="prob-badge" style="background:#fef9c3;color:#854d0e;">Med</span></td><td>Keep back-pocket items at 80% — shareable but labeled as works-in-progress if asked</td></tr>
+  </tbody>
+</table>
+
+<div class="pm-section-title" style="margin-top:20px;">Operating Guardrails</div>
+<div class="guardrails">
+  <div class="guardrail"><div class="guardrail-icon">🚫</div><div class="guardrail-text"><strong>Say no out loud.</strong> Any request not in the pipeline goes through the Pain Point Tracker — no exceptions, even from senior stakeholders.</div></div>
+  <div class="guardrail"><div class="guardrail-icon">🔍</div><div class="guardrail-text"><strong>Data before dashboards.</strong> Never build a reporting layer on bad data. Audit and document gaps first, set expectations second, build third.</div></div>
+  <div class="guardrail"><div class="guardrail-icon">🤝</div><div class="guardrail-text"><strong>Alignment before architecture.</strong> Run a 60-min alignment session before building anything that touches ICP, scoring, territory, or KPIs.</div></div>
+  <div class="guardrail"><div class="guardrail-icon">🚢</div><div class="guardrail-text"><strong>Ship at 80%.</strong> Perfect is the enemy of the Boss Tour. Get things to "reviewed and usable" before pushing to polished.</div></div>
+  <div class="guardrail"><div class="guardrail-icon">🛡️</div><div class="guardrail-text"><strong>Protect Phase 1.</strong> The first two weeks are your foundation — don't let ad-hoc requests displace the Onboarding Playbook, Pain Point Tracker, or Process Map.</div></div>
+  <div class="guardrail"><div class="guardrail-icon">💬</div><div class="guardrail-text"><strong>Back-pocket ≠ unfinished.</strong> The 9 back-pocket tools should be labeled "v0.1 — in progress" if not fully ready. Transparency beats being caught flat-footed.</div></div>
+</div>
+<div style="height:24px;"></div>
+</div>
+</div>
+
+<script>
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  document.getElementById('view-'+t).classList.add('active');
+}
+function tog(hd){
+  const bd=hd.nextElementSibling;
+  const cv=hd.querySelector('.chev');
+  const o=bd.classList.toggle('open');
+  cv.classList.toggle('open',o);
+}
+function ptog(hd){
+  const bd=hd.nextElementSibling;
+  const cv=hd.querySelector('.chev');
+  const o=bd.classList.toggle('open');
+  cv.classList.toggle('open',o);
+}
+</script>
+</body></html>

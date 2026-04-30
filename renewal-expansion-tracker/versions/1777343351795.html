@@ -1,0 +1,315 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "09 · Post-Sale · Renewal Expansion Tracker",
+  "schemaVersion": 1,
+  "description": "09 · Post-Sale · Renewal & Expansion Tracker — tracks renewal dates, health scores, expansion opportunities, NRR metrics, and churn risk flags across the installed base."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>Renewal & Expansion Tracker</title>
+<style>
+:root{color-scheme:light;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;line-height:1.5;}
+.top{background:#0D1E5C;color:#fff;padding:12px 16px;}
+.top-row{display:flex;align-items:center;gap:10px;margin-bottom:3px;}
+.top-title{font-size:14px;font-weight:700;}
+.lytx-dot{width:8px;height:8px;border-radius:50%;background:#009FD9;flex-shrink:0;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.45);}
+.new-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#009FD9;color:#fff;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;}
+.content{padding:14px 16px;max-width:1060px;margin:0 auto;}
+.nrr-section{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+.nrr-card{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:10px 13px;}
+.nrr-lbl{font-size:10px;color:#94a3b8;margin-bottom:2px;}
+.nrr-val{font-size:20px;font-weight:800;}
+.nrr-sub{font-size:9px;color:#94a3b8;margin-top:1px;}
+.nrr-bar{height:4px;border-radius:2px;margin-top:6px;}
+.stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px;}
+.stat{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:10px 12px;text-align:center;}
+.stat-val{font-size:18px;font-weight:800;}
+.stat-lbl{font-size:10px;color:#94a3b8;margin-top:1px;}
+.filters{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center;}
+.fb{font-size:10px;font-weight:600;padding:4px 11px;border-radius:99px;border:0.5px solid #e2e8f0;background:#fff;color:#64748b;cursor:pointer;user-select:none;}
+.fb.active{background:#0D1E5C;color:#fff;border-color:#0D1E5C;}
+.search-box{margin-left:auto;font-size:11px;padding:4px 10px;border-radius:99px;border:0.5px solid #e2e8f0;background:#fff;color:#1e293b;outline:none;width:160px;}
+
+/* ACCOUNT CARDS */
+.acct-list{display:flex;flex-direction:column;gap:8px;}
+.acct-card{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;overflow:hidden;cursor:pointer;}
+.acct-card:hover{border-color:#009FD9;}
+.acct-card.open{border-color:#0D1E5C;}
+.acct-card.risk-card{border-color:#fca5a5;}
+
+/* TOP ROW */
+.acct-top{display:grid;grid-template-columns:200px 1fr auto auto auto;gap:12px;align-items:center;padding:11px 14px;}
+.acct-name{font-size:13px;font-weight:700;color:#1e293b;}
+.acct-seg{font-size:10px;color:#94a3b8;margin-top:1px;}
+
+/* HEALTH RADAR — mini bar grid in top row */
+.health-mini{display:flex;gap:4px;align-items:flex-end;height:28px;}
+.hm-bar{width:10px;border-radius:2px 2px 0 0;transition:height .2s;}
+.hm-tooltip{position:relative;}
+
+.health-score-big{font-size:22px;font-weight:800;min-width:50px;text-align:right;line-height:1;}
+.hs-label{font-size:9px;color:#94a3b8;text-align:right;margin-top:1px;}
+
+.status-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:5px;white-space:nowrap;}
+.s-on{background:#dcfce7;color:#15803d;}
+.s-risk{background:#fee2e2;color:#991b1b;}
+.s-expand{background:#ede9fe;color:#5b21b6;}
+.s-process{background:#dbeafe;color:#1e40af;}
+.csm-badge{font-size:9px;font-weight:700;color:#5b21b6;background:#ede9fe;padding:2px 7px;border-radius:5px;}
+
+/* DRILL-DOWN PANEL */
+.drill-panel{border-top:0.5px solid #e2e8f0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;}
+.dp-col{padding:14px;}
+.dp-col:not(:last-child){border-right:0.5px solid #e2e8f0;}
+.dp-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#009FD9;margin-bottom:8px;padding-bottom:4px;border-bottom:0.5px solid #dbeafe;}
+
+/* HEALTH DIMENSIONS */
+.dim-list{display:flex;flex-direction:column;gap:7px;}
+.dim-item{display:flex;flex-direction:column;gap:3px;}
+.dim-top{display:flex;align-items:center;justify-content:space-between;}
+.dim-name{font-size:11px;font-weight:600;color:#1e293b;}
+.dim-val{font-size:11px;font-weight:800;}
+.dim-bar-track{height:5px;background:#f1f5f9;border-radius:3px;overflow:hidden;}
+.dim-bar-fill{height:100%;border-radius:3px;transition:width .25s;}
+.dim-note{font-size:9px;color:#64748b;margin-top:1px;}
+.dim-flag{font-size:9px;color:#dc2626;font-weight:600;}
+.dim-ok{font-size:9px;color:#15803d;font-weight:600;}
+.dim-warn{font-size:9px;color:#d97706;font-weight:600;}
+
+/* INSIGHTS */
+.insight-item{background:#f8fafc;border-radius:7px;padding:8px 10px;margin-bottom:6px;border:0.5px solid #e2e8f0;}
+.ii-top{display:flex;align-items:center;gap:6px;margin-bottom:3px;}
+.ii-icon{font-size:14px;}
+.ii-title{font-size:11px;font-weight:700;color:#1e293b;}
+.ii-badge{font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:auto;}
+.badge-alert{background:#fee2e2;color:#991b1b;}
+.badge-opportunity{background:#ede9fe;color:#5b21b6;}
+.badge-positive{background:#dcfce7;color:#15803d;}
+.badge-warning{background:#fef9c3;color:#92400e;}
+.ii-text{font-size:10px;color:#64748b;line-height:1.4;}
+.ii-action{font-size:10px;color:#1e40af;font-weight:600;margin-top:4px;}
+
+/* RENEWAL INFO */
+.renewal-info{display:flex;flex-direction:column;gap:6px;}
+.ri-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:0.5px solid #f1f5f9;}
+.ri-row:last-child{border-bottom:none;}
+.ri-lbl{font-size:10px;color:#94a3b8;}
+.ri-val{font-size:11px;font-weight:600;color:#1e293b;}
+.renewal-date{font-weight:700;}
+.rd-urgent{color:#dc2626;}
+.rd-soon{color:#d97706;}
+.rd-ok{color:#15803d;}
+.expansion-box{margin-top:8px;background:#f0fdf4;border:0.5px solid #bbf7d0;border-radius:7px;padding:8px 10px;}
+.exp-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#15803d;margin-bottom:3px;}
+.exp-text{font-size:11px;color:#1e293b;font-weight:600;}
+.exp-context{font-size:10px;color:#64748b;margin-top:2px;}
+</style></head><body>
+<div class="top">
+  <div class="top-row"><div class="lytx-dot"></div><div class="top-title">Renewal & Expansion Tracker <span class="new-tag">New</span></div></div>
+  <div class="top-sub">Multi-dimensional health scoring from Redshift. 7 behavioral signals per account — click any row to see what the data says and what to do about it.</div>
+</div>
+<div class="content">
+  <div class="nrr-section">
+    <div class="nrr-card"><div class="nrr-lbl">Net Revenue Retention</div><div class="nrr-val" style="color:#15803d;">114%</div><div class="nrr-sub">Last 12 months</div><div class="nrr-bar" style="background:linear-gradient(to right,#dcfce7,#15803d);"></div></div>
+    <div class="nrr-card"><div class="nrr-lbl">Renewal ARR (90 days)</div><div class="nrr-val" style="color:#d97706;">$1.24M</div><div class="nrr-sub">4 accounts renewing</div><div class="nrr-bar" style="background:linear-gradient(to right,#fef9c3,#d97706);"></div></div>
+    <div class="nrr-card"><div class="nrr-lbl">Expansion Pipeline</div><div class="nrr-val" style="color:#5b21b6;">$387K</div><div class="nrr-sub">3 expansion opps</div><div class="nrr-bar" style="background:linear-gradient(to right,#ede9fe,#5b21b6);"></div></div>
+    <div class="nrr-card"><div class="nrr-lbl">At-Risk ARR</div><div class="nrr-val" style="color:#dc2626;">$203K</div><div class="nrr-sub">1 account flagged</div><div class="nrr-bar" style="background:linear-gradient(to right,#fee2e2,#dc2626);"></div></div>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><div class="stat-val" id="cnt-total">—</div><div class="stat-lbl">📦 Accounts</div></div>
+    <div class="stat"><div class="stat-val" style="color:#dc2626;" id="cnt-risk">—</div><div class="stat-lbl">🔴 At Risk</div></div>
+    <div class="stat"><div class="stat-val" style="color:#d97706;" id="cnt-soon">—</div><div class="stat-lbl">⏰ Renew &lt; 90d</div></div>
+    <div class="stat"><div class="stat-val" style="color:#5b21b6;" id="cnt-expand">—</div><div class="stat-lbl">📈 Expansion Opps</div></div>
+    <div class="stat"><div class="stat-val" style="color:#15803d;" id="cnt-healthy">—</div><div class="stat-lbl">💚 Healthy</div></div>
+  </div>
+  <div class="filters">
+    <div class="fb active" onclick="setFilter('all',this)">All</div>
+    <div class="fb" onclick="setFilter('risk',this)">🔴 At Risk</div>
+    <div class="fb" onclick="setFilter('renew90',this)">⏰ Renewing &lt; 90d</div>
+    <div class="fb" onclick="setFilter('expand',this)">📈 Expansion</div>
+    <div class="fb" onclick="setFilter('healthy',this)">💚 Healthy</div>
+    <input class="search-box" id="searchBox" placeholder="Search accounts…" oninput="render()">
+  </div>
+  <div class="acct-list" id="acctList"></div>
+</div>
+<script>
+// Health dimensions: value = 0-100. Thresholds differ per dimension.
+const DIMS_META = [
+  {key:'camera_uptime',    label:'Camera Uptime',       unit:'%', good:95, warn:85, icon:'📷', source:'redshift.fleet_device_health'},
+  {key:'coaching_rate',    label:'Coaching Completion',  unit:'%', good:80, warn:60, icon:'🧑‍🏫', source:'redshift.driver_coaching_events'},
+  {key:'alert_review',     label:'Alert Review Rate',    unit:'%', good:75, warn:50, icon:'🔔', source:'redshift.safety_alert_reviews'},
+  {key:'login_freq',       label:'Admin Login Frequency',unit:'d', good:3,  warn:10, icon:'🔑', source:'redshift.user_sessions', invertedLabel:true},
+  {key:'incident_trend',   label:'Incident Trend',       unit:'%', good:0,  warn:20, icon:'📉', source:'redshift.incident_reports', invertedLabel:true, invertedGood:true},
+  {key:'feature_adoption', label:'Feature Adoption',     unit:'%', good:70, warn:40, icon:'🧩', source:'redshift.feature_usage'},
+  {key:'support_vol',      label:'Support Ticket Volume', unit:'',  good:2,  warn:6, icon:'🎫', source:'redshift.support_tickets', invertedLabel:true},
+];
+
+const DATA = [
+  {account:'Anderson Trucking',   segment:'P1 · Truckload',    arr:'$148K', renewalDate:'Jun 2027', daysToRenew:420, status:'expand',    expansion:{arr:'$52K',note:'60 more vehicles — fleet growing after new contracts',readiness:'High — CEO mentioned expansion in QBR'},  csm:'P. Nair',
+   health:{camera_uptime:97, coaching_rate:91, alert_review:88, login_freq:1.5, incident_trend:-62, feature_adoption:78, support_vol:1},
+   insights:[
+     {icon:'💡',title:'Upsell signal: Analytics Suite',badge:'opportunity',badgeText:'Opportunity',text:'Feature adoption is 78% but Analytics Suite not yet purchased. Mike Torres (Safety Manager) opened the Analytics page 4× this month.',action:'→ Bring up Analytics Suite at next QBR. Mike is the internal champion — equip him first.'},
+     {icon:'📉',title:'Incident rate down 62% — use this',badge:'positive',badgeText:'Win',text:'Redshift shows 62% reduction in incidents since go-live. This is their renewal story and their insurance case. They may not know this number themselves.',action:'→ Send Jim Anderson a "6-month impact report" before he asks. Beat his insurer to the conversation.'},
+     {icon:'📈',title:'Fleet growing — expansion timing',badge:'opportunity',badgeText:'Expansion',text:'Anderson posted 3 driver job listings this week. New vehicles incoming = natural expansion trigger. 60-vehicle add at current pricing = $52K ARR.',action:'→ Reach out this week. Frame it as: "We heard you\'re growing — want to make sure the new trucks are covered before they hit the road."'},
+   ]
+  },
+  {account:'Heartland Express',   segment:'P2 · Truckload',    arr:'$203K', renewalDate:'Jul 2026', daysToRenew:72, status:'risk',      expansion:null, csm:'M. Webb',
+   health:{camera_uptime:89, coaching_rate:38, alert_review:41, login_freq:14, incident_trend:8, feature_adoption:31, support_vol:9},
+   insights:[
+     {icon:'🚨',title:'Coaching completion collapsed',badge:'alert',badgeText:'Critical',text:'Coaching completion dropped from 74% to 38% over 90 days. Redshift shows this started the week their Safety Director left the company. No one replaced her as platform admin.',action:'→ Call Karen Mills (VP Ops) this week. There is no active admin. Renewal is in 72 days — this deal is at risk.'},
+     {icon:'🔑',title:'No admin login in 14 days',badge:'alert',badgeText:'Alert',text:'Last admin login was 14 days ago. Platform is running on autopilot with no active management. Drivers are not receiving coaching and alerts are being ignored.',action:'→ Offer a complimentary "re-onboarding" session to whoever replaces the Safety Director. Get a new champion fast.'},
+     {icon:'📊',title:'Alert review rate at 41%',badge:'warning',badgeText:'Warning',text:'59% of safety alerts are not being reviewed. This creates legal exposure for Heartland — and creates a narrative that the platform isn\'t being used. This is a churn setup.',action:'→ Send a "health summary" to the VP showing what\'s going unreviewed. Frame as risk, not failure. Give them a reason to re-engage.'},
+   ]
+  },
+  {account:'Old Dominion Freight', segment:'P1 · LTL',         arr:'$512K', renewalDate:'Aug 2026', daysToRenew:112, status:'on',       expansion:{arr:'$175K',note:'Analytics Suite upgrade — VP Safety requested pricing',readiness:'Medium — in budget conversation'}, csm:'P. Nair',
+   health:{camera_uptime:96, coaching_rate:72, alert_review:79, login_freq:2, incident_trend:-28, feature_adoption:61, support_vol:3},
+   insights:[
+     {icon:'🧩',title:'Feature adoption gap — 61%',badge:'warning',badgeText:'Watch',text:'Feature adoption at 61%. Redshift shows the Analytics Suite is unlicensed — this is the same feature VP Safety is requesting pricing on. 12 terminals but only 6 actively use the dashboard.',action:'→ The gap IS the upsell. Show them what 6 terminals are getting that the other 6 aren\'t. Visual comparison works.'},
+     {icon:'📈',title:'Analytics Suite expansion ready',badge:'opportunity',badgeText:'$175K',text:'Dana Poole (VP Safety) requested Analytics Suite pricing in the last QBR. Coaching data is clean and demonstrable. The ROI case writes itself from Redshift incident data.',action:'→ Don\'t send a quote — send a "what you\'ve already accomplished + what Analytics Suite unlocks" deck. Close the gap before renewal.'},
+   ]
+  },
+  {account:'Werner Enterprises',  segment:'P1 · Truckload',    arr:'$287K', renewalDate:'Sep 2026', daysToRenew:142, status:'on',       expansion:{arr:'$160K',note:'Video Safety expansion — 200 more vehicles',readiness:'Low — not yet in conversation'}, csm:'M. Webb',
+   health:{camera_uptime:93, coaching_rate:68, alert_review:71, login_freq:4, incident_trend:-15, feature_adoption:55, support_vol:4},
+   insights:[
+     {icon:'📉',title:'Coaching rate below benchmark',badge:'warning',badgeText:'Watch',text:'68% coaching completion — below the 80% benchmark for their fleet size. Redshift shows coaching completion varies dramatically by terminal: HQ at 84%, two satellite terminals at 48% and 52%.',action:'→ Share the terminal breakdown with Sam Wheeler. Two terminals are dragging down the whole number. Offer a targeted coaching activation session for the lagging terminals.'},
+     {icon:'💡',title:'Expansion: fleet growing',badge:'opportunity',badgeText:'$160K',text:'Werner filed DOT registrations for 200 new vehicles this quarter. These vehicles are not yet covered. At current pricing that\'s $160K ARR — and they may not realize they\'re unprotected.',action:'→ Send Sam a "coverage gap" note: "Saw you registered 200 new units — want to make sure they\'re covered before they go live."'},
+   ]
+  },
+  {account:'KLLM Transport',      segment:'P2 · Refrigerated', arr:'$96K',  renewalDate:'Mar 2027', daysToRenew:334, status:'expand',   expansion:null, csm:'T. Brooks',
+   health:{camera_uptime:99, coaching_rate:87, alert_review:91, login_freq:1, incident_trend:-44, feature_adoption:82, support_vol:0},
+   insights:[
+     {icon:'⭐',title:'Flagship account — reference candidate',badge:'positive',badgeText:'Champion',text:'KLLM is your cleanest health score in the book. 99% camera uptime, 87% coaching, 91% alert review, 0 support tickets. This is what "fully deployed" looks like.',action:'→ Ask them to be a reference. Reach out to CEO — a reference call from KLLM would close 2-3 deals in the refrigerated segment this quarter.'},
+     {icon:'📣',title:'Case study opportunity',badge:'positive',badgeText:'Advocacy',text:'Incident rate down 44% in 12 months. This is a publishable number. Refrigerated segment has almost no public case studies.',action:'→ Pitch a co-branded case study. KLLM gets industry recognition; Lytx gets a refrigerated segment reference. Win-win.'},
+   ]
+  },
+  {account:'Roehl Transport',     segment:'P2 · Truckload',    arr:'$118K', renewalDate:'Jun 2026', daysToRenew:46, status:'process',  expansion:null, csm:'T. Brooks',
+   health:{camera_uptime:88, coaching_rate:58, alert_review:63, login_freq:8, incident_trend:-5, feature_adoption:44, support_vol:5},
+   insights:[
+     {icon:'⏰',title:'46 days to renewal — no conversation started',badge:'alert',badgeText:'Urgent',text:'Renewal is June 2026. No renewal conversation initiated. Contact went dark in February. Admin login frequency is 8 days — platform being underused.',action:'→ Do not send a renewal quote. Call the VP Operations today and ask: "Are you getting value from the platform?" That conversation opens the renewal.'},
+     {icon:'📉',title:'Low feature adoption — 44%',badge:'warning',badgeText:'Risk Factor',text:'Feature adoption at 44% — the lowest in the active book. Coaching completion at 58%. The platform is installed but not embedded. These are churn signals.',action:'→ Offer a complimentary "optimization session" before the renewal conversation. Show them what they\'re not using. Increase stickiness before asking for the renewal.'},
+   ]
+  },
+  {account:'Marten Transport',    segment:'P2 · Refrigerated', arr:'$88K',  renewalDate:'Oct 2026', daysToRenew:172, status:'on',      expansion:null, csm:'P. Nair',
+   health:{camera_uptime:95, coaching_rate:79, alert_review:83, login_freq:2, incident_trend:-31, feature_adoption:67, support_vol:2},
+   insights:[
+     {icon:'✅',title:'Healthy and on track',badge:'positive',badgeText:'Good',text:'All 7 Redshift signals are above warning thresholds. Incident trend down 31%. Platform is well-adopted for their fleet size.',action:'→ No immediate action needed. Schedule proactive QBR for month 8 to establish renewal conversation before it becomes urgent.'},
+   ]
+  },
+];
+
+let filter='all', openAcct=null;
+
+function dimScore(key, val){
+  const d=DIMS_META.find(x=>x.key===key);
+  if(key==='login_freq') return val<=d.good?100:val<=d.warn?70:30;
+  if(key==='support_vol') return val<=d.good?100:val<=d.warn?70:30;
+  if(key==='incident_trend') return val<=0?100:val<=d.warn?70:30;
+  return val>=d.good?100:val>=d.warn?70:30;
+}
+
+function calcHealth(acct){
+  const scores=DIMS_META.map(d=>dimScore(d.key,acct.health[d.key]));
+  return Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
+}
+
+function healthColor(h){return h>=75?'#15803d':h>=55?'#d97706':'#dc2626';}
+function dimColor(score){return score>=80?'#15803d':score>=60?'#d97706':'#dc2626';}
+function dimLabel(key,val,score){
+  const d=DIMS_META.find(x=>x.key===key);
+  if(score>=80) return{cls:'dim-ok',txt:'✓ Good'};
+  if(score>=60) return{cls:'dim-warn',txt:'↓ Watch'};
+  return{cls:'dim-flag',txt:'⚠ At Risk'};
+}
+
+function daysLabel(d){if(d<0)return{txt:'OVERDUE',cls:'rd-urgent'};if(d<=60)return{txt:`${d}d`,cls:'rd-urgent'};if(d<=120)return{txt:`${d}d`,cls:'rd-soon'};return{txt:`${d}d`,cls:'rd-ok'};}
+
+const statusMap={'on':{cls:'s-on',lbl:'On Track ✓'},'risk':{cls:'s-risk',lbl:'At Risk ⚠'},'expand':{cls:'s-expand',lbl:'Expansion 📈'},'process':{cls:'s-process',lbl:'Renewal Now'}};
+
+function setFilter(f,el){filter=f;document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));el.classList.add('active');render();}
+
+function render(){
+  const q=document.getElementById('searchBox').value.toLowerCase();
+  let rows=DATA.filter(r=>{
+    if(q&&!r.account.toLowerCase().includes(q))return false;
+    const h=calcHealth(r);
+    if(filter==='risk')return r.status==='risk'||h<55;
+    if(filter==='renew90')return r.daysToRenew<=90;
+    if(filter==='expand')return r.expansion;
+    if(filter==='healthy')return h>=75;
+    return true;
+  });
+
+  document.getElementById('cnt-total').textContent=DATA.length;
+  document.getElementById('cnt-risk').textContent=DATA.filter(r=>calcHealth(r)<55||r.status==='risk').length;
+  document.getElementById('cnt-soon').textContent=DATA.filter(r=>r.daysToRenew<=90).length;
+  document.getElementById('cnt-expand').textContent=DATA.filter(r=>r.expansion).length;
+  document.getElementById('cnt-healthy').textContent=DATA.filter(r=>calcHealth(r)>=75).length;
+
+  document.getElementById('acctList').innerHTML=rows.map(r=>{
+    const h=calcHealth(r);const hc=healthColor(h);
+    const isOpen=openAcct===r.account;
+    const isRisk=h<55||r.status==='risk';
+    const sm=statusMap[r.status];
+    const dl=daysLabel(r.daysToRenew);
+    // Mini bars
+    const maxBarHeight=24;
+    const miniBars=DIMS_META.map(d=>{const sc=dimScore(d.key,r.health[d.key]);const barH=Math.max(4,Math.round(sc/100*maxBarHeight));const bc=dimColor(sc);return`<div class="hm-bar" style="height:${barH}px;background:${bc};flex:1;" title="${d.label}: ${sc}/100"></div>`;}).join('');
+
+    const drillHtml=isOpen?`<div class="drill-panel">
+      <div class="dp-col">
+        <div class="dp-label">🔬 Redshift Health Signals</div>
+        <div class="dim-list">${DIMS_META.map(d=>{
+          const val=r.health[d.key];const sc=dimScore(d.key,val);const dc=dimColor(sc);const dl2=dimLabel(d.key,val,sc);
+          const displayVal=d.key==='incident_trend'?(val>0?'+':'')+(val)+'%':d.key==='login_freq'?val+'d ago':d.key==='support_vol'?val+' tickets':val+d.unit;
+          const barWidth=d.key==='incident_trend'?Math.abs(val):d.key==='login_freq'?Math.min(100,val*7):d.key==='support_vol'?Math.min(100,val*12):val;
+          return`<div class="dim-item">
+            <div class="dim-top"><span class="dim-name">${d.icon} ${d.label}</span><span class="dim-val" style="color:${dc};">${displayVal}</span></div>
+            <div class="dim-bar-track"><div class="dim-bar-fill" style="width:${Math.min(100,barWidth)}%;background:${dc};"></div></div>
+            <span class="${dl2.cls}">${dl2.txt} · Source: ${d.source}</span>
+          </div>`;}).join('')}
+        </div>
+      </div>
+      <div class="dp-col">
+        <div class="dp-label">💡 Actionable Insights</div>
+        ${r.insights.map(ins=>`<div class="insight-item">
+          <div class="ii-top"><span class="ii-icon">${ins.icon}</span><span class="ii-title">${ins.title}</span><span class="ii-badge ${ins.badge}">${ins.badgeText}</span></div>
+          <div class="ii-text">${ins.text}</div>
+          <div class="ii-action">${ins.action}</div>
+        </div>`).join('')}
+      </div>
+      <div class="dp-col">
+        <div class="dp-label">📅 Renewal & Expansion</div>
+        <div class="renewal-info">
+          <div class="ri-row"><span class="ri-lbl">Account</span><span class="ri-val">${r.account}</span></div>
+          <div class="ri-row"><span class="ri-lbl">ARR</span><span class="ri-val">${r.arr}</span></div>
+          <div class="ri-row"><span class="ri-lbl">Renewal Date</span><span class="ri-val renewal-date ${daysLabel(r.daysToRenew).cls}">${r.renewalDate}</span></div>
+          <div class="ri-row"><span class="ri-lbl">Days to Renewal</span><span class="ri-val ${daysLabel(r.daysToRenew).cls}">${r.daysToRenew}d</span></div>
+          <div class="ri-row"><span class="ri-lbl">Health Score</span><span class="ri-val" style="color:${hc};">${h}/100</span></div>
+          <div class="ri-row"><span class="ri-lbl">CSM</span><span class="ri-val">${r.csm}</span></div>
+          <div class="ri-row"><span class="ri-lbl">Status</span><span class="ri-val"><span class="status-badge ${sm.cls}">${sm.lbl}</span></span></div>
+        </div>
+        ${r.expansion?`<div class="expansion-box"><div class="exp-label">📈 Expansion Opportunity</div><div class="exp-text">${r.expansion.arr} ARR</div><div class="exp-context">${r.expansion.note}</div><div class="exp-context" style="margin-top:4px;font-weight:600;color:${r.expansion.readiness.startsWith('High')?'#15803d':r.expansion.readiness.startsWith('Med')?'#d97706':'#64748b'};">${r.expansion.readiness}</div></div>`:''}
+      </div>
+    </div>`:'';
+
+    return`<div class="acct-card ${isOpen?'open':''} ${isRisk?'risk-card':''}" onclick="toggleAcct('${r.account}')">
+      <div class="acct-top">
+        <div><div class="acct-name">${r.account}</div><div class="acct-seg">${r.segment} · ${r.arr}</div></div>
+        <div style="display:flex;flex-direction:column;gap:2px;">
+          <div class="health-mini">${miniBars}</div>
+          <div style="font-size:8px;color:#94a3b8;text-align:center;">Health Signals</div>
+        </div>
+        <div><div class="health-score-big" style="color:${hc};">${h}</div><div class="hs-label">/100 health</div></div>
+        <span class="status-badge ${sm.cls}">${sm.lbl}</span>
+        <span class="csm-badge">${r.csm}</span>
+      </div>
+      ${drillHtml}
+    </div>`;
+  }).join('');
+}
+
+function toggleAcct(a){openAcct=openAcct===a?null:a;render();}
+render();
+</script>
+</body></html>

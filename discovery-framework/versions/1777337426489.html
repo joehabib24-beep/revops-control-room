@@ -1,0 +1,152 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "04 · Sales Execution · Discovery Framework",
+  "schemaVersion": 1,
+  "description": "04 · Sales Execution · Discovery Framework — MEDDPICC-based qualification tool with per-dimension scoring, deal health summary, and discovery notes capture per account."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>Discovery Framework</title>
+<style>
+:root{color-scheme:light;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;line-height:1.5;}
+.top{background:#0D1E5C;color:#fff;padding:12px 16px;}
+.top-row{display:flex;align-items:center;gap:10px;margin-bottom:3px;}
+.top-title{font-size:14px;font-weight:700;}
+.lytx-dot{width:8px;height:8px;border-radius:50%;background:#009FD9;flex-shrink:0;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.45);}
+.new-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#009FD9;color:#fff;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;}
+.content{padding:14px 16px;max-width:1060px;margin:0 auto;}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+.stat{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:10px 12px;text-align:center;}
+.stat-val{font-size:18px;font-weight:800;}
+.stat-lbl{font-size:10px;color:#94a3b8;margin-top:1px;}
+.deal-tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;align-items:center;}
+.dt{font-size:11px;font-weight:600;padding:5px 13px;border-radius:7px;border:0.5px solid #e2e8f0;background:#fff;color:#64748b;cursor:pointer;display:flex;align-items:center;gap:5px;}
+.dt.active{background:#0D1E5C;color:#fff;border-color:#0D1E5C;}
+.dt-score{font-size:9px;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.2);font-weight:700;}
+.dt.active .dt-score{background:rgba(255,255,255,.25);}
+.deal-layout{display:grid;grid-template-columns:1fr 280px;gap:12px;align-items:start;}
+.medd-grid{display:flex;flex-direction:column;gap:8px;}
+.medd-card{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;overflow:hidden;}
+.medd-hdr{display:flex;align-items:center;gap:10px;padding:9px 13px;border-bottom:0.5px solid #f1f5f9;cursor:pointer;user-select:none;}
+.medd-hdr:hover{background:#fafbff;}
+.medd-letter{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;}
+.medd-label{flex:1;}
+.medd-name{font-size:12px;font-weight:700;color:#1e293b;}
+.medd-hint{font-size:10px;color:#94a3b8;}
+.medd-score-area{display:flex;align-items:center;gap:8px;}
+.score-dots{display:flex;gap:3px;}
+.sdot{width:10px;height:10px;border-radius:2px;cursor:pointer;transition:all .1s;}
+.medd-pct{font-size:11px;font-weight:700;min-width:28px;text-align:right;}
+.medd-body{padding:10px 13px;display:none;}
+.medd-body.open{display:block;}
+.score-row{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;}
+.score-opt{font-size:10px;padding:3px 10px;border-radius:5px;border:0.5px solid #e2e8f0;background:#fff;color:#64748b;cursor:pointer;font-weight:500;}
+.score-opt.selected{background:#0D1E5C;color:#fff;border-color:#0D1E5C;}
+.notes-ta{width:100%;font-size:11px;font-family:inherit;border:0.5px solid #e2e8f0;border-radius:5px;padding:6px 8px;color:#1e293b;resize:vertical;min-height:52px;margin-top:2px;}
+.notes-ta:focus{outline:none;border-color:#009FD9;}
+.flag-row{display:flex;align-items:flex-start;gap:5px;background:#fff7ed;border:0.5px solid #fed7aa;border-radius:6px;padding:7px 9px;margin-top:6px;font-size:10px;color:#92400e;line-height:1.4;}
+.right-col{display:flex;flex-direction:column;gap:10px;}
+.score-card{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;overflow:hidden;}
+.sc-hdr{padding:9px 13px;background:#0D1E5C;color:#fff;font-size:11px;font-weight:700;}
+.sc-body{padding:12px 13px;}
+.big-score{font-size:42px;font-weight:800;text-align:center;line-height:1;}
+.score-label{font-size:11px;color:#94a3b8;text-align:center;margin-top:3px;}
+.verdict-badge{display:block;text-align:center;margin:10px auto 0;font-size:11px;font-weight:700;padding:5px 14px;border-radius:7px;width:fit-content;}
+.v-advance{background:#dcfce7;color:#15803d;}
+.v-develop{background:#fef9c3;color:#92400e;}
+.v-risk{background:#fee2e2;color:#991b1b;}
+.dim-bars{margin-top:12px;display:flex;flex-direction:column;gap:6px;}
+.dim-bar-row{display:grid;grid-template-columns:18px 1fr 28px;gap:5px;align-items:center;}
+.dim-ltr{font-size:10px;font-weight:800;color:#64748b;}
+.bar-track{height:5px;background:#f1f5f9;border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;transition:width .25s;}
+.dim-pct{font-size:9px;font-weight:700;text-align:right;}
+.deal-info{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:12px 13px;}
+.di-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:0.5px solid #f8fafc;}
+.di-row:last-child{border-bottom:none;}
+.di-lbl{font-size:10px;color:#94a3b8;}
+.di-val{font-size:11px;font-weight:600;color:#1e293b;}
+</style></head><body>
+<div class="top">
+  <div class="top-row">
+    <div class="lytx-dot"></div>
+    <div class="top-title">Discovery & Qualification Framework <span class="new-tag">New</span></div>
+  </div>
+  <div class="top-sub">MEDDPICC scoring per deal — know exactly what's solid and what needs work before advancing to next stage. Gaps here = lost deals later.</div>
+</div>
+<div class="content">
+  <div class="stat-row">
+    <div class="stat"><div class="stat-val" style="color:#15803d;" id="cnt-advance">—</div><div class="stat-lbl">✅ Ready to Advance</div></div>
+    <div class="stat"><div class="stat-val" style="color:#d97706;" id="cnt-develop">—</div><div class="stat-lbl">🟡 Needs Development</div></div>
+    <div class="stat"><div class="stat-val" style="color:#dc2626;" id="cnt-risk">—</div><div class="stat-lbl">🔴 High Risk</div></div>
+    <div class="stat"><div class="stat-val" style="color:#64748b;" id="avg-score">—</div><div class="stat-lbl">📊 Avg Qual Score</div></div>
+  </div>
+  <div class="deal-tabs" id="dealTabs"></div>
+  <div class="deal-layout">
+    <div class="medd-grid" id="meddGrid"></div>
+    <div class="right-col">
+      <div class="score-card">
+        <div class="sc-hdr">Qualification Score</div>
+        <div class="sc-body">
+          <div class="big-score" id="bigScore">—</div>
+          <div class="score-label">out of 100</div>
+          <div class="verdict-badge" id="verdictBadge">—</div>
+          <div class="dim-bars" id="dimBars"></div>
+        </div>
+      </div>
+      <div class="deal-info" id="dealInfo"></div>
+    </div>
+  </div>
+</div>
+<script>
+const DIMS=[
+  {key:'M',letter:'M',name:'Metrics',hint:'Quantified business impact — what does success look like in numbers?',flag:'No quantified ROI or success metric established.'},
+  {key:'E',letter:'E',name:'Economic Buyer',hint:'Who controls the budget and signs? Have you met them?',flag:'Economic buyer not yet identified or engaged.'},
+  {key:'D',letter:'D',name:'Decision Criteria',hint:'What are they evaluating? What does "good" look like to them?',flag:'Decision criteria unknown — risk of being blindsided.'},
+  {key:'D2',letter:'D',name:'Decision Process',hint:'Steps, timeline, stakeholders, and approval chain to get to yes.',flag:'Decision process not mapped — deals stall here.'},
+  {key:'P',letter:'P',name:'Identify Pain',hint:'Core business pain driving this evaluation. Why now?',flag:'Pain not clearly articulated — champion may not be able to justify budget.'},
+  {key:'I',letter:'I',name:'Champion',hint:'Who is selling for you internally? Are they equipped?',flag:'No active champion — deals without champions close at 12%.'},
+  {key:'C',letter:'C',name:'Competition',hint:'Who else are they evaluating? What is your differentiated win?',flag:'Competitive landscape unclear.'},
+  {key:'C2',letter:'C',name:'Close Plan',hint:'Mutual action plan agreed? Is the timeline realistic?',flag:'No mutual close plan — verbal close dates are unreliable.'},
+];
+const SCORE_LABELS=['0 – Unknown','1 – Mentioned','2 – Confirmed','3 – Qualified','4 – Locked'];
+const DEALS=[
+  {name:'Werner Enterprises',arr:'$287K',stage:'Stage 3',close:'Jun 30',scores:{M:3,E:2,D:2,D2:1,P:4,I:3,C:2,C2:1},notes:{M:'Fleet reduced accidents 22% at Heartland — Werner targeting similar',E:'CFO involved in last call, need exec alignment',D:'',D2:'3-step: Ops approval → Legal → CFO sign',P:'DOT compliance pressure + driver cam mandates in key states',I:'Sam Wheeler (VP Ops) is internal champion',C:'Up against Samsara, differentiated on driver coaching AI',C2:''}},
+  {name:'Old Dominion Freight',arr:'$512K',stage:'Stage 2',close:'Jul 31',scores:{M:2,E:1,D:1,D2:1,P:3,I:2,C:1,C2:0},notes:{M:'',E:'',D:'',D2:'',P:'High turnover + recent accident spike',I:'',C:'',C2:''}},
+  {name:'Anderson Trucking',arr:'$148K',stage:'Stage 3',close:'Jun 15',scores:{M:4,E:3,D:3,D2:3,P:4,I:4,C:3,C2:2},notes:{M:'$2.1M in preventable accident costs last 12mo — targeting 60% reduction',E:'CEO is our champion. Budget approved.',D:'Must have driver coaching + real-time alerts',D2:'Pilot → Legal → PO by Jun 15',P:'3 at-fault accidents in Q1, insurance up 40%',I:'CEO Jim Anderson — fully engaged',C:'Evaluated Mobileware — rejected on coaching capability',C2:'Pilot kicked off Apr 21, go/no-go May 15'}},
+  {name:'Covenant Logistics',arr:'$203K',stage:'Stage 2',close:'Aug 15',scores:{M:1,E:2,D:2,D2:1,P:2,I:1,C:2,C2:0},notes:{M:'',E:'Sponsor is Dir. Safety — no budget authority confirmed',D:'',D2:'',P:'Safety compliance — reactive, not urgent',I:'No confirmed champion yet',C:'Samsara incumbent — renewal coming up',C2:''}},
+];
+let activeDeal=0,openDim=null;
+function scoreColor(s){return s===0?'#e5e7eb':s===1?'#fbbf24':s===2?'#fb923c':s===3?'#34d399':'#10b981';}
+function calcScore(deal){const vals=Object.values(deal.scores);return Math.round(vals.reduce((a,b)=>a+b,0)/vals.length/4*100);}
+function verdict(sc){return sc>=70?{cls:'v-advance',txt:'✅ Ready to Advance'}:sc>=45?{cls:'v-develop',txt:'🟡 Needs Development'}:{cls:'v-risk',txt:'🔴 High Risk — Do Not Advance'};}
+function renderTabs(){
+  document.getElementById('dealTabs').innerHTML=DEALS.map((d,i)=>{const sc=calcScore(d);return `<div class="dt ${i===activeDeal?'active':''}" onclick="setDeal(${i})">${d.name}<span class="dt-score">${sc}</span></div>`;}).join('');
+}
+function setDeal(i){activeDeal=i;openDim=null;renderAll();}
+function renderMedd(){
+  const deal=DEALS[activeDeal];
+  document.getElementById('meddGrid').innerHTML=DIMS.map((dim,i)=>{
+    const sc=deal.scores[dim.key];const isOpen=openDim===dim.key;
+    const dots=[0,1,2,3,4].map(v=>`<div class="sdot" onclick="setScore('${dim.key}',${v},event)" style="background:${v<=sc?scoreColor(sc):'#e5e7eb'};width:${v===sc?'14px':'10px'};height:${v===sc?'14px':'10px'};" title="${SCORE_LABELS[v]}"></div>`).join('');
+    const flagHtml=sc<=1?`<div class="flag-row">⚠️ ${dim.flag}</div>`:'';
+    const noteVal=deal.notes[dim.key]||'';
+    return `<div class="medd-card"><div class="medd-hdr" onclick="toggleDim('${dim.key}')"><div class="medd-letter" style="background:${scoreColor(sc)}22;color:${scoreColor(sc)};">${dim.letter}</div><div class="medd-label"><div class="medd-name">${dim.name}</div><div class="medd-hint">${dim.hint}</div></div><div class="medd-score-area"><div class="score-dots">${dots}</div><div class="medd-pct" style="color:${scoreColor(sc)};">${sc}/4</div></div></div><div class="medd-body ${isOpen?'open':''}"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;margin-bottom:3px;">Score</div><div class="score-row">${SCORE_LABELS.map((l,v)=>`<div class="score-opt ${sc===v?'selected':''}" onclick="setScore('${dim.key}',${v},event)">${l}</div>`).join('')}</div><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;margin-bottom:3px;margin-top:8px;">Discovery Notes</div><textarea class="notes-ta" placeholder="What do you know? What did they say?" onchange="setNote('${dim.key}',this.value)">${noteVal}</textarea>${flagHtml}</div></div>`;
+  }).join('');
+}
+function renderScore(){
+  const deal=DEALS[activeDeal];const sc=calcScore(deal);const v=verdict(sc);
+  document.getElementById('bigScore').textContent=sc;document.getElementById('bigScore').style.color=sc>=70?'#15803d':sc>=45?'#d97706':'#dc2626';
+  const vb=document.getElementById('verdictBadge');vb.textContent=v.txt;vb.className='verdict-badge '+v.cls;
+  document.getElementById('dimBars').innerHTML=DIMS.map(dim=>{const sc=deal.scores[dim.key];const pct=sc/4*100;return `<div class="dim-bar-row"><div class="dim-ltr">${dim.letter}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${scoreColor(sc)};"></div></div><div class="dim-pct" style="color:${scoreColor(sc)};">${sc}/4</div></div>`;}).join('');
+  const d=deal;document.getElementById('dealInfo').innerHTML=`<div style="font-size:11px;font-weight:700;color:#1e293b;margin-bottom:8px;">${d.name}</div><div class="di-row"><span class="di-lbl">ARR</span><span class="di-val">${d.arr}</span></div><div class="di-row"><span class="di-lbl">Stage</span><span class="di-val">${d.stage}</span></div><div class="di-row"><span class="di-lbl">Target Close</span><span class="di-val">${d.close}</span></div><div class="di-row"><span class="di-lbl">Qual Score</span><span class="di-val" style="color:${sc>=70?'#15803d':sc>=45?'#d97706':'#dc2626'}">${sc}/100</span></div>`;
+}
+function renderStats(){const scores=DEALS.map(d=>calcScore(d));document.getElementById('cnt-advance').textContent=scores.filter(s=>s>=70).length;document.getElementById('cnt-develop').textContent=scores.filter(s=>s>=45&&s<70).length;document.getElementById('cnt-risk').textContent=scores.filter(s=>s<45).length;document.getElementById('avg-score').textContent=Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);}
+function renderAll(){renderTabs();renderMedd();renderScore();renderStats();}
+function toggleDim(key){openDim=openDim===key?null:key;renderMedd();}
+function setScore(key,val,e){e.stopPropagation();DEALS[activeDeal].scores[key]=val;renderAll();}
+function setNote(key,val){DEALS[activeDeal].notes[key]=val;}
+renderAll();
+</script>
+</body></html>

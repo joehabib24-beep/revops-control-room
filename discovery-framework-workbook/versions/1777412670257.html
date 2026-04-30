@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Discovery Framework Workbook",
+  "schemaVersion": 1,
+  "description": "Sales Discovery Framework workbook with tabbed navigation across 5 methodologies (CoM, Sandler, Challenger, SPIN, MEDDPICC) plus a Universal Pain Bank. Each method has a philosophy callout, fit/avoid table, and nested expandable question blocks with follow-up probes."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sales Discovery Framework</title>
+<style>
+:root{color-scheme:light;--font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+--bg:#F0F2F7;--card:#fff;--border:#E2E8F0;--text:#1A202C;--sub:#4A5568;--muted:#718096;
+--com:#1F3864;--com-l:#E4EAF5;--com-m:#6B8AC4;
+--san:#0C5449;--san-l:#DCF0EC;--san-m:#4DA898;
+--cha:#6E2020;--cha-l:#F5E0E0;--cha-m:#C06060;
+--spi:#285228;--spi-l:#DDF0DD;--spi-m:#5CA85C;
+--med:#3D2070;--med-l:#EDE5F8;--med-m:#8A62CC;
+--uni:#3A4A5E;--uni-l:#E8ECF2;--uni-m:#6A82A0;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh;}
+
+/* ── NAV ── */
+.nav{position:sticky;top:0;z-index:200;background:#12192A;display:flex;align-items:center;height:52px;padding:0 14px;gap:3px;overflow-x:auto;scrollbar-width:none;box-shadow:0 2px 8px rgba(0,0,0,.25);}
+.nav::-webkit-scrollbar{display:none;}
+.nav-brand{color:#fff;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;padding-right:14px;border-right:1px solid rgba(255,255,255,.15);margin-right:6px;opacity:.9;}
+.tab{padding:6px 13px;border-radius:6px;cursor:pointer;color:rgba(255,255,255,.55);font-size:12px;font-weight:600;white-space:nowrap;transition:all .15s;border:none;background:none;display:flex;align-items:center;gap:6px;letter-spacing:.1px;}
+.tab:hover{color:#fff;background:rgba(255,255,255,.08);}
+.tab.active{color:#fff;background:rgba(255,255,255,.15);}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* ── PAGES ── */
+.page{display:none;animation:fadeIn .2s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.wrap{max-width:940px;margin:0 auto;padding:24px 18px 64px;}
+
+/* ── OVERVIEW HERO ── */
+.ov-hero{background:linear-gradient(135deg,#12192A 0%,#2E4D7B 100%);border-radius:14px;padding:36px 32px;margin-bottom:20px;color:#fff;position:relative;overflow:hidden;}
+.ov-hero::after{content:'';position:absolute;right:-40px;top:-40px;width:220px;height:220px;background:rgba(255,255,255,.04);border-radius:50%;}
+.ov-eyebrow{font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;opacity:.6;margin-bottom:10px;}
+.ov-hero h1{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-bottom:8px;line-height:1.2;}
+.ov-hero p{font-size:13px;opacity:.72;max-width:580px;line-height:1.75;}
+.ov-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;}
+.ov-pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.15);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.3px;}
+
+/* ── INFO BOX ── */
+.info-box{display:flex;gap:12px;align-items:flex-start;border-radius:10px;padding:14px 16px;margin-bottom:22px;font-size:13px;line-height:1.7;}
+.info-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.info-label{font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;opacity:.65;margin-bottom:3px;}
+
+/* ── SELECTOR GRID ── */
+.sec-label{font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.sel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-bottom:32px;}
+.sel-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;cursor:pointer;transition:all .2s;border-left:4px solid transparent;position:relative;}
+.sel-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08);}
+.sel-card .sc-num{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;}
+.sel-card h3{font-size:15px;font-weight:800;margin-bottom:5px;color:var(--text);}
+.sel-card .sc-desc{font-size:12px;color:var(--sub);line-height:1.6;margin-bottom:10px;}
+.sc-tags{display:flex;flex-wrap:wrap;gap:4px;}
+.sc-tag{font-size:10.5px;padding:2px 9px;border-radius:20px;font-weight:500;}
+.arrow-badge{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:16px;color:#CBD5E0;}
+
+/* ── METHOD HERO ── */
+.m-hero{border-radius:12px;padding:26px 28px 22px;margin-bottom:18px;color:#fff;position:relative;overflow:hidden;}
+.m-hero::after{content:'';position:absolute;right:-30px;top:-30px;width:160px;height:160px;background:rgba(255,255,255,.05);border-radius:50%;}
+.m-num{font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;opacity:.65;margin-bottom:6px;}
+.m-hero h2{font-size:24px;font-weight:800;letter-spacing:-.3px;margin-bottom:6px;}
+.m-tagline{font-size:13px;opacity:.78;max-width:560px;line-height:1.7;}
+
+/* ── FIT TABLE ── */
+.fit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px;}
+.fit-col{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.fit-hdr{padding:10px 14px;font-size:11.5px;font-weight:700;letter-spacing:.4px;color:#fff;}
+.fit-body{padding:10px 14px;}
+.fit-row{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--sub);padding:5px 0;border-bottom:1px solid #F5F5F5;line-height:1.5;}
+.fit-row:last-child{border-bottom:none;}
+.fit-ico{flex-shrink:0;font-size:12px;margin-top:2px;}
+
+/* ── Q SECTION ── */
+.qs{background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:10px;overflow:hidden;}
+.qs-hdr{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;cursor:pointer;user-select:none;transition:background .15s;}
+.qs-hdr:hover{background:#FAFBFC;}
+.qs-left{display:flex;align-items:center;gap:10px;}
+.qs-badge{font-size:9.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 9px;border-radius:20px;color:#fff;white-space:nowrap;}
+.qs-title{font-size:13px;font-weight:700;color:var(--text);}
+.qs-sub{font-size:11.5px;color:var(--muted);}
+.qs-chev{font-size:14px;color:var(--muted);transition:transform .2s;}
+.qs.open .qs-chev{transform:rotate(180deg);}
+.qs-body{display:none;border-top:1px solid var(--border);padding:16px;}
+.qs.open .qs-body{display:block;}
+
+/* ── QUESTION ITEMS ── */
+.qi{margin-bottom:14px;}
+.qi:last-child{margin-bottom:0;}
+.qi-main{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:9px 10px;border-radius:8px;transition:background .12s;}
+.qi-main:hover{background:#F7F9FC;}
+.qi-bullet{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;margin-top:1px;}
+.qi-text{font-size:13.5px;font-weight:600;color:var(--text);line-height:1.6;flex:1;}
+.qi-hint{font-size:10px;color:#CBD5E0;flex-shrink:0;margin-top:5px;font-style:italic;}
+.qi.open .qi-hint{color:#A0AEC0;}
+.qi-probes{display:none;margin:4px 0 0 32px;}
+.qi.open .qi-probes{display:block;}
+.probe{display:flex;gap:8px;align-items:flex-start;padding:6px 10px;border-radius:6px;margin-bottom:4px;background:#F8FAFB;border-left:2px solid #E2E8F0;}
+.probe-arr{font-size:11px;color:var(--muted);flex-shrink:0;margin-top:2px;}
+.probe-t{font-size:12.5px;color:var(--sub);font-style:italic;line-height:1.55;}
+.deep{display:flex;gap:8px;align-items:flex-start;padding:5px 10px;border-radius:6px;margin-bottom:4px;margin-left:14px;background:#F2F5FA;border-left:2px solid #DDE4EE;}
+.deep-t{font-size:12px;color:var(--muted);font-style:italic;line-height:1.5;}
+
+/* ── MEDDPICC tiles ── */
+.med-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;}
+.med-tile{background:var(--med-l);border:1px solid #C8AEF0;border-radius:8px;padding:10px 8px;text-align:center;cursor:pointer;transition:all .15s;user-select:none;}
+.med-tile:hover{background:#DDD0F5;}
+.med-tile.active{background:var(--med);color:#fff;border-color:var(--med);}
+.med-tile .ml{font-size:20px;font-weight:800;line-height:1;}
+.med-tile .mw{font-size:9.5px;font-weight:600;margin-top:2px;opacity:.7;letter-spacing:.3px;}
+.med-tile.active .mw{opacity:.85;}
+
+/* ── Universal cards ── */
+.uni-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;}
+.uni-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.uni-card-hdr{padding:11px 16px;font-size:11.5px;font-weight:700;color:#fff;display:flex;align-items:center;gap:7px;}
+.uni-card-body{padding:14px 16px;}
+
+/* ── divider ── */
+.div{height:1px;background:var(--border);margin:24px 0;}
+@media(max-width:580px){.fit-grid{grid-template-columns:1fr;}.med-tiles{grid-template-columns:repeat(4,1fr);}.sel-grid{grid-template-columns:1fr;}}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-thumb{background:#CBD5E0;border-radius:3px;}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">Discovery&nbsp;Framework</div>
+  <button class="tab active" onclick="show('ov')"><span class="dot" style="background:#4A90D9"></span>Overview</button>
+  <button class="tab" onclick="show('com')"><span class="dot" style="background:#6B8AC4"></span>CoM</button>
+  <button class="tab" onclick="show('san')"><span class="dot" style="background:#4DA898"></span>Sandler</button>
+  <button class="tab" onclick="show('cha')"><span class="dot" style="background:#C06060"></span>Challenger</button>
+  <button class="tab" onclick="show('spi')"><span class="dot" style="background:#5CA85C"></span>SPIN</button>
+  <button class="tab" onclick="show('med')"><span class="dot" style="background:#8A62CC"></span>MEDDPICC</button>
+  <button class="tab" onclick="show('uni')"><span class="dot" style="background:#6A82A0"></span>Pain Bank</button>
+</nav>
+
+<!-- ═══════════════ OVERVIEW ═══════════════ -->
+<div class="page active" id="p-ov">
+<div class="wrap">
+
+  <div class="ov-hero">
+    <div class="ov-eyebrow">Sales Team Workbook</div>
+    <h1>Sales Discovery Framework</h1>
+    <p>Pick the right methodology for your deal situation, then work through the nested question banks. Bold questions are the non-negotiables — never skip them. Layer frameworks; they're complementary, not competing.</p>
+    <div class="ov-pills">
+      <span class="ov-pill">Command of the Message</span>
+      <span class="ov-pill">Sandler</span>
+      <span class="ov-pill">Challenger</span>
+      <span class="ov-pill">SPIN</span>
+      <span class="ov-pill">MEDDPICC</span>
+    </div>
+  </div>
+
+  <div class="info-box" style="background:#EEF4FF;border-left:4px solid #2E75B6;">
+    <span class="info-icon">💡</span>
+    <div>
+      <div class="info-label">How to use this workbook</div>
+      Use the tabs above to navigate between methodologies. Click any <strong>question</strong> to expand follow-up probes. Use the <strong>Pain Bank</strong> tab to layer in universal questions when momentum stalls. Each method card below links directly to its full section.
+    </div>
+  </div>
+
+  <div class="sec-label">Choose your methodology</div>
+  <div class="sel-grid">
+    <div class="sel-card" style="border-left-color:var(--com)" onclick="show('com')">
+      <div class="sc-num" style="color:var(--com)">01</div>
+      <h3>Command of the Message</h3>
+      <div class="sc-desc">Anchor every conversation to business value. Map pain to Required Capabilities, Negative Consequences, and Positive Business Outcomes.</div>
+      <div class="sc-tags">
+        <span class="sc-tag" style="background:var(--com-l);color:var(--com)">Enterprise</span>
+        <span class="sc-tag" style="background:var(--com-l);color:var(--com)">Multi-stakeholder</span>
+        <span class="sc-tag" style="background:var(--com-l);color:var(--com)">Value-based</span>
+      </div>
+      <span class="arrow-badge">›</span>
+    </div>
+    <div class="sel-card" style="border-left-color:var(--san)" onclick="show('san')">
+      <div class="sc-num" style="color:var(--san)">02</div>
+      <h3>Sandler Selling System</h3>
+      <div class="sc-desc">Pain funnel: move from surface complaints → business pain → personal pain. Qualify as hard as the buyer does. No real pain = no deal.</div>
+      <div class="sc-tags">
+        <span class="sc-tag" style="background:var(--san-l);color:var(--san)">Skeptical buyers</span>
+        <span class="sc-tag" style="background:var(--san-l);color:var(--san)">Commodity markets</span>
+        <span class="sc-tag" style="background:var(--san-l);color:var(--san)">Disqualification</span>
+      </div>
+      <span class="arrow-badge">›</span>
+    </div>
+    <div class="sel-card" style="border-left-color:var(--cha)" onclick="show('cha')">
+      <div class="sc-num" style="color:var(--cha)">03</div>
+      <h3>Challenger Sale</h3>
+      <div class="sc-desc">Teach → Tailor → Take Control. Lead with an unconsidered insight that reframes the prospect's world, then guide them to your solution.</div>
+      <div class="sc-tags">
+        <span class="sc-tag" style="background:var(--cha-l);color:var(--cha)">Status quo bias</span>
+        <span class="sc-tag" style="background:var(--cha-l);color:var(--cha)">Create demand</span>
+        <span class="sc-tag" style="background:var(--cha-l);color:var(--cha)">Complex solutions</span>
+      </div>
+      <span class="arrow-badge">›</span>
+    </div>
+    <div class="sel-card" style="border-left-color:var(--spi)" onclick="show('spi')">
+      <div class="sc-num" style="color:var(--spi)">04</div>
+      <h3>SPIN Selling</h3>
+      <div class="sc-desc">Situation → Problem → Implication → Need-Payoff. Get the buyer to articulate the value of solving their own problem in their own words.</div>
+      <div class="sc-tags">
+        <span class="sc-tag" style="background:var(--spi-l);color:var(--spi)">Mid-market</span>
+        <span class="sc-tag" style="background:var(--spi-l);color:var(--spi)">Consultative</span>
+        <span class="sc-tag" style="background:var(--spi-l);color:var(--spi)">First discovery</span>
+      </div>
+      <span class="arrow-badge">›</span>
+    </div>
+    <div class="sel-card" style="border-left-color:var(--med)" onclick="show('med')">
+      <div class="sc-num" style="color:var(--med)">05</div>
+      <h3>MEDDPICC</h3>
+      <div class="sc-desc">Deal qualification & navigation framework for enterprise. Missing any element = deal risk. Use alongside CoM or SPIN for full discovery.</div>
+      <div class="sc-tags">
+        <span class="sc-tag" style="background:var(--med-l);color:var(--med)">Enterprise</span>
+        <span class="sc-tag" style="background:var(--med-l);color:var(--med)">Long cycle</span>
+        <span class="sc-tag" style="background:var(--med-l);color:var(--med)">Multi-stakeholder</span>
+      </div>
+      <span class="arrow-badge">›</span>
+    </div>
+    <div class="sel-card" style="border-left-color:var(--uni)" onclick="show('uni')">
+      <div class="sc-num" style="color:var(--uni)">+</div>
+      <h3>Universal Pain Bank</h3>
+      <div class="sc-desc">Methodology-agnostic questions to go deeper, quantify pain, test priority, surface personal stakes, and close the loop. Use anywhere, anytime.</div>
+      <div class="sc-tags">
+        <span class="sc-tag" style="background:var(--uni-l);color:var(--uni)">Any deal type</span>
+        <span class="sc-tag" style="background:var(--uni-l);color:var(--uni)">Mid-call recovery</span>
+        <span class="sc-tag" style="background:var(--uni-l);color:var(--uni)">Always-on</span>
+      </div>
+      <span class="arrow-badge">›</span>
+    </div>
+  </div>
+
+  <div class="sec-label">Quick selector — when to use what</div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+    <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+      <thead>
+        <tr style="background:#12192A;color:#fff;">
+          <th style="padding:11px 14px;text-align:left;font-size:11px;letter-spacing:.5px;font-weight:700;">METHODOLOGY</th>
+          <th style="padding:11px 14px;text-align:left;font-size:11px;letter-spacing:.5px;font-weight:700;">BEST FIT SIGNAL</th>
+          <th style="padding:11px 14px;text-align:left;font-size:11px;letter-spacing:.5px;font-weight:700;">AVOID WHEN</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:10px 14px;"><span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--com);"><span style="width:8px;height:8px;border-radius:50%;background:var(--com);display:inline-block;"></span>CoM</span></td>
+          <td style="padding:10px 14px;color:var(--sub);">Complex enterprise, value-based competition, multi-stakeholder, risk of "no decision"</td>
+          <td style="padding:10px 14px;color:var(--sub);">Transactional, high-velocity SMB, commodity price wars</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);background:#FAFBFC;">
+          <td style="padding:10px 14px;"><span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--san);"><span style="width:8px;height:8px;border-radius:50%;background:var(--san);display:inline-block;"></span>Sandler</span></td>
+          <td style="padding:10px 14px;color:var(--sub);">Skeptical/adversarial buyers, commoditized market, high-pressure environment</td>
+          <td style="padding:10px 14px;color:var(--sub);">Relationship-led nurture, brand-new category, inbound high intent</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:10px 14px;"><span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--cha);"><span style="width:8px;height:8px;border-radius:50%;background:var(--cha);display:inline-block;"></span>Challenger</span></td>
+          <td style="padding:10px 14px;color:var(--sub);">Status quo bias, unconsidered needs, prospects unaware of the real cost</td>
+          <td style="padding:10px 14px;color:var(--sub);">Warm referrals, already-sold champions, simple transactional products</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);background:#FAFBFC;">
+          <td style="padding:10px 14px;"><span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--spi);"><span style="width:8px;height:8px;border-radius:50%;background:var(--spi);display:inline-block;"></span>SPIN</span></td>
+          <td style="padding:10px 14px;color:var(--sub);">Mid-market, consultative, smaller buying teams, first discovery meetings</td>
+          <td style="padding:10px 14px;color:var(--sub);">Enterprise multi-thread governance, rapid-fire demos, RFP-driven</td>
+        </tr>
+        <tr style="background:#FAFBFC;">
+          <td style="padding:10px 14px;"><span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--med);"><span style="width:8px;height:8px;border-radius:50%;background:var(--med);display:inline-block;"></span>MEDDPICC</span></td>
+          <td style="padding:10px 14px;color:var(--sub);">Enterprise long-cycle, complex orgs, multi-stakeholder governance, forecast confidence</td>
+          <td style="padding:10px 14px;color:var(--sub);">SMB/transactional, velocity plays, early-stage pipeline pre-discovery</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════ CoM ═══════════════ -->
+<div class="page" id="p-com">
+<div class="wrap">
+  <div class="m-hero" style="background:linear-gradient(135deg,var(--com) 0%,#3A5FA8 100%);">
+    <div class="m-num">01 · Command of the Message</div>
+    <h2>CoM Discovery Framework</h2>
+    <div class="m-tagline">Anchor every conversation to business value — not features. Map pain to Required Capabilities, Negative Consequences of inaction, and Positive Business Outcomes. Then tie to your differentiated proof points.</div>
+  </div>
+
+  <div class="info-box" style="background:var(--com-l);border-left:4px solid var(--com);">
+    <span class="info-icon">🎯</span>
+    <div><div class="info-label" style="color:var(--com)">Philosophy</div>Prospects buy outcomes, not products. Your job is to help them articulate what's at stake — in their language — and then show that your solution is the only logical path to those outcomes. Don't pitch before you've mapped the pain.</div>
+  </div>
+
+  <div class="fit-grid">
+    <div class="fit-col">
+      <div class="fit-hdr" style="background:var(--com)">✓  Best Fit Situations</div>
+      <div class="fit-body">
+        <div class="fit-row"><span class="fit-ico">✓</span>Complex enterprise with multiple stakeholders</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>Heavily competitive / feature-parity markets</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>Champion exists but needs economic buyer access</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>Value-based selling where ROI must be quantified</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>Deals at risk of "no decision" outcome</div>
+      </div>
+    </div>
+    <div class="fit-col">
+      <div class="fit-hdr" style="background:#5A6B7E">✗  Avoid / Weak Fit</div>
+      <div class="fit-body">
+        <div class="fit-row"><span class="fit-ico">✗</span>Transactional / high-velocity SMB plays</div>
+        <div class="fit-row"><span class="fit-ico">✗</span>Pure commodity price-war negotiations</div>
+        <div class="fit-row"><span class="fit-ico">✗</span>Inbound leads with immediate high intent</div>
+        <div class="fit-row"><span class="fit-ico">✗</span>Partner/channel-led with no direct exec access</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="qs-com"></div>
+</div>
+</div>
+
+<!-- ═══════════════ SANDLER ═══════════════ -->
+<div class="page" id="p-san">
+<div class="wrap">
+  <div class="m-hero" style="background:linear-gradient(135deg,var(--san) 0%,#1A8A7A 100%);">
+    <div class="m-num">02 · Sandler Selling System</div>
+    <h2>Sandler Pain Funnel</h2>
+    <div class="m-tagline">Use the Pain Funnel to move from surface complaints → business pain → personal pain. The seller qualifies as hard as the buyer does. No real pain tied to personal consequence = no deal. Never rescue a prospect who won't own their pain.</div>
+  </div>
+
+  <div class="info-box" style="background:var(--san-l);border-left:4px solid var(--san);">
+    <span class="info-icon">🔻</span>
+    <div><div class="info-label" style="color:var(--san)">Philosophy</div>Pain is the engine of the deal. Surface pain gets the conversation started. Business pain justifies budget. Personal pain creates urgency. If you can't get all three, you don't have a real opportunity — qualify out early and save everyone's time.</div>
+  </div>
+
+  <div class="fit-grid">
+    <div class="fit-col">
+      <div class="fit-hdr" style="background:var(--san)">✓  Best Fit Situations</div>
+      <div class="fit-body">
+        <div class="fit-row"><span class="fit-ico">✓</span>Highly skeptical or adversarial buyers</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>Commodity markets where differentiation is thin</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>Prospects burned by other vendors before</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>High-pressure environments where rapport matters</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>Short-to-mid cycle where disqualification saves time</div>
+      </div>
+    </div>
+    <div class="fit-col">
+      <div class="fit-hdr" style="background:#5A6B7E">✗  Avoid / Weak Fit</div>
+      <div class="fit-body">
+        <div class="fit-row"><span class="fit-ico">✗</span>Long relationship-nurture / brand-new categories</div>
+        <div class="fit-row"><span class="fit-ico">✗</span>Inbound leads with clear, pre-existing high intent</div>
+        <div class="fit-row"><span class="fit-ico">✗</span>Buyers who expect an educational, consultative process</div>
+        <div class="fit-row"><span class="fit-ico">✗</span>Complex enterprise where insight-led teaching matters</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="qs-san"></div>
+</div>
+</div>
+
+<!-- ═══════════════ CHALLENGER ═══════════════ -->
+<div class="page" id="p-cha">
+<div class="wrap">
+  <div class="m-hero" style="background:linear-gradient(135deg,var(--cha) 0%,#B04040 100%);">
+    <div class="m-num">03 · Challenger Sale</div>
+    <h2>Teach · Tailor · Take Control</h2>
+    <div class="m-tagline">Lead with a commercial insight the prospect hasn't considered. Reframe their world around an unconsidered problem, tailor it to their specific business, then guide them to your solution as the only logical answer.</div>
+  </div>
+
+  <div class="info-box" style="background:var(--cha-l);border-left:4px solid var(--cha);">
+    <span class="info-icon">⚡</span>
+    <div><div class="info-label" style="color:var(--cha)">Philosophy</div>Don't ask prospects what keeps them up at night — they'll describe the problems they already know. Your job is to show them the problem they don't know they have, then position your solution as the only way to fix it. You create the need; you don't just respond to it.</div>
+  </div>
+
+  <div class="fit-grid">
+    <div class="fit-col">
+      <div class="fit-hdr" style="background:var(--cha)">✓  Best Fit Situations</div>
+      <div class="fit-body">
+        <div class="fit-row"><span class="fit-ico">✓</span>Prospect anchored to status quo ("we're fine")</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>Prospect doesn't fully see the cost of their problem</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>Complex differentiated solution requiring education</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>Buying committee with multiple conflicting views</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>Deals where you need to create demand, not respond</div>
+      </div>
+    </div>
+    <div class="fit-col">
+      <div class="fit-hdr" style="background:#5A6B7E">✗  Avoid / Weak Fit</div>
+      <div class="fit-body">
+        <div class="fit-row"><span class="fit-ico">✗</span>Warm referrals / already-sold champions</div>
+        <div class="fit-row"><span class="fit-ico">✗</span>Inbound with clear pain and urgency</div>
+        <div class="fit-row"><span class="fit-ico">✗</span>Simple, transactional products or services</div>
+        <div class="fit-row"><span class="fit-ico">✗</span>Buyers who resent being challenged (check first)</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="qs-cha"></div>
+</div>
+</div>
+
+<!-- ═══════════════ SPIN ═══════════════ -->
+<div class="page" id="p-spi">
+<div class="wrap">
+  <div class="m-hero" style="background:linear-gradient(135deg,var(--spi) 0%,#3D8A3D 100%);">
+    <div class="m-num">04 · SPIN Selling</div>
+    <h2>Situation · Problem · Implication · Need-Payoff</h2>
+    <div class="m-tagline">Four question types in sequence. The first two expose the problem; the last two amplify urgency and get the buyer to articulate value in their own words. The goal is buyer-generated commitment, not seller-generated pressure.</div>
+  </div>
+
+  <div class="info-box" style="background:var(--spi-l);border-left:4px solid var(--spi);">
+    <span class="info-icon">🔄</span>
+    <div><div class="info-label" style="color:var(--spi)">Philosophy</div>The magic isn't in the questions themselves — it's the sequence. Implication questions are where deals are won: they make the cost of inaction visceral and real. Need-Payoff questions let buyers sell themselves. Resist the urge to pitch before you've completed the full sequence.</div>
+  </div>
+
+  <div class="fit-grid">
+    <div class="fit-col">
+      <div class="fit-hdr" style="background:var(--spi)">✓  Best Fit Situations</div>
+      <div class="fit-body">
+        <div class="fit-row"><span class="fit-ico">✓</span>Mid-market consultative deals</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>Smaller or single-thread buying teams</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>First discovery meetings / cold outbound follow-up</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>Prospects who want a structured, logical conversation</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>Deals where you need the buyer to sell themselves</div>
+      </div>
+    </div>
+    <div class="fit-col">
+      <div class="fit-hdr" style="background:#5A6B7E">✗  Avoid / Weak Fit</div>
+      <div class="fit-body">
+        <div class="fit-row"><span class="fit-ico">✗</span>Enterprise multi-stakeholder governance (use MEDDPICC)</div>
+        <div class="fit-row"><span class="fit-ico">✗</span>Rapid-fire demo-first cultures</div>
+        <div class="fit-row"><span class="fit-ico">✗</span>RFP-driven deals with no relationship access</div>
+        <div class="fit-row"><span class="fit-ico">✗</span>Challenger-type deals requiring insight before questions</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="qs-spi"></div>
+</div>
+</div>
+
+<!-- ═══════════════ MEDDPICC ═══════════════ -->
+<div class="page" id="p-med">
+<div class="wrap">
+  <div class="m-hero" style="background:linear-gradient(135deg,var(--med) 0%,#6A3AA8 100%);">
+    <div class="m-num">05 · MEDDPICC</div>
+    <h2>Deal Qualification Framework</h2>
+    <div class="m-tagline">MEDDPICC is a qualification and navigation framework, not pure discovery. Use the questions below to fill each element. Missing any one element = deal risk. Layer alongside CoM or SPIN for complete coverage.</div>
+  </div>
+
+  <div class="info-box" style="background:var(--med-l);border-left:4px solid var(--med);">
+    <span class="info-icon">🏗️</span>
+    <div><div class="info-label" style="color:var(--med)">Philosophy</div>Every letter is a deal lever. If you can't answer each element with confidence, you have blind spots that will hurt you at close. Run through the tiles below to jump to the question bank for each element. Use in forecast reviews to stress-test deal confidence.</div>
+  </div>
+
+  <div class="fit-grid">
+    <div class="fit-col">
+      <div class="fit-hdr" style="background:var(--med)">✓  Best Fit Situations</div>
+      <div class="fit-body">
+        <div class="fit-row"><span class="fit-ico">✓</span>Enterprise long-cycle complex sales (&gt;90 days)</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>Multi-stakeholder governance and procurement</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>High-value deals requiring rigorous qualification</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>Competitive deals where you need to map the field</div>
+        <div class="fit-row"><span class="fit-ico">✓</span>Forecast calls requiring deal confidence scoring</div>
+      </div>
+    </div>
+    <div class="fit-col">
+      <div class="fit-hdr" style="background:#5A6B7E">✗  Avoid / Weak Fit</div>
+      <div class="fit-body">
+        <div class="fit-row"><span class="fit-ico">✗</span>SMB / transactional velocity plays</div>
+        <div class="fit-row"><span class="fit-ico">✗</span>Deals under 30 days without a formal buying process</div>
+        <div class="fit-row"><span class="fit-ico">✗</span>Early-stage pipeline before first discovery call</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-label" style="margin-bottom:10px;">Jump to element</div>
+  <div class="med-tiles">
+    <div class="med-tile active" id="mt-M" onclick="medJump('M')"><div class="ml">M</div><div class="mw">Metrics</div></div>
+    <div class="med-tile" id="mt-E" onclick="medJump('E')"><div class="ml">E</div><div class="mw">Econ. Buyer</div></div>
+    <div class="med-tile" id="mt-D1" onclick="medJump('D1')"><div class="ml">D</div><div class="mw">Dec. Criteria</div></div>
+    <div class="med-tile" id="mt-D2" onclick="medJump('D2')"><div class="ml">D</div><div class="mw">Dec. Process</div></div>
+    <div class="med-tile" id="mt-P" onclick="medJump('P')"><div class="ml">P</div><div class="mw">Identify Pain</div></div>
+    <div class="med-tile" id="mt-I" onclick="medJump('I')"><div class="ml">I</div><div class="mw">Champion</div></div>
+    <div class="med-tile" id="mt-C1" onclick="medJump('C1')"><div class="ml">C</div><div class="mw">Competition</div></div>
+    <div class="med-tile" id="mt-C2" onclick="medJump('C2')"><div class="ml">C</div><div class="mw">Paper Process</div></div>
+  </div>
+
+  <div id="qs-med"></div>
+</div>
+</div>
+
+<!-- ═══════════════ UNIVERSAL PAIN BANK ═══════════════ -->
+<div class="page" id="p-uni">
+<div class="wrap">
+  <div class="m-hero" style="background:linear-gradient(135deg,var(--uni) 0%,#5A7090 100%);">
+    <div class="m-num">Universal · Methodology-Agnostic</div>
+    <h2>Pain Discovery Bank</h2>
+    <div class="m-tagline">These questions work across every methodology and deal type. Layer them in mid-call when momentum stalls, when a prospect goes surface-level, or when you need to re-anchor on impact. Especially powerful when probing moves from "interesting" to "urgent."</div>
+  </div>
+
+  <div class="info-box" style="background:var(--uni-l);border-left:4px solid var(--uni);">
+    <span class="info-icon">🔍</span>
+    <div><div class="info-label" style="color:var(--uni)">When to deploy</div>Use when the conversation goes surface-level, the prospect gives vague answers, you need to quantify urgency, or you sense personal stakes but haven't surfaced them yet. Each card below is a standalone bank — click any question to expand follow-up probes.</div>
+  </div>
+
+  <div id="qs-uni"></div>
+</div>
+</div>
+
+<script>
+// ── Page switching ──
+function show(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('p-' + id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => {
+    if (t.getAttribute('onclick') === `show('${id}')`) t.classList.add('active');
+  });
+}
+
+// ── Q section toggle ──
+function toggleSection(el) {
+  el.closest('.qs').classList.toggle('open');
+}
+
+// ── Q item toggle ──
+function toggleQ(el) {
+  el.closest('.qi').classList.toggle('open');
+}
+
+// ── MEDDPICC tile jump ──
+function medJump(id) {
+  document.querySelectorAll('.med-tile').forEach(t => t.classList.remove('active'));
+  document.getElementById('mt-' + id).classList.add('active');
+  const target = document.getElementById('med-sec-' + id);
+  if (target) {
+    target.classList.add('open');
+    setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }
+}
+
+// ── Build question section ──
+function buildSection(containerId, sections, accentColor) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = '';
+  sections.forEach(sec => {
+    const qs = document.createElement('div');
+    qs.className = 'qs' + (sec.open ? ' open' : '');
+    if (sec.id) qs.id = sec.id;
+
+    const hdr = document.createElement('div');
+    hdr.className = 'qs-hdr';
+    hdr.onclick = function() { toggleSection(this); };
+    hdr.innerHTML = `
+      <div class="qs-left">
+        <span class="qs-badge" style="background:${accentColor}">${sec.badge}</span>
+        <div>
+          <div class="qs-title">${sec.title}</div>
+          ${sec.sub ? `<div class="qs-sub">${sec.sub}</div>` : ''}
+        </div>
+      </div>
+      <span class="qs-chev">▾</span>`;
+
+    const body = document.createElement('div');
+    body.className = 'qs-body';
+
+    sec.questions.forEach(q => {
+      const qi = document.createElement('div');
+      qi.className = 'qi';
+      const hasProbes = (q.follow && q.follow.length) || (q.deep && q.deep.length);
+
+      const main = document.createElement('div');
+      main.className = 'qi-main';
+      if (hasProbes) main.onclick = function() { toggleQ(this); };
+      main.innerHTML = `
+        <div class="qi-bullet" style="background:${accentColor}">${sec.badge.charAt(0)}</div>
+        <div class="qi-text">${q.q}</div>
+        ${hasProbes ? '<div class="qi-hint">tap for probes ›</div>' : ''}`;
+
+      qi.appendChild(main);
+
+      if (hasProbes) {
+        const probes = document.createElement('div');
+        probes.className = 'qi-probes';
+        (q.follow || []).forEach(f => {
+          probes.innerHTML += `<div class="probe"><span class="probe-arr">↳</span><div class="probe-t">${f}</div></div>`;
+        });
+        (q.deep || []).forEach(d => {
+          probes.innerHTML += `<div class="deep"><span class="probe-arr">⤷</span><div class="deep-t">${d}</div></div>`;
+        });
+        qi.appendChild(probes);
+      }
+      body.appendChild(qi);
+    });
+
+    qs.appendChild(hdr);
+    qs.appendChild(body);
+    container.appendChild(qs);
+  });
+}
+
+// ═══════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════
+
+// ── CoM ──
+buildSection('qs-com', [
+  { badge: 'S', title: 'Situation', sub: 'Set the baseline — fact-find efficiently', open: true, questions: [
+    { q: 'Walk me through how your team currently handles [problem area] today.', follow: ['How long has that process been in place?', 'Who owns it day-to-day vs. who owns the outcome?', 'How many people are involved?'] },
+    { q: 'What does a "good" result look like in that workflow right now?', follow: ['How do you measure whether you hit it?', 'Who holds you accountable to that metric?'] },
+    { q: 'What tools or systems are you using to manage this today?', follow: ['How well are they working?', 'What gaps do they leave?'] },
+  ]},
+  { badge: 'NC', title: 'Negative Consequences', sub: 'What happens when it breaks down?', questions: [
+    { q: 'What happens when [current process] breaks down or underperforms?', follow: ['How often does that actually occur?', 'What does it cost you when it does — in time, money, or relationships?', 'Who else feels it besides your team?'] },
+    { q: 'What\'s the biggest risk you carry by not solving this in the next 90 days?', follow: ['Has that risk materialized before? What happened?', 'How has leadership responded when it did?'] },
+    { q: 'If nothing changes, what does your world look like 12 months from now?', follow: ['Is that an outcome you can defend to your executive team?', 'What does that trajectory cost you in real terms?'], deep: ['What\'s the board-level implication if that trend continues?'] },
+  ]},
+  { badge: 'PBO', title: 'Positive Business Outcomes', sub: 'What does winning look like?', questions: [
+    { q: 'If you solved this cleanly, what specifically becomes possible for your team?', follow: ['What KPI or initiative does that unlock?', 'How quickly would you expect to see that change?', 'Who else in the business benefits?'] },
+    { q: 'How does fixing this connect to your top company priorities for this year?', follow: ['Is this on your executive team\'s radar? How high is it?', 'What would your CEO say if you fixed this?'] },
+    { q: 'What would need to be true for this to be considered a massive win for you personally?', follow: ['How would that change how people see your work?'] },
+  ]},
+  { badge: 'RC', title: 'Required Capabilities', sub: 'Validate your solution fit', questions: [
+    { q: 'What does a solution need to do to actually solve this — not just partially?', follow: ['Are there hard technical or compliance requirements?', 'What have you already tried that didn\'t fully work, and why?', 'What\'s non-negotiable vs. nice-to-have?'] },
+    { q: 'If you could design the ideal fix, what would it look like?', follow: ['Where does every solution you\'ve seen fall short of that ideal?', 'What would a 10/10 look like vs. a 7/10?'] },
+  ]},
+], 'var(--com)');
+
+// ── Sandler ──
+buildSection('qs-san', [
+  { badge: '1', title: 'Surface Pain', sub: 'Get them talking — open the funnel wide', open: true, questions: [
+    { q: 'What made you take this call today?', follow: ['Is that a new problem or one you\'ve been living with?', 'On a scale of 1–10, how painful is it right now?', 'What\'s kept you from solving it until now?'] },
+    { q: 'Tell me what\'s not working.', follow: ['How long has it been like that?', 'Have you tried to fix it before? What happened?'] },
+    { q: 'What\'s the one thing you wish worked differently about how you handle [area]?', follow: ['Why hasn\'t that changed yet?'] },
+  ]},
+  { badge: '2', title: 'Business Pain', sub: 'Quantify the damage — connect to revenue and results', questions: [
+    { q: 'What is that costing you — in hard dollars, wasted time, or missed targets?', follow: ['If you had to put a number on it, what would it be?', 'Is that cost growing, stable, or shrinking?', 'Does your leadership see that number the same way?'] },
+    { q: 'How is this showing up in your numbers — revenue, churn, efficiency, headcount?', follow: ['How does your leadership feel about that gap?', 'What happens to budget or headcount if that gap widens?'] },
+    { q: 'What\'s at stake for your team if this isn\'t fixed by [timeframe]?', follow: ['Has anyone escalated it to the C-suite?', 'What does the organization lose if it stays unsolved?'], deep: ['What\'s the cumulative cost over 3 years if nothing changes?'] },
+  ]},
+  { badge: '3', title: 'Personal Pain', sub: 'Make it real — connect to their stakes, not just the org\'s', questions: [
+    { q: 'How does this affect you personally — your role, your stress, your standing?', follow: ['Has it impacted a review, a promotion, or a project outcome?', 'Who else in the org is watching this problem?'] },
+    { q: 'If you had this solved by end of quarter, what changes for you specifically?', follow: ['What would you be able to focus on that you currently can\'t?', 'What would it feel like to have this off your plate?'] },
+    { q: 'When this goes wrong, who calls you? What does that conversation sound like?', follow: ['How often does that happen?', 'How is that affecting your relationship with your stakeholders?'] },
+  ]},
+  { badge: 'Q', title: 'Qualify / Disqualify', sub: 'Hold the line — no pain, no deal', questions: [
+    { q: 'What would stop you from solving this even if you found the perfect answer?', follow: ['Is that a real blocker or a hypothetical?', 'Who in your org could remove that obstacle?'] },
+    { q: 'Have you set aside budget or resources for this? How much?', follow: ['Who controls that budget — is it you?', 'What\'s the approval process?'] },
+    { q: 'Be straight with me — how serious are you about fixing this, and what\'s your real timeline?', follow: [] },
+  ]},
+], 'var(--san)');
+
+// ── Challenger ──
+buildSection('qs-cha', [
+  { badge: 'T1', title: 'Teach — Warm Up & Build Credibility', sub: 'Before you challenge, earn the right', open: true, questions: [
+    { q: 'I\'ve been doing some research on businesses like yours — can I share something I\'ve been seeing that might be relevant?', follow: ['What\'s your current read on [industry trend]?', 'How are you thinking about [upcoming regulatory / market shift]?'] },
+    { q: 'Most [role] we work with tell us they\'re focused on [X and Y]. Is that true for you?', follow: ['What else is on your plate that\'s keeping you up at night?', 'What\'s your biggest unanswered strategic question right now?'] },
+  ]},
+  { badge: 'T2', title: 'Teach — Introduce the Unconsidered Problem', sub: 'The reframe is the heart of Challenger', questions: [
+    { q: 'What if the real cost isn\'t [what they think] — what if it\'s actually coming from [reframe]?', follow: ['Had you looked at it from that angle before?', 'If that\'s true, how much of your current approach would change?'] },
+    { q: 'Most companies we talk to assume [common assumption] — but we\'ve seen data showing the opposite. Does that surprise you?', follow: ['What does that mean for how you\'ve been approaching [related initiative]?', 'How much of your current strategy depends on that assumption being right?'], deep: ['If that assumption is wrong, what\'s the cost of being wrong?'] },
+    { q: 'Companies like yours are quietly losing [outcome] because of [unconsidered factor] — and most don\'t realize it until [lagging indicator] shows up. Are you tracking that?', follow: ['What would that number look like in your business?'] },
+  ]},
+  { badge: 'T3', title: 'Tailor — Connect to Their World', sub: 'Precision matters — generic insights lose deals', questions: [
+    { q: 'Given [reframe], how does that show up in your specific business — your customers, your team, your model?', follow: ['Which of your initiatives is most exposed to that risk right now?', 'What would have to be true about your business for that to NOT be a problem?'] },
+    { q: 'If [unconsidered problem] is costing companies like yours [data point], where would that loss show up for you?', follow: ['How does your leadership currently explain that variance or underperformance?', 'Is there a team or metric that\'s been blamed for something that\'s actually caused by this?'] },
+  ]},
+  { badge: 'C', title: 'Take Control — Guide to the Solution', sub: 'Don\'t pitch — lead them to conclude', questions: [
+    { q: 'Given everything we\'ve just unpacked — what would the ideal solution need to do?', follow: ['What\'s the one thing you\'d want to make sure any answer gets right?'] },
+    { q: 'If you had to fix this in the next quarter, what would that path look like internally?', follow: ['Who else would need to be in the room for that decision?', 'What would make you confident enough to move?'] },
+    { q: 'If a solution could do [X], [Y], and [Z] — and we could prove it in your environment — would that change the conversation for you?', follow: [] },
+  ]},
+], 'var(--cha)');
+
+// ── SPIN ──
+buildSection('qs-spi', [
+  { badge: 'S', title: 'Situation', sub: 'Fact-find — keep this brief, don\'t over-index here', open: true, questions: [
+    { q: 'How is [relevant process] currently structured in your organization?', follow: ['How many people are involved, and what tools do they use?', 'How long has this been the setup?'] },
+    { q: 'What does success look like for this team or initiative right now?', follow: ['How are you tracking against that?', 'Who reviews that metric and how often?'] },
+  ]},
+  { badge: 'P', title: 'Problem', sub: 'Surface the dissatisfaction — where does it hurt?', questions: [
+    { q: 'Where does that current process break down or slow you down?', follow: ['How frequently does that happen?', 'Who typically has to clean it up when it does?'] },
+    { q: 'What\'s the hardest part of [current approach] for your team?', follow: ['Is it something you\'ve been trying to address, or has it been on the back burner?', 'Why has it stayed on the back burner?'] },
+    { q: 'What do you wish worked differently?', follow: ['What have you already tried? What fell short?', 'What would a 10/10 version of this look like?'] },
+  ]},
+  { badge: 'I', title: 'Implication', sub: 'The power questions — amplify pain, create urgency', questions: [
+    { q: 'When [problem] happens, what does that mean downstream for [team / customers / revenue]?', follow: ['How does that ripple into other areas of the business?', 'What initiatives get blocked or delayed because of it?'] },
+    { q: 'If this keeps going unresolved, what does your situation look like in 6 months?', follow: ['Has that trajectory started? What\'s the evidence so far?'] },
+    { q: 'What does it cost the business — in time, headcount, or opportunity — when this goes wrong?', follow: ['Does leadership see that number? How do they react?', 'Is the cost growing?'], deep: ['If you extrapolate that cost over a full year, what\'s the total exposure?', 'What happens to your team\'s headcount or budget if that continues?'] },
+    { q: 'Who else in the organization is affected when this breaks down?', follow: ['Does that create friction between teams?', 'Has it affected any key relationships — with customers, executives, other departments?'] },
+  ]},
+  { badge: 'N', title: 'Need-Payoff', sub: 'Let them articulate the value — don\'t do it for them', questions: [
+    { q: 'If you could eliminate [problem] entirely, what would that mean for your team?', follow: ['What would you be able to focus on that you currently can\'t?', 'How would that change your team\'s capacity or output?'] },
+    { q: 'How important is it for you to solve this — and by when?', follow: ['What would change for you personally if it were solved?', 'What\'s the cost of waiting another quarter?'] },
+    { q: 'If a solution could [core capability you offer], how valuable would that be to you?', follow: ['Can you put a rough number on that value?', 'Who else in the business would feel that impact?', 'Would that be enough to justify moving forward?'] },
+  ]},
+], 'var(--spi)');
+
+// ── MEDDPICC ──
+buildSection('qs-med', [
+  { id: 'med-sec-M', badge: 'M', title: 'Metrics — Quantified business impact', sub: 'No number = no urgency = no deal', open: true, questions: [
+    { q: 'How do you measure the success of [initiative]? What are the key metrics?', follow: ['What\'s the current number, and what\'s the target?', 'What\'s the gap — in dollars, %, or time?', 'How long has that gap existed?'] },
+    { q: 'If we solve this, what does the ROI look like — conservatively?', follow: ['How quickly would you expect measurable improvement?', 'Who owns accountability for hitting that number?', 'Has an ROI model been built internally?'] },
+  ]},
+  { id: 'med-sec-E', badge: 'E', title: 'Economic Buyer — Access and authority', sub: 'You can\'t close without reaching the person who can say yes', questions: [
+    { q: 'Who ultimately owns the budget for a decision like this?', follow: ['When did you last speak with them about this problem?', 'What does success look like to them — same as yours?', 'What do they care most about?'] },
+    { q: 'Who can say "yes" without anyone else needing to approve it?', follow: ['What are their top 2–3 priorities right now?', 'What would make them a strong internal advocate?', 'How do we get in front of them together?'] },
+  ]},
+  { id: 'med-sec-D1', badge: 'DC', title: 'Decision Criteria — How they\'ll choose', sub: 'If you don\'t know the criteria, you can\'t win', questions: [
+    { q: 'What criteria will you use to evaluate vendors and solutions?', follow: ['How are those criteria weighted — what matters most?', 'How does our approach compare to your ideal right now?'] },
+    { q: 'Is there a formal scorecard or RFP process? Who wrote it?', follow: ['Can we get visibility into the evaluation template?', 'Was it written with a particular vendor in mind?'] },
+  ]},
+  { id: 'med-sec-D2', badge: 'DP', title: 'Decision Process — How the org will decide', sub: 'Surprises at the end cost deals — map the process now', questions: [
+    { q: 'Walk me through how a decision like this actually gets made in your company.', follow: ['Who has to be aligned before it can move forward?', 'Have there been decisions like this before — how long did they take?'] },
+    { q: 'What does the approval chain look like? Who are the formal sign-offs?', follow: ['Is legal / security / procurement involved? At what stage?', 'What\'s your realistic timeline to a signed agreement?'] },
+  ]},
+  { id: 'med-sec-P', badge: 'P', title: 'Identify Pain — Qualify the pain is real and urgent', sub: 'Pain without urgency is just a conversation', questions: [
+    { q: 'What\'s driving the urgency to solve this now vs. 6 months ago?', follow: ['Is there a hard event — board deadline, product launch, headcount change — creating the timeline?', 'What happens if you don\'t solve it this quarter?'] },
+    { q: 'Whose pain is loudest right now — exec, manager, or individual contributor?', follow: ['Who brought this to the surface as a priority?', 'Is there organizational alignment that this is a top-3 problem?'] },
+  ]},
+  { id: 'med-sec-I', badge: 'CH', title: 'Champion — Build and test your internal advocate', sub: 'A champion without power is just a fan', questions: [
+    { q: 'Who internally is most invested in seeing this solved?', follow: ['Do they have credibility and influence with the economic buyer?', 'Are they willing to go to bat for us in rooms we can\'t be in?', 'Have they done this before for other vendors?'] },
+    { q: 'How can we help you build the internal business case?', follow: ['What objections are you already hearing from colleagues?', 'What ammunition do you need to handle those?', 'Can we do a joint value model together?'] },
+  ]},
+  { id: 'med-sec-C1', badge: 'CO', title: 'Competition — Know the field and your position', sub: 'If you don\'t know who you\'re competing against, you can\'t position to win', questions: [
+    { q: 'Who else are you evaluating — or have you already looked at?', follow: ['What did you like / not like about what you\'ve seen so far?', 'Is there an incumbent vendor we\'d be replacing?', 'How do we compare in your mind right now?'] },
+    { q: 'Is "do nothing / build it internally" on the table?', follow: ['What would that take — cost, time, people?', 'Has that option been formally evaluated?', 'What\'s the true total cost of build vs. buy?'] },
+  ]},
+  { id: 'med-sec-C2', badge: 'PP', title: 'Paper Process — Close the administrative loop', sub: 'Don\'t let paperwork kill a deal that\'s already won', questions: [
+    { q: 'What does your legal / security / procurement process look like for a vendor of this type?', follow: ['Have you started a security review or do we need to initiate one?', 'What\'s the average time from signature request to signed contract at your company?'] },
+    { q: 'Are there data handling, compliance, or regulatory requirements we need to meet?', follow: ['Who do we need to loop in — legal, security, compliance?', 'Has your procurement team seen a deal like this before?'] },
+  ]},
+], 'var(--med)');
+
+// ── Universal Pain Bank ──
+buildSection('qs-uni', [
+  { badge: '↓', title: 'Unstick & Go Deeper', sub: 'When answers are vague or the prospect goes surface-level', open: true, questions: [
+    { q: 'Tell me more about that — what does it actually look like when it happens?', follow: ['How frequent is "sometimes"?', 'Who\'s in the room when it breaks down?', 'Can you walk me through the last time it happened?'] },
+    { q: 'Help me understand the downstream impact — what falls apart next?', follow: ['Does that cascade further? Where does it ultimately stop?', 'Who gets pulled in to fix it?'] },
+    { q: 'When you say [prospect\'s word], what do you mean specifically?', follow: ['Can you give me a recent example?', 'Was that typical or a one-off?', 'What\'s the worst version of that you\'ve seen?'] },
+  ]},
+  { badge: '$', title: 'Quantify the Pain', sub: 'Force a number — vague pain doesn\'t get budget', questions: [
+    { q: 'If you had to put a dollar figure on what this costs per year, what would it be?', follow: ['How did you get to that number?', 'Does your exec team see it that way?', 'Is that number on a spreadsheet somewhere?'] },
+    { q: 'How many people, hours, or deals are affected by this?', follow: ['What could those people or hours be doing instead?', 'What\'s the opportunity cost?'] },
+    { q: 'What\'s the cost of delay — what does one more quarter without a fix cost you?', follow: [] },
+  ]},
+  { badge: '▲', title: 'Test the Priority', sub: 'Urgency without priority doesn\'t fund deals', questions: [
+    { q: 'Where does this rank against your other initiatives right now?', follow: ['What\'s above it? What\'s below it?', 'What would move it up the priority stack?'] },
+    { q: 'Is this a "hair on fire" problem or more of a slow burn?', follow: ['What would it take to make it hair on fire?', 'What would a triggering event look like for your team?'] },
+    { q: 'If your CEO walked in right now and asked for your top 3 problems, would this be on the list?', follow: [] },
+  ]},
+  { badge: '♡', title: 'Personal & Emotional Stakes', sub: 'Deals stall when personal stakes are invisible', questions: [
+    { q: 'How does this affect your day-to-day? Your stress levels?', follow: ['Is it something you\'re thinking about outside work hours?', 'Is this the kind of thing you\'d mention to your manager?'] },
+    { q: 'When this goes wrong, who calls you? What\'s that conversation like?', follow: ['How often does that happen?', 'How does it make you feel when it does?'] },
+    { q: 'If you fixed this, what would you finally be able to stop worrying about?', follow: [] },
+  ]},
+  { badge: '✓', title: 'Close the Loop', sub: 'Confirm the deal is real before you invest further', questions: [
+    { q: 'Based on everything we\'ve discussed, what\'s the one thing you need to be confident about before moving forward?', follow: [] },
+    { q: 'What would a "yes" look like from your side — what would need to be true?', follow: ['Who else needs to get to that same yes?', 'What\'s your internal process for getting there?'] },
+    { q: 'If I could solve everything you\'ve described today, what would be your reason NOT to move forward?', follow: [] },
+    { q: 'On a scale of 1–10, how likely are you to solve this in the next 90 days — and what would get you to a 10?', follow: [] },
+  ]},
+], 'var(--uni)');
+
+</script>
+</body>
+</html>

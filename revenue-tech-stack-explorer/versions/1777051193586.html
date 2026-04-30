@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Revenue Tech Stack Explorer",
+  "schemaVersion": 1,
+  "description": "Interactive Revenue Tech Stack Explorer with a snake workflow map, platform consolidation matrix, and tool index. All data embedded — no connectors needed."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Revenue Tech Stack Explorer</title>
+<style>
+:root{color-scheme:light;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;background:#F1F5F9;color:#0F172A;min-height:100vh;font-size:14px;}
+.page-header{background:#0F172A;color:#fff;padding:16px 20px;}
+.header-title{font-size:18px;font-weight:800;letter-spacing:-.3px;}
+.header-sub{font-size:11px;color:#94A3B8;margin-top:3px;}
+.nav{display:flex;background:#fff;border-bottom:2px solid #E2E8F0;padding:0 16px;position:sticky;top:0;z-index:90;overflow-x:auto;}
+.nav-btn{padding:13px 20px;border:none;background:none;cursor:pointer;white-space:nowrap;font-size:13px;font-weight:600;color:#64748B;border-bottom:2px solid transparent;margin-bottom:-2px;transition:color .15s,border-color .15s;}
+.nav-btn.active{color:#6366F1;border-bottom-color:#6366F1;}
+.nav-btn:hover:not(.active){color:#0F172A;}
+.tab{display:none;padding:16px;}
+.tab.active{display:block;}
+
+/* FLOWCHART */
+.stage-card{width:155px;flex-shrink:0;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.09);cursor:pointer;transition:transform .15s,box-shadow .15s;}
+.stage-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12);}
+.stage-card.selected{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.14);outline:2px solid;}
+.card-head{padding:10px 11px 7px;}.card-label{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.card-name{font-size:13px;font-weight:700;color:#0F172A;line-height:1.3;margin-top:3px;}
+.card-body{padding:8px 11px 6px;border-top:1px solid #F1F5F9;}
+.tool-row{display:flex;align-items:center;gap:6px;margin-bottom:5px;}
+.era-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.tool-icon{width:20px;height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#fff;flex-shrink:0;}
+.tool-nm{font-size:11px;color:#374151;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;}
+.price-lbl{font-size:10px;font-weight:800;flex-shrink:0;}
+.card-foot{padding:5px 11px 8px;border-top:1px solid #F1F5F9;}
+.alt-text{font-size:9.5px;color:#94A3B8;line-height:1.4;}
+.flow-arr{display:flex;align-items:center;justify-content:center;width:18px;flex-shrink:0;}
+.clay-wrap{display:flex;margin-top:7px;}
+.clay-fill{flex:1;border-radius:6px;padding:5px 12px;background:linear-gradient(90deg,#059669,#7C3AED);display:flex;align-items:center;font-size:10px;font-weight:700;color:#fff;letter-spacing:.3px;}
+.turn-line{display:flex;justify-content:flex-end;height:30px;}
+.turn-vline{width:2px;background:#CBD5E0;position:relative;}
+.turn-vline::after{content:'';position:absolute;bottom:-5px;left:-4px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #CBD5E0;}
+
+/* BOTTOM SHEET */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:180;}
+.overlay.open{display:block;}
+.sheet{position:fixed;bottom:0;left:0;right:0;max-height:62vh;background:#fff;border-radius:18px 18px 0 0;border-top:1px solid #E2E8F0;box-shadow:0 -6px 32px rgba(0,0,0,.12);transform:translateY(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);z-index:190;overflow-y:auto;}
+.sheet.open{transform:translateY(0);}
+.sheet-handle{width:36px;height:4px;background:#CBD5E0;border-radius:2px;margin:12px auto 0;}
+.sheet-header{display:flex;align-items:flex-start;justify-content:space-between;padding:12px 20px 0;}
+.sheet-stage-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.sheet-title{font-size:17px;font-weight:800;color:#0F172A;line-height:1.3;margin-top:4px;}
+.sheet-close{background:none;border:none;cursor:pointer;font-size:22px;color:#94A3B8;padding:0;line-height:1;flex-shrink:0;margin-top:-2px;}
+.sheet-close:hover{color:#0F172A;}
+.sheet-body{display:flex;gap:0;padding:14px 20px 24px;flex-wrap:wrap;}
+.sheet-left{flex:1;min-width:240px;padding-right:20px;border-right:1px solid #F1F5F9;}
+.sheet-right{flex:1;min-width:240px;padding-left:20px;}
+.sheet-desc{font-size:12px;color:#475569;line-height:1.6;margin-bottom:12px;}
+.sheet-sec{font-size:10px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.dr-tool-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #F1F5F9;}
+.dr-tool-name{font-size:13px;font-weight:700;color:#0F172A;}
+.dr-tool-meta{font-size:10px;color:#64748B;margin-top:1px;}
+.badge{display:inline-block;padding:3px 8px;border-radius:10px;font-size:9px;font-weight:700;color:#fff;}
+.alt-pill{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:7px 10px;margin-bottom:6px;font-size:11px;color:#475569;line-height:1.4;}
+.alt-pill strong{color:#0F172A;}
+.callout{background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:10px;padding:12px 14px;margin-top:12px;}
+.callout-title{font-size:11px;font-weight:700;color:#92400E;margin-bottom:5px;}
+.callout-text{font-size:11px;color:#78350F;line-height:1.6;}
+
+/* MATRIX */
+.mx-wrap{overflow-x:auto;}
+.mx-table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.07);}
+.mx-table thead{background:#F8FAFC;}
+.mx-table th{padding:10px 4px;font-size:10px;font-weight:700;color:#64748B;text-align:center;border-bottom:2px solid #E2E8F0;white-space:nowrap;}
+.mx-table th.tool-h{text-align:left;padding-left:10px;min-width:160px;}
+.mx-table th.chk-h{width:36px;padding-left:10px;}
+.mx-table td{padding:9px 4px;text-align:center;border-bottom:1px solid #F1F5F9;vertical-align:middle;}
+.mx-table td.tool-td{text-align:left;padding-left:10px;}
+.mx-table td.chk-td{padding-left:10px;text-align:left;}
+.mx-table .data-row{transition:background .1s;}
+.mx-table .data-row:hover{background:#F8FAFC;}
+.mx-table .data-row.in-stack{background:#EFF6FF;}
+.mx-dc{width:13px;height:13px;border-radius:50%;margin:auto;}
+.mx-da{width:13px;height:13px;border-radius:50%;margin:auto;border:2.5px solid;background:#fff;}
+.mx-dn{width:13px;height:13px;border-radius:50%;background:#E8ECF0;margin:auto;}
+.exp-row td{padding:14px 16px;text-align:left;background:#F0F9FF;border-bottom:2px solid #E2E8F0;font-size:12px;color:#475569;line-height:1.6;}
+.score-bar-wrap{display:flex;align-items:center;gap:6px;}
+.score-bar{height:6px;border-radius:3px;background:#6366F1;}
+.score-num{font-size:11px;font-weight:700;color:#6366F1;min-width:16px;}
+.rank-badge{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:9px;font-weight:800;background:#F1F5F9;color:#64748B;flex-shrink:0;}
+
+/* STACK BUILDER PANEL */
+.sb-panel{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.08);margin-bottom:16px;overflow:hidden;border:2px solid #E2E8F0;}
+.sb-header{background:#0F172A;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;}
+.sb-header-title{font-size:14px;font-weight:800;color:#fff;}
+.sb-header-sub{font-size:10px;color:#64748B;margin-top:2px;}
+.sb-clear{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:11px;font-weight:600;padding:5px 12px;border-radius:8px;cursor:pointer;}
+.sb-clear:hover{background:rgba(255,255,255,.2);}
+.sb-chips{padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid #F1F5F9;min-height:50px;align-items:center;}
+.sb-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700;color:#fff;background:#6366F1;}
+.sb-chip-x{cursor:pointer;opacity:.7;font-size:14px;line-height:1;}
+.sb-chip-x:hover{opacity:1;}
+.sb-empty{font-size:11px;color:#94A3B8;font-style:italic;}
+
+/* COVERAGE MAP */
+.cov-map{padding:12px 16px;border-bottom:1px solid #F1F5F9;}
+.cov-map-title{font-size:10px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;}
+.cov-stages{display:flex;gap:5px;flex-wrap:wrap;}
+.cov-stage{display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:6px 8px;min-width:52px;flex:1;max-width:80px;cursor:default;}
+.cov-stage-emoji{font-size:14px;}
+.cov-stage-n{font-size:9px;font-weight:700;margin-top:2px;}
+.cov-stage-status{font-size:9px;font-weight:800;margin-top:2px;}
+
+/* ANALYSIS GRID */
+.sb-analysis{display:flex;gap:0;flex-wrap:wrap;}
+.sb-syn{flex:1;min-width:280px;padding:12px 16px;border-right:1px solid #F1F5F9;}
+.sb-gaps{flex:1;min-width:280px;padding:12px 16px;}
+.sb-sec-title{font-size:10px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px;display:flex;align-items:center;gap:5px;}
+.syn-item{display:flex;gap:8px;margin-bottom:8px;align-items:flex-start;}
+.syn-strength{font-size:11px;flex-shrink:0;margin-top:1px;}
+.syn-text{font-size:11px;color:#0F172A;line-height:1.4;}
+.syn-desc{font-size:10px;color:#64748B;line-height:1.4;margin-top:2px;}
+.gap-item{display:flex;gap:8px;margin-bottom:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;}
+.gap-icon{font-size:14px;flex-shrink:0;}
+.gap-label{font-size:11px;font-weight:700;color:#0F172A;margin-bottom:3px;}
+.gap-desc{font-size:10px;color:#64748B;line-height:1.4;}
+.gap-recs{margin-top:5px;}
+.gap-rec{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;background:#F1F5F9;border-radius:12px;padding:2px 8px;margin-right:4px;margin-bottom:3px;color:#374151;font-weight:600;}
+
+/* PROS/CONS */
+.sb-proscons{display:flex;gap:0;border-top:1px solid #F1F5F9;flex-wrap:wrap;}
+.sb-pros{flex:1;min-width:200px;padding:12px 16px;border-right:1px solid #F1F5F9;}
+.sb-cons{flex:1;min-width:200px;padding:12px 16px;}
+.pc-item{display:flex;gap:7px;font-size:11px;line-height:1.4;margin-bottom:6px;align-items:flex-start;}
+.pc-icon{flex-shrink:0;font-size:12px;margin-top:1px;}
+
+/* LEAN STACKS */
+.lean-box{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 5px rgba(0,0,0,.07);margin-top:14px;}
+.lean-title{font-size:14px;font-weight:800;color:#0F172A;margin-bottom:4px;}
+.lean-sub{font-size:11px;color:#64748B;margin-bottom:14px;}
+.sf-note{background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:11px;color:#1E40AF;line-height:1.5;}
+.stack-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid #F1F5F9;}
+.stack-row:last-child{border-bottom:none;}
+.stack-tier{font-size:10px;font-weight:800;color:#fff;border-radius:6px;padding:3px 8px;flex-shrink:0;min-width:60px;text-align:center;margin-top:2px;}
+.stack-tool-list{font-size:12px;font-weight:700;color:#0F172A;margin-bottom:3px;}
+.stack-detail{font-size:10.5px;color:#64748B;line-height:1.5;}
+.stack-meta{display:flex;gap:10px;align-items:center;margin-top:5px;flex-wrap:wrap;}
+.stack-price{font-size:11px;font-weight:700;}
+.stack-coverage{display:flex;gap:2px;}
+.cov-pip{width:12px;height:12px;border-radius:3px;}
+
+/* TOOL INDEX */
+.ti-search{width:100%;padding:11px 14px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:14px;outline:none;margin-bottom:14px;background:#fff;}
+.ti-search:focus{border-color:#6366F1;}
+.ti-grid{display:flex;flex-wrap:wrap;gap:10px;}
+.ti-card{background:#fff;border:1.5px solid #E2E8F0;border-radius:10px;padding:12px 14px;min-width:180px;flex:1;max-width:240px;}
+.ti-card:hover{box-shadow:0 2px 10px rgba(0,0,0,.08);border-color:#C7D2FE;}
+.ti-name{font-size:13px;font-weight:700;color:#0F172A;margin-bottom:4px;}
+.ti-meta{font-size:10.5px;color:#64748B;margin-bottom:8px;}
+.stage-chip{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;color:#fff;font-size:11px;font-weight:700;margin:2px;cursor:default;}
+.legend-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px;font-size:11px;}
+.ld{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;}
+.section-box{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 5px rgba(0,0,0,.07);margin-bottom:14px;}
+.filter-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;}
+.f-btn{padding:6px 14px;border-radius:20px;border:1.5px solid #E2E8F0;background:#fff;font-size:11px;font-weight:600;cursor:pointer;color:#64748B;transition:all .12s;}
+.f-btn:hover{border-color:#C7D2FE;color:#0F172A;}
+.f-btn.active{color:#fff;border-color:transparent;}
+input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:#6366F1;}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="header-title">Revenue Tech Stack Explorer</div>
+  <div class="header-sub">Era-ordered · Pricing · Stack Builder with synergy & gap analysis · Salesforce CRM · April 2026</div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showTab('workflow',event)">🗺 Workflow Map</button>
+  <button class="nav-btn" onclick="showTab('matrix',event)">📊 Stack Builder</button>
+  <button class="nav-btn" onclick="showTab('tools',event)">🔍 Tool Index</button>
+</div>
+
+<div id="workflow" class="tab active">
+  <div class="legend-row">
+    <span><span class="ld" style="background:#1E40AF;"></span>Legacy</span>
+    <span><span class="ld" style="background:#059669;"></span>Current</span>
+    <span><span class="ld" style="background:#6D28D9;"></span>Emerging</span>
+    <span style="margin-left:8px;font-weight:700;color:#16A34A;">$ &lt;$500/mo</span>
+    <span style="font-weight:700;color:#CA8A04;">$$ ~$1–2K</span>
+    <span style="font-weight:700;color:#EA580C;">$$$ ~$5–10K</span>
+    <span style="font-weight:700;color:#DC2626;">$$$$ $15K+</span>
+    <span style="color:#94A3B8;">· ◎ = also covers, non-core</span>
+  </div>
+  <div class="section-box">
+    <div id="flowChart"></div>
+    <div style="text-align:center;font-size:10px;color:#94A3B8;font-style:italic;margin-top:10px;">↺ Signals from CI & Forecasting feed back into ICP — click any stage for details</div>
+  </div>
+</div>
+
+<div id="matrix" class="tab">
+  <!-- STACK BUILDER PANEL -->
+  <div class="sb-panel" id="stackPanel">
+    <div class="sb-header">
+      <div><div class="sb-header-title">🏗 Stack Builder</div><div class="sb-header-sub">Check tools below to build your stack — see live synergy & gap analysis</div></div>
+      <button class="sb-clear" onclick="clearStack()">Clear All</button>
+    </div>
+    <div class="sb-chips" id="sbChips"><span class="sb-empty">Select tools from the table below to build your stack</span></div>
+    <div class="cov-map">
+      <div class="cov-map-title">Stage Coverage</div>
+      <div class="cov-stages" id="covStages"></div>
+    </div>
+    <div class="sb-analysis">
+      <div class="sb-syn" id="sbSynergies"></div>
+      <div class="sb-gaps" id="sbGaps"></div>
+    </div>
+    <div class="sb-proscons">
+      <div class="sb-pros" id="sbPros"></div>
+      <div class="sb-cons" id="sbCons"></div>
+    </div>
+  </div>
+
+  <!-- MATRIX TABLE -->
+  <div class="section-box" style="margin-bottom:10px;padding:12px 16px;">
+    <div style="font-size:13px;font-weight:800;margin-bottom:2px;">Platform Coverage Matrix</div>
+    <div style="font-size:11px;color:#64748B;">14 platforms ranked by coverage score. ☑ = in your stack. Click row to expand rationale.</div>
+  </div>
+  <div class="mx-wrap section-box" style="padding:0;overflow:hidden;">
+    <table class="mx-table" id="matrixTable"></table>
+  </div>
+
+  <!-- LEAN STACKS -->
+  <div id="leanStacks"></div>
+</div>
+
+<div id="tools" class="tab">
+  <div style="font-size:14px;font-weight:800;margin-bottom:4px;">Tool Index</div>
+  <div style="font-size:11px;color:#64748B;margin-bottom:14px;">Every tool across all stages. Solid chip = core. Faded = secondary use.</div>
+  <input class="ti-search" type="text" placeholder="Search tools…" oninput="filterTools(this.value)" id="toolSearch">
+  <div class="filter-row" id="eraFilter">
+    <button class="f-btn active" onclick="filterEra('all',this)">All eras</button>
+    <button class="f-btn" onclick="filterEra('l',this)">Legacy only</button>
+    <button class="f-btn" onclick="filterEra('c',this)">Current only</button>
+    <button class="f-btn" onclick="filterEra('e',this)">Emerging only</button>
+  </div>
+  <div class="ti-grid" id="toolGrid"></div>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-handle"></div>
+  <div id="sheetContent"></div>
+</div>
+
+<script>
+const EC={l:'#1E40AF',c:'#059669',e:'#6D28D9'};
+const EL={l:'Legacy',c:'Current',e:'Emerging'};
+const PC={1:'#16A34A',2:'#CA8A04',3:'#EA580C',4:'#DC2626'};
+const PS={1:'$',2:'$$',3:'$$$',4:'$$$$'};
+const PL={1:'<$500/mo',2:'~$1–2K/mo',3:'~$5–10K/mo',4:'$15K+/mo'};
+
+const STAGES=[
+  {n:1,name:'ICP &\nAccount Intel',emoji:'🎯',color:'#6366F1',desc:'Score and prioritize target accounts against your ICP.',why:'ICP quality determines every downstream result. The signal layers, enrichment, and personalization stages only work if you\'re pointed at the right accounts.',alt:[{n:'Clay',note:'Custom ICP scoring models via waterfall logic'},{n:'ZoomInfo',note:'Firmographic filtering against large proprietary database'}],tools:[{n:'Demandbase',era:'l',p:4},{n:'6sense',era:'c',p:4},{n:'Keyplay',era:'c',p:2}]},
+  {n:2,name:'Signal\nMonitoring',emoji:'📡',color:'#DB2777',desc:'Detect buying intent and trigger events before outreach.',why:'Timing is everything. Signal-led outreach achieves 15–25% reply rates vs. 3–5% for cold lists.',alt:[{n:'6sense',note:'Full intent + signal platform'},{n:'ZoomInfo Intent',note:'Intent add-on, not core play'}],tools:[{n:'Bombora',era:'l',p:3},{n:'G2 Intent',era:'c',p:2},{n:'Common Room',era:'c',p:2}]},
+  {n:3,name:'Contact\nData',emoji:'🗂',color:'#D97706',desc:'Pull verified contacts at target accounts via waterfall enrichment.',why:'No single provider has 100% coverage. Waterfall logic fills gaps and cuts cost vs. single-vendor contracts.',alt:[{n:'Clay',note:'Aggregates 150+ contact sources'},{n:'Lusha',note:'Strong phone coverage, especially EU'}],tools:[{n:'ZoomInfo',era:'l',p:4},{n:'Apollo',era:'c',p:2},{n:'Cognism',era:'c',p:3}]},
+  {n:4,name:'Enrichment &\nOrchestration',emoji:'⚡',color:'#059669',desc:'Waterfall-enrich contacts from 150+ sources. Clay is the orchestration hub.',why:'Clay made waterfall enrichment accessible to non-engineers — better data at lower cost than a $30K ZoomInfo contract.',alt:[{n:'Apollo',note:'Enrichment API alongside contact database'},{n:'Cognism',note:'EU enrichment with GDPR-compliant API'}],tools:[{n:'Clearbit',era:'l',p:2},{n:'Clay',era:'c',p:3},{n:'Lusha',era:'c',p:2}]},
+  {n:5,name:'AI\nPersonaliz.',emoji:'🤖',color:'#7C3AED',desc:'Generate hyper-personalized outreach at scale using AI and signal context.',why:'Signal-personalized outreach stacking 2–3 signals achieves 25–40% reply rates. Clay\'s AI prompt cells make this accessible.',alt:[{n:'Clay',note:'AI prompt cells write personalized emails at enrichment time'},{n:'HubSpot Breeze',note:'AI email generation in HubSpot sequences'}],tools:[{n:'Amplemarket',era:'c',p:3},{n:'Lavender',era:'c',p:1},{n:'Autobound',era:'e',p:2}]},
+  {n:6,name:'Outreach &\nSequencing',emoji:'📧',color:'#2563EB',desc:'Execute multi-channel sequences: email, LinkedIn, phone — signal-triggered.',why:'Volume alone doesn\'t work. Signal-triggered, personalized touches with deliverability infrastructure outperform blast sends 5–10×.',alt:[{n:'Apollo',note:'Built-in sequences alongside contact database'},{n:'Clay',note:'Can trigger enrollment via Webhooks — not a sequencing tool'}],tools:[{n:'Outreach',era:'l',p:3},{n:'Salesloft',era:'c',p:3},{n:'Instantly',era:'c',p:1}]},
+  {n:7,name:'Lead\nRouting',emoji:'🔀',color:'#DC2626',desc:'Route responses and hot signals to the right rep automatically.',why:'Speed-to-lead within 5 min is 21× more effective than 30 min. Automated routing eliminates assignment delays.',alt:[{n:'Clay',note:'Basic routing logic possible — not core'},{n:'Salesforce',note:'Assignment rules + Flow — functional but rigid'}],tools:[{n:'LeanData',era:'l',p:3},{n:'Chili Piper',era:'c',p:2},{n:'Default',era:'e',p:2}]},
+  {n:8,name:'CRM',emoji:'🏛',color:'#0369A1',desc:'Source of truth for every deal, contact, and activity.',why:'Salesforce\'s value is the ecosystem: AppExchange, deep integrations, enterprise compliance. Every major sales tool has a certified Salesforce connector.',alt:[{n:'Apollo',note:'Lightweight built-in CRM for small teams'},{n:'Gong',note:'Acts as a deal intelligence layer on top of CRM'}],tools:[{n:'Salesforce',era:'l',p:4},{n:'HubSpot',era:'c',p:3},{n:'Attio',era:'e',p:2}]},
+  {n:9,name:'Conversation\nIntelligence',emoji:'🎙',color:'#0284C7',desc:'Record, transcribe, analyze every call. AI coaching at scale.',why:'Gong auto-logs to Salesforce, updates deal stages, and overlays AI win probability. The integration gets more accurate with more Salesforce pipeline data.',alt:[{n:'Otter.ai',note:'Transcription only, no deal intelligence'},{n:'Salesforce Einstein',note:'Basic voice analysis, requires full SF stack'}],tools:[{n:'Chorus',era:'l',p:3},{n:'Gong',era:'c',p:3},{n:'Salesloft Rhythm',era:'c',p:3}]},
+  {n:10,name:'Revenue\nForecasting',emoji:'📊',color:'#0E7C7B',desc:'AI predicts close probability at deal level, flags risk in real time.',why:'Gong Forecast reads Salesforce pipeline data and overlays conversation signals — the most natural fit for a Salesforce + Gong shop.',alt:[{n:'Gong',note:'Gong Forecast — deal intelligence + AI close probability'},{n:'Salesforce Einstein',note:'Native forecasting, improving but trails Clari/Gong'}],tools:[{n:'Salesforce',era:'l',p:4},{n:'Clari',era:'c',p:3},{n:'Boostup',era:'e',p:2}]},
+];
+
+const PLATFORMS=[
+  {n:'Clay',era:'c',p:3,tier:'GTM Orchestration',cov:[1,1,2,2,2,1,1,0,0,0],why:'The GTM operating system. In a Salesforce shop, Clay is more load-bearing because Salesforce doesn\'t natively cover enrichment, AI personalization, or sequences. Clay fills stages 3–5 as core use cases and touches 1,2,6,7 as secondary. Requires a GTM Engineer to unlock full value.'},
+  {n:'Apollo',era:'c',p:2,tier:'Best-value All-in-one',cov:[0,0,2,1,1,2,0,1,0,0],why:'Contact database + enrichment + AI personalization + sequences + lightweight CRM in one affordable platform. The most ROI-efficient fill for stage 6 (sequencing) in a Salesforce stack that already has Clay for enrichment/personalization.'},
+  {n:'ZoomInfo',era:'l',p:4,tier:'Legacy Data Platform',cov:[1,2,2,1,0,1,0,0,0,0],why:'Largest proprietary B2B database with ZoomInfo Intent for stage 2 and ZoomInfo Engage for basic sequences. Deep Salesforce integration. High cost — most teams get better coverage via Clay waterfall at lower cost.'},
+  {n:'HubSpot',era:'c',p:3,tier:'Full-stack Platform',cov:[0,0,0,1,1,1,1,2,0,1],why:'Strong full-stack option but typically not used alongside Salesforce (dual CRM creates data chaos). HubSpot Marketing can run parallel to Salesforce Sales if Marketing owns HubSpot, but sync overhead is real.'},
+  {n:'6sense',era:'c',p:4,tier:'ABM Powerhouse',cov:[2,2,0,0,0,1,1,0,0,0],why:'Best-in-class ICP scoring + intent with strong Salesforce integration — pushes account scores directly into Salesforce fields. Premium investment for top-of-funnel. Covers stages 1 and 2 as core.'},
+  {n:'Demandbase',era:'l',p:4,tier:'Enterprise ABM',cov:[2,2,0,0,0,1,1,0,0,0],why:'Original ABM platform with strong Salesforce integration. Competes with 6sense at stages 1–2. Legacy pricing and harder configuration vs. newer alternatives.'},
+  {n:'Amplemarket',era:'c',p:3,tier:'Outbound Suite',cov:[0,0,1,1,2,2,0,0,0,0],why:'Clean Clay + Outreach alternative for teams without GTM engineering. Enrichment + AI personalization + sequences with Salesforce sync. Covers stages 4–6 well.'},
+  {n:'ActiveCampaign',era:'c',p:2,tier:'Marketing + CRM',cov:[0,0,0,0,1,1,0,2,0,1],why:'More relevant as a Salesforce alternative than complement. Can run marketing automation parallel to Salesforce but sync adds complexity. Best for inbound/PLG motions.'},
+  {n:'Salesloft',era:'c',p:3,tier:'Mid-funnel Suite',cov:[0,0,0,0,0,2,0,0,2,1],why:'Cadence (sequences) + Rhythm (AI CI) + basic forecasting. Native Salesforce bi-directional sync. Covers stages 6, 9, 10 — a Salesforce-native alternative to Outreach + Gong as two separate tools.'},
+  {n:'Gong',era:'c',p:3,tier:'Intelligence Layer',cov:[0,0,0,0,0,0,0,1,2,2],why:'The standard CI + deal forecasting tool for Salesforce shops. Auto-logs calls, updates opportunity stages, overlays AI win probability on Salesforce pipeline. Covers stages 9 and 10 as core.'},
+  {n:'Salesforce',era:'l',p:4,tier:'CRM Foundation',cov:[0,0,0,0,0,0,1,2,0,1],why:'Your CRM anchor. Core: CRM (8), routing via assignment rules (7 partial), forecasting via Einstein (10 partial). Requires add-ons for enrichment, personalization, and sequencing — but AppExchange means every major tool has a certified connector.'},
+  {n:'Outreach',era:'l',p:3,tier:'Enterprise SEP',cov:[0,0,0,0,0,2,1,0,1,0],why:'Dominant enterprise SEP for Salesforce shops. Deep bi-directional sync, territory management maps to Salesforce account ownership, Kaia AI for basic call recording. Covers stage 6 as core, stage 7 via Meetings scheduling, stage 9 via Kaia (partial).'},
+  {n:'Pipedrive',era:'c',p:2,tier:'Lightweight CRM',cov:[0,0,0,0,0,0,1,2,0,1],why:'Relevant as a Salesforce alternative, not complement. Included for teams evaluating whether Salesforce is the right choice — Pipedrive covers CRM + routing + forecasting at a fraction of the cost for teams under 50 reps.'},
+  {n:'Cognism',era:'c',p:3,tier:'EU-focused Data',cov:[0,0,2,1,0,0,0,0,0,0],why:'Best contact data for European markets with genuine GDPR compliance. Salesforce push connector available. Essential for EU/UK pipeline; less differentiated for NA-only teams. Often used in Apollo + Cognism waterfall (Apollo for NA, Cognism for EU).'},
+];
+
+PLATFORMS.sort((a,b)=>scorePl(b)-scorePl(a));
+function scorePl(pl){return pl.cov.filter(v=>v===2).length*2+pl.cov.filter(v=>v===1).length;}
+const MAX_SCORE=scorePl(PLATFORMS[0]);
+
+// ── SYNERGIES ────────────────────────────────────────────────────────────────
+// Key = sorted tool names joined by '+'
+const SYNERGIES={
+  'Gong+Salesforce':{strength:3,desc:'Industry-leading integration. Gong auto-logs calls and emails to Salesforce activities, updates opportunity stages based on conversation data, and overlays AI win probability on pipeline. Forecast accuracy improves with more historical Salesforce deal data.'},
+  'Clay+Salesforce':{strength:3,desc:'Clay pushes enriched contact and company data to Salesforce fields via API/Webhooks, solving CRM data decay. A common pattern: Clay enriches a new Salesforce lead on creation, auto-filling missing firmographics, tech stack, and ICP score.'},
+  'Outreach+Salesforce':{strength:3,desc:'The classic enterprise pairing. Deep bi-directional sync — Outreach activity logs to Salesforce, Salesforce territory/ownership data drives sequence enrollment and rep assignment.'},
+  'Apollo+Salesforce':{strength:2,desc:'Apollo syncs contacts and sequence activity to Salesforce. Solid for mid-market. Prospects are auto-created in Salesforce when they reply or book meetings through Apollo sequences.'},
+  'Salesloft+Salesforce':{strength:3,desc:'Strong Salesforce bi-directional sync. Salesloft Rhythm (CI) auto-logs to Salesforce deals. A single-vendor alternative to Outreach + Gong for teams wanting fewer integrations.'},
+  'Clari+Salesforce':{strength:3,desc:'Clari reads directly from Salesforce pipeline and overlays AI forecasting models. The more consistently reps update Salesforce, the more accurate Clari predictions become. Essential above $5M ARR.'},
+  'Clay+Gong':{strength:1,desc:'Indirect synergy. Clay-enriched prospect profiles can be used for personalized call prep before Gong-recorded discovery calls. No native integration — data flows complement each other but don\'t connect directly.'},
+  'Apollo+Clay':{strength:3,desc:'Clay uses Apollo as one of its 150+ enrichment sources in waterfall logic. Apollo sequences can also be triggered by Clay webhooks when prospects meet enrichment criteria — a powerful signal-to-outreach automation.'},
+  'Clay+Outreach':{strength:3,desc:'A core GTM engineering pattern: Clay enriches and scores → webhook triggers Outreach sequence enrollment → Salesforce logs activity. Eliminates manual list uploads and enables truly signal-triggered outreach at scale.'},
+  'Clay+Salesloft':{strength:2,desc:'Clay can trigger Salesloft Cadence enrollment via API. Similar to Clay + Outreach. Good for teams already on Salesloft who want to add signal-based triggering without switching their SEP.'},
+  'Gong+Outreach':{strength:2,desc:'Complementary mid-funnel pair: Outreach handles sequences, Gong handles CI and deal intelligence. Both sync to Salesforce independently. Some reps prefer Outreach Kaia to avoid two vendors, but Gong\'s CI depth is significantly better.'},
+  'Clari+Gong':{strength:1,desc:'Overlapping forecasting — both tools predict deal close probability. Gong leans on conversation signals; Clari leans on pipeline activity patterns. Most orgs choose one. Gong wins on conversation data; Clari wins on pipeline process analysis.'},
+  'Apollo+Outreach':{strength:0,desc:'Significant overlap — both handle contact data and sequences. Running both is usually redundant and creates data silos. Choose one: Outreach for enterprise-grade Salesforce depth, Apollo for value and contact data in one.'},
+  '6sense+Salesforce':{strength:3,desc:'6sense pushes account intent scores and buying stage data directly into Salesforce account and lead fields. Reps see ICP score and intent level without leaving Salesforce. Strong ABM + Salesforce motion.'},
+  'Bombora+Salesforce':{strength:2,desc:'Bombora intent data can be pushed to Salesforce account fields, surfacing which accounts are researching your category without leaving the CRM. Common for Salesforce shops wanting intent signals without a full ABM platform.'},
+};
+
+function getSynergy(a,b){return SYNERGIES[[a,b].sort().join('+')]||null;}
+
+// ── GAP RECOMMENDATIONS ──────────────────────────────────────────────────────
+const GAP_RECS={
+  0:{label:'ICP & Account Intelligence',icon:'🎯',recs:[{n:'Keyplay',p:2,why:'Lightweight ICP scoring — fastest way to fill this gap at low cost'},{n:'6sense',p:4,why:'Full ICP + intent in one — also covers stage 2'}]},
+  1:{label:'Signal Monitoring',icon:'📡',recs:[{n:'Bombora',p:3,why:'3rd-party intent data direct to Salesforce account fields'},{n:'Common Room',p:2,why:'Community + product signals for PLG or developer-led motions'}]},
+  5:{label:'Outreach & Sequencing',icon:'📧',critical:true,recs:[{n:'Outreach',p:3,why:'Enterprise-grade, deepest Salesforce integration — the standard SF SEP'},{n:'Apollo',p:2,why:'Best value: contact data + sequencing in one, Salesforce sync'},{n:'Instantly',p:1,why:'Email-only but cheapest way to get sequences running if Clay handles the rest'}]},
+  6:{label:'Lead Routing',icon:'🔀',recs:[{n:'Chili Piper',p:2,why:'Most common smart routing add-on for Salesforce shops'},{n:'Default',p:2,why:'Modern alternative to Chili Piper — cleaner UX, similar function'}]},
+};
+
+// ── TOOL_META for index ──────────────────────────────────────────────────────
+const TOOL_META={
+  'Clay':{era:'c',p:3},'HubSpot':{era:'c',p:3},'ZoomInfo':{era:'l',p:4},'Apollo':{era:'c',p:2},
+  'Gong':{era:'c',p:3},'Salesforce':{era:'l',p:4},'Amplemarket':{era:'c',p:3},'Bombora':{era:'l',p:3},
+  '6sense':{era:'c',p:4},'Cognism':{era:'c',p:3},'Outreach':{era:'l',p:3},'Lavender':{era:'c',p:1},
+  'Autobound':{era:'e',p:2},'Instantly':{era:'c',p:1},'Salesloft':{era:'c',p:3},'Keyplay':{era:'c',p:2},
+  'G2 Intent':{era:'c',p:2},'Common Room':{era:'c',p:2},'Clearbit':{era:'l',p:2},'Lusha':{era:'c',p:2},
+  'LeanData':{era:'l',p:3},'Chili Piper':{era:'c',p:2},'Default':{era:'e',p:2},'Attio':{era:'e',p:2},
+  'Chorus':{era:'l',p:3},'Salesloft Rhythm':{era:'c',p:3},'Boostup':{era:'e',p:2},'Clari':{era:'c',p:3},
+  'HubSpot Breeze':{era:'c',p:3},'Otter.ai':{era:'c',p:1},'Salesforce Einstein':{era:'l',p:4},
+  'ZoomInfo Intent':{era:'l',p:4},'Demandbase':{era:'l',p:4},'ActiveCampaign':{era:'c',p:2},
+  'Pipedrive':{era:'c',p:2},'Clari':{era:'c',p:3},
+};
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function ini(n){const w=n.trim().split(/\s+/);return(w.length>=2?w[0][0]+w[w.length-1][0]:n.slice(0,2)).toUpperCase();}
+function iconDiv(n,era,sz=20){return `<div class="tool-icon" style="background:${EC[era]||'#64748B'};width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px;">${ini(n)}</div>`;}
+function arrowSVG(dir){const r=dir==='r';return `<div class="flow-arr"><svg width="18" height="18" viewBox="0 0 18 18"><line x1="${r?1:17}" y1="9" x2="${r?14:4}" y2="9" stroke="#C8D3DE" stroke-width="2"/><polyline points="${r?'10,5 16,9 10,13':'8,5 2,9 8,13'}" fill="none" stroke="#C8D3DE" stroke-width="2" stroke-linejoin="round"/></svg></div>`;}
+
+// ── FLOWCHART ────────────────────────────────────────────────────────────────
+function makeCard(s){
+  const tools=s.tools.map(t=>`<div class="tool-row"><div class="era-dot" style="background:${EC[t.era]};"></div>${iconDiv(t.n,t.era,20)}<span class="tool-nm">${t.n}</span><span class="price-lbl" style="color:${PC[t.p]};">${PS[t.p]}</span></div>`).join('');
+  return `<div class="stage-card" id="card${s.n}" style="border-top:4px solid ${s.color};outline-color:${s.color};" onclick="openSheet(${s.n})">
+    <div class="card-head" style="background:${s.color}10;"><div class="card-label" style="color:${s.color};">${s.emoji} Stage ${s.n}</div><div class="card-name">${s.name.replace('\n','<br>')}</div></div>
+    <div class="card-body">${tools}</div>
+    <div class="card-foot"><div class="alt-text">◎ also: ${s.alt.map(a=>a.n).join(', ')}</div></div>
+  </div>`;}
+
+function buildFlow(){
+  const r1=STAGES.slice(0,5).map((s,i)=>(i>0?arrowSVG('r'):'')+makeCard(s)).join('');
+  const r2=[...STAGES.slice(5)].reverse().map((s,i)=>(i>0?arrowSVG('l'):'')+makeCard(s)).join('');
+  const clay=`<div class="clay-wrap"><div style="width:346px;flex-shrink:0;"></div><div class="clay-fill">⚡ CLAY ORCHESTRATION BACKBONE — data aggregation, waterfall enrichment & AI personalization across stages 3–5 · also touches 1,2,6,7 · essential in Salesforce stacks which don't natively cover these</div></div>`;
+  const turn=`<div class="turn-line" style="padding-right:76px;"><div class="turn-vline"></div></div>`;
+  document.getElementById('flowChart').innerHTML=`<div style="overflow-x:auto;padding-bottom:6px;"><div style="display:flex;align-items:stretch;min-width:848px;">${r1}</div><div style="min-width:848px;">${clay}</div><div style="min-width:848px;">${turn}</div><div style="display:flex;align-items:stretch;min-width:848px;">${r2}</div></div>`;}
+
+// ── BOTTOM SHEET ─────────────────────────────────────────────────────────────
+let selectedCard=null;
+function openSheet(n){
+  const s=STAGES.find(x=>x.n===n);if(!s)return;
+  if(selectedCard)document.getElementById('card'+selectedCard)?.classList.remove('selected');
+  selectedCard=n;document.getElementById('card'+n)?.classList.add('selected');
+  const toolRows=s.tools.map(t=>`<div class="dr-tool-row">${iconDiv(t.n,t.era,22)}<div style="flex:1;"><div class="dr-tool-name">${t.n}</div><div class="dr-tool-meta">${EL[t.era]} · ${PL[t.p]}</div></div><span class="badge" style="background:${EC[t.era]};">${PS[t.p]}</span></div>`).join('');
+  const altRows=s.alt.map(a=>`<div class="alt-pill">◎ <strong>${a.n}</strong> — ${a.note}</div>`).join('');
+  document.getElementById('sheetContent').innerHTML=`<div class="sheet-header"><div><div class="sheet-stage-label" style="color:${s.color};">${s.emoji} Stage ${s.n}</div><div class="sheet-title">${s.name.replace('\n',' ')}</div></div><button class="sheet-close" onclick="closeSheet()">×</button></div><div class="sheet-body"><div class="sheet-left"><div class="sheet-sec">What this stage does</div><div class="sheet-desc">${s.desc}</div><div class="callout"><div class="callout-title">💡 Why it matters</div><div class="callout-text">${s.why}</div></div></div><div class="sheet-right"><div class="sheet-sec">Primary tools</div>${toolRows}<div class="sheet-sec" style="margin-top:14px;">Also covers this stage</div>${altRows}</div></div>`;
+  document.getElementById('overlay').classList.add('open');document.getElementById('sheet').classList.add('open');}
+function closeSheet(){document.getElementById('overlay').classList.remove('open');document.getElementById('sheet').classList.remove('open');if(selectedCard){document.getElementById('card'+selectedCard)?.classList.remove('selected');selectedCard=null;}}
+
+// ── STACK BUILDER ────────────────────────────────────────────────────────────
+const selectedTools=new Set(['Salesforce','Clay','Gong']); // pre-load hypothesis
+
+function toggleTool(name,checked){
+  if(checked)selectedTools.add(name);else selectedTools.delete(name);
+  updateStackAnalysis();
+  // update row highlight
+  PLATFORMS.forEach((pl,ri)=>{
+    const row=document.getElementById('pl'+ri);
+    if(row){if(selectedTools.has(pl.n))row.classList.add('in-stack');else row.classList.remove('in-stack');}
+    const chk=document.getElementById('chk'+ri);
+    if(chk)chk.checked=selectedTools.has(pl.n);
+  });}
+
+function clearStack(){selectedTools.clear();updateStackAnalysis();PLATFORMS.forEach((_,ri)=>{document.getElementById('pl'+ri)?.classList.remove('in-stack');const c=document.getElementById('chk'+ri);if(c)c.checked=false;});}
+
+function getCombinedCoverage(){
+  const combined=new Array(10).fill(0);
+  selectedTools.forEach(name=>{
+    const pl=PLATFORMS.find(p=>p.n===name);
+    if(pl)pl.cov.forEach((v,i)=>{combined[i]=Math.max(combined[i],v);});
+  });
+  return combined;}
+
+function updateStackAnalysis(){
+  const names=[...selectedTools];
+  const coverage=getCombinedCoverage();
+
+  // Chips
+  const chipsEl=document.getElementById('sbChips');
+  if(names.length===0){chipsEl.innerHTML='<span class="sb-empty">Select tools from the table below to build your stack</span>';}
+  else{
+    const pl=PLATFORMS.find(p=>p.n===names[0]);
+    chipsEl.innerHTML=names.map(n=>{
+      const p=PLATFORMS.find(x=>x.n===n);
+      const col=p?EC[p.era]:'#6366F1';
+      return `<div class="sb-chip" style="background:${col};">${iconDiv(n,p?p.era:'c',16)} ${n} <span class="sb-chip-x" onclick="toggleTool('${n}',false)">×</span></div>`;
+    }).join('');}
+
+  // Coverage map
+  const covEl=document.getElementById('covStages');
+  covEl.innerHTML=STAGES.map((s,i)=>{
+    const v=coverage[i];
+    const bg=v===2?'#DCFCE7':v===1?'#FEF9C3':'#FEE2E2';
+    const border=v===2?'#16A34A':v===1?'#CA8A04':'#DC2626';
+    const status=v===2?'✓ Core':v===1?'⚠ Partial':'✗ Gap';
+    const stColor=v===2?'#16A34A':v===1?'#92400E':'#DC2626';
+    return `<div class="cov-stage" style="background:${bg};border:1.5px solid ${border};" title="Stage ${s.n}: ${s.name.replace('\n',' ')}">
+      <div class="cov-stage-emoji">${s.emoji}</div>
+      <div class="cov-stage-n" style="color:${border};">${s.n}</div>
+      <div class="cov-stage-status" style="color:${stColor};">${status}</div>
+    </div>`;}).join('')||'<span style="font-size:11px;color:#94A3B8;">Select tools to see coverage</span>';
+
+  // Synergies
+  const synEl=document.getElementById('sbSynergies');
+  const pairs=[];
+  for(let i=0;i<names.length;i++)for(let j=i+1;j<names.length;j++){const s=getSynergy(names[i],names[j]);if(s)pairs.push({a:names[i],b:names[j],syn:s});}
+  pairs.sort((a,b)=>b.syn.strength-a.syn.strength);
+  const strIcon=(s)=>s===3?'🔥 Strong':s===2?'✅ Good':s===1?'〰 Indirect':'⚠️ Overlap';
+  const synHTML=pairs.length>0?pairs.map(p=>`<div class="syn-item"><div class="syn-strength">${strIcon(p.syn.strength)}</div><div><div class="syn-text">${p.a} × ${p.b}</div><div class="syn-desc">${p.syn.desc}</div></div></div>`).join(''):'<div style="font-size:11px;color:#94A3B8;font-style:italic;">No synergies to display — add more tools</div>';
+  synEl.innerHTML=`<div class="sb-sec-title">🔗 Synergies (${pairs.length})</div>${synHTML}`;
+
+  // Gaps
+  const gapEl=document.getElementById('sbGaps');
+  const gaps=[];const warnings=[];
+  coverage.forEach((v,i)=>{
+    if(v===0){const r=GAP_RECS[i];gaps.push({i,stage:STAGES[i],rec:r||null,critical:r?.critical});}
+    else if(v===1){warnings.push({i,stage:STAGES[i]});}
+  });
+  let gapHTML='';
+  if(gaps.length===0&&warnings.length===0){gapHTML='<div style="font-size:11px;color:#16A34A;font-weight:700;padding:8px 0;">✅ All stages covered — no critical gaps</div>';}
+  gaps.forEach(g=>{
+    const bgColor=g.critical?'#FEF2F2':'#FFF7F0';
+    const borderColor=g.critical?'#FECACA':'#FDE68A';
+    const recHTML=g.rec?g.rec.recs.map(r=>`<span class="gap-rec">${iconDiv(r.n,TOOL_META[r.n]?.era||'c',12)} ${r.n} (${PS[r.p]}) — ${r.why}</span>`).join(''):'';
+    gapHTML+=`<div class="gap-item" style="background:${bgColor};border:1px solid ${borderColor};">
+      <div class="gap-icon">${g.critical?'🚨':g.stage.emoji}</div>
+      <div><div class="gap-label" style="color:${g.critical?'#DC2626':'#92400E'};">${g.critical?'CRITICAL GAP':'GAP'}: Stage ${g.stage.n} — ${g.stage.name.replace('\n',' ')}</div>
+      <div class="gap-desc">${g.critical?'No tool in your stack handles this stage. This is a blocking gap.':'No primary coverage for this stage.'}</div>
+      ${recHTML?`<div class="gap-recs" style="margin-top:6px;"><div style="font-size:9px;font-weight:700;color:#64748B;margin-bottom:4px;">SUGGESTED FIXES:</div>${recHTML}</div>`:''}
+      </div></div>`;});
+  warnings.forEach(w=>{
+    // Find which tools partially cover this stage
+    const partialTools=names.filter(n=>{const p=PLATFORMS.find(x=>x.n===n);return p&&p.cov[w.i]===1;});
+    gapHTML+=`<div class="gap-item" style="background:#FFFBEB;border:1px solid #FDE68A;">
+      <div class="gap-icon">⚠️</div>
+      <div><div class="gap-label" style="color:#92400E;">Non-core coverage: Stage ${w.stage.n} — ${w.stage.name.replace('\n',' ')}</div>
+      <div class="gap-desc">${partialTools.join(', ')} cover${partialTools.length===1?'s':''} this stage as a secondary use case — not the primary value proposition. Consider a dedicated tool if this stage is critical to your motion.</div>
+      </div></div>`;});
+  gapEl.innerHTML=`<div class="sb-sec-title">⚡ Gaps & Warnings</div>${gapHTML}`;
+
+  // Pros & Cons
+  const coreCount=coverage.filter(v=>v===2).length;
+  const partialCount=coverage.filter(v=>v===1).length;
+  const gapCount=coverage.filter(v=>v===0).length;
+  const strongSyns=pairs.filter(p=>p.syn.strength===3).length;
+  const overlapSyns=pairs.filter(p=>p.syn.strength===0).length;
+  const totalCost=names.reduce((sum,n)=>{const p=PLATFORMS.find(x=>x.n===n);return sum+(p?p.p:0);},0);
+
+  const pros=[];const cons=[];
+  if(names.length<=3)pros.push(`Lean footprint — only ${names.length} tool${names.length===1?'':'s'} to manage, integrate, and renew`);
+  if(coreCount>=7)pros.push(`Strong coverage — ${coreCount}/10 stages covered as core use cases`);
+  else if(coreCount>=5)pros.push(`Solid coverage — ${coreCount}/10 stages covered as core use cases`);
+  if(strongSyns>0)pros.push(`${strongSyns} high-strength synergies — selected tools integrate deeply and share data natively`);
+  if(names.includes('Salesforce'))pros.push('Salesforce as the CRM anchor means every other tool has a certified integration and can log to the same source of truth');
+  if(names.includes('Clay'))pros.push('Clay as the enrichment backbone keeps Salesforce data fresh automatically and enables signal-based workflow automation');
+  if(names.includes('Gong'))pros.push('Gong overlays conversation AI on Salesforce pipeline — reps get coaching, managers get deal risk signals, and calls auto-log to CRM');
+  if(names.includes('Clay')&&names.includes('Salesforce'))pros.push('Clay → Salesforce push pattern eliminates manual data entry and ensures new leads are enriched before reps ever touch them');
+
+  if(gapCount>0){const critGaps=gaps.filter(g=>g.critical);if(critGaps.length>0)cons.push(`CRITICAL: ${critGaps.map(g=>'Stage '+g.stage.n+' ('+g.stage.name.replace('\n',' ')+')').join(', ')} — no execution tool for ${critGaps.length===1?'this stage':'these stages'}`);gaps.filter(g=>!g.critical).forEach(g=>cons.push(`Gap at Stage ${g.stage.n} (${g.stage.name.replace('\n',' ')}) — no tool in your stack covers this`));}
+  if(partialCount>0)cons.push(`${partialCount} stage${partialCount>1?'s are':' is'} covered only by secondary use cases — performance may be lower than with purpose-built tools`);
+  if(overlapSyns>0)cons.push('Redundant tools detected — some selected tools have overlapping core capabilities, creating data silos and wasted spend');
+  if(names.includes('Clay'))cons.push('Clay requires a dedicated GTM Engineer or technical RevOps resource — without it, the tool is significantly underutilized');
+  if(names.includes('Salesforce'))cons.push('Salesforce requires dedicated admin/RevOps investment — data quality issues in Salesforce cascade to every connected tool');
+  if(names.length===0){pros.length=0;cons.length=0;}
+
+  const prosHTML=pros.length>0?pros.map(p=>`<div class="pc-item"><div class="pc-icon">✅</div><div style="color:#374151;">${p}</div></div>`).join(''):'<div style="font-size:11px;color:#94A3B8;font-style:italic;">Select tools to see pros</div>';
+  const consHTML=cons.length>0?cons.map(c=>`<div class="pc-item"><div class="pc-icon">${c.startsWith('CRITICAL')?'🚨':'⚠️'}</div><div style="color:#374151;">${c}</div></div>`).join(''):'<div style="font-size:11px;color:#16A34A;font-weight:600;">No significant cons detected</div>';
+
+  document.getElementById('sbPros').innerHTML=`<div class="sb-sec-title">✅ Strengths (${pros.length})</div>${prosHTML}`;
+  document.getElementById('sbCons').innerHTML=`<div class="sb-sec-title">⚠️ Weaknesses & Gaps (${cons.length})</div>${consHTML}`;}
+
+// ── MATRIX TABLE ─────────────────────────────────────────────────────────────
+function buildMatrix(){
+  const sh=STAGES.map(s=>`<th title="${s.name.replace('\n',' ')}">${s.emoji}<br><span style="color:${s.color};font-size:9px;">${s.n}</span></th>`).join('');
+  const rows=PLATFORMS.map((pl,ri)=>{
+    const dots=pl.cov.map((v,i)=>{const c=STAGES[i].color;
+      if(v===2)return `<td><div class="mx-dc" style="background:${c};"></div></td>`;
+      if(v===1)return `<td><div class="mx-da" style="border-color:${c};"></div></td>`;
+      return `<td><div class="mx-dn"></div></td>`;}).join('');
+    const sc=scorePl(pl);const pct=Math.round(sc/MAX_SCORE*100);
+    const cn=pl.cov.filter(v=>v===2).length,an=pl.cov.filter(v=>v===1).length;
+    const isSF=pl.n==='Salesforce';
+    const inStack=selectedTools.has(pl.n);
+    return `<tr class="data-row ${inStack?'in-stack':''}" id="pl${ri}">
+      <td class="chk-td"><input type="checkbox" id="chk${ri}" ${inStack?'checked':''} onchange="toggleTool('${pl.n}',this.checked)" onclick="event.stopPropagation()"></td>
+      <td class="tool-td" onclick="toggleExpandRow(${ri})" style="cursor:pointer;">
+        <div style="display:flex;align-items:center;gap:8px;"><span class="rank-badge">${ri+1}</span>${iconDiv(pl.n,pl.era,20)}
+          <div><div style="font-size:12px;font-weight:700;color:#0F172A;">${pl.n}${isSF?' <span style="font-size:9px;background:#3B82F6;color:#fff;border-radius:4px;padding:1px 5px;font-weight:700;">Your CRM</span>':''}</div><div style="font-size:9.5px;color:#64748B;">${pl.tier}</div></div>
+        </div>
+      </td>
+      ${dots}
+      <td onclick="toggleExpandRow(${ri})" style="cursor:pointer;"><span style="font-size:11px;font-weight:800;color:${PC[pl.p]};">${PS[pl.p]}</span></td>
+      <td style="padding:10px 10px;text-align:left;cursor:pointer;" onclick="toggleExpandRow(${ri})"><div class="score-bar-wrap"><div class="score-bar" style="width:${pct}%;max-width:56px;"></div><span class="score-num">${sc}</span></div><div style="font-size:9px;color:#94A3B8;margin-top:2px;">${cn}● ${an}◎</div></td>
+    </tr>
+    <tr id="exp${ri}" style="display:none;"><td colspan="16">${pl.why}</td></tr>`;}).join('');
+  document.getElementById('matrixTable').innerHTML=`<thead><tr><th class="chk-h">☑</th><th class="tool-h">Tool</th>${sh}<th>Cost</th><th style="text-align:left;padding-left:8px;min-width:90px;">Score ↓</th></tr></thead><tbody>${rows}</tbody>`;}
+
+function toggleExpandRow(ri){
+  const exp=document.getElementById('exp'+ri);const isOpen=exp.style.display==='table-row';
+  PLATFORMS.forEach((_,i)=>{document.getElementById('pl'+i)?.classList.remove('expanded');const e=document.getElementById('exp'+i);if(e)e.style.display='none';});
+  if(!isOpen){document.getElementById('pl'+ri)?.classList.add('expanded');exp.style.display='table-row';}}
+
+// ── LEAN STACKS ──────────────────────────────────────────────────────────────
+function buildLeanStacks(){
+  const combos=[
+    {label:'2 tools',color:'#DC2626',tools:['Apollo','Salesforce'],price:'$10–18K/mo',coverage:[0,0,2,1,1,2,1,2,0,1],note:'7/10 stages. Apollo handles contact data + sequences; Salesforce anchors CRM + routing + forecasting. Missing: ICP scoring (1), signals (2), conversation intelligence (9).'},
+    {label:'3 tools',color:'#EA580C',tools:['Apollo','Salesforce','Gong'],price:'$18–28K/mo',coverage:[0,0,2,1,1,2,1,2,2,2],note:'8/10 stages. Adds Gong for CI + deal forecasting — the standard Salesforce mid-market stack. Still missing ICP scoring and signal monitoring.'},
+    {label:'4 tools',color:'#059669',tools:['Clay','Outreach','Salesforce','Gong'],price:'$28–45K/mo',coverage:[1,1,2,2,2,2,1,2,2,2],note:'All 10 stages. Clay handles enrichment + AI personalization (stages 3–5); Outreach adds enterprise sequencing; Gong covers CI + forecasting. Requires GTM Engineer for Clay.'},
+    {label:'5 tools',color:'#6366F1',tools:['Clay','Outreach','Salesforce','Gong','Bombora'],price:'$40–60K/mo',coverage:[1,2,2,2,2,2,1,2,2,2],note:'Full enterprise stack. Bombora fills the intent signal gap (stage 2) with 3rd-party intent data pushed into Salesforce. Consider 6sense instead if ABM advertising is also needed.'},
+  ];
+  const pips=(cov)=>cov.map((v,i)=>{const col=STAGES[i].color;if(v===2)return `<div class="cov-pip" style="background:${col};"></div>`;if(v===1)return `<div class="cov-pip" style="background:${col};opacity:.35;"></div>`;return `<div class="cov-pip" style="background:#E2E8F0;"></div>`;}).join('');
+  const html=combos.map(c=>`<div class="stack-row"><div class="stack-tier" style="background:${c.color};">${c.label}</div><div><div class="stack-tool-list">${c.tools.join(' + ')}</div><div class="stack-meta"><span class="stack-price" style="color:${c.color};">${c.price}</span><div class="stack-coverage">${pips(c.coverage)}</div></div><div class="stack-detail" style="margin-top:5px;">${c.note}</div></div></div>`).join('');
+  document.getElementById('leanStacks').innerHTML=`<div class="lean-box"><div class="lean-title">🏗 Lean Stack Guide — Salesforce Edition</div><div class="lean-sub">Minimum tools to cover maximum stages, anchored on Salesforce. Color bars = per-stage coverage (bright = core, faded = partial, gray = gap).</div><div class="sf-note"><strong>Key difference from HubSpot stacks:</strong> Salesforce doesn't natively cover enrichment, AI personalization, or sequencing. Clay and a dedicated SEP (Outreach or Salesloft) carry more weight — raising the 4-tool minimum cost by ~$10–20K/mo vs. a HubSpot-equivalent stack.</div>${html}</div>`;}
+
+// ── TOOL INDEX ────────────────────────────────────────────────────────────────
+const toolMap={};
+STAGES.forEach((s,si)=>{
+  s.tools.forEach(t=>{if(!toolMap[t.n])toolMap[t.n]={n:t.n,era:t.era,p:t.p,stages:[]};toolMap[t.n].stages.push({si,sn:s.n,color:s.color,sname:s.name.replace('\n',' '),core:true});});
+  s.alt.forEach(a=>{const meta=TOOL_META[a.n]||{era:'c',p:2};if(!toolMap[a.n])toolMap[a.n]={n:a.n,era:meta.era,p:meta.p,stages:[]};if(!toolMap[a.n].stages.find(x=>x.si===si))toolMap[a.n].stages.push({si,sn:s.n,color:s.color,sname:s.name.replace('\n',' '),core:false,note:a.note});});});
+const ALL_TOOLS=Object.values(toolMap).sort((a,b)=>a.n.localeCompare(b.n));
+let currentEra='all';
+function renderTools(list){document.getElementById('toolGrid').innerHTML=list.map(t=>{const chips=t.stages.map(st=>st.core?`<span class="stage-chip" style="background:${st.color};" title="Stage ${st.sn}: ${st.sname}">${st.sn}</span>`:`<span class="stage-chip" style="border:2px solid ${st.color};background:#fff;color:${st.color};opacity:.6;" title="◎ Alt Stage ${st.sn}">${st.sn}</span>`).join('');const cn=t.stages.filter(x=>x.core).length,an=t.stages.filter(x=>!x.core).length;return `<div class="ti-card"><div style="display:flex;align-items:center;gap:7px;margin-bottom:5px;">${iconDiv(t.n,t.era,20)}<div class="ti-name">${t.n}</div></div><div class="ti-meta"><span style="display:inline-block;padding:2px 7px;border-radius:10px;background:${EC[t.era]}18;color:${EC[t.era]};font-weight:700;">${EL[t.era]}</span>&nbsp;<span style="font-weight:700;color:${PC[t.p]};">${PS[t.p]}</span>&nbsp;·&nbsp;${cn} core${an>0?', '+an+' alt':''}</div><div>${chips}</div></div>`;}).join('')||'<div style="color:#94A3B8;font-size:12px;padding:20px;">No tools match.</div>';}
+function filterTools(q){let list=ALL_TOOLS;if(currentEra!=='all')list=list.filter(t=>t.era===currentEra);if(q.trim())list=list.filter(t=>t.n.toLowerCase().includes(q.toLowerCase()));renderTools(list);}
+function filterEra(era,btn){currentEra=era;const colors={l:'#1E40AF',c:'#059669',e:'#6D28D9',all:'#6366F1'};document.querySelectorAll('#eraFilter .f-btn').forEach(b=>{b.classList.remove('active');b.style.cssText='';});btn.classList.add('active');btn.style.background=colors[era];btn.style.color='#fff';btn.style.borderColor=colors[era];filterTools(document.getElementById('toolSearch').value);}
+function showTab(id,e){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById(id).classList.add('active');e.currentTarget.classList.add('active');closeSheet();}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+buildFlow();buildMatrix();updateStackAnalysis();buildLeanStacks();renderTools(ALL_TOOLS);
+const ab=document.querySelector('#eraFilter .f-btn.active');
+if(ab){ab.style.background='#6366F1';ab.style.color='#fff';ab.style.borderColor='#6366F1';}
+</script>
+</body>
+</html>

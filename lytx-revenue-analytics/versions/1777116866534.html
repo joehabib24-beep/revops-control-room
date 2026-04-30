@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "06 · Performance · Revenue Analytics",
+  "schemaVersion": 1,
+  "description": "Lytx Revenue Analytics dashboard — outbound activity heatmap, pipeline generation trend, meeting quality scatter, pipeline waterfall chart, rep cohort comparison, and segment conversion funnels. InsightSquared/Clari-style visuals with AI coaching feedback."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>lytx. Revenue Analytics</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#080f1e;--surface:#102035;--card:#172840;--border:#1e3558;
+  --blue:#009CDE;--teal:#4BBEE3;--purple:#7C9FD4;--orange:#f59e0b;
+  --green:#34d399;--red:#f87171;--yellow:#fbbf24;--pink:#60a5fa;
+  --text:#f0f6ff;--muted:#8aaccc;--dim:#4f728a;
+  --navy:#152548;--navydark:#0D1E3D;
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.5;min-height:100vh;}
+.topbar{background:rgba(8,15,30,0.97);border-bottom:1px solid var(--border);padding:0 1.25rem;display:flex;align-items:center;gap:0.75rem;height:50px;position:sticky;top:0;z-index:200;overflow-x:auto;}
+.logo{font-weight:800;font-size:0.92rem;color:var(--blue);white-space:nowrap;flex-shrink:0;letter-spacing:-0.01em;}
+.logo span{color:var(--muted);font-weight:400;}
+.tabs{display:flex;gap:0;flex-shrink:0;}
+.tb{padding:0 1rem;height:50px;display:flex;align-items:center;font-size:0.78rem;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;white-space:nowrap;user-select:none;}
+.tb:hover{color:var(--text);}
+.tb.active{color:var(--blue);border-bottom-color:var(--blue);}
+.topbar-right{margin-left:auto;display:flex;gap:0.5rem;align-items:center;flex-shrink:0;}
+.period-btn{padding:0.3rem 0.65rem;border-radius:5px;font-size:0.72rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all 0.15s;font-family:inherit;}
+.period-btn.active,.period-btn:hover{border-color:var(--blue);color:var(--blue);background:rgba(0,156,222,0.08);}
+.page{display:none;padding:1.25rem;max-width:1400px;margin:0 auto;}
+.page.active{display:block;}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0.875rem;margin-bottom:1.25rem;}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.875rem 1rem;}
+.kpi-label{font-size:0.67rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:0.3rem;}
+.kpi-val{font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;}
+.kpi-sub{font-size:0.7rem;color:var(--dim);margin-top:0.15rem;display:flex;align-items:center;gap:0.3rem;}
+.delta-up{color:var(--green);}
+.delta-dn{color:var(--red);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.card-head{padding:0.875rem 1.1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-weight:600;font-size:0.88rem;}
+.card-sub{font-size:0.73rem;color:var(--muted);margin-top:0.1rem;}
+.card-body{padding:1rem 1.1rem;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.1rem;}
+.grid-32{display:grid;grid-template-columns:2fr 1fr;gap:1.1rem;}
+.coaching{background:rgba(0,156,222,0.05);border:1px solid rgba(0,156,222,0.2);border-radius:12px;padding:1rem 1.25rem;margin-top:1.1rem;}
+.coaching-head{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--blue);margin-bottom:0.6rem;}
+.coaching-insights{display:flex;flex-direction:column;gap:0.5rem;}
+.insight{display:flex;gap:0.6rem;align-items:flex-start;font-size:0.82rem;color:var(--muted);}
+.insight-icon{flex-shrink:0;font-size:0.85rem;margin-top:0.05rem;}
+.insight strong{color:var(--text);}
+.insight.warn strong{color:var(--orange);}
+.insight.good strong{color:var(--green);}
+.insight.alert strong{color:var(--red);}
+.bar-row{display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem;}
+.bar-track{flex:1;height:8px;background:rgba(30,53,88,0.8);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;transition:width 0.6s cubic-bezier(.4,0,.2,1);}
+.bar-val{font-size:0.72rem;color:var(--muted);min-width:40px;text-align:right;flex-shrink:0;}
+.tag{font-size:0.65rem;font-weight:600;padding:0.15rem 0.5rem;border-radius:999px;display:inline-flex;align-items:center;}
+.tblue{background:rgba(0,156,222,0.12);color:var(--blue);border:1px solid rgba(0,156,222,0.25);}
+.tgreen{background:rgba(52,211,153,0.12);color:var(--green);border:1px solid rgba(52,211,153,0.25);}
+.torange{background:rgba(245,158,11,0.12);color:var(--orange);border:1px solid rgba(245,158,11,0.25);}
+.tred{background:rgba(248,113,113,0.12);color:var(--red);border:1px solid rgba(248,113,113,0.25);}
+.funnel-stage{display:flex;align-items:center;gap:0.875rem;margin-bottom:0.3rem;}
+.funnel-bar-wrap{flex:1;height:30px;background:rgba(30,53,88,0.5);border-radius:3px;overflow:hidden;}
+.funnel-bar{height:100%;display:flex;align-items:center;padding-left:0.5rem;font-size:0.75rem;font-weight:600;color:white;border-radius:3px;min-width:40px;}
+.funnel-label{font-size:0.75rem;font-weight:500;min-width:90px;flex-shrink:0;}
+.funnel-stats{display:flex;gap:0.5rem;align-items:center;min-width:100px;justify-content:flex-end;}
+.funnel-conv{font-size:0.7rem;color:var(--dim);}
+.velocity-row{display:grid;grid-template-columns:120px 1fr 60px 60px;gap:0.5rem;align-items:center;padding:0.45rem 0;border-bottom:1px solid rgba(30,53,88,0.5);}
+.vel-stage{font-size:0.78rem;font-weight:500;color:var(--text);}
+.vel-track{height:6px;background:rgba(30,53,88,0.8);border-radius:3px;overflow:hidden;}
+.vel-fill{height:100%;border-radius:3px;}
+.vel-days{font-size:0.75rem;font-weight:700;text-align:right;}
+.vel-bench{font-size:0.68rem;color:var(--dim);text-align:right;}
+.data-table{width:100%;border-collapse:collapse;font-size:0.8rem;}
+.data-table th{padding:0.5rem 0.75rem;text-align:left;font-size:0.67rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--dim);border-bottom:1px solid var(--border);}
+.data-table td{padding:0.5rem 0.75rem;border-bottom:1px solid rgba(30,53,88,0.4);vertical-align:middle;}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover td{background:rgba(0,156,222,0.04);}
+.av{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.62rem;font-weight:700;flex-shrink:0;}
+.cohort-metric{display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;font-weight:500;}
+.cohort-bar-mini{width:40px;height:4px;background:rgba(30,53,88,0.8);border-radius:2px;overflow:hidden;}
+.cohort-bar-fill{height:100%;border-radius:2px;}
+.spider-legend{display:flex;flex-wrap:wrap;gap:1rem;padding:0.75rem 0;font-size:0.72rem;}
+.spider-leg-item{display:flex;align-items:center;gap:0.4rem;}
+.spider-leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+@media(max-width:900px){.grid-2,.grid-3,.grid-32{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">lytx. <span>Revenue Analytics</span></div>
+  <div class="tabs">
+    <div class="tb active" data-page="outbound">📡 Outbound Activity</div>
+    <div class="tb" data-page="pipeline">🌊 Pipeline Generation</div>
+    <div class="tb" data-page="meetings">🎯 Meeting Quality</div>
+    <div class="tb" data-page="waterfall">📊 Pipeline Waterfall</div>
+    <div class="tb" data-page="cohort">👥 Rep Cohort</div>
+    <div class="tb" data-page="segment">📐 Segment Conversion</div>
+  </div>
+  <div class="topbar-right">
+    <button class="period-btn" onclick="setPeriod('week',this)">WTD</button>
+    <button class="period-btn active" onclick="setPeriod('month',this)">MTD</button>
+    <button class="period-btn" onclick="setPeriod('quarter',this)">QTD</button>
+  </div>
+</div>
+<div class="page active" id="page-outbound">
+  <div class="kpi-row" id="ob-kpis"></div>
+  <div class="grid-2" style="margin-bottom:1.1rem;">
+    <div class="card"><div class="card-head"><div><div class="card-title">Activity by Rep — Touches per Week</div><div class="card-sub">Calls · Emails · LinkedIn · Score = touches × reply rate</div></div></div><div class="card-body" id="ob-rep-bars"></div></div>
+    <div class="card"><div class="card-head"><div><div class="card-title">Outbound Sequence Funnel</div><div class="card-sub">Fleet Safety Assessment sequences — MQL-to-SQL conversion</div></div></div><div class="card-body" id="ob-funnel"></div></div>
+  </div>
+  <div class="card" style="margin-bottom:1.1rem;">
+    <div class="card-head"><div><div class="card-title">Activity Heatmap — Touches by Rep × Week</div><div class="card-sub">Darker = higher volume</div></div><span class="tag tblue">Last 8 Weeks</span></div>
+    <div class="card-body" id="ob-heatmap"></div>
+  </div>
+  <div class="coaching" id="ob-coaching"></div>
+</div>
+<div class="page" id="page-pipeline">
+  <div class="kpi-row" id="pg-kpis"></div>
+  <div class="grid-32" style="margin-bottom:1.1rem;">
+    <div class="card"><div class="card-head"><div><div class="card-title">Pipeline Trend — 13-Week View</div><div class="card-sub">Total open pipeline vs. quota coverage threshold (1.5× = $8.25M)</div></div></div><div class="card-body" style="padding:0.75rem 0.5rem;"><svg id="pg-trend-svg" viewBox="0 0 760 160" style="width:100%;display:block;" preserveAspectRatio="xMidYMid meet"></svg></div></div>
+    <div class="card"><div class="card-head"><div class="card-title">Pipeline by Source</div><div class="card-sub">QTD new pipeline origin</div></div><div class="card-body"><svg id="pg-source-svg" viewBox="0 0 220 220" style="width:100%;max-width:220px;display:block;margin:0 auto;"></svg><div id="pg-source-legend" style="margin-top:0.75rem;"></div></div></div>
+  </div>
+  <div class="grid-2" style="margin-bottom:1.1rem;">
+    <div class="card"><div class="card-head"><div class="card-title">Pipeline by ICP Tier</div><div class="card-sub">A/B/C/D tier mix — effective coverage adjusts for win rates</div></div><div class="card-body" id="pg-tier-bars"></div></div>
+    <div class="card"><div class="card-head"><div class="card-title">New Pipeline Created by Rep</div><div class="card-sub">QTD · Gross new pipeline booked (Stage 1+)</div></div><div class="card-body" id="pg-rep-pipeline"></div></div>
+  </div>
+  <div class="coaching" id="pg-coaching"></div>
+</div>
+<div class="page" id="page-meetings">
+  <div class="kpi-row" id="mq-kpis"></div>
+  <div class="grid-2" style="margin-bottom:1.1rem;">
+    <div class="card"><div class="card-head"><div class="card-title">Meeting Quality Score by Rep</div><div class="card-sub">Score = fleet profile confirmed + MEDDPICC completeness + next step booked</div></div><div class="card-body" style="padding:0.75rem 0.5rem;"><svg id="mq-scatter-svg" viewBox="0 0 400 240" style="width:100%;display:block;" preserveAspectRatio="xMidYMid meet"></svg></div></div>
+    <div class="card"><div class="card-head"><div class="card-title">Meeting Type Conversion Rates</div><div class="card-sub">% advancing to next stage within 14 days of meeting</div></div><div class="card-body" id="mq-type-bars"></div></div>
+  </div>
+  <div class="card" style="margin-bottom:1.1rem;"><div class="card-head"><div><div class="card-title">Recent Meetings — Quality Scorecard</div><div class="card-sub">Last 14 days · MEDDPICC completeness · Outcome tracking</div></div></div><div class="card-body" style="padding:0.5rem 0.75rem;"><table class="data-table" id="mq-table"></table></div></div>
+  <div class="coaching" id="mq-coaching"></div>
+</div>
+<div class="page" id="page-waterfall">
+  <div class="kpi-row" id="wf-kpis"></div>
+  <div class="card" style="margin-bottom:1.1rem;">
+    <div class="card-head"><div><div class="card-title">Pipeline Waterfall — Quarter to Date</div><div class="card-sub">Opening balance → all movements → closing balance. Inspired by InsightSquared / Clari.</div></div><span class="tag tblue">Q2 2026</span></div>
+    <div class="card-body" style="padding:1rem 0.5rem 0.5rem;"><svg id="wf-chart-svg" viewBox="0 0 820 300" style="width:100%;display:block;" preserveAspectRatio="xMidYMid meet"></svg><div id="wf-legend" style="display:flex;gap:1.25rem;flex-wrap:wrap;padding:0.5rem 0.75rem;font-size:0.75rem;"></div></div>
+  </div>
+  <div class="grid-2" style="margin-bottom:1.1rem;">
+    <div class="card"><div class="card-head"><div class="card-title">Stage Velocity — Avg Days in Stage</div><div class="card-sub">Red bar = above benchmark. Fix stage exits to accelerate revenue.</div></div><div class="card-body" id="wf-velocity"></div></div>
+    <div class="card"><div class="card-head"><div class="card-title">Slippage by Territory &amp; Stage</div><div class="card-sub">Where pipeline goes when it doesn't close as forecasted</div></div><div class="card-body" id="wf-slippage"></div></div>
+  </div>
+  <div class="coaching" id="wf-coaching"></div>
+</div>
+<div class="page" id="page-cohort">
+  <div class="kpi-row" id="cohort-kpis"></div>
+  <div class="card" style="margin-bottom:1.1rem;">
+    <div class="card-head"><div><div class="card-title">Cohort Spider Chart</div><div class="card-sub">All reps compared across 6 performance dimensions</div></div></div>
+    <div class="card-body" style="padding:0.75rem 0.5rem;"><svg id="cohort-spider-svg" viewBox="0 0 600 480" style="width:100%;display:block;" preserveAspectRatio="xMidYMid meet"></svg><div class="spider-legend" id="cohort-spider-legend" style="padding:0.75rem 1rem;text-align:center;"></div></div>
+  </div>
+  <div class="card" style="margin-bottom:1.1rem;">
+    <div class="card-head"><div class="card-title">Cohort Comparison Table</div><div class="card-sub">All 5 reps side by side — performance metrics with benchmarks</div></div>
+    <div class="card-body" style="padding:0.5rem 0.75rem;"><table class="data-table" id="cohort-table"></table></div>
+  </div>
+  <div class="card" id="cohort-at-risk" style="margin-bottom:1.1rem;display:none;">
+    <div class="card-head"><div class="card-title">At-Risk Analysis</div><div class="card-sub">Reps with 2+ dimensions below team average</div></div>
+    <div class="card-body" id="cohort-at-risk-body"></div>
+  </div>
+  <div class="coaching" id="cohort-coaching"></div>
+</div>
+<div class="page" id="page-segment">
+  <div class="kpi-row" id="segment-kpis"></div>
+  <div class="card" style="margin-bottom:1.1rem;">
+    <div class="card-head"><div class="card-title">Conversion Funnel by Segment</div><div class="card-sub">SMB vs. Mid-Market vs. Enterprise — stage-by-stage conversion rates</div></div>
+    <div class="card-body" id="segment-funnels" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;"></div>
+  </div>
+  <div class="grid-2" style="margin-bottom:1.1rem;">
+    <div class="card"><div class="card-head"><div class="card-title">Stage Velocity by Segment</div><div class="card-sub">Average days per stage vs. internal benchmark</div></div><div class="card-body" id="segment-velocity"></div></div>
+    <div class="card"><div class="card-head"><div class="card-title">ARR Efficiency by Segment</div><div class="card-sub">ARR per deal, sales cycle, and CAC efficiency metrics</div></div><div class="card-body" id="segment-efficiency"></div></div>
+  </div>
+  <div class="coaching" id="segment-coaching"></div>
+</div>
+<script>
+const NAVY='#0D1E3D',BLUE='#009CDE',TEAL='#4BBEE3',GREEN='#34d399',ORANGE='#f59e0b',RED='#f87171',YELLOW='#fbbf24',PURPLE='#7C9FD4',MUTED='#8aaccc',DIM='#4f728a',SURFACE='#102035',CARD='#172840',BORDER='#1e3558';
+const reps=[{id:'r1',name:'Marcus R.',terr:'NE Enterprise',ini:'MR',color:BLUE},{id:'r2',name:'Tanya L.',terr:'SE Mid-Atl',ini:'TL',color:TEAL},{id:'r3',name:'Sam C.',terr:'West Strategic',ini:'SC',color:PURPLE},{id:'r4',name:'Jake W.',terr:'Central Freight',ini:'JW',color:ORANGE},{id:'r5',name:'Anika K.',terr:'SW Growth',ini:'AK',color:GREEN}];
+const data={outbound:{activity:{r1:{touches:182,calls:44,emails:98,linkedin:40,replies:53,replyRate:29,meetings:12},r2:{touches:241,calls:58,emails:132,linkedin:51,replies:43,replyRate:18,meetings:9},r3:{touches:148,calls:35,emails:82,linkedin:31,replies:55,replyRate:37,meetings:14},r4:{touches:109,calls:24,emails:62,linkedin:23,replies:15,replyRate:14,meetings:5},r5:{touches:95,calls:21,emails:54,linkedin:20,replies:12,replyRate:13,meetings:4}},heatmap:{r1:[165,188,172,195,178,182,190,185],r2:[220,245,232,258,235,241,250,238],r3:[132,145,138,155,142,148,152,148],r4:[125,115,108,112,118,109,104,110],r5:[88,92,95,88,102,95,98,92]},sequence:{enrolled:320,opened:192,clicked:108,replied:64,meetings:38,opps:22}},pipeline:{total:8.4,quota:5.5,threshold:8.25,weeklyTrend:[7.2,7.4,7.8,7.5,7.9,8.0,8.1,7.8,8.2,8.3,8.5,8.4,8.4],sources:[{label:'BDR Outbound',pct:38,val:2.26,color:BLUE},{label:'Marketing Inbound',pct:25,val:1.49,color:TEAL},{label:'AE Outbound',pct:22,val:1.31,color:PURPLE},{label:'Partner/Channel',pct:10,val:0.60,color:ORANGE},{label:'Other',pct:5,val:0.30,color:DIM}],tiers:[{tier:'A',label:'A-Tier (750+ veh)',count:8,val:2.1,winRate:18,color:BLUE},{tier:'B',label:'B-Tier (200–749 veh)',count:22,val:3.2,winRate:15,color:TEAL},{tier:'C',label:'C-Tier (50–199 veh)',count:41,val:1.8,winRate:13,color:PURPLE},{tier:'D',label:'D-Tier (<50 veh)',count:71,val:1.3,winRate:4,color:DIM}],byRep:{r1:{created:0.92,advanced:0.68,lost:0.18,color:BLUE},r2:{created:0.78,advanced:0.55,lost:0.42,color:TEAL},r3:{created:1.10,advanced:0.88,lost:0.12,color:PURPLE},r4:{created:0.45,advanced:0.28,lost:0.22,color:ORANGE},r5:{created:0.38,advanced:0.18,lost:0.18,color:GREEN}}},meetings:{total:44,showRate:82,advRate:58,avgScore:72,byType:[{type:'Fleet Safety Assessment',count:12,adv:78,score:85,color:BLUE},{type:'Discovery Call',count:18,adv:56,score:68,color:TEAL},{type:'Product Demo',count:8,adv:75,score:80,color:PURPLE},{type:'Executive Briefing',count:4,adv:25,score:55,color:ORANGE},{type:'Follow-Up / Nurture',count:2,adv:50,score:60,color:DIM}],recent:[{rep:'r3',repName:'Sam C.',account:'Amazon Logistics West',type:'Negotiation Review',score:94,medd:95,nextStep:true,outcome:'Advanced',stage:'Stage 5'},{rep:'r1',repName:'Marcus R.',account:'Sysco Corp (NE)',type:'Fleet Assessment',score:88,medd:88,nextStep:true,outcome:'Advanced',stage:'Stage 2→3'},{rep:'r2',repName:'Tanya L.',account:'Werner Enterprises',type:'Discovery Call',score:82,medd:80,nextStep:true,outcome:'Advanced',stage:'Stage 2'},{rep:'r3',repName:'Sam C.',account:'ABM Industries',type:'Fleet Assessment',score:85,medd:85,nextStep:true,outcome:'Proposal Sent',stage:'Stage 3'},{rep:'r1',repName:'Marcus R.',account:'XPO Logistics NE',type:'Executive Briefing',score:62,medd:55,nextStep:true,outcome:'Follow-up Needed',stage:'Stage 2'},{rep:'r4',repName:'Jake W.',account:'Heartland Express',type:'Discovery Call',score:74,medd:70,nextStep:true,outcome:'Advanced',stage:'Stage 2→3'},{rep:'r2',repName:'Tanya L.',account:'D.R. Horton Fleet',type:'ROI Review',score:71,medd:68,nextStep:true,outcome:'Proposal Pending',stage:'Stage 3'},{rep:'r4',repName:'Jake W.',account:'Granite Construction',type:'Discovery Call',score:45,medd:30,nextStep:false,outcome:'No next step',stage:'Stage 1'},{rep:'r5',repName:'Anika K.',account:'CEMEX USA SW',type:'Fleet Assessment',score:58,medd:50,nextStep:true,outcome:'In Progress',stage:'Stage 2'},{rep:'r4',repName:'Jake W.',account:'Ryder Supply Chain',type:'Discovery Call',score:42,medd:25,nextStep:false,outcome:'Dark — No follow-up',stage:'Stage 1'}],scatterByRep:{r1:{meetings:12,avgScore:80,advRate:75,color:BLUE},r2:{meetings:9,avgScore:72,advRate:56,color:TEAL},r3:{meetings:14,avgScore:85,advRate:79,color:PURPLE},r4:{meetings:5,avgScore:51,advRate:40,color:ORANGE},r5:{meetings:4,avgScore:58,advRate:50,color:GREEN}}},waterfall:{opening:7.2,bars:[{label:'Opening\nBalance',val:7.2,type:'total',color:NAVY},{label:'New\nPipeline',val:2.8,type:'pos',color:BLUE},{label:'Advanced\nFwd',val:0.6,type:'pos',color:TEAL},{label:'Slipped\nOut',val:-1.1,type:'neg',color:ORANGE},{label:'Closed\nLost',val:-0.8,type:'neg',color:RED},{label:'Closed\nWon',val:-0.3,type:'win',color:GREEN},{label:'Closing\nBalance',val:8.4,type:'total',color:NAVY}],stages:[{name:'Stage 1 · IM/Qualify',count:45,val:1.8,days:18,bench:14,conv:68,color:BLUE},{name:'Stage 2 · Discovery',count:32,val:2.1,days:24,bench:21,conv:72,color:TEAL},{name:'Stage 3 · Alignment',count:18,val:1.9,days:35,bench:30,conv:62,color:PURPLE},{name:'Stage 4 · Validation',count:9,val:1.6,days:28,bench:25,conv:78,color:YELLOW},{name:'Stage 5 · Negotiation',count:5,val:1.0,days:21,bench:18,conv:85,color:GREEN}],slippage:[{terr:'SE Mid-Atlantic (Tanya)',val:0.52,stage:'Stage 3/4',reason:'Territory at 114% capacity, P1 accounts underserved'},{terr:'Central Freight (Jake)',val:0.28,stage:'Stage 2/3',reason:'Low meeting volume, deals stalling in Discovery'},{terr:'NE Enterprise (Marcus)',val:0.18,stage:'Stage 4/5',reason:'Legal/procurement delays on A-tier deals'},{terr:'SW Growth (Anika)',val:0.10,stage:'Stage 1/2',reason:'Territory build — expected early-stage slippage'},{terr:'West Strategic (Sam)',val:0.08,stage:'Stage 3/4',reason:'Minor — whale deal dependency risk manageable'}]},cohort:{r1:{activity:182,replyRate:29,pipeline:0.92,meetingScore:80,advRate:75,winRate:42},r2:{activity:241,replyRate:18,pipeline:0.78,meetingScore:72,advRate:56,winRate:35},r3:{activity:148,replyRate:37,pipeline:1.10,meetingScore:85,advRate:79,winRate:48},r4:{activity:109,replyRate:14,pipeline:0.45,meetingScore:51,advRate:40,winRate:28},r5:{activity:95,replyRate:13,pipeline:0.38,meetingScore:58,advRate:50,winRate:32}},segment:{smb:{label:'<50 vehicles',arr:'~$9K avg ARR',funnel:[{stage:'Prospects',n:450},{stage:'MQL',n:162,pct:36},{stage:'SQL',n:97,pct:60},{stage:'Demo',n:43,pct:44},{stage:'Opp',n:18,pct:42},{stage:'Closed Won',n:2,pct:11}]},midmarket:{label:'50–199 vehicles',arr:'~$18K avg ARR',funnel:[{stage:'Prospects',n:280},{stage:'MQL',n:140,pct:50},{stage:'SQL',n:98,pct:70},{stage:'Demo',n:65,pct:66},{stage:'Opp',n:32,pct:49},{stage:'Closed Won',n:4,pct:13}]},enterprise:{label:'200+ vehicles',arr:'~$160K avg ARR',funnel:[{stage:'Prospects',n:95},{stage:'MQL',n:57,pct:60},{stage:'SQL',n:46,pct:81},{stage:'Demo',n:32,pct:70},{stage:'Opp',n:19,pct:59},{stage:'Closed Won',n:3,pct:16}]}}};
+function nav(page){document.querySelectorAll('.tb').forEach(t=>t.classList.toggle('active',t.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));}
+document.querySelectorAll('.tb').forEach(t=>t.addEventListener('click',()=>nav(t.dataset.page)));
+function setPeriod(p,btn){document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+function fmt$(v){return v>=1?`$${v.toFixed(1)}M`:`$${Math.round(v*1000)}K`;}
+function kpiCard(label,val,sub,color=BLUE,delta='',deltaDir='up'){return `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-val" style="color:${color}">${val}</div><div class="kpi-sub">${delta?`<span class="delta-${deltaDir}">${deltaDir==='up'?'▲':'▼'} ${delta}</span>`:''} ${sub}</div></div>`;}
+function coachCard(id,insights){const html=insights.map(i=>`<div class="insight ${i.type||''}"><span class="insight-icon">${i.icon||'💡'}</span><div>${i.text}</div></div>`).join('');return `<div class="coaching-head">🤖 Coaching Insights — AI-Powered Recommendations</div><div class="coaching-insights">${html}</div>`;}
+function repAvatar(rep){return `<div class="av" style="background:${rep.color}20;color:${rep.color}">${rep.ini}</div>`;}
+function repObj(id){return reps.find(r=>r.id===id);}
+function renderOutbound(){
+  const act=data.outbound.activity;
+  const avgReply=Math.round(Object.values(act).reduce((a,v)=>a+v.replyRate,0)/5);
+  const totalMtgs=Object.values(act).reduce((a,v)=>a+v.meetings,0);
+  const bestRep=reps.reduce((best,r)=>act[r.id].replyRate>act[best.id].replyRate?r:best,reps[0]);
+  document.getElementById('ob-kpis').innerHTML=kpiCard('Total Touches','775','MTD across all AEs',BLUE,'12% vs. last month','up')+kpiCard('Sequences Active','38','BDR + AE outbound',TEAL)+kpiCard('Avg Reply Rate',`${avgReply}%`,'Target: 20%+',avgReply>=20?GREEN:ORANGE,'vs 17% last month','up')+kpiCard('Meetings Booked',`${totalMtgs}`,'From outbound sequences',PURPLE,'8 from last month','up')+kpiCard('Best Reply Rate',`${act[bestRep.id].replyRate}%`,`${bestRep.name}`,GREEN)+kpiCard('Avg Touches/Rep','155','vs benchmark 200/mo',ORANGE,'28% below target','dn');
+  const maxT=Math.max(...Object.values(act).map(a=>a.touches)),maxR=Math.max(...Object.values(act).map(a=>a.replyRate));
+  let h=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;"><div><div style="font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--dim);margin-bottom:0.6rem;">Total Touches / Month</div>`;
+  reps.forEach(r=>{const a=act[r.id];h+=`<div class="bar-row"><div style="display:flex;align-items:center;gap:0.4rem;min-width:90px;">${repAvatar(r)}<span style="font-size:0.76rem;font-weight:500;">${r.ini}</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(a.touches/maxT*100)}%;background:${r.color}"></div></div><div class="bar-val">${a.touches}</div></div>`;});
+  h+=`</div><div><div style="font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--dim);margin-bottom:0.6rem;">Reply Rate %</div>`;
+  reps.forEach(r=>{const a=act[r.id],col=a.replyRate>=25?GREEN:a.replyRate>=18?TEAL:a.replyRate>=14?ORANGE:RED;h+=`<div class="bar-row"><div style="display:flex;align-items:center;gap:0.4rem;min-width:90px;">${repAvatar(r)}<span style="font-size:0.76rem;font-weight:500;">${a.meetings} mtgs</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(a.replyRate/maxR*100)}%;background:${col}"></div></div><div class="bar-val" style="color:${col}">${a.replyRate}%</div></div>`;});
+  h+=`</div></div>`;document.getElementById('ob-rep-bars').innerHTML=h;
+  const seq=data.outbound.sequence,steps=[{label:'Enrolled',n:seq.enrolled,pct:100,color:BLUE},{label:'Email Opened',n:seq.opened,pct:Math.round(seq.opened/seq.enrolled*100),color:TEAL},{label:'Clicked',n:seq.clicked,pct:Math.round(seq.clicked/seq.enrolled*100),color:PURPLE},{label:'Replied',n:seq.replied,pct:Math.round(seq.replied/seq.enrolled*100),color:YELLOW},{label:'Mtg Booked',n:seq.meetings,pct:Math.round(seq.meetings/seq.enrolled*100),color:ORANGE},{label:'Opp Created',n:seq.opps,pct:Math.round(seq.opps/seq.enrolled*100),color:GREEN}];
+  let fh='';steps.forEach((s,i)=>{const conv=i>0?Math.round(s.n/steps[i-1].n*100)+'% from prev':'';fh+=`<div class="funnel-stage"><div class="funnel-label" style="color:var(--muted)">${s.label}</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:${s.pct}%;background:linear-gradient(90deg,${s.color}cc,${s.color}88);">${s.n}</div></div><div class="funnel-stats"><span style="font-size:0.72rem;font-weight:600;color:${s.color}">${s.pct}%</span>${conv?`<span class="funnel-conv">${conv}</span>`:''}</div></div>`;});
+  document.getElementById('ob-funnel').innerHTML=fh;
+  const weeks=['W1','W2','W3','W4','W5','W6','W7','W8'],allV=data.outbound.heatmap,maxHM=Math.max(...Object.values(allV).flat()),minHM=Math.min(...Object.values(allV).flat());
+  let hm=`<div style="display:flex;gap:0.25rem;margin-bottom:0.25rem;"><div style="min-width:90px;"></div>`;weeks.forEach(w=>hm+=`<div style="flex:1;text-align:center;font-size:0.65rem;color:var(--dim)">${w}</div>`);hm+=`</div>`;
+  reps.forEach(r=>{hm+=`<div style="display:flex;gap:0.25rem;margin-bottom:0.25rem;align-items:center;"><div style="min-width:90px;font-size:0.73rem;font-weight:500;color:var(--muted);display:flex;align-items:center;gap:0.3rem;">${repAvatar(r)} ${r.ini}</div>`;allV[r.id].forEach(v=>{const alpha=0.15+(v-minHM)/(maxHM-minHM)*0.85;hm+=`<div style="flex:1;height:22px;border-radius:3px;background:${r.color}${Math.round(alpha*255).toString(16).padStart(2,'0')};display:flex;align-items:center;justify-content:center;font-size:0.6rem;" title="${r.name}: ${v} touches">${v>=200?'🔥':''}</div>`;});hm+=`</div>`;});
+  document.getElementById('ob-heatmap').innerHTML=hm;
+  document.getElementById('ob-coaching').innerHTML=coachCard('ob',[{type:'alert',icon:'⚠',text:`<strong>Jake W. (Central Freight):</strong> 109 touches this month is 30% below the 155-rep average. Reply rate of 14% is the lowest on the team. Large fleet accounts (200+ vehicles) need personalized FMCSA-triggered openers, not generic safety outreach.`},{type:'alert',icon:'⚠',text:`<strong>Tanya L. (SE Mid-Atlantic):</strong> Highest touch volume (241) but lowest meetings-per-touch ratio (3.7%). Recommend shifting 20% of sequences from C/D-tier accounts to P1 freight carriers in the Mid-Atlantic corridor.`},{type:'good',icon:'✅',text:`<strong>Sam C. (West Strategic):</strong> 37% reply rate is 2× the team average. Document Sam's fleet safety ROI + wildfire mandate outreach angles and distribute as a sequence template.`},{type:'',icon:'💡',text:`<strong>Fleet Safety Assessment offer converts 3× better</strong> than generic discovery call language. Shift Tanya and Anika's sequences to offer free fleet safety ROI calculations — current 12% enrolled-to-meeting should reach 18%+.`}]);
+}
+function renderPipeline(){
+  const pg=data.pipeline,coverage=Math.round(pg.total/pg.quota*100),effCov=Math.round((pg.tiers[0].val*pg.tiers[0].winRate/100+pg.tiers[1].val*pg.tiers[1].winRate/100+pg.tiers[2].val*pg.tiers[2].winRate/100+pg.tiers[3].val*pg.tiers[3].winRate/100)/(pg.quota/100*10)*100);
+  document.getElementById('pg-kpis').innerHTML=kpiCard('Total Pipeline',fmt$(pg.total),'Open across all territories',BLUE,'$0.6M vs. prior week','up')+kpiCard('Pipeline Coverage',`${coverage}%`,`vs. quota ${fmt$(pg.quota)}`,coverage>=150?GREEN:ORANGE,'152% last week','dn')+kpiCard('Effective Coverage',`${effCov}%`,'Weighted by ICP win rates',effCov>=120?GREEN:RED)+kpiCard('New Created QTD',fmt$(2.8),'Stage 1+ opportunities',TEAL,'vs $2.1M last Q','up')+kpiCard('Avg Opp Velocity','24 days','Days from first touch to opp',PURPLE)+kpiCard('Pipeline/Rep',fmt$(pg.total/5),'$1.68M per AE avg',GREEN);
+  const svg=document.getElementById('pg-trend-svg'),W=760,H=150,pad={l:45,r:15,t:15,b:25},cW=W-pad.l-pad.r,cH=H-pad.t-pad.b,vals=pg.weeklyTrend,minV=6.5,maxV=11,xStep=cW/(vals.length-1),yScale=cH/(maxV-minV),px=i=>pad.l+i*xStep,py=v=>pad.t+cH-(v-minV)*yScale,thY=py(pg.threshold);
+  let sv=`<line x1="${pad.l}" y1="${thY}" x2="${W-pad.r}" y2="${thY}" stroke="${ORANGE}" stroke-width="1" stroke-dasharray="4,3" opacity="0.6"/><text x="${W-pad.r-2}" y="${thY-3}" font-size="8" fill="${ORANGE}" text-anchor="end" font-family="Segoe UI,sans-serif">1.5× Quota</text>`;
+  const pts=vals.map((v,i)=>`${px(i)},${py(v)}`).join(' '),ap=`M ${px(0)},${py(vals[0])} `+vals.map((v,i)=>`L ${px(i)},${py(v)}`).join(' ')+` L ${px(vals.length-1)},${pad.t+cH} L ${pad.l},${pad.t+cH} Z`;
+  sv+=`<defs><linearGradient id="pgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${BLUE}" stop-opacity="0.35"/><stop offset="100%" stop-color="${BLUE}" stop-opacity="0.02"/></linearGradient></defs><path d="${ap}" fill="url(#pgG)"/><polyline points="${pts}" fill="none" stroke="${BLUE}" stroke-width="2" stroke-linejoin="round"/>`;
+  vals.forEach((v,i)=>{const col=v>=pg.threshold?GREEN:ORANGE;sv+=`<circle cx="${px(i)}" cy="${py(v)}" r="3" fill="${col}"/>`;if(i===0||i===vals.length-1||i===6)sv+=`<text x="${px(i)}" y="${py(v)-6}" font-size="8.5" fill="${col}" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="600">${fmt$(v)}</text>`;});
+  ['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12','W13'].forEach((w,i)=>{if(i%2===0||i===12)sv+=`<text x="${px(i)}" y="${H-5}" font-size="7.5" fill="${DIM}" text-anchor="middle" font-family="Segoe UI,sans-serif">${w}</text>`;});
+  [7,8,9,10].forEach(v=>{const y=py(v);sv+=`<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="${BORDER}" stroke-width="0.5"/><text x="${pad.l-4}" y="${y+3}" font-size="7.5" fill="${DIM}" text-anchor="end" font-family="Segoe UI,sans-serif">$${v}M</text>`;});
+  svg.innerHTML=sv;
+  const ss=document.getElementById('pg-source-svg'),CX=110,CY=105,R=75,ri=50;let sa=0,dh='';
+  pg.sources.forEach(s=>{const a=(s.pct/100)*2*Math.PI,x1=CX+R*Math.sin(sa),y1=CY-R*Math.cos(sa),x2=CX+R*Math.sin(sa+a),y2=CY-R*Math.cos(sa+a),xi1=CX+ri*Math.sin(sa),yi1=CY-ri*Math.cos(sa),xi2=CX+ri*Math.sin(sa+a),yi2=CY-ri*Math.cos(sa+a),lg=a>Math.PI?1:0;dh+=`<path d="M ${xi1} ${yi1} A ${ri} ${ri} 0 ${lg} 1 ${xi2} ${yi2} L ${x2} ${y2} A ${R} ${R} 0 ${lg} 0 ${x1} ${y1} Z" fill="${s.color}" opacity="0.85"/>`;sa+=a;});
+  dh+=`<circle cx="${CX}" cy="${CY}" r="${ri-2}" fill="${SURFACE}"/><text x="${CX}" y="${CY-6}" text-anchor="middle" font-size="13" font-weight="800" fill="${BLUE}" font-family="Segoe UI,sans-serif">$8.4M</text><text x="${CX}" y="${CY+10}" text-anchor="middle" font-size="8" fill="${MUTED}" font-family="Segoe UI,sans-serif">Total Pipeline</text>`;
+  ss.innerHTML=dh;document.getElementById('pg-source-legend').innerHTML=pg.sources.map(s=>`<div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.3rem;font-size:0.75rem;"><span style="width:10px;height:10px;border-radius:2px;background:${s.color};flex-shrink:0;"></span><span style="flex:1;color:var(--muted)">${s.label}</span><span style="font-weight:600;">${s.pct}%</span></div>`).join('');
+  const maxTV=Math.max(...pg.tiers.map(t=>t.val));let th=`<div style="font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--dim);margin-bottom:0.75rem;display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;"><span>Gross Pipeline</span><span>Effective (×win rate)</span></div>`;
+  pg.tiers.forEach(t=>{th+=`<div style="margin-bottom:0.875rem;"><div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:0.25rem;"><span style="font-weight:600;">${t.label}</span><span style="color:var(--muted)">${t.count} accts · ${t.winRate}% wr</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;margin-bottom:0.15rem;"><div class="bar-track" style="height:10px;"><div class="bar-fill" style="width:${Math.round(t.val/maxTV*100)}%;background:${t.color};height:100%;"></div></div><div class="bar-track" style="height:10px;"><div class="bar-fill" style="width:${Math.round(t.val*t.winRate/100/maxTV*100)}%;background:${t.color}99;height:100%;"></div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;font-size:0.7rem;color:var(--muted);"><span>${fmt$(t.val)}</span><span>${fmt$(+(t.val*t.winRate/100).toFixed(2))}</span></div></div>`;});
+  document.getElementById('pg-tier-bars').innerHTML=th;
+  const maxC=Math.max(...Object.values(pg.byRep).map(r=>r.created));let rph='';
+  reps.forEach(r=>{const rd=pg.byRep[r.id];rph+=`<div style="margin-bottom:0.75rem;"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.25rem;"><div style="display:flex;align-items:center;gap:0.4rem;font-size:0.78rem;font-weight:500;">${repAvatar(r)} ${r.name}</div><span style="font-size:0.72rem;color:var(--muted)">Created: <strong style="color:${r.color}">${fmt$(rd.created)}</strong></span></div><div style="display:flex;gap:2px;height:8px;"><div style="width:${Math.round(rd.created/maxC*100)}%;background:${r.color};border-radius:3px 0 0 3px;"></div><div style="width:${Math.round(rd.advanced/maxC*100)}%;background:${r.color}66;"></div><div style="width:${Math.round(rd.lost/maxC*100)}%;background:${RED}66;border-radius:0 3px 3px 0;"></div></div><div style="display:flex;gap:0.75rem;margin-top:0.2rem;font-size:0.68rem;color:var(--dim);"><span>Created ${fmt$(rd.created)}</span><span>Adv ${fmt$(rd.advanced)}</span><span style="color:${RED}">Lost ${fmt$(rd.lost)}</span></div></div>`;});
+  document.getElementById('pg-rep-pipeline').innerHTML=rph;
+  document.getElementById('pg-coaching').innerHTML=coachCard('pg',[{type:'alert',icon:'⚠',text:`<strong>Effective coverage is only ${effCov}%</strong> despite headline 152%. C-tier ($1.8M at 13% win rate) and D-tier ($1.3M at 4%) inflate the gross number — weight-adjusted, the portfolio is closer to 110% coverage. Risk: Q2 close rate will disappoint if the team is managing to headline pipeline.`},{type:'',icon:'💡',text:`<strong>BDR-sourced pipeline (38%)</strong> has the highest stage advancement rate. A-tier BDR-sourced deals advance 2× faster than AE-self-sourced deals. Increase BDR time on P1 accounts.`},{type:'good',icon:'✅',text:`<strong>Sam C. (West Strategic)</strong> created $1.1M of new pipeline QTD — 60% above the next-best rep. Fleet safety ROI framing is converting at Stage 3 faster than any other territory.`},{type:'alert',icon:'⚠',text:`<strong>Jake W. and Anika K.</strong> together represent only $836K QTD — 17% of total despite covering 35% of the ICP account pool. Both territories need a sprint review this week.`}]);
+}
+function renderMeetings(){
+  const mq=data.meetings;
+  document.getElementById('mq-kpis').innerHTML=kpiCard('Meetings Booked',`${mq.total}`,'Last 30 days',BLUE,'6 vs. last month','up')+kpiCard('Show Rate',`${mq.showRate}%`,'Target: 80%+',mq.showRate>=80?GREEN:ORANGE)+kpiCard('Stage Advancement',`${mq.advRate}%`,'% advancing within 14 days',mq.advRate>=60?GREEN:ORANGE,'56% last month','up')+kpiCard('Avg Quality Score',`${mq.avgScore}`,'/100 composite score',mq.avgScore>=75?GREEN:ORANGE)+kpiCard('Fleet Assessments',`${mq.byType[0].count}`,'Highest-converting type',GREEN)+kpiCard('No Next Step','3','Deals at risk of going dark',RED);
+  const scatSvg=document.getElementById('mq-scatter-svg'),SW=400,SH=240,spad={l:40,r:20,t:20,b:35},scW=SW-spad.l-spad.r,scH=SH-spad.t-spad.b,maxMtg=16,minScore=45,maxScore=90,sx=v=>spad.l+v/maxMtg*scW,sy=v=>spad.t+scH-(v-minScore)/(maxScore-minScore)*scH;
+  let sc='';
+  [55,65,75,85].forEach(v=>{const y=sy(v);sc+=`<line x1="${spad.l}" y1="${y}" x2="${SW-spad.r}" y2="${y}" stroke="${BORDER}" stroke-width="0.5"/><text x="${spad.l-3}" y="${y+3}" font-size="7.5" fill="${DIM}" text-anchor="end" font-family="Segoe UI,sans-serif">${v}</text>`;});
+  [4,8,12,16].forEach(v=>{const x=sx(v);sc+=`<line x1="${x}" y1="${spad.t}" x2="${x}" y2="${SH-spad.b}" stroke="${BORDER}" stroke-width="0.5"/><text x="${x}" y="${SH-spad.b+10}" font-size="7.5" fill="${DIM}" text-anchor="middle" font-family="Segoe UI,sans-serif">${v}</text>`;});
+  sc+=`<text x="${SW/2}" y="${SH-2}" font-size="8" fill="${MUTED}" text-anchor="middle" font-family="Segoe UI,sans-serif">Meetings Booked</text><text x="10" y="${SH/2}" font-size="8" fill="${MUTED}" text-anchor="middle" transform="rotate(-90,10,${SH/2})" font-family="Segoe UI,sans-serif">Avg Quality Score</text>`;
+  sc+=`<rect x="${sx(10)}" y="${spad.t}" width="${scW-sx(10)+spad.l}" height="${sy(75)-spad.t}" fill="${GREEN}" opacity="0.04"/><text x="${SW-spad.r-2}" y="${spad.t+10}" font-size="7.5" fill="${GREEN}" opacity="0.6" text-anchor="end" font-family="Segoe UI,sans-serif">Target zone</text>`;
+  reps.forEach(r=>{const d=mq.scatterByRep[r.id],cx=sx(d.meetings),cy=sy(d.avgScore),radius=5+(d.advRate/100)*8;sc+=`<circle cx="${cx}" cy="${cy}" r="${radius}" fill="${r.color}" opacity="0.75"/><text x="${cx}" y="${cy-radius-3}" font-size="8" fill="${r.color}" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="600">${r.ini}</text><text x="${cx}" y="${cy+3}" font-size="7" fill="white" text-anchor="middle" font-family="Segoe UI,sans-serif">${d.avgScore}</text>`;});
+  scatSvg.innerHTML=sc;
+  let th=`<div style="font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--dim);margin-bottom:0.75rem;">Advancing to next stage within 14 days</div>`;
+  mq.byType.forEach(t=>{th+=`<div style="margin-bottom:0.6rem;"><div style="display:flex;justify-content:space-between;font-size:0.77rem;margin-bottom:0.25rem;"><span style="font-weight:500;">${t.type}</span><span style="color:var(--muted);">${t.count} meetings · Score: <strong style="color:${t.score>=80?GREEN:t.score>=70?TEAL:ORANGE}">${t.score}</strong></span></div><div class="bar-track"><div class="bar-fill" style="width:${t.adv}%;background:${t.color};height:100%;"></div></div><div style="font-size:0.7rem;color:${t.adv>=70?GREEN:t.adv>=50?TEAL:ORANGE};margin-top:0.15rem;">${t.adv}% stage advancement</div></div>`;});
+  document.getElementById('mq-type-bars').innerHTML=th;
+  const sc2=s=>s>=80?GREEN:s>=65?TEAL:s>=50?ORANGE:RED;
+  let tab=`<thead><tr><th>Rep</th><th>Account</th><th>Type</th><th>Quality Score</th><th>MEDDPICC</th><th>Next Step</th><th>Outcome</th></tr></thead><tbody>`;
+  mq.recent.forEach(m=>{const r=repObj(m.rep);tab+=`<tr><td><div style="display:flex;align-items:center;gap:0.4rem;">${repAvatar(r)}<span style="font-size:0.78rem;">${m.repName}</span></div></td><td style="font-weight:500;font-size:0.8rem;">${m.account}</td><td><span class="tag tblue" style="font-size:0.62rem;">${m.type}</span></td><td><div style="display:flex;align-items:center;gap:0.4rem;"><div style="flex:1;max-width:60px;height:5px;background:var(--border);border-radius:3px;"><div style="width:${m.score}%;height:100%;background:${sc2(m.score)};border-radius:3px;"></div></div><span style="font-size:0.75rem;font-weight:700;color:${sc2(m.score)}">${m.score}</span></div></td><td><span style="font-size:0.75rem;color:${m.medd>=80?GREEN:m.medd>=60?TEAL:ORANGE};font-weight:600;">${m.medd}%</span></td><td>${m.nextStep?'<span class="tag tgreen" style="font-size:0.62rem;">✓ Booked</span>':'<span class="tag tred" style="font-size:0.62rem;">⚠ Missing</span>'}</td><td style="font-size:0.78rem;color:var(--muted);">${m.outcome}</td></tr>`;});
+  tab+='</tbody>';document.getElementById('mq-table').innerHTML=tab;
+  document.getElementById('mq-coaching').innerHTML=coachCard('mq',[{type:'alert',icon:'⚠',text:`<strong>Jake W. has 2 meetings with no confirmed next step</strong> — both Stage 1 accounts now dark. Fleet carrier buyers make fast decisions; without a next step confirmed before the call ends, deal loss probability jumps 70%.`},{type:'alert',icon:'⚠',text:`<strong>Executive Briefing meetings (25% advancement)</strong> are being booked too early — cold executive intros rather than champion-driven escalations. Per GTM playbook Stage 3 exit criteria: EB engagement should be champion-driven.`},{type:'good',icon:'✅',text:`<strong>Fleet Safety Assessments convert at 78%</strong> — highest of any meeting type. BDRs should be booking assessments, not generic discovery calls.`},{type:'',icon:'💡',text:`<strong>MEDDPICC completeness below 70%</strong> on 4 active Stage 1/2 deals. Any deal crossing $100K ARR requires all MEDDPICC components current — run a completeness report weekly in Pipeline Pulse.`}]);
+}
+function renderWaterfall(){
+  const wf=data.waterfall;
+  const closing=wf.bars.find(b=>b.label.includes('Closing')).val,opening=wf.bars.find(b=>b.label.includes('Opening')).val,created=wf.bars.find(b=>b.label.includes('New')).val,slipped=Math.abs(wf.bars.find(b=>b.label.includes('Slipped')).val),lost=Math.abs(wf.bars.find(b=>b.label.includes('Lost')).val),won=Math.abs(wf.bars.find(b=>b.label.includes('Won')).val);
+  document.getElementById('wf-kpis').innerHTML=kpiCard('Opening Balance',fmt$(opening),'Start of Q2 2026',MUTED)+kpiCard('New Pipeline Created',`+${fmt$(created)}`,'Stage 1+ opps created QTD',BLUE)+kpiCard('Pipeline Slipped',`-${fmt$(slipped)}`,'Pushed to Q3 forecast',ORANGE,'vs $0.7M Q1','dn')+kpiCard('Closed Lost',`-${fmt$(lost)}`,'Moved to Closed Lost QTD',RED)+kpiCard('Closed Won',`+${fmt$(won)}`,'Booked ARR this quarter',GREEN)+kpiCard('Closing Balance',fmt$(closing),'Current open pipeline',closing>=8?GREEN:ORANGE);
+  const wfSvg=document.getElementById('wf-chart-svg'),W=820,H=280,pad={l:52,r:20,t:25,b:50},cH=H-pad.t-pad.b,MAX_VAL=12,scale=cH/MAX_VAL,barW=78,gap=20;
+  let running=0;
+  const barData=wf.bars.map((b,i)=>{let y,h;if(b.type==='total'){y=pad.t+cH-b.val*scale;h=b.val*scale;running=b.val;}else if(b.val>0){y=pad.t+cH-(running+b.val)*scale;h=b.val*scale;running+=b.val;}else{y=pad.t+cH-running*scale;h=Math.abs(b.val)*scale;running+=b.val;}return{...b,svgX:pad.l+i*(barW+gap),svgY:y,svgH:h,running};});
+  let sv='';
+  [2,4,6,8,10].forEach(v=>{const gy=pad.t+cH-v*scale;sv+=`<line x1="${pad.l}" y1="${gy}" x2="${W-pad.r}" y2="${gy}" stroke="${BORDER}" stroke-width="0.5"/><text x="${pad.l-5}" y="${gy+3}" font-size="8.5" fill="${DIM}" text-anchor="end" font-family="Segoe UI,sans-serif">$${v}M</text>`;});
+  for(let i=0;i<barData.length-1;i++){const cur=barData[i],nxt=barData[i+1],lineY=cur.type==='total'?cur.svgY:(cur.val>=0?cur.svgY:cur.svgY+cur.svgH);sv+=`<line x1="${cur.svgX+barW}" y1="${lineY}" x2="${nxt.svgX}" y2="${lineY}" stroke="${BORDER}" stroke-width="1" stroke-dasharray="3,2"/>`;};
+  barData.forEach(b=>{const bC=b.type==='total'?BLUE:b.type==='win'?GREEN:b.val>0?BLUE:b.val<-0.5?RED:ORANGE,gid=`wfg${b.label.replace(/\W/g,'')}`;sv+=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${bC}" stop-opacity="0.9"/><stop offset="100%" stop-color="${bC}" stop-opacity="0.5"/></linearGradient></defs><rect x="${b.svgX}" y="${b.svgY}" width="${barW}" height="${b.svgH}" rx="6" fill="url(#${gid})" stroke="${bC}" stroke-width="1"/>`;const vStr=b.type==='total'?fmt$(b.val):(b.val>=0?`+${fmt$(b.val)}`:`-${fmt$(Math.abs(b.val))}`);sv+=`<text x="${b.svgX+barW/2}" y="${b.svgY-5}" font-size="9.5" font-weight="700" fill="${bC}" text-anchor="middle" font-family="Segoe UI,sans-serif">${vStr}</text>`;b.label.split('\n').forEach((line,li)=>{sv+=`<text x="${b.svgX+barW/2}" y="${pad.t+cH+14+li*11}" font-size="8.5" fill="${MUTED}" text-anchor="middle" font-family="Segoe UI,sans-serif">${line}</text>`;});});
+  wfSvg.innerHTML=sv;
+  document.getElementById('wf-legend').innerHTML=[{label:'New Pipeline',color:BLUE},{label:'Positive Movement',color:TEAL},{label:'Slippage',color:ORANGE},{label:'Closed Lost',color:RED},{label:'Closed Won',color:GREEN},{label:'Balance',color:MUTED}].map(l=>`<div style="display:flex;align-items:center;gap:0.3rem;"><span style="width:10px;height:10px;border-radius:2px;background:${l.color};flex-shrink:0;opacity:0.8;"></span><span style="color:var(--muted);font-size:0.73rem;">${l.label}</span></div>`).join('');
+  let velH=`<div style="display:grid;grid-template-columns:140px 1fr 55px 60px;gap:0.4rem;padding:0.3rem 0;border-bottom:1px solid var(--border);font-size:0.65rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--dim);"><span>Stage</span><span>Avg Days</span><span style="text-align:right;">Actual</span><span style="text-align:right;">Benchmark</span></div>`;
+  wf.stages.forEach(s=>{const ovr=s.days>s.bench;velH+=`<div class="velocity-row"><div class="vel-stage">${s.name}</div><div class="vel-track"><div class="vel-fill" style="width:${Math.min(Math.round(s.days/50*100),100)}%;background:${ovr?RED:GREEN};"></div></div><div class="vel-days" style="color:${ovr?RED:GREEN}">${s.days}d</div><div class="vel-bench">${s.bench}d</div></div>`;});
+  document.getElementById('wf-velocity').innerHTML=velH;
+  const maxS=Math.max(...wf.slippage.map(s=>s.val));let slH=`<div style="font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--dim);margin-bottom:0.6rem;">QTD Slippage · $M</div>`;
+  wf.slippage.forEach(s=>{slH+=`<div style="margin-bottom:0.75rem;"><div style="display:flex;justify-content:space-between;font-size:0.77rem;margin-bottom:0.2rem;"><span style="font-weight:500;">${s.terr}</span><span style="color:${ORANGE};font-weight:600;">${fmt$(s.val)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(s.val/maxS*100)}%;background:linear-gradient(90deg,${ORANGE},${RED});height:100%;"></div></div><div style="font-size:0.7rem;color:var(--dim);margin-top:0.15rem;">${s.stage} · ${s.reason}</div></div>`;});
+  document.getElementById('wf-slippage').innerHTML=slH;
+  document.getElementById('wf-coaching').innerHTML=coachCard('wf',[{type:'alert',icon:'⚠',text:`<strong>47% of total slippage ($0.52M) is from Southeast territory</strong> — which is also at 114% capacity. Werner Enterprises and D.R. Horton both slipped from Week 8 forecast. This is the strongest argument for executing the Southeast split scenario before Week 10.`},{type:'alert',icon:'⚠',text:`<strong>Stage 3 (Alignment) is 35 days vs. 30-day benchmark</strong> — stalling when ROI model isn't delivered with the Economic Buyer present. Require SE co-sell on every Stage 3 meeting for deals above $100K ARR.`},{type:'good',icon:'✅',text:`<strong>Stage 5 (Negotiation) conversion rate is 85%</strong> — above benchmark. The bottleneck is getting deals to Negotiation faster — fixing Stage 3 velocity is the unlock.`},{type:'',icon:'💡',text:`<strong>Effective pipeline is $1.5M lighter than headline</strong> when weighted by ICP tier win rates. Run the Booked ARR forecast with tier-weighted pipeline as the primary coverage metric before the Week 10 War Room.`}]);
+}
+function renderCohort(){
+  const ch=data.cohort;
+  const avgActivity=Object.values(ch).reduce((a,v)=>a+v.activity,0)/5;
+  const avgReply=Object.values(ch).reduce((a,v)=>a+v.replyRate,0)/5;
+  const avgPipeline=Object.values(ch).reduce((a,v)=>a+v.pipeline,0)/5;
+  const avgMeetingScore=Object.values(ch).reduce((a,v)=>a+v.meetingScore,0)/5;
+  const avgAdvRate=Object.values(ch).reduce((a,v)=>a+v.advRate,0)/5;
+  const avgWinRate=Object.values(ch).reduce((a,v)=>a+v.winRate,0)/5;
+  const bestComposite=reps.map(r=>{const c=ch[r.id];return{rep:r,score:Math.round((c.activity/250*20+c.replyRate/40*20+c.pipeline/1.2*20+c.meetingScore/100*20+c.advRate/80*10+c.winRate/50*10))}}).sort((a,b)=>b.score-a.score)[0];
+  const worstComposite=reps.map(r=>{const c=ch[r.id];return{rep:r,score:Math.round((c.activity/250*20+c.replyRate/40*20+c.pipeline/1.2*20+c.meetingScore/100*20+c.advRate/80*10+c.winRate/50*10))}}).sort((a,b)=>a.score-b.score)[0];
+  const gap=bestComposite.score-worstComposite.score;
+  const atRiskCount=reps.filter(r=>{const c=ch[r.id];const below=[c.activity<avgActivity*0.75,c.replyRate<avgReply*0.75,c.pipeline<avgPipeline*0.75,c.meetingScore<avgMeetingScore*0.75,c.advRate<avgAdvRate*0.75,c.winRate<avgWinRate*0.75].filter(x=>x).length;return below>=2;}).length;
+  document.getElementById('cohort-kpis').innerHTML=kpiCard('Best Composite Score',`${bestComposite.score}`,bestComposite.rep.name,GREEN)+kpiCard('Avg Composite','68','Team average',BLUE)+kpiCard('Widest Gap',`${gap} pts`,`${bestComposite.rep.name} vs ${worstComposite.rep.name}`,ORANGE)+kpiCard('At-Risk Reps',`${atRiskCount}`,`${atRiskCount>0?'Below team avg on 2+ dims':'All performing'}`,atRiskCount>0?ORANGE:GREEN);
+  const sv=document.getElementById('cohort-spider-svg'),W=600,H=480,CX=W/2,CY=H/2,rings=5,spiderRad=120,angleStep=2*Math.PI/6;
+  const dims=[{label:'Activity',idx:0,max:250},{label:'Reply Rate',idx:1,max:40},{label:'Pipeline',idx:2,max:1.2},{label:'Meeting Score',idx:3,max:100},{label:'Adv Rate',idx:4,max:80},{label:'Win Rate',idx:5,max:50}];
+  const normalize=(val,max)=>Math.max(0,Math.min(100,val/max*100));
+  const getRepVal=(repId,idx)=>{const c=ch[repId];const vals=[c.activity,c.replyRate,c.pipeline,c.meetingScore,c.advRate,c.winRate];return normalize(vals[idx],dims[idx].max);};
+  const ptToXY=(angle,radius)=>[CX+radius*Math.cos(angle-Math.PI/2),CY+radius*Math.sin(angle-Math.PI/2)];
+  let spiderSvg='<defs><filter id="spiderBlur"><feGaussianBlur in="SourceGraphic" stdDeviation="0.5"/></filter></defs>';
+  for(let i=1;i<=rings;i++){const r=spiderRad*i/rings;let pts='';for(let j=0;j<6;j++){const angle=j*angleStep;const[x,y]=ptToXY(angle,r);pts+=`${x},${y} `;}spiderSvg+=`<polygon points="${pts}" fill="none" stroke="${BORDER}" stroke-width="0.5" opacity="0.5"/>`;}
+  for(let j=0;j<6;j++){const angle=j*angleStep;const[x1,y1]=ptToXY(angle,spiderRad*1.15);const[x2,y2]=ptToXY(angle,spiderRad);spiderSvg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${BORDER}" stroke-width="0.5"/><text x="${x1}" y="${y1}" font-size="9" font-weight="600" fill="${MUTED}" text-anchor="middle" dominant-baseline="middle">${dims[j].label}</text>`;}
+  reps.forEach(r=>{let pts='';for(let j=0;j<6;j++){const angle=j*angleStep;const val=getRepVal(r.id,j);const[x,y]=ptToXY(angle,spiderRad*val/100);pts+=`${x},${y} `;}spiderSvg+=`<polygon points="${pts}" fill="${r.color}" fill-opacity="0.15" stroke="${r.color}" stroke-width="1.5"/>`});
+  sv.innerHTML=spiderSvg;
+  document.getElementById('cohort-spider-legend').innerHTML=reps.map(r=>`<div class="spider-leg-item"><div class="spider-leg-dot" style="background:${r.color}"></div><span>${r.ini}</span></div>`).join('');
+  const maxActivity=Math.max(...Object.values(ch).map(c=>c.activity));
+  const maxPipeline=Math.max(...Object.values(ch).map(c=>c.pipeline));
+  let tab='<thead><tr><th>Rep</th><th style="text-align:right;">Activity</th><th style="text-align:right;">Reply %</th><th style="text-align:right;">Pipeline</th><th style="text-align:right;">Score</th><th style="text-align:right;">Adv %</th><th style="text-align:right;">Win %</th><th style="text-align:right;">Composite</th><th>Status</th></tr></thead><tbody>';
+  const composites=reps.map(r=>{const c=ch[r.id];return{rep:r,score:Math.round((c.activity/250*20+c.replyRate/40*20+c.pipeline/1.2*20+c.meetingScore/100*20+c.advRate/80*10+c.winRate/50*10))}});
+  reps.forEach(r=>{const c=ch[r.id];const comp=composites.find(x=>x.rep.id===r.id).score;const actCol=c.activity>=avgActivity*1.1?GREEN:c.activity<avgActivity*0.75?RED:ORANGE;const replyCol=c.replyRate>=avgReply*1.1?GREEN:c.replyRate<avgReply*0.75?RED:ORANGE;const pipeCol=c.pipeline>=avgPipeline*1.1?GREEN:c.pipeline<avgPipeline*0.75?RED:ORANGE;const scoreCol=c.meetingScore>=avgMeetingScore*1.1?GREEN:c.meetingScore<avgMeetingScore*0.75?RED:ORANGE;const advCol=c.advRate>=avgAdvRate*1.1?GREEN:c.advRate<avgAdvRate*0.75?RED:ORANGE;const winCol=c.winRate>=avgWinRate*1.1?GREEN:c.winRate<avgWinRate*0.75?RED:ORANGE;tab+=`<tr><td><div style="display:flex;align-items:center;gap:0.4rem;">${repAvatar(r)}<span style="font-size:0.78rem;">${r.name}</span></div></td><td style="text-align:right;"><div class="cohort-metric" style="justify-content:flex-end;"><div class="cohort-bar-mini"><div class="cohort-bar-fill" style="width:${c.activity/maxActivity*100}%;background:${actCol};"></div></div><span style="color:${actCol};font-weight:600;">${c.activity}</span></div></td><td style="text-align:right;"><div class="cohort-metric" style="justify-content:flex-end;color:${replyCol};font-weight:600;">${c.replyRate}%</div></td><td style="text-align:right;"><div class="cohort-metric" style="justify-content:flex-end;"><div class="cohort-bar-mini"><div class="cohort-bar-fill" style="width:${c.pipeline/maxPipeline*100}%;background:${pipeCol};"></div></div><span style="color:${pipeCol};font-weight:600;">$${c.pipeline.toFixed(2)}M</span></div></td><td style="text-align:right;"><span style="color:${scoreCol};font-weight:600;">${c.meetingScore}</span></td><td style="text-align:right;"><span style="color:${advCol};font-weight:600;">${c.advRate}%</span></td><td style="text-align:right;"><span style="color:${winCol};font-weight:600;">${c.winRate}%</span></td><td style="text-align:right;"><span style="color:${comp>=70?GREEN:comp>=60?TEAL:ORANGE};font-weight:700;font-size:0.82rem;">${comp}</span></td><td style="font-size:0.72rem;"><span class="tag ${comp>=70?'tgreen':comp>=60?'tblue':'torange'}">${comp>=70?'Outperform':comp>=60?'On-Track':'At-Risk'}</span></td></tr>`;});
+  const avgRow=`<tr style="border-top:1px solid var(--border);background:rgba(0,156,222,0.04);font-weight:600;"><td>Team Average</td><td style="text-align:right;"><span style="color:${MUTED}">${Math.round(avgActivity)}</span></td><td style="text-align:right;"><span style="color:${MUTED}">${Math.round(avgReply)}%</span></td><td style="text-align:right;"><span style="color:${MUTED}">$${avgPipeline.toFixed(2)}M</span></td><td style="text-align:right;"><span style="color:${MUTED}">${Math.round(avgMeetingScore)}</span></td><td style="text-align:right;"><span style="color:${MUTED}">${Math.round(avgAdvRate)}%</span></td><td style="text-align:right;"><span style="color:${MUTED}">${Math.round(avgWinRate)}%</span></td><td style="text-align:right;"><span style="color:${MUTED}">68</span></td><td></td></tr>`;
+  tab+=avgRow+'</tbody>';document.getElementById('cohort-table').innerHTML=tab;
+  const atRiskReps=reps.filter(r=>{const c=ch[r.id];const dims=[{name:'Activity',val:c.activity,avg:avgActivity,thresh:0.75},{name:'Reply Rate',val:c.replyRate,avg:avgReply,thresh:0.75},{name:'Pipeline',val:c.pipeline,avg:avgPipeline,thresh:0.75},{name:'Meeting Score',val:c.meetingScore,avg:avgMeetingScore,thresh:0.75},{name:'Advancement %',val:c.advRate,avg:avgAdvRate,thresh:0.75},{name:'Win Rate',val:c.winRate,avg:avgWinRate,thresh:0.75}];return dims.filter(d=>d.val<d.avg*d.thresh).length>=2;});
+  if(atRiskReps.length>0){document.getElementById('cohort-at-risk').style.display='block';let arBody='';atRiskReps.forEach(r=>{const c=ch[r.id];const dims=[{name:'Activity',val:c.activity,avg:avgActivity,thresh:0.75},{name:'Reply Rate',val:c.replyRate,avg:avgReply,thresh:0.75},{name:'Pipeline',val:c.pipeline,avg:avgPipeline,thresh:0.75},{name:'Meeting Score',val:c.meetingScore,avg:avgMeetingScore,thresh:0.75},{name:'Advancement %',val:c.advRate,avg:avgAdvRate,thresh:0.75},{name:'Win Rate',val:c.winRate,avg:avgWinRate,thresh:0.75}];const weak=dims.filter(d=>d.val<d.avg*d.thresh);arBody+=`<div style="margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border);"><div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.5rem;">${repAvatar(r)}<span style="font-weight:600;">${r.name}</span></div><div style="font-size:0.75rem;color:var(--muted);"><strong>Underperforming dimensions:</strong><ul style="margin:0.3rem 0 0 1.2rem;"><li>${weak.map(w=>`${w.name} (${Math.round(w.val)} vs avg ${Math.round(w.avg)})`).join('</li><li>')}</li></ul></div><div style="font-size:0.75rem;color:var(--muted);margin-top:0.4rem;"><strong>Coaching suggestion:</strong> ${r.id==='r4'?'Increase BDR co-sell on high-complexity deals; review discovery call playbook for pattern matching.':r.id==='r5'?'Territory in ramp-up phase. Focus on 2-3 lighthouse accounts for quick wins; pair with Marcus on joint demo calls.':'Review pipeline management cadence and commit dates.'}</div></div>`;});document.getElementById('cohort-at-risk-body').innerHTML=arBody;}
+  document.getElementById('cohort-coaching').innerHTML=coachCard('cohort',[{type:'good',icon:'✅',text:`<strong>Sam C. (West Strategic)</strong> leads composite score at 84. Fleet safety ROI framing + responsive follow-up model is working. Document and replicate for Q3 GTM refresh.`},{type:'alert',icon:'⚠',text:`<strong>Jake W. and Anika K.</strong> both at-risk: activity volume below 75% of team avg. Jake needs pipeline velocity coaching; Anika territory is still ramping. Pair each with a top performer this month.`},{type:'',icon:'💡',text:`<strong>Reply rate variance (37% vs 13%) is the biggest lever</strong> for raising team floor. Fleet Safety Assessment opener has 2.7× better reply rates — shift 30% of Tanya and Anika sequences to this framework this week.`},{type:'',icon:'💡',text:`<strong>Win rate spreads (48% vs 28%) suggest qualification gaps</strong> on lower-performing reps. Sam and Marcus both >42% win rate — they're better at filtering early. MEDDIC qualification clinic for Jake and Anika next week.`}]);
+}
+function renderSegment(){
+  const segs=data.segment;
+  const smb=segs.smb.funnel,mm=segs.midmarket.funnel,ent=segs.enterprise.funnel;
+  const smbConv=Math.round(smb[smb.length-1].n/smb[0].n*100);
+  const mmConv=Math.round(mm[mm.length-1].n/mm[0].n*100);
+  const entConv=Math.round(ent[ent.length-1].n/ent[0].n*100);
+  document.getElementById('segment-kpis').innerHTML=kpiCard('SMB Conv Rate',`${smbConv}%`,segs.smb.label,PURPLE)+kpiCard('Mid-Market Conv',`${mmConv}%`,segs.midmarket.label,TEAL)+kpiCard('Enterprise Conv',`${entConv}%`,segs.enterprise.label,BLUE);
+  const rendFunnel=(seg,name,color)=>{const first=seg.funnel[0].n;let html='<div style="font-size:0.7rem;font-weight:600;margin-bottom:0.5rem;color:var(--dim);text-transform:uppercase;">';html+=name+'<div style="font-size:0.65rem;color:var(--muted);font-weight:400;margin-top:0.2rem;">'+seg.label+'</div></div>';seg.funnel.forEach((stage,idx)=>{const w=idx===0?100:Math.round(stage.n/first*100);const pct=idx>0?stage.pct:100;html+=`<div class="funnel-stage" style="margin-bottom:0.4rem;"><div class="funnel-label" style="min-width:80px;font-size:0.72rem;">${stage.stage}</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:${w}%;background:${color};font-size:0.7rem;">${stage.n}</div></div><div class="funnel-stats"><span style="font-size:0.68rem;font-weight:600;color:${color};">${pct}%</span></div></div>`;});return html;};
+  document.getElementById('segment-funnels').innerHTML=`<div style="border-right:1px solid var(--border);padding-right:1rem;">${rendFunnel(segs.smb,'SMB',PURPLE)}</div><div style="border-right:1px solid var(--border);padding:0 1rem;">${rendFunnel(segs.midmarket,'Mid-Market',TEAL)}</div><div style="padding-left:1rem;">${rendFunnel(segs.enterprise,'Enterprise',BLUE)}</div>`;
+  const velocityData=[{stage:'Qualify',smb:8,mm:14,ent:22,bench:14},{stage:'Discovery',smb:12,mm:21,ent:35,bench:21},{stage:'Alignment',smb:18,mm:28,ent:42,bench:30},{stage:'Validation',smb:14,mm:22,ent:32,bench:25},{stage:'Negotiation',smb:10,mm:18,ent:28,bench:18}];
+  let velTable='<table class="data-table" style="width:100%;"><thead><tr><th>Stage</th><th style="text-align:right;">SMB</th><th style="text-align:right;">MM</th><th style="text-align:right;">Ent</th><th style="text-align:right;">Benchmark</th></tr></thead><tbody>';
+  velocityData.forEach(row=>{const smbColor=row.smb<=row.bench?GREEN:RED,mmColor=row.mm<=row.bench?GREEN:RED,entColor=row.ent<=row.bench?GREEN:RED;velTable+=`<tr><td style="font-weight:500;font-size:0.77rem;">${row.stage}</td><td style="text-align:right;color:${smbColor};font-weight:600;font-size:0.75rem;">${row.smb}d</td><td style="text-align:right;color:${mmColor};font-weight:600;font-size:0.75rem;">${row.mm}d</td><td style="text-align:right;color:${entColor};font-weight:600;font-size:0.75rem;">${row.ent}d</td><td style="text-align:right;color:var(--muted);font-size:0.75rem;">${row.bench}d</td></tr>`;});
+  velTable+='</tbody></table>';document.getElementById('segment-velocity').innerHTML=velTable;
+  let effHtml='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;"><div><div style="font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--dim);margin-bottom:0.6rem;">SMB</div><div style="font-size:0.75rem;color:var(--muted);line-height:1.6;"><div><strong style="color:var(--text);">$9K ARR/deal</strong></div><div style="font-size:0.7rem;">120 days avg sales cycle</div><div style="font-size:0.7rem;color:${GREEN};font-weight:600;">36% CAC efficiency</div></div></div><div><div style="font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--dim);margin-bottom:0.6rem;">Mid-Market</div><div style="font-size:0.75rem;color:var(--muted);line-height:1.6;"><div><strong style="color:var(--text);">$18K ARR/deal</strong></div><div style="font-size:0.7rem;">145 days avg sales cycle</div><div style="font-size:0.7rem;color:${ORANGE};font-weight:600;">52% CAC efficiency</div></div></div><div><div style="font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--dim);margin-bottom:0.6rem;">Enterprise</div><div style="font-size:0.75rem;color:var(--muted);line-height:1.6;"><div><strong style="color:var(--text);">$160K ARR/deal</strong></div><div style="font-size:0.7rem;">185 days avg sales cycle</div><div style="font-size:0.7rem;color:${GREEN};font-weight:600;">64% CAC efficiency</div></div></div></div>';document.getElementById('segment-efficiency').innerHTML=effHtml;
+  document.getElementById('segment-coaching').innerHTML=coachCard('segment',[{type:'good',icon:'✅',text:`<strong>SMB conversion is fastest at 0.44%</strong> — shortest sales cycle (120 days) and highest CAC efficiency. These are the quick-revenue deals. Increase SMB pipeline target by 15% in Q3.`},{type:'alert',icon:'⚠',text:`<strong>Enterprise stage velocity (185 days) is 1.8× SMB</strong> — mostly due to Alignment and Validation stalling when multiple stakeholders are involved. Institute sponsor-based champion reviews every 14 days on enterprise deals in Stage 3+.`},{type:'',icon:'💡',text:`<strong>Mid-Market shows the weakest efficiency (52% CAC)</strong> — not as simple as SMB, not as high-ACV as Ent. Territory owners should focus on 15–25 core accounts per quarter instead of broad prospecting.`},{type:'',icon:'💡',text:`<strong>Use segment conversion data for forecasting</strong> — don't assume uniform conversion across segments. SMB pipeline at 0.44% conversion is 50× more certain than Enterprise at 3% (same dollar value).`}]);
+}
+renderOutbound();renderPipeline();renderMeetings();renderWaterfall();renderCohort();renderSegment();
+</script>
+</body>
+</html>

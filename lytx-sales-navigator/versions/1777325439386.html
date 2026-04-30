@@ -1,0 +1,597 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "04 · Sales Execution · Sales Navigator",
+  "schemaVersion": 1,
+  "description": "Lytx Sales Navigator — four-tab app: Journey (inbound→SDR→stages flow for fleet safety), Playbook (stage-by-stage guide with Lytx-specific activities and exit criteria), Pipeline Map (swimlane grid across roles and stages), and Schema (Lytx SFDC field reference)."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><title>Lytx Sales Navigator</title>
+<style>
+:root{--org:#F96A27;--onav:#1B2A4A;--olt:#FFF3EC;--nlt:#EEF2FA;color-scheme:light;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f1f5f9;height:100vh;display:flex;flex-direction:column;overflow:hidden;color:#1e293b;}
+#hdr{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:50px;background:var(--onav);flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,0.3);}
+.brand{display:flex;align-items:center;gap:8px;color:#fff;}
+.lytx-logo{font-size:15px;font-weight:900;letter-spacing:-0.03em;color:#fff;}
+.lytx-logo span{color:var(--org);}
+.brand-tag{font-size:9.5px;font-weight:600;background:rgba(249,106,39,0.25);color:#ffc4a0;padding:2px 8px;border-radius:10px;letter-spacing:0.05em;}
+.tpills{display:flex;gap:2px;background:rgba(255,255,255,0.08);border-radius:18px;padding:3px;}
+.tpill{padding:4px 12px;border-radius:14px;border:none;cursor:pointer;font-size:10.5px;font-weight:600;transition:all 0.15s;color:rgba(255,255,255,0.45);background:transparent;}
+.tpill.active{background:#fff;color:var(--onav);}
+.tpill:hover:not(.active){color:rgba(255,255,255,0.85);}
+.view{flex:1;overflow:hidden;display:none;flex-direction:column;}
+.view.active{display:flex;}
+
+/* ── JOURNEY ── */
+#vj{background:#f8fafc;}
+.jcols{flex:1;display:flex;overflow:hidden;}
+.jleft{flex:0 0 54%;overflow-y:auto;padding:12px 10px 10px 13px;border-right:1px solid #e2e8f0;}
+.jright{flex:0 0 46%;overflow-y:auto;padding:12px 13px 10px;background:#fff;}
+.phase{margin-bottom:4px;}
+.phd{font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#fff;padding:3px 9px;border-radius:3px;display:inline-block;margin-bottom:6px;}
+.frow{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin-bottom:3px;}
+.fn{background:#fff;border-radius:7px;padding:7px 9px;cursor:pointer;border:1.5px solid #e2e8f0;transition:all 0.12s;min-width:76px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+.fn:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,0.1);}
+.fn.sel{box-shadow:0 0 0 2px currentColor;}
+.fni{font-size:14px;display:block;margin-bottom:2px;}
+.fnt{font-size:10.5px;font-weight:700;color:#1e293b;line-height:1.2;}
+.fno{font-size:9px;color:#94a3b8;margin-top:2px;}
+.srcs{display:flex;gap:3px;flex-wrap:wrap;}
+.sc{background:#fff;border:1.5px solid #fbd5be;border-radius:5px;padding:4px 9px;font-size:10px;font-weight:600;color:var(--org);cursor:pointer;transition:all 0.12s;white-space:nowrap;}
+.sc:hover{background:var(--olt);transform:translateY(-1px);}
+.arr-r{color:#cbd5e1;font-size:12px;flex-shrink:0;}
+.arr-d{color:#cbd5e1;font-size:12px;padding:3px 0 3px 32px;}
+.ors{display:flex;gap:4px;margin-left:34px;margin-top:3px;flex-wrap:wrap;}
+.or{display:flex;align-items:center;gap:2px;cursor:pointer;}
+.ora{color:#cbd5e1;font-size:9px;transform:rotate(90deg);display:inline-block;}
+.orc{padding:2px 7px;border-radius:3px;font-size:9px;font-weight:600;border:1px dashed;transition:opacity 0.12s;white-space:nowrap;}
+.orc:hover{opacity:0.7;}
+.cvstrip{display:flex;align-items:center;gap:7px;margin:4px 0;padding:4px 10px 4px 12px;background:linear-gradient(90deg,rgba(249,106,39,0.06),transparent);border-left:2px solid var(--org);}
+.cvr{font-size:11px;font-weight:800;color:var(--onav);white-space:nowrap;}
+.cvl{font-size:9.5px;color:#94a3b8;flex:1;line-height:1.4;}
+.cvs{font-size:9px;color:#64748b;background:#f1f5f9;padding:2px 6px;border-radius:3px;white-space:nowrap;}
+.spipe{display:flex;align-items:stretch;overflow-x:auto;padding:3px 0 6px;gap:0;}
+.stn{flex-shrink:0;cursor:pointer;padding:8px 8px 6px;background:#fff;min-width:76px;text-align:center;border-radius:6px;border-top:3px solid;box-shadow:0 1px 3px rgba(0,0,0,0.07);transition:all 0.12s;}
+.stn:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,0.1);}
+.stn.sel{box-shadow:0 0 0 2.5px currentColor;}
+.stnum{font-size:9px;font-weight:800;letter-spacing:0.04em;margin-bottom:2px;}
+.stname{font-size:10px;font-weight:700;color:#1e293b;}
+.sthint{font-size:8px;color:#94a3b8;margin-top:2px;}
+.starr{color:#e2e8f0;font-size:14px;display:flex;align-items:center;flex-shrink:0;}
+.cw{flex-shrink:0;cursor:pointer;padding:8px 11px;min-width:68px;background:linear-gradient(135deg,var(--org),#e55a1a);color:#fff;border-radius:6px;text-align:center;font-size:10.5px;font-weight:700;box-shadow:0 1px 5px rgba(249,106,39,0.4);transition:all 0.12s;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.cw:hover{transform:translateY(-1px);}
+.sdiv{display:flex;align-items:center;gap:6px;margin:5px 0 4px;}
+.sline{flex:1;height:1px;background:#e2e8f0;}
+.slabel{font-size:9px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#94a3b8;white-space:nowrap;}
+.stconv{display:flex;align-items:center;gap:0;overflow-x:auto;padding:3px 0 4px;margin:3px 0;}
+.stcv{display:flex;flex-direction:column;align-items:center;padding:0 5px;flex-shrink:0;min-width:68px;}
+.stcv-r{font-size:9.5px;font-weight:800;color:var(--org);}
+.stcv-t{font-size:8.5px;color:#94a3b8;}
+/* SFDC panel */
+.sp-default{display:flex;flex-direction:column;gap:9px;}
+.sp-def-ttl{font-size:13px;font-weight:700;color:#1e293b;margin-bottom:2px;}
+.sp-def-sub{font-size:10.5px;color:#94a3b8;margin-bottom:6px;line-height:1.5;}
+.sp-obj-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;border:1.5px solid;background:#fff;}
+.sp-obj-icon{font-size:15px;}
+.sp-obj-name{font-size:11px;font-weight:700;}
+.sp-obj-info{font-size:9.5px;color:#94a3b8;margin-left:auto;}
+.sp-rel{margin-top:8px;}
+.sp-rel-ttl{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;margin-bottom:6px;}
+.sp-rel-chain{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:4px;}
+.sp-rel-obj{font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px;border:1.5px solid;}
+.sp-rel-a{color:#94a3b8;font-size:10px;}
+.sp-active{display:flex;flex-direction:column;}
+.spa-hdr{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
+.spa-badge{font-size:9.5px;font-weight:700;padding:2px 9px;border-radius:9px;flex-shrink:0;}
+.spa-title{font-size:12px;font-weight:700;color:#1e293b;}
+.spa-desc{font-size:10.5px;color:#64748b;margin-bottom:9px;line-height:1.5;}
+.sft{width:100%;border-collapse:collapse;}
+.sft th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#94a3b8;padding:4px;border-bottom:1px solid #f1f5f9;text-align:left;}
+.sft td{font-size:10px;padding:4px;border-bottom:1px solid #f9fafb;vertical-align:top;line-height:1.4;}
+.sft tr:last-child td{border-bottom:none;}
+.sfn{font-weight:600;color:#1e293b;}
+.sfapi{font-size:8.5px;color:#F96A27;display:block;font-family:monospace;margin-top:1px;}
+.sftp{color:#7c3aed;font-size:9.5px;}
+.sfby{color:#64748b;font-size:9.5px;}
+.sfrw-r{color:#059669;font-weight:700;font-size:10px;}
+.sfrw-w{color:var(--org);font-weight:700;font-size:10px;}
+.sfnote{font-size:9px;color:#94a3b8;display:block;margin-top:1px;line-height:1.4;}
+.sfval{font-size:9px;color:var(--org);font-weight:600;display:block;margin-top:1px;}
+.sfreq{font-size:8.5px;color:#dc2626;font-weight:700;}
+
+/* ── PLAYBOOK ── */
+#vp{background:#fff;}
+.pbbar{display:flex;background:var(--onav);flex-shrink:0;overflow-x:auto;}
+.pbtab{flex:1;min-width:76px;padding:10px 6px;text-align:center;cursor:pointer;font-size:10.5px;font-weight:600;border-bottom:2px solid transparent;transition:all 0.15s;color:rgba(255,255,255,0.35);white-space:nowrap;}
+.pbtab:hover{color:rgba(255,255,255,0.7);}
+.pbtab.active{color:#fff;border-bottom-color:var(--org);}
+.pbtab.done{color:#fbd5be;}
+.pbtab.done::after{content:' ✓';}
+.pbtnum{font-size:9px;opacity:0.55;display:block;margin-bottom:1px;}
+.pbbody{flex:1;overflow-y:auto;padding:16px 15px;}
+.pbtag{font-size:10px;font-weight:800;letter-spacing:0.09em;text-transform:uppercase;margin-bottom:4px;color:var(--org);}
+.pbtitle{font-size:20px;font-weight:800;color:var(--onav);line-height:1.2;margin-bottom:4px;}
+.pbtitle span{font-weight:300;}
+.pbdesc{font-size:12px;color:#64748b;margin-bottom:13px;line-height:1.5;}
+.pbag{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px;}
+.pbap{background:#f8fafc;border-radius:7px;padding:11px;border:1px solid #f1f5f9;}
+.pbat{font-size:10px;font-weight:700;text-decoration:underline;color:#1e293b;text-align:center;margin-bottom:7px;}
+.pbai{font-size:11px;color:#374151;padding:3px 0;line-height:1.5;border-bottom:1px solid #f1f5f9;display:flex;gap:5px;}
+.pbai:last-child{border-bottom:none;}
+.pbai.shdr{font-size:9.5px;color:#94a3b8;font-style:italic;padding-top:6px;border-bottom:none;display:block;}
+.pbad{color:var(--org);flex-shrink:0;margin-top:2px;font-size:9px;}
+.pbemp{font-size:11px;color:#cbd5e1;font-style:italic;}
+.pbel{font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#94a3b8;margin-bottom:7px;}
+.pbeg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px;}
+.pbms{background:var(--onav);border-radius:7px;padding:11px;color:#fff;}
+.pbsf{background:#2d3f5e;border-radius:7px;padding:11px;color:#fff;}
+.pbeh{font-size:10px;font-weight:700;text-decoration:underline;text-align:center;margin-bottom:7px;opacity:0.9;}
+.pbei{font-size:10.5px;padding:3px 0;line-height:1.5;border-bottom:1px solid rgba(255,255,255,0.12);display:flex;gap:4px;}
+.pbei:last-child{border-bottom:none;}
+.pbed{flex-shrink:0;font-size:8.5px;opacity:0.6;margin-top:3px;}
+.pbsfn{font-weight:700;}
+.pbsfd{font-weight:300;opacity:0.75;}
+.stalls{margin-bottom:10px;}
+.stalls-hd{font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#dc2626;margin-bottom:6px;}
+.stall{background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:8px 10px;margin-bottom:5px;}
+.stall-t{font-size:11px;font-weight:600;color:#7f1d1d;margin-bottom:3px;display:flex;gap:5px;line-height:1.4;}
+.stall-t::before{content:'⚠';flex-shrink:0;}
+.stall-f{font-size:10.5px;color:#b91c1c;padding-left:16px;line-height:1.5;}
+.stall-f::before{content:'→ ';}
+.objs{margin-bottom:10px;}
+.objs-hd{font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#92400e;margin-bottom:6px;}
+.obj{background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:8px 10px;margin-bottom:5px;}
+.obj-t{font-size:11px;font-weight:600;color:#78350f;margin-bottom:3px;font-style:italic;line-height:1.4;}
+.obj-t::before{content:'" ';}
+.obj-t::after{content:' "';}
+.obj-r{font-size:10.5px;color:#92400e;line-height:1.5;}
+.obj-r::before{content:'▶ ';}
+.pbfoot{display:flex;justify-content:space-between;align-items:center;padding:9px 15px;border-top:1px solid #e2e8f0;background:#fff;flex-shrink:0;}
+.pbbtn{display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:6px;border:1px solid #e2e8f0;background:#fff;cursor:pointer;font-size:11.5px;font-weight:600;color:#475569;transition:all 0.15s;}
+.pbbtn:hover:not(:disabled){background:#f8fafc;}
+.pbbtn:disabled{opacity:0.3;cursor:not-allowed;}
+.pbbtn.primary{background:var(--onav);color:#fff;border-color:var(--onav);}
+.pbbtn.primary:hover:not(:disabled){background:#253a63;}
+.pbctr{font-size:11px;color:#94a3b8;}
+
+/* ── PIPELINE MAP (swimlane) ── */
+#vm{background:#f1f5f9;overflow:hidden;flex-direction:column;}
+#vm-wrap{overflow:auto;flex:1;position:relative;}
+#vm-table{border-collapse:separate;border-spacing:0;min-width:1300px;}
+.vm-corner{position:sticky;top:0;left:0;z-index:30;background:var(--onav);border-bottom:1px solid #2d3f5e;border-right:1px solid #2d3f5e;min-width:112px;padding:10px;font-size:10px;color:rgba(255,255,255,0.4);}
+.vm-stage-th{position:sticky;top:0;z-index:20;padding:8px 11px;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;border-bottom:2.5px solid;border-right:1px solid #e2e8f0;background:#fff;min-width:190px;white-space:nowrap;}
+.vm-stage-sub{display:block;font-size:8.5px;font-weight:400;color:#94a3b8;margin-top:2px;text-transform:none;letter-spacing:0.02em;}
+.vm-role-td{position:sticky;left:0;z-index:10;background:#fff;border-right:1px solid #d1d5db;border-bottom:1px solid #e2e8f0;padding:10px 9px;min-width:112px;vertical-align:top;box-shadow:1px 0 0 #e2e8f0;}
+.vm-role-icon{font-size:15px;display:block;margin-bottom:4px;}
+.vm-role-name{font-size:10.5px;font-weight:600;color:#1e293b;line-height:1.3;}
+.vm-role-sub{font-size:9px;color:#94a3b8;margin-top:2px;}
+.vm-cell{padding:7px;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;vertical-align:top;min-height:88px;transition:background 0.12s;}
+.vm-cell.dimmed{opacity:0.12;}
+.vmn{background:#fff;border-radius:7px;padding:8px 9px;cursor:pointer;border-left:3px solid transparent;margin-bottom:5px;transition:all 0.12s;box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+.vmn:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,0.1);}
+.vmn.sel{box-shadow:0 0 0 2px var(--org);}
+.vmn:last-child{margin-bottom:0;}
+.vmn-title{font-size:10.5px;font-weight:700;color:#1e293b;margin-bottom:2px;line-height:1.3;}
+.vmn-desc{font-size:9.5px;color:#64748b;line-height:1.4;margin-bottom:4px;}
+.vmn-tools{display:flex;flex-wrap:wrap;gap:2px;}
+.vmn-tag{font-size:8.5px;padding:1px 5px;border-radius:3px;background:#f1f5f9;color:#64748b;border:1px solid #e2e8f0;white-space:nowrap;}
+/* Map detail drawer */
+#mdrawer{flex-shrink:0;background:#fff;border-top:2.5px solid var(--org);display:none;flex-direction:column;max-height:240px;animation:su 0.18s ease;box-shadow:0 -3px 12px rgba(0,0,0,0.07);}
+#mdrawer.open{display:flex;}
+@keyframes su{from{transform:translateY(5px);opacity:0}to{transform:translateY(0);opacity:1}}
+.md-hd{display:flex;align-items:center;padding:9px 13px 7px;border-bottom:1px solid #f1f5f9;gap:7px;flex-shrink:0;}
+.md-badge{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;padding:2px 8px;border-radius:9px;}
+.md-title{font-size:12.5px;font-weight:700;color:#1e293b;flex:1;}
+.md-close{background:none;border:none;color:#94a3b8;cursor:pointer;font-size:16px;padding:0 4px;}
+.md-close:hover{color:#475569;}
+.md-body{overflow-y:auto;padding:9px 13px 12px;flex:1;}
+.md-desc{font-size:11px;color:#475569;margin-bottom:8px;line-height:1.5;}
+.md-2col{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.md-col-hd{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;margin-bottom:5px;}
+.md-item{font-size:10.5px;color:#374151;padding:2.5px 0;line-height:1.4;display:flex;gap:5px;}
+.md-item::before{content:'→';color:var(--org);flex-shrink:0;font-size:9px;margin-top:2px;}
+
+/* ── SCHEMA ── */
+#vs{background:#f8fafc;overflow-y:auto;padding:14px;}
+.sch-rel{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:14px;padding:11px 14px;background:#fff;border-radius:8px;border:1px solid #e2e8f0;}
+.schr-ttl{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#94a3b8;margin-right:5px;}
+.sro{font-size:10px;font-weight:700;padding:3px 10px;border-radius:4px;border:1.5px solid;white-space:nowrap;}
+.sra{color:#94a3b8;font-size:10px;}
+.schgrid{display:flex;flex-direction:column;gap:9px;}
+.schobj{background:#fff;border-radius:8px;border:1.5px solid;overflow:hidden;}
+.sohdr{display:flex;align-items:center;gap:8px;padding:10px 13px;cursor:pointer;user-select:none;}
+.soico{font-size:15px;}
+.soname{font-size:12px;font-weight:800;}
+.sodesc{font-size:10px;color:#94a3b8;flex:1;}
+.socnt{font-size:9.5px;font-weight:600;padding:2px 8px;border-radius:8px;margin-left:auto;flex-shrink:0;}
+.sotog{font-size:10px;color:#94a3b8;transition:transform 0.2s;flex-shrink:0;}
+.sotog.open{transform:rotate(180deg);}
+.sobody{display:none;padding:0 13px 11px;}
+.sobody.open{display:block;}
+.sft2{width:100%;border-collapse:collapse;margin-top:4px;}
+.sft2 th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#94a3b8;padding:4px;border-bottom:1px solid #f1f5f9;text-align:left;}
+.sft2 td{font-size:10px;padding:4px;border-bottom:1px solid #f9fafb;vertical-align:top;line-height:1.4;}
+.sft2 tr:last-child td{border-bottom:none;}
+.sfn2{font-weight:600;color:#1e293b;}
+.sfapi2{font-size:8.5px;color:var(--org);display:block;font-family:monospace;margin-top:1px;}
+.sftp2{color:#7c3aed;font-size:9.5px;}
+.sfby2{color:#64748b;font-size:9.5px;}
+.sfs{font-size:8.5px;padding:1px 5px;border-radius:3px;font-weight:600;white-space:nowrap;}
+.sfnote2{font-size:9px;color:#94a3b8;display:block;margin-top:2px;line-height:1.4;}
+.req{color:#dc2626;font-size:8.5px;font-weight:700;}
+</style>
+</head>
+<body>
+<div id="hdr">
+  <div class="brand">
+    <div class="lytx-logo">ly<span>t</span>x</div>
+    <div class="brand-tag">SALES NAVIGATOR</div>
+  </div>
+  <div class="tpills">
+    <button class="tpill active" onclick="setTab('j')">Journey</button>
+    <button class="tpill" onclick="setTab('p')">Playbook</button>
+    <button class="tpill" onclick="setTab('m')">Pipeline Map</button>
+    <button class="tpill" onclick="setTab('s')">Schema</button>
+  </div>
+</div>
+
+<div class="view active" id="vj">
+  <div class="jcols">
+    <div class="jleft" id="jc"></div>
+    <div class="jright"><div id="sp-content"></div></div>
+  </div>
+</div>
+
+<div class="view" id="vp">
+  <div class="pbbar" id="pbbar"></div>
+  <div class="pbbody" id="pbbody"></div>
+  <div class="pbfoot">
+    <button class="pbbtn" id="pbprev" onclick="pbNav(-1)">← Prev</button>
+    <span class="pbctr" id="pbctr"></span>
+    <button class="pbbtn primary" id="pbnext" onclick="pbNav(1)">Next →</button>
+  </div>
+</div>
+
+<div class="view" id="vm">
+  <div id="vm-wrap">
+    <table id="vm-table"><thead id="vm-thead"></thead><tbody id="vm-tbody"></tbody></table>
+  </div>
+  <div id="mdrawer">
+    <div class="md-hd">
+      <span class="md-badge" id="md-badge"></span>
+      <span class="md-title" id="md-title"></span>
+      <button class="md-close" onclick="closeMDrawer()">✕</button>
+    </div>
+    <div class="md-body">
+      <div class="md-desc" id="md-desc"></div>
+      <div class="md-2col" id="md-cols"></div>
+    </div>
+  </div>
+</div>
+
+<div class="view" id="vs"></div>
+
+<script>
+// ═══════ LYTX JOURNEY DATA ═══════
+const JTOF={
+  'inbound':{badge:'Lead Entry',bc:'#F96A27',title:'Fleet Prospect Enters',owner:'System / Mktg Ops',desc:'Inbound fleet prospects arrive via industry-specific channels. SDR outbound targets fleet safety directors and operations VPs at companies with 50+ vehicles.',kp:['Demo request / contact form from Lytx.com','Event / trade show (ATA, NPTC, Fleet Safety Summit)','Partner referral (insurance broker, fleet dealer, telematics reseller)','SDR outbound to fleet safety directors and VP Operations','Inbound from Gartner/G2 review traffic'],tools:['Marketo','Salesforce','ZoomInfo','LinkedIn Sales Nav','Outreach']},
+  'scoring':{badge:'Lead Scoring',bc:'#a855f7',title:'Fleet Fit Scoring',owner:'Automation (Marketo)',desc:'Leads scored on fleet size, industry vertical, safety trigger signals, and engagement. Companies below 50 vehicles or in out-of-scope industries are filtered to nurture.',kp:['Fleet size match: 50–500 vehicles (Mid-Market +15 pts), 500+ (Enterprise +20 pts)','Industry fit: Transportation, Waste, Utilities, Construction, Transit (+15 pts each)','Behavioral: demo request (+25), pricing page (+15), safety ROI calculator (+20), webinar (+10)','Safety trigger signal: recent accident, insurance premium hike, new safety mandate (+15)','Negative: <50 vehicles (−20), out-of-scope industry (−15), personal vehicle (−25)'],tools:['Marketo','Salesforce','6sense']},
+  'enrich':{badge:'Enrichment',bc:'#0891b2',title:'Fleet Account Enrichment',owner:'Automation (ZoomInfo)',desc:'ZoomInfo enriches lead and account records with fleet-relevant firmographic data. Fleet size and industry vertical are critical for routing and qualification.',kp:['Fleet size / employee count appended','Industry NAICS code and vertical classification','HQ location (state-level for territory routing)','Direct dial to safety director / operations VP','Company revenue range and funding stage','ZI match confidence score — <70 flagged for SDR review'],tools:['ZoomInfo','Salesforce']},
+  'dedup':{badge:'Dedup',bc:'#d97706',title:'Duplicate Detection',owner:'Automation (Ringblead)',desc:'Ringblead deduplicates against existing Leads and Contacts. Returning prospects (e.g. from a previous evaluation) route to their existing AE rather than triggering a new SDR.',kp:['Email exact match (primary key)','Domain + company name fuzzy match','Existing Account check — routes to Account owner if matched','Duplicate merged into master record; activity history preserved','Prior evaluation flag: re-route to original AE with context note'],tools:['Ringblead','Salesforce']},
+  'acct':{badge:'Account Match',bc:'#d97706',title:'Account Matching & Creation',owner:'Automation (Ringblead)',desc:'Ringblead matches the prospect to an existing Account or creates a new one. Fleet size and industry vertical are written to the Account for territory routing.',kp:['Domain-based matching against existing Accounts','New Account created if no match: Name, Website, Industry, Fleet_Size__c','Segment__c assigned: SMB (50–250), Mid-Market (250–2K), Enterprise (2K+)','Territory__c written based on geography + segment + industry vertical','Account enriched: headcount, revenue, ZI tech stack (existing telematics flagged)'],tools:['Ringblead','Salesforce','ZoomInfo']},
+  'territory':{badge:'Territory',bc:'#4f46e5',title:'Territory Assignment',owner:'Automation (Ringblead)',desc:'Ringblead assigns the contact to the correct BDR and AE territory based on fleet segment, industry vertical, and geographic region.',kp:['Enterprise (2K+ vehicles): dedicated Enterprise AE','Mid-Market (250–2K): regional Mid-Market AE','SMB (50–250): SMB AE or Inside Sales','Industry overlays: Transit, Government, Waste have dedicated vertical reps','Geographic routing: East / Central / West / Canada','Named account list override — strategic targets route to Enterprise AE'],tools:['Ringblead','Salesforce']},
+  'bdr-notify':{badge:'BDR Notified',bc:'#16a34a',title:'BDR Assigned & Notified',owner:'Automation (Outreach / SFDC)',desc:'BDR receives Outreach task with 4-hr SLA for MQLs. Prospect is prioritized in queue based on fleet size and safety trigger signals.',kp:['Outreach task: "Follow up: [Name] — [Fleet Size] vehicle fleet, [Industry]" (4-hr SLA)','SFDC notification fires with fleet context (size, industry, trigger)','Priority rank: Enterprise/safety trigger = Critical; Mid-Market = High; SMB = Normal','SLA breach escalates to BDR manager if not actioned','Outreach sequence auto-launched for non-MQL inbounds'],tools:['Outreach','Salesforce','Slack']},
+  'bdr-qual':{badge:'BDR Qual',bc:'#d97706',title:'BDR Discovery & Qualification',owner:'BDR',desc:'BDR qualifies fleet size, current safety program, safety triggers, and budget appetite. Focus on safety incident history and insurance premium pressure as entry points.',kp:['Confirm fleet size (50+ vehicles required), vehicle types, and geographic spread','Identify current safety solution: dashcams (competitor), GPS only, manual, or nothing','Surface safety trigger: recent accident, rising insurance premium, regulatory requirement, new safety initiative','Identify decision timeline and budget cycle (fleet budgets often annual in Q3/Q4)','Book Discovery call with AE; pass fleet profile and safety context in handoff notes'],tools:['Outreach','Salesforce','Gong','LinkedIn Sales Nav','Chili Piper']},
+};
+
+const JSFDCP={
+  'inbound':{obj:'Lead',color:'#F96A27',title:'Lead Created — Lytx Fields',desc:'A new Lead enters with fleet-specific context captured from the form or event source.',fields:[{n:'First / Last Name',api:'FirstName, LastName',t:'Text',by:'Form',rw:'W'},{n:'Email',api:'Email',t:'Email',by:'Form',rw:'W',note:'Primary dedup key'},{n:'Company',api:'Company',t:'Text',by:'Form',rw:'W'},{n:'Fleet Size (Self-Reported)',api:'Fleet_Size_SR__c',t:'Number',by:'Form',rw:'W',note:'Self-reported; ZI enrichment overwrites if higher confidence'},{n:'Lead Source',api:'LeadSource',t:'Picklist',by:'Marketo',rw:'W',note:'Event / Web / Partner / Outbound — locked at entry'},{n:'Industry',api:'Industry',t:'Text',by:'Form',rw:'W'}]},
+  'scoring':{obj:'Lead/Contact',color:'#a855f7',title:'Lead Scoring Fields',desc:'Marketo writes scoring sub-fields that drive MQL threshold and BDR prioritization.',fields:[{n:'Marketo Score',api:'Marketo_Score__c',t:'Number',by:'Marketo',rw:'W',note:'Combined fleet fit + behavioral score'},{n:'Fleet Fit Score',api:'Fleet_Fit_Score__c',t:'Number',by:'Marketo',rw:'W',note:'Fleet size + industry + vertical sub-score'},{n:'Behavioral Score',api:'Behavioral_Score__c',t:'Number',by:'Marketo',rw:'W'},{n:'Safety Trigger Flag',api:'Safety_Trigger__c',t:'Boolean',by:'Marketo',rw:'W',note:'True if high-intent signal detected (accident, insurance, mandate)'},{n:'Lifecycle Stage',api:'Lifecycle_Stage__c',t:'Picklist',by:'Marketo',rw:'W',val:'MQL on threshold'}]},
+  'enrich':{obj:'Lead/Contact',color:'#0891b2',title:'ZoomInfo Fleet Enrichment',desc:'ZoomInfo appends fleet-relevant firmographic and contact data.',fields:[{n:'Title',api:'Title',t:'Text',by:'ZoomInfo',rw:'W',note:'Fleet Safety Director / VP Operations / Risk Manager'},{n:'Direct Dial',api:'Direct_Dial__c',t:'Phone',by:'ZoomInfo',rw:'W'},{n:'Seniority',api:'Seniority__c',t:'Picklist',by:'ZoomInfo',rw:'W'},{n:'Fleet Size (Enriched)',api:'Fleet_Size__c',t:'Number',by:'ZoomInfo',rw:'W',note:'More reliable than self-reported'},{n:'Industry Vertical',api:'Industry_Vertical__c',t:'Picklist',by:'ZoomInfo',rw:'W',note:'Transportation / Waste / Utilities / Construction / Transit'},{n:'ZI Match Score',api:'ZI_Match_Score__c',t:'Number',by:'ZoomInfo',rw:'W'}]},
+  'acct':{obj:'Account',color:'#d97706',title:'Account Fields — Lytx',desc:'Key Account fields for fleet qualification and territory routing.',fields:[{n:'Fleet Size',api:'Fleet_Size__c',t:'Number',by:'ZoomInfo/BDR',rw:'W',note:'Total vehicle count — primary qualification field'},{n:'Industry Vertical',api:'Industry_Vertical__c',t:'Picklist',by:'ZoomInfo',rw:'W',note:'Transportation/Waste/Utilities/Construction/Transit/Other'},{n:'Segment',api:'Segment__c',t:'Picklist',by:'Ringblead',rw:'W',note:'SMB(50–250)/Mid-Market(250–2K)/Enterprise(2K+)'},{n:'Current Safety Solution',api:'Current_Safety_Solution__c',t:'Picklist',by:'BDR',rw:'W',note:'None/GPS Only/Dashcam-Competitor/Manual'},{n:'Territory',api:'Territory__c',t:'Text',by:'Ringblead',rw:'W'},{n:'Account Owner (AE)',api:'OwnerId',t:'Lookup',by:'Ringblead',rw:'W'}]},
+  'bdr-qual':{obj:'Task/Contact',color:'#d97706',title:'BDR Qualification Activity',desc:'BDR logs qualification data critical for AE discovery prep.',fields:[{n:'Task Type',api:'Task.Type',t:'Picklist',by:'Outreach',rw:'W',note:'Call / Email / LinkedIn'},{n:'Call Disposition',api:'Call_Disposition__c',t:'Picklist',by:'BDR',rw:'W',note:'Discovery Booked / Nurture / Rejected / No Connect'},{n:'Fleet Size (Confirmed)',api:'Fleet_Size_Confirmed__c',t:'Number',by:'BDR',rw:'W',note:'Confirmed by prospect on call'},{n:'Safety Trigger (Confirmed)',api:'Safety_Trigger_Detail__c',t:'Text',by:'BDR',rw:'W',note:'Specific incident, insurance increase, or mandate detail'},{n:'Current Solution (Confirmed)',api:'Current_Safety_Solution__c',t:'Picklist',by:'BDR',rw:'W'},{n:'SQL Date',api:'SQL_Date__c',t:'DateTime',by:'BDR',rw:'W',note:'Set on Opportunity creation'}]},
+};
+for(let i=0;i<6;i++) JSFDCP[`s${i}`]={obj:'Opportunity',color:['#4f46e5','#0891b2','#7c3aed','#059669','#d97706','#F96A27'][i],title:`Stage ${i} SFDC Fields`,desc:'See Playbook tab for full field requirements.',fields:[{n:'Open Playbook →',api:'Navigate to Playbook tab',t:'',by:'',rw:'R',note:'Full stage field requirements in Playbook → Required Salesforce Fields'}]};
+
+const JOFFRAMPS={
+  'below-size':{badge:'Disqualified',bc:'#94a3b8',title:'Below Minimum Fleet Size',kp:['<50 vehicles — below Lytx minimum addressable fleet','Lead status set to Disqualified with reason "Fleet Too Small"','Marketing enrolls in low-touch nurture — check back if they grow','May revisit if company acquires additional vehicles or changes business model'],tools:['Marketo','Salesforce'],desc:'Fleets with fewer than 50 vehicles are below Lytx\'s minimum viable customer size.'},
+  'nurture':{badge:'Nurture',bc:'#64748b',title:'Not Ready / No Timeline',kp:['Safety trigger exists but budget or timeline not aligned','BDR logs "Not Ready" with re-engagement date in Outreach','Enrolled in Lytx Fleet Safety content nurture track','Auto-re-activation if safety trigger signal detected by Marketo','BDR reviews nurture queue monthly'],tools:['Outreach','Marketo','Salesforce'],desc:'Qualified fleet prospects who lack the urgency or budget cycle alignment to move forward now.'},
+  'rejected':{badge:'Rejected',bc:'#dc2626',title:'Bad Fit / Unresponsive',kp:['Out-of-scope industry, personal vehicles, or no safety use case','Full outbound sequence completed with no engagement','BDR logs rejection reason in Outreach','Removed from active sequences; contact suppressed from marketing','Retained in SFDC for competitive/win-back analysis'],tools:['Outreach','Salesforce','Marketo'],desc:'Prospects confirmed as bad fit or fully unresponsive after a complete BDR sequence.'},
+  'closed-won':{badge:'Closed Won 🚛',bc:'#F96A27',title:'Fleet Customer Won',kp:['Contract executed: hardware order + SaaS subscription','RevOps processes booking and triggers CS onboarding workflow','Implementation team coordinates hardware deployment and driver training','CSM assigned; kickoff call scheduled within 5 business days','First ROI report (incident reduction baseline) targeted within 90 days'],tools:['Salesforce','Gainsight','Asana','DocuSign'],desc:'Deal executed. Fleet transitions from prospect to active Lytx customer.'},
+  'closed-lost':{badge:'Closed Lost',bc:'#dc2626',title:'Lost to Competitor / No Decision',kp:['Loss reason documented: Samsara / Motive / Cost / No Budget / Timing / Lost Champion','Primary competitor logged in Salesforce','Win/loss debrief with manager within 5 business days','CS or BDR may run re-engagement campaign 6–12 months later if trigger returns','Loss data informs competitive battlecard updates'],tools:['Salesforce','Gong'],desc:'Opportunity did not close. Loss reason and competitor must be documented for competitive intelligence.'},
+};
+
+// ═══════ LYTX PLAYBOOK STAGES ═══════
+const STAGES=[
+  {num:0,name:'Qualify',color:'#4f46e5',desc:'Stage 0 confirms minimum fleet qualification and secures the first AE discovery meeting.',
+   sales:[{b:'AE accepts SQL and reviews BDR handoff notes',t:' — fleet size, safety trigger, current solution'},{b:'Confirm minimum fleet size',t:' (50+ vehicles) and fleet type (commercial, not personal)'},{b:'Verify safety trigger',t:': recent accident, rising insurance premium, new safety mandate, or driver behavior initiative'},{b:'Identify budget cycle',t:' — fleet safety budgets typically finalized Q3/Q4'},{b:'Prep for discovery',t:': review account\'s industry, safety incident history (public), and current telematics vendor'}],
+   xfn:[],
+   milestones:['Fleet size confirmed ≥ 50 vehicles','Safety trigger or urgency identified','First AE discovery call scheduled within 30 days'],
+   sf:[{f:'Fleet Size Confirmed',d:'on Opportunity record'},{f:'Meeting Booked',d:'logged as activity'},{f:'Close Date',d:'estimate established'},{f:'Sales Notes',d:'BDR handoff context — safety trigger, fleet profile'}],
+   stalls:[{t:'BDR handed off an SQL with an incomplete fleet profile',f:'AE reviews BDR notes and calls back to confirm fleet size, vehicle type, and current solution before scheduling discovery'},{t:'First discovery call keeps rescheduling',f:'Use Chili Piper to send a direct booking link; if 3+ reschedules, re-qualify urgency with the champion before investing more time'}],
+   objections:[{t:"We're not sure we have the budget for this right now",r:"'Most fleets we work with find the ROI conversation changes that calculus. The average commercial accident costs $70,000+. If you're having even one preventable incident per quarter, we can usually show payback within 12 months. Would a quick ROI estimate be worth 30 minutes?'"},{t:"We already have GPS tracking — why would we need cameras?",r:"'GPS tells you where your driver was. Video tells you what actually happened. Most of our customers had GPS before Lytx — the cameras are what let them exonerate drivers from false claims and coach before the next incident.'"}]},
+  {num:1,name:'Discovery',color:'#0891b2',desc:'Stage 1 quantifies safety risk, maps the buying committee, and documents the true cost of inaction.',
+   sales:[{b:'Lead discovery with Fleet Safety Director',t:' — current accident rate, near-miss frequency, incident severity'},{b:'Quantify total cost of fleet risk',t:': insurance premium, accident repair costs, litigation exposure, driver turnover from safety concerns'},{b:'Understand current safety program',t:': dashcam brand (if any), coaching process, driver scorecard, incident review workflow'},{b:'Map the buying committee',t:': Safety Director (champion), Operations VP (user), CFO/Risk (economic buyer), HR (driver relations), IT (integration)'},{b:'Identify union or driver privacy considerations',t:' — proactively surface and address early'},{b:'Document fleet profile',t:': vehicle mix (trucks, vans, heavy equipment), GPS/telematics currently in use, ELD provider'},{section:'Best Practices'},{t:'Ask for actual insurance premium increase data — this is the most powerful ROI anchor'},{t:'Get last 12 months of incident report data if possible'},{t:'Begin stakeholder map in Account Plan file'}],
+   xfn:[{b:'Solutions Consultant coordinates with AE',t:' to schedule Solution Discovery call for technical requirements (telematics integration, fleet mgmt system, ELD compatibility)'}],
+   milestones:['Accident rate and insurance premium cost quantified','Buying committee identified (champion + economic buyer confirmed)','Current safety solution documented','Next step committed (Solution Presentation or Solution Discovery call)','AE documented safety ROI hypothesis'],
+   sf:[{f:'Identify Pain',d:'accident rate, cost of risk, driver behavior issues'},{f:'Why Now',d:'urgency: accident, insurance hike, mandate, initiative'},{f:'Why Change',d:'cost of inaction: next incident cost, rising premium'},{f:'Fleet Size (Confirmed)',d:'from prospect — not self-reported'},{f:'Current Safety Solution',d:'None/GPS/Dashcam-Competitor/Manual'},{f:'Union Environment',d:'Boolean — drives objection handling approach'},{f:'Account Plan Link',d:'stakeholder map started'},{f:'Close Date',d:'confirmed and up-to-date'}],
+   stalls:[{t:"Champion is engaged but economic buyer (CFO or Risk) won't join a meeting",f:'Use champion to arrange a 15-minute "insurance ROI preview" framed specifically for the economic buyer — focus on premium reduction, not product features'},{t:"Fleet has a recent accident but legal has put a hold on safety program decisions",f:'Engage Risk Manager or in-house counsel as the new entry point — frame Lytx as exoneration/liability protection, not surveillance'},{t:'Customer says their drivers will push back on cameras',f:'Acknowledge it directly. Ask about their current incident review process. "Most of our customers found that drivers who had nothing to hide became advocates once they experienced exoneration from a false claim."'}],
+   objections:[{t:"Our drivers will refuse cameras — we've had union issues before",r:"'That's one of the first things we address. Lytx has worked with hundreds of unionized fleets. We have a driver communication playbook and can connect you with references who successfully deployed in union environments. The key is framing it as driver protection, not surveillance.'"},{t:"We're already evaluating Samsara",r:"'Good — you should evaluate. Here's what to ask them: what's their event trigger sensitivity rate? What's their false positive rate on coaching events? Lytx has the industry-lowest false positive rate and the deepest coaching library. Let's put them side by side on those metrics.'"}]},
+  {num:2,name:'Solution Fit',color:'#7c3aed',desc:'Stage 2 aligns the Lytx platform to the fleet\'s specific safety challenges and confirms technical feasibility.',
+   sales:[{b:'AE presents Lytx platform',t:' mapped to the fleet\'s top 3 safety challenges identified in discovery'},{b:'Solutions Consultant leads Solution Discovery call',t:': telematics integration (Geotab, Samsara, Omnitracs, PeopleNet), fleet management system, ELD provider, API requirements'},{b:'Address driver privacy and union considerations',t:' with Lytx\'s driver-facing value story and union reference customers'},{b:'Present executive ROI model',t:' with fleet\'s own data: insurance premium reduction estimate, incident cost avoidance, coaching program efficiency'},{b:'If >$150K ARR or strategic account',t:': AE facilitates executive alignment call (CRO/VP Sales with customer CXO)'},{b:'Mutual Action Plan created',t:' with pilot scope, timeline, and success criteria'},{b:'Customer & Lytx execute NDA',t:' if required for data sharing during pilot scoping'}],
+   xfn:[{b:'Solutions Consultant delivers first demo',t:' using fleet\'s specific use cases (e.g. long-haul safety vs. last-mile delivery vs. construction equipment)'},{b:'SC assesses integration complexity',t:': GPS/telematics overlay, fleet mgmt API, ELD data correlation'},{b:'Deal Desk reviews non-standard pricing',t:' if customer negotiating on per-vehicle price or contract term'}],
+   milestones:['Champion introduced ≥ 1 additional stakeholder (EB or IT)','Economic buyer identified and value drivers confirmed','Customer shared estimated fleet deployment timeline','Customer participated in Solution Discovery call','Customer participated in first demo','NDA executed (if required)','ROI model presented and directionally accepted by champion'],
+   sf:[{f:'Why Lytx',d:'our differentiation vs. Samsara, Motive, status quo'},{f:'Champion',d:'contact confirmed and coaching AE'},{f:'Economic Buyer',d:'CFO, VP Risk, or VP Operations confirmed'},{f:'Primary Competitor',d:'Samsara / Motive / Netradyne / GPS-only / None'},{f:'After Scenario',d:'fleet safety outcomes after Lytx deployment'},{f:'ROI Estimate',d:'accident cost avoidance + insurance premium reduction'},{f:'Rep Forecast',d:'Commit / Best Case / Pipeline'}],
+   stalls:[{t:'Technical integration is more complex than expected (legacy telematics, proprietary fleet mgmt)',f:'SC scopes integration effort with a formal Technical Assessment document; set realistic timeline expectations; if integration is a blocker, propose a standalone pilot fleet segment that doesn\'t require integration'},{t:'Champion aligned but Economic Buyer has concerns about upfront hardware cost',f:'Reframe with TCO: hardware cost amortized over 3-year contract vs. single preventable accident at $70K+; offer phased rollout or leasing option; get CFO engaged directly with ROI model'}],
+   objections:[{t:"The upfront camera hardware cost is a barrier for our CFO",r:"'Let\'s look at it as a fleet safety investment, not a hardware purchase. One prevented major accident more than pays for the hardware for your entire fleet. We also have lease and payment options that move the cost to operating expense. Can I share a 3-year TCO model with your CFO directly?'"},{t:"We'd need this to integrate with [existing telematics/fleet management system]",r:"'That\'s a standard integration for us. Our SC will do a formal technical assessment — it typically takes one call. The majority of our customers run Lytx alongside existing GPS without replacing it.'"}]},
+  {num:3,name:'Proof of Value',color:'#059669',desc:'Stage 3 executes a scoped pilot on a defined fleet segment to validate safety ROI before full deployment.',
+   sales:[{b:'Design pilot scope with customer',t:': 10–25% of fleet, 30–90 days, geographically or functionally defined subset'},{b:'Define binary success criteria',t:': e.g. X% reduction in risky driving events, Y coaching sessions per driver per month, Z% improvement in driver scorecard'},{b:'Capture baseline data',t:': current accident rate, insurance premium, driver scorecard (if exists) before pilot launch'},{b:'AE facilitates driver communication and manager training sessions',t:' with CS and SC'},{b:'Finalize commercial scope and present Order Form',t:' before pilot ends to keep momentum'},{b:'Document pilot results',t:' vs. success criteria with formal ROI report'},{b:'Identify executive champions for case study',t:' if pilot results are strong (target: 2+ case studies per vertical per year)'}],
+   xfn:[{b:'Solutions Consultant leads pilot configuration',t:': camera install coordination, Lytx platform setup, alert thresholds, coaching program activation'},{b:'Customer Success Manager introduced early',t:' — shadow the pilot to build relationship before formal handoff'},{b:'SC presents technical sign-off document',t:' confirming integration spec and security requirements (SOC2, data retention, privacy policy)'}],
+   milestones:['Pilot fleet segment defined and approved by customer','Success criteria jointly agreed and documented in Opportunity','Baseline safety metrics captured before pilot launch','Technical configuration complete (cameras installed, platform live)','Customer\'s IT/security contact engaged and signed off','Customer participated in pilot review call (minimum at 30 days)'],
+   sf:[{f:'Pilot Scope',d:'vehicle count, fleet segment, geography'},{f:'Pilot Start Date',d:'confirmed'},{f:'Pilot Success Criteria',d:'specific measurable outcomes agreed with customer'},{f:'IT/Security Contact',d:'engaged for data security review'},{f:'Decision Criteria',d:'evaluation scorecard for full deployment decision'},{f:'Decision Process',d:'step-by-step with names, roles, and dates'}],
+   stalls:[{t:'Pilot dragging beyond 90 days with no full deployment decision',f:'Re-anchor to success criteria agreed at pilot launch; present formal ROI report; if criteria met, ask directly: "Based on these results, what would prevent moving to full deployment?" Get specific blockers on the table'},{t:'IT security review blocking pilot launch',f:'SC proactively shares Lytx security documentation (SOC2 Type II, data retention policy, privacy FAQ) before IT asks; offer a direct call between Lytx Security team and customer CISO'}],
+   objections:[{t:"Our pilot results look good but we need to present to the board before full deployment",r:"'That's a great problem to have. We have an executive presentation template built specifically for board-level safety investment justification — ROI, liability reduction, insurance benchmarks. Let me share it and we can customize it for your fleet\'s specific results.'"},{t:"The drivers in the pilot complained about the cameras — we're worried about morale",r:"'That\'s common in the first 30 days. What typically happens at day 45-60 is that the same drivers become the loudest advocates after their first exoneration from a false claim. Can we get the driver feedback data? In our experience, the complaints are almost always about the alert sensitivity, which is easily tunable.'"}]},
+  {num:4,name:'Proposal',color:'#d97706',desc:'Stage 4 finalizes commercial terms, navigates procurement, and drives mutual close plan to contract execution.',
+   sales:[{b:'Present full-fleet commercial proposal',t:': hardware pricing (per camera), SaaS subscription (per vehicle/month), implementation services, training'},{b:'Present 3 commercial options',t:': Essentials (basic dashcam + event review), Professional (full coaching + analytics), Enterprise (full platform + API + custom reporting)'},{b:'Navigate procurement process',t:': identify DRI, PO requirements, vendor registration, insurance certificate'},{b:'AE works Deal Desk for non-standard terms',t:': multi-year pricing, phased rollout, payment terms'},{b:'Validate safety ROI with customer\'s own pilot data',t:' — quantify full-fleet ROI projection at scale'},{b:'Mutual close plan with champion and economic buyer',t:': contract execution date tied to fleet deployment schedule'}],
+   xfn:[{b:'Deal Desk supports non-standard commercial terms',t:': volume pricing tiers, multi-year discount, hardware financing'},{b:'Legal engaged on MSA and DPA',t:' — Lytx handles data privacy and driver data carefully given regulatory environment'},{b:'SC finalizes implementation scope',t:': camera model selection, install vendor coordination, fleet management integration spec'}],
+   milestones:['Customer and Lytx execute Order Form and MSA','Hardware model and quantity confirmed','Implementation timeline approved by customer\'s fleet operations team'],
+   sf:[{f:'Primary Quote',d:'hardware + SaaS + services quote approved'},{f:'Accounting Contact',d:'AP contact confirmed'},{f:'Accounts Payable Contact',d:'confirmed'},{f:'Payment Terms',d:'Net 30 / Net 60 / financed'},{f:'Auto-Renew',d:'agreed in contract'},{f:'Billing Schedule',d:'annual / quarterly'},{f:'Contract Term',d:'1-year / 3-year (3-year strongly preferred for pricing)'}],
+   stalls:[{t:'Procurement process slower than expected — PO stuck in approvals',f:'Map procurement process upfront in Stage 3. Go back to champion: "What\'s the typical PO approval cycle for a capital purchase of this size? Who are the approvers?" Use urgency anchor: hardware lead time and fleet deployment window'},{t:'Customer negotiating aggressively on per-vehicle price vs. Samsara quote',f:'Do not match Samsara on price alone. Come back with value: "I understand the per-vehicle comparison. Let me show you the 3-year TCO including false claim exoneration value and coaching ROI — the delta more than covers the price difference." Require VP approval for >15% discount'}],
+   objections:[{t:"Samsara quoted us 20% cheaper — can you match it?",r:"'Let\'s look at the full picture. Per-vehicle price is one input. Lytx has a 25+ year track record in fleet safety, the lowest false positive rate in the industry, and a coaching library no competitor matches. Three years of avoided incidents will dwarf the price difference. What if we modeled the full 3-year ROI side by side?'"},{t:"We need a 3-year contract but we're not sure we'll have the same fleet size",r:"'That\'s a real concern. We can structure the contract with an annual fleet size true-up — you pay for actual vehicles each year, not a locked commitment. That protects you if the fleet shrinks and gives you pricing certainty if it grows.'"}]},
+  {num:5,name:'Close',color:'#F96A27',desc:'Stage 5 books the deal, completes the CS handoff, and launches the fleet deployment.',
+   sales:[{b:'AE introduces Customer Success Manager',t:' and coordinates implementation kickoff with CS and deployment team'},{b:'AE completes internal handoff document',t:': fleet profile, pilot results, key contacts, safety goals, deployment timeline'},{b:'Confirm hardware order',t:': camera model, quantity, shipping address, installation vendor'},{b:'Celebrate the win',t:' — notify team in Slack #wins with fleet size and ARR'}],
+   xfn:[{b:'Deal Desk / Finance complete "Deal Perfection" review',t:' and book ARR in revenue system'},{b:'CS Manager begins relationship with Fleet Safety Director',t:' and schedules implementation kickoff'},{b:'Implementation team coordinates camera install',t:' with customer\'s fleet maintenance team and third-party install vendor'},{b:'SC transfers Solution Design document',t:' to implementation team'}],
+   milestones:['Signed Order Form and MSA on file','Hardware order confirmed with deployment team','Deal Perfection review completed','CSM introduced to Fleet Safety Director','Implementation kickoff scheduled within 5 business days'],
+   sf:[{f:'Booking Recorded',d:'in Salesforce and revenue system'},{f:'CSM Owner',d:'assigned in Gainsight'},{f:'Fleet Deployment Start Date',d:'confirmed with implementation team'},{f:'ARR',d:'booked; hardware revenue recognized per delivery'}],
+   stalls:[{t:'Implementation team capacity delayed hardware delivery',f:'RevOps escalates to implementation ops; offer customer alternative installation vendor; communicate proactively with champion — do not let the deal feel forgotten post-signature'},{t:'CS handoff not completed before implementation kickoff',f:'AE stays engaged as bridge until formal handoff is complete; implementation should never start without the handoff doc signed off by CS'}],
+   objections:[{t:"We signed but our ops team is pushing back on the installation timeline",r:"'Let\'s get the implementation team and your fleet maintenance team on a call together this week. We\'ve done hundreds of deployments like this — we\'ll build a schedule around your maintenance windows and minimize any downtime.'"},{t:"We want to delay the start date by 60 days",r:"'Absolutely — we can align the deployment to your schedule. Does this affect the contract start date, or just the physical installation? We want to make sure your team is set up for success from day one.'"}]},
+];
+
+// ═══════ PIPELINE MAP DATA ═══════
+const VSTAGES=[
+  {id:0,name:'Outbound & Demand Gen',color:'#F96A27',sub:'Pipeline creation'},
+  {id:1,name:'Discovery',color:'#0891b2',sub:'Fleet qualification'},
+  {id:2,name:'Solution Fit',color:'#7c3aed',sub:'Platform alignment'},
+  {id:3,name:'Proof of Value',color:'#059669',sub:'Pilot execution'},
+  {id:4,name:'Proposal',color:'#d97706',sub:'Commercial close'},
+  {id:5,name:'Close & Deploy',color:'#F96A27',sub:'Win & implementation'},
+];
+const VROLES=[
+  {id:0,icon:'🏆',name:'Leadership',sub:'CRO · VP Sales'},
+  {id:1,icon:'📣',name:'Marketing',sub:'Demand Gen · PMM'},
+  {id:2,icon:'🔍',name:'BDR / SDR',sub:'Outbound & Inbound'},
+  {id:3,icon:'💼',name:'Account Executive',sub:'AE · Enterprise'},
+  {id:4,icon:'⚙️',name:'Solutions Consultant',sub:'SC · Pre-Sales'},
+  {id:5,icon:'📊',name:'Revenue Operations',sub:'RevOps · Deal Desk'},
+  {id:6,icon:'🚛',name:'Customer Success',sub:'CSM · Implementation'},
+];
+const VNODES=[
+  {s:0,r:0,t:'GTM & Vertical Strategy',d:'Defines target verticals (Transportation, Waste, Utilities, Construction, Transit), account tiers, and fleet size thresholds. Sets pipeline coverage targets and fleet safety messaging framework.',acts:['Define fleet size minimums by segment (SMB 50–250, MM 250–2K, ENT 2K+)','Set vertical prioritization and TAM by industry','Align field sales coverage: territory structure and named accounts','Approve SKO messaging and competitive positioning vs. Samsara/Motive','Set pipeline coverage targets (3–4× quota)'],tools:['Salesforce','Clari','Tableau']},
+  {s:0,r:1,t:'Fleet Safety Campaigns & ABM',d:'Executes demand generation targeting fleet safety directors and operations VPs. ABM programs focus on T1 accounts with known safety triggers (high accident rates, recent incidents).',acts:['Run paid LinkedIn campaigns targeting "Fleet Safety Manager", "VP Operations" at fleets 50+ vehicles','Launch ABM programs on T1 accounts using 6sense intent data (fleet safety searches, competitor research)','Produce fleet safety content: accident cost calculator, safety ROI tool, compliance guides','Sponsor fleet industry events: ATA, NPTC, Fleet Safety Summit, NPTC Fleet Management','Execute nurture tracks by vertical: separate tracks for Waste, Utilities, Transportation'],tools:['Marketo','6sense','LinkedIn','Demandbase']},
+  {s:0,r:2,t:'Outbound Prospecting',d:'BDRs target Fleet Safety Directors, VP Operations, and Risk Managers at companies with 50+ commercial vehicles. Outreach sequences lead with safety ROI and accident cost data.',acts:['Build prospect lists from ZoomInfo filtered by fleet size, NAICS code, and title','Personalize outreach with vertical-specific safety statistics (e.g. waste collection accident rates)','Launch Outreach sequences: email + phone + LinkedIn, 8–10 touches over 14 days','Call script leads with: "What\'s your current process when a driver is involved in an incident?"','Qualify fleet size, current safety solution, and safety trigger on first connect'],tools:['Outreach','ZoomInfo','Gong','LinkedIn Sales Nav']},
+  {s:0,r:5,t:'Pipeline Coverage Monitoring',d:'RevOps tracks pipeline creation vs. coverage targets by vertical and segment. Alerts leadership to gaps 4+ weeks before quarter-end.',acts:['Monitor outbound pipeline vs. coverage targets by segment (SMB/MM/ENT)','Track MQL volume, BDR sequence activity, and SQL creation rate','Alert leadership when pipeline coverage drops below 2.5× with ≥4 weeks in quarter','Validate fleet size and vertical data quality on all new Accounts','Report sourcing attribution by channel: Event / Web / Outbound / Partner'],tools:['Salesforce','Clari','Tableau']},
+  {s:1,r:2,t:'BDR Discovery Handoff',d:'BDR completes structured qualification call confirming fleet size, safety trigger, current solution, and budget appetite before handoff to AE.',acts:['Confirm fleet size (50+ vehicles required), vehicle types, and geographic spread','Surface safety trigger: recent accident, rising insurance premium, new mandate','Document current safety solution in SFDC (None/GPS/Dashcam-Competitor/Manual)','Qualify budget cycle: fleet budgets typically annual in Q3/Q4','Book AE discovery call and pass full fleet profile in Outreach/SFDC notes'],tools:['Outreach','Salesforce','Gong','Chili Piper']},
+  {s:1,r:3,t:'AE Fleet Discovery',d:'AE deep-dives on safety risk cost, buying committee, and current program gaps. Quantifies the financial cost of fleet risk to anchor ROI conversation.',acts:['Review BDR handoff notes and research account (accident history, industry safety benchmarks)','Conduct structured discovery: accident rate, near-miss frequency, insurance premium cost, litigation exposure','Document buying committee: Safety Director (champion), Ops VP (user), CFO/Risk (EB)','Assess current safety program: dashcam brand, coaching process, driver scorecard','Identify union/driver privacy considerations proactively','Benchmark cost of fleet risk vs. Lytx ROI model'],tools:['Salesforce','Gong','LinkedIn Sales Nav','Miro']},
+  {s:1,r:1,t:'MQL Qualification & Routing',d:'Marketing ensures inbound MQLs are scored on fleet fit (size, vertical, safety trigger) and routed to the correct BDR territory with fleet context.',acts:['Score MQLs on fleet size (self-reported), industry vertical, and behavioral engagement','Flag high-intent signals: safety ROI calculator use, ELD/dashcam comparison content','Route MQLs to correct BDR territory with fleet profile context','Track MQL→SQL conversion rate by vertical and lead source','SLA: BDR follow-up within 4 hours for MQLs'],tools:['Marketo','Salesforce','Chili Piper']},
+  {s:2,r:3,t:'Solution Presentation',d:'AE presents Lytx platform mapped to the fleet\'s top safety challenges. ROI model uses fleet\'s own data. Executive alignment for >$150K ARR deals.',acts:['Deliver tailored demo with fleet-specific scenarios (e.g. long-haul truck vs. last-mile delivery)','Present safety ROI model: accident cost avoidance + insurance premium reduction + driver coaching efficiency','Multi-thread: present to Safety Director AND Operations VP AND CFO/Risk simultaneously','Address union/driver privacy with reference customers from same industry','Facilitate executive alignment call for enterprise deals: Lytx CRO/VP Sales + customer CXO'],tools:['Salesforce','Gong','Google Slides','Zoom']},
+  {s:2,r:4,t:'Technical Discovery & Solution Design',d:'SC assesses telematics integration complexity, fleet management system compatibility, and ELD data correlation requirements.',acts:['Run technical deep-dive: GPS/telematics overlay (Geotab, Samsara, PeopleNet, Omnitracs)','Assess fleet management system integration (TMW, McLeod, Mercury Gate)','Map ELD data correlation requirements','Deliver initial demo customized for fleet\'s specific safety use cases','Document integration complexity and timeline estimate','Address IT security requirements: SOC2 Type II, data retention, driver privacy policy'],tools:['Salesforce','Notion','Gong','Zoom']},
+  {s:3,r:3,t:'Pilot Program Management',d:'AE oversees pilot execution on defined fleet segment, maintains momentum, and presents formal ROI report to drive full deployment decision.',acts:['Present Order Form before pilot ends to maintain commercial momentum','Check in with champion weekly during pilot: coaching sessions completed, alert quality feedback','Facilitate driver communication session with champion (crucial for union environments)','Present formal ROI report at Day 30 and Day 60 review calls','Identify executive champions for case study from pilot results'],tools:['Salesforce','Gong','Google Slides']},
+  {s:3,r:4,t:'Pilot Configuration & Technical Sign-Off',d:'SC configures pilot fleet segment, activates coaching program, and completes integration and security sign-off.',acts:['Configure camera installation: coordinate with install vendor and customer fleet maintenance team','Set up Lytx platform: alert thresholds, coaching categories, driver scorecard parameters','Activate coaching workflow: CSM trains fleet safety managers on coaching platform','Complete integration testing with customer\'s GPS/fleet management system','Obtain IT security sign-off: data privacy review, SOC2 documentation shared','Document technical spec for full-fleet deployment'],tools:['Salesforce','Notion','Lytx Platform','Zoom']},
+  {s:3,r:6,t:'Early CS Engagement',d:'CSM shadows the pilot to build champion relationship and understand fleet operational context before formal post-sale handoff.',acts:['Join pilot kickoff call to introduce CS relationship','Understand fleet operational structure: dispatch, maintenance, regional managers','Document driver coaching workflow and safety program governance','Identify power users and safety champions within the fleet','Build success plan framework based on pilot goals'],tools:['Salesforce','Gainsight','Zoom']},
+  {s:4,r:3,t:'Commercial Proposal & Negotiation',d:'AE presents 3-tier commercial options, navigates procurement, and drives mutual close plan.',acts:['Present Essentials/Professional/Enterprise tiers with per-vehicle pricing','Anchor on 3-year contract (best pricing; aligns with fleet replacement cycle)','Navigate procurement: vendor registration, PO process, legal/MSA review','Build mutual close plan with champion: tied to fleet deployment window','Validate full-fleet ROI projection from pilot results at scale'],tools:['Salesforce','DocuSign','CPQ','Google Slides']},
+  {s:4,r:5,t:'Deal Desk & RevOps Close Support',d:'RevOps manages deal desk approvals, non-standard terms, and ensures all booking fields are complete before close.',acts:['Review non-standard pricing and approve or escalate (hardware financing, volume tiers)','Validate fleet size and vehicle count match quote line items','Ensure required SFDC fields complete: Accounting Contact, Payment Terms, Auto-Renew','Confirm multi-year contract structure compliant with revenue recognition policy','Publish daily booking flash to leadership during quarter-end'],tools:['Salesforce','CPQ','Xactly','NetSuite']},
+  {s:5,r:3,t:'AE Close & CS Handoff',d:'AE closes the deal, completes the CS handoff document, and ensures the fleet deployment starts successfully.',acts:['Execute Order Form and MSA; confirm hardware order with deployment team','Complete CS handoff doc: fleet profile, pilot results, safety goals, key contacts, deployment timeline','Join implementation kickoff call to transfer customer relationship to CS','Announce win in Slack #wins with fleet size, ARR, and vertical','Win/loss debrief with manager within 5 business days'],tools:['Salesforce','DocuSign','Slack']},
+  {s:5,r:6,t:'Implementation & Fleet Deployment',d:'CS team manages camera installation, driver training, and platform activation. Targets first safety insight within 30 days.',acts:['Coordinate hardware shipping and installation with third-party install vendor','Run fleet safety manager training on Lytx coaching platform','Conduct driver communication sessions (especially critical in union environments)','Activate platform: alert thresholds, coaching categories, driver scorecard','First safety report within 30 days: risky driving events, coaching sessions, driver improvement trends','Schedule 90-day ROI review with champion'],tools:['Salesforce','Gainsight','Asana','Lytx Platform']},
+];
+
+// ═══════ SCHEMA DATA ═══════
+const SCHEMA=[
+  {name:'Lead',api:'Lead',icon:'👤',color:'#F96A27',open:true,desc:'Pre-conversion. Fleet prospect before BDR qualification.',fields:[
+    {n:'First / Last Name',api:'FirstName, LastName',t:'Text',by:'Form/Import',s:'Entry'},{n:'Email',api:'Email',t:'Email',by:'Form/Import',s:'Entry',note:'Primary dedup key'},
+    {n:'Company',api:'Company',t:'Text',by:'Form/Import',s:'Entry'},{n:'Fleet Size (Self-Reported)',api:'Fleet_Size_SR__c',t:'Number',by:'Form',s:'Entry',note:'Overwritten by ZI enrichment'},
+    {n:'Industry',api:'Industry',t:'Text',by:'Form/Import',s:'Entry'},{n:'Lead Source',api:'LeadSource',t:'Picklist',by:'Marketo',s:'Entry',note:'Event/Web/Partner/Outbound — locked'},
+    {n:'Marketo Score',api:'Marketo_Score__c',t:'Number',by:'Marketo',s:'Scoring'},{n:'Fleet Fit Score',api:'Fleet_Fit_Score__c',t:'Number',by:'Marketo',s:'Scoring'},
+    {n:'Safety Trigger Flag',api:'Safety_Trigger__c',t:'Boolean',by:'Marketo',s:'Scoring',note:'High-intent signal detected'},{n:'Lifecycle Stage',api:'Lifecycle_Stage__c',t:'Picklist',by:'Marketo',s:'Scoring'},
+    {n:'Title',api:'Title',t:'Text',by:'ZoomInfo',s:'Enrichment'},{n:'Direct Dial',api:'Direct_Dial__c',t:'Phone',by:'ZoomInfo',s:'Enrichment'},
+    {n:'Industry Vertical',api:'Industry_Vertical__c',t:'Picklist',by:'ZoomInfo',s:'Enrichment',note:'Transportation/Waste/Utilities/Construction/Transit'},
+    {n:'Fleet Size (Enriched)',api:'Fleet_Size__c',t:'Number',by:'ZoomInfo',s:'Enrichment',note:'More reliable than self-reported'},
+    {n:'Territory',api:'Territory__c',t:'Text',by:'Ringblead',s:'Assignment'},{n:'Is Converted',api:'IsConverted',t:'Boolean',by:'System',s:'Conversion'},
+  ]},
+  {name:'Account',api:'Account',icon:'🚚',color:'#0891b2',open:false,desc:'Fleet company record. Segment and vertical drive territory and AE routing.',fields:[
+    {n:'Name',api:'Name',t:'Text',by:'Ringblead',s:'Creation'},{n:'Website',api:'Website',t:'URL',by:'Ringblead',s:'Creation',note:'Domain — account matching key'},
+    {n:'Fleet Size',api:'Fleet_Size__c',t:'Number',by:'ZoomInfo/BDR',s:'Enrichment',note:'Total vehicle count — primary qual field'},
+    {n:'Industry Vertical',api:'Industry_Vertical__c',t:'Picklist',by:'ZoomInfo',s:'Enrichment',note:'Transportation/Waste/Utilities/Construction/Transit'},
+    {n:'Segment',api:'Segment__c',t:'Picklist',by:'Ringblead',s:'Assignment',note:'SMB(50–250)/Mid-Market(250–2K)/Enterprise(2K+)'},
+    {n:'Current Safety Solution',api:'Current_Safety_Solution__c',t:'Picklist',by:'BDR',s:'Discovery',note:'None/GPS Only/Dashcam-Competitor/Manual'},
+    {n:'Union Environment',api:'Union_Environment__c',t:'Boolean',by:'BDR/AE',s:'Discovery',note:'Drives objection handling and deployment approach'},
+    {n:'Territory',api:'Territory__c',t:'Text',by:'Ringblead',s:'Assignment'},{n:'Owner (AE)',api:'OwnerId',t:'Lookup',by:'Ringblead',s:'Assignment'},
+    {n:'Annual Insurance Premium',api:'Annual_Insurance_Premium__c',t:'Currency',by:'AE',s:'Discovery',note:'Key ROI anchor field'},
+    {n:'Annual Accident Cost',api:'Annual_Accident_Cost__c',t:'Currency',by:'AE',s:'Discovery',note:'Incident repair + litigation + downtime'},
+    {n:'Existing Telematics',api:'Existing_Telematics__c',t:'Text',by:'SC',s:'Solution Fit',note:'Geotab/Samsara/PeopleNet/Omnitracs/None'},
+    {n:'Contract End Date',api:'Contract_End_Date__c',t:'Date',by:'Deal Desk',s:'Close',note:'Triggers renewal pipeline at 90 days'},
+  ]},
+  {name:'Opportunity',api:'Opportunity',icon:'🎯',color:'#7c3aed',open:false,desc:'Deal record. Created at Stage 0; progresses through Discovery → Close.',fields:[
+    {n:'Stage',api:'StageName',t:'Picklist',by:'AE',s:'S0',note:'0-Qualify → 1-Discovery → 2-Solution Fit → 3-POV → 4-Proposal → 5-Close'},
+    {n:'Close Date',api:'CloseDate',t:'Date',by:'AE',s:'S0',req:true},{n:'Amount',api:'Amount',t:'Currency',by:'AE',s:'S0',note:'ARR + hardware estimate'},
+    {n:'Fleet Size (Opp)',api:'Fleet_Size_Opp__c',t:'Number',by:'AE',s:'S0',req:true,note:'Vehicles in scope for this deal'},
+    {n:'Meeting Booked',api:'Meeting_Booked__c',t:'Boolean',by:'AE',s:'S0',req:true},
+    {n:'Identify Pain',api:'Identify_Pain__c',t:'Text',by:'AE',s:'S1',req:true,note:'Specific safety challenges in fleet\'s own words'},
+    {n:'Why Now',api:'Why_Now__c',t:'Text',by:'AE',s:'S1',req:true,note:'Safety trigger: accident / insurance / mandate'},
+    {n:'Annual Accident Cost (Opp)',api:'Annual_Accident_Cost_Opp__c',t:'Currency',by:'AE',s:'S1',note:'ROI baseline from customer data'},
+    {n:'Insurance Premium (Opp)',api:'Insurance_Premium_Opp__c',t:'Currency',by:'AE',s:'S1',note:'Current premium; anchors savings ROI'},
+    {n:'Buying Committee',api:'Buying_Committee_Map__c',t:'Text',by:'AE',s:'S1',req:true,note:'Safety Dir / Ops VP / CFO / IT / HR'},
+    {n:'Champion',api:'Champion__c',t:'Lookup',by:'AE',s:'S2',req:true},{n:'Economic Buyer',api:'Economic_Buyer__c',t:'Lookup',by:'AE',s:'S2',req:true},
+    {n:'Primary Competitor',api:'Primary_Competitor__c',t:'Picklist',by:'AE',s:'S2',req:true,note:'Samsara/Motive/Netradyne/GPS-only/None'},
+    {n:'Why Lytx',api:'Why_Lytx__c',t:'Text',by:'AE',s:'S2',req:true,note:'Differentiation vs. competitor or status quo'},
+    {n:'ROI Estimate',api:'ROI_Estimate__c',t:'Currency',by:'AE/SC',s:'S2',note:'Annual cost avoidance: accidents + insurance reduction'},
+    {n:'Pilot Scope',api:'Pilot_Scope__c',t:'Text',by:'AE',s:'S3',req:true,note:'Vehicle count, fleet segment, geography'},
+    {n:'Pilot Start Date',api:'Pilot_Start_Date__c',t:'Date',by:'AE',s:'S3',req:true},
+    {n:'Pilot Success Criteria',api:'Pilot_Success_Criteria__c',t:'Text',by:'AE',s:'S3',req:true},
+    {n:'Vendor of Choice',api:'Vendor_of_Choice__c',t:'Boolean',by:'AE',s:'S3',req:true,note:'Customer indicated Lytx after pilot'},
+    {n:'Primary Quote',api:'Primary_Quote__c',t:'Lookup',by:'AE/Deal Desk',s:'S4',req:true},
+    {n:'Contract Term',api:'Contract_Term__c',t:'Picklist',by:'AE/Deal Desk',s:'S4',note:'1-year / 3-year (3yr preferred)'},
+    {n:'Fleet Deployment Start',api:'Fleet_Deployment_Start__c',t:'Date',by:'CS',s:'S5'},
+    {n:'ARR',api:'ARR__c',t:'Currency',by:'Deal Desk',s:'S5'},{n:'CSM Owner',api:'CSM_Owner__c',t:'Lookup',by:'RevOps',s:'S5'},
+    {n:'Loss Reason',api:'Loss_Reason__c',t:'Picklist',by:'AE',s:'Closed Lost',note:'Samsara/Motive/Cost/No Budget/Timing/No Champion'},
+  ]},
+  {name:'Contact',api:'Contact',icon:'👥',color:'#059669',open:false,desc:'Fleet stakeholder. Multiple contacts per Account — Safety Director, Ops VP, CFO, IT, HR.',fields:[
+    {n:'All Lead fields (inherited)',api:'(various)',t:'Various',by:'Conversion',s:'Conversion',note:'Preserved from Lead on conversion'},
+    {n:'Stakeholder Role',api:'Stakeholder_Role__c',t:'Picklist',by:'AE',s:'Discovery',note:'Champion/Economic Buyer/User/IT/HR/Legal'},
+    {n:'Lifecycle Stage',api:'Lifecycle_Stage__c',t:'Picklist',by:'Marketo/BDR',s:'Ongoing'},{n:'SQL Date',api:'SQL_Date__c',t:'DateTime',by:'BDR',s:'Qualification'},
+    {n:'Fleet Title',api:'Fleet_Title__c',t:'Text',by:'ZoomInfo/BDR',s:'Discovery',note:'Fleet Safety Director / VP Operations / Risk Manager / etc.'},
+    {n:'Union Representative',api:'Union_Rep__c',t:'Boolean',by:'AE',s:'Discovery',note:'Flags union liaison contact — requires specific communication approach'},
+  ]},
+];
+
+// ═══════ STATE ═══════
+let _selEl=null,_vmSelEl=null,pbStage=0,pbDone=[];
+
+function setTab(t){
+  document.querySelectorAll('.tpill').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelector(`[onclick="setTab('${t}')"]`).classList.add('active');
+  document.getElementById(`v${t}`).classList.add('active');
+}
+
+// ═══════ JOURNEY ═══════
+function showDefaultPanel(){
+  const objs=[{icon:'👤',name:'Lead',color:'#F96A27',info:'Fleet prospect · ~14 fields'},{icon:'🚚',name:'Account',color:'#0891b2',info:'Fleet company · size + vertical'},{icon:'💼',name:'Opportunity',color:'#7c3aed',info:'Deal · Stage 0–5 · ~30 fields'},{icon:'👥',name:'Contact',color:'#059669',info:'Fleet stakeholder · multi-role'}];
+  document.getElementById('sp-content').innerHTML=`<div class="sp-default"><div class="sp-def-ttl">Salesforce Objects</div><div class="sp-def-sub">Click any step in the Journey to see which fleet-specific SFDC fields are written or read at that step.</div>${objs.map(o=>`<div class="sp-obj-row" style="border-color:${o.color}33"><span class="sp-obj-icon">${o.icon}</span><span class="sp-obj-name" style="color:${o.color}">${o.name}</span><span class="sp-obj-info">${o.info}</span></div>`).join('')}<div class="sp-rel"><div class="sp-rel-ttl">Key Lytx Qualification Fields</div><div class="sp-rel-chain"><span class="sp-rel-obj" style="border-color:#F96A27;color:#F96A27">Fleet_Size__c</span><span class="sp-rel-a">+</span><span class="sp-rel-obj" style="border-color:#0891b2;color:#0891b2">Industry_Vertical__c</span><span class="sp-rel-a">+</span><span class="sp-rel-obj" style="border-color:#7c3aed;color:#7c3aed">Safety_Trigger__c</span></div><div style="font-size:9.5px;color:#94a3b8;margin-top:5px">These three fields drive territory routing, BDR prioritization, and AE segment assignment.</div></div></div>`;
+}
+
+function showSFDCPanel(data){
+  if(!data||!data.fields){showDefaultPanel();return;}
+  const rw=f=>f.rw==='W'?`<span class="sfrw-w">W</span>`:`<span class="sfrw-r">R</span>`;
+  const fields=data.fields.map(f=>`<tr><td><span class="sfn">${f.n}</span><span class="sfapi">${f.api}</span>${f.req?'<span class="sfreq"> ★</span>':''}</td><td><span class="sftp">${f.t}</span></td><td><span class="sfby">${f.by}</span></td><td>${rw(f)}</td><td>${f.val?`<span class="sfval">${f.val}</span>`:''}${f.note?`<span class="sfnote">${f.note}</span>`:''}</td></tr>`).join('');
+  document.getElementById('sp-content').innerHTML=`<div class="sp-active"><div class="spa-hdr"><span class="spa-badge" style="background:${data.color}22;color:${data.color}">${data.obj}</span><span class="spa-title">${data.title}</span></div><div class="spa-desc">${data.desc}</div><table class="sft"><thead><tr><th>Field</th><th>Type</th><th>By</th><th>R/W</th><th>Value / Note</th></tr></thead><tbody>${fields}</tbody></table><div style="font-size:9px;color:#94a3b8;margin-top:6px;font-style:italic">W = written at this step · R = read · ★ = required to advance stage</div></div>`;
+}
+
+function buildJourney(){
+  const c=document.getElementById('jc');
+  showDefaultPanel();
+  const cv=(r,l,s)=>`<div class="cvstrip"><span class="cvr">${r}</span><span class="cvl">${l}</span><span class="cvs">${s}</span></div>`;
+  const p=(lbl,clr,content)=>`<div class="phase"><div class="phd" style="background:${clr}">${lbl}</div>${content}</div>`;
+  const node=(id,icon,title,sub,color)=>`<div class="fn" id="fn-${id}" style="color:${color}" onclick="clickTOF('${id}')"><span class="fni">${icon}</span><div class="fnt">${title}</div><div class="fno">${sub}</div></div>`;
+  const row=(...items)=>`<div class="frow">${items.join('<span class="arr-r">→</span>')}</div>`;
+  c.innerHTML=[
+    p('📥 Inbound Sources','#F96A27',`<div class="srcs">${['📝 Demo Request','🏛 Fleet Event','🤝 Partner Referral','🔍 BDR Outbound','📋 List Import'].map(s=>`<div class="sc" onclick="clickTOF('inbound')">${s}</div>`).join('')}</div>`),
+    cv('All leads','enter Marketo first — BDR outbound enters SFDC directly via Outreach','Sources preserved'),
+    p('📊 Fleet Fit Scoring','#a855f7',row(node('scoring','📊','Fleet Fit Scoring','Fleet size + vertical + safety trigger','#a855f7'))),
+    cv('35–45%','of inbound leads meet fleet fit threshold (50+ vehicles, qualifying vertical)','Remainder → nurture'),
+    p('🔍 Contact & Account Enrichment','#0891b2',row(node('enrich','🔍','Fleet Enrichment','ZoomInfo: fleet size, vertical, direct dial','#0891b2'))),
+    cv('All records','enriched with fleet firmographic data; fleet size is critical routing field','ZoomInfo: <2s'),
+    p('🔁 Dedup & Account Matching','#d97706',`<div class="frow">${node('dedup','🔁','Dedup Detection','Ringblead: email / domain','#d97706')}<span class="arr-r">→</span>${node('acct','🚚','Account Match','Fleet company matched / created','#d97706')}</div><div class="ors"><div class="or" onclick="clickOR('below-size')"><span class="ora">↑</span><div class="orc" style="border-color:#94a3b8;color:#64748b;background:#f8fafc">Fleet <50 vehicles → Disqualified</div></div></div>`),
+    cv('100%','proceed to territory assignment; fleet size determines segment and routing','Ringblead: real-time'),
+    p('🗺️ Territory & BDR Assignment','#4f46e5',row(node('territory','🗺️','Territory Assignment','Segment + vertical + geography','#4f46e5'),node('bdr-notify','🔔','BDR Notified','Outreach task + SFDC alert (4-hr SLA)','#16a34a'))),
+    cv('4-hr SLA','begins at BDR assignment — fleet size and safety trigger drive priority rank','Priority: Enterprise / safety trigger = Critical'),
+    p('📞 BDR Qualification','#d97706',`<div class="frow">${node('bdr-qual','📞','BDR Discovery','Confirm fleet size, safety trigger, current solution','#d97706')}</div><div class="ors"><div class="or" onclick="clickOR('nurture')"><span class="ora">↑</span><div class="orc" style="border-color:#94a3b8;color:#64748b;background:#f8fafc">Not ready / no timeline → Nurture</div></div><div class="or" onclick="clickOR('rejected')"><span class="ora">↑</span><div class="orc" style="border-color:#f87171;color:#b91c1c;background:#fef2f2">Bad fit → Rejected</div></div></div>`),
+    `<div class="sdiv"><div class="sline"></div><div class="slabel">💼 Lytx Sales Pipeline — click any stage</div><div class="sline"></div></div>`,
+    cv('40–60%','of qualified fleet prospects create an SQL and reach Stage 0','Avg BDR cycle: 7–14 days'),
+  ].join('');
+  c.innerHTML+=`<div class="phase"><div class="spipe" id="spipe"></div><div class="ors" style="margin-left:0;margin-top:4px"><div class="or" onclick="clickOR('closed-lost')"><span class="ora">↑</span><div class="orc" style="border-color:#f87171;color:#b91c1c;background:#fef2f2">Closed Lost — loss reason + competitor required</div></div></div></div>`;
+  const pipe=document.getElementById('spipe');
+  STAGES.forEach((s,i)=>{
+    if(i>0){const a=document.createElement('div');a.className='starr';a.textContent='›';pipe.appendChild(a);}
+    const d=document.createElement('div');d.className='stn';d.id=`stn-${s.num}`;d.style.borderTopColor=s.color;d.style.color=s.color;
+    d.innerHTML=`<div class="stnum">Stage ${s.num}</div><div class="stname">${s.name}</div><div class="sthint">click for SFDC</div>`;
+    d.onclick=()=>clickStage(s.num);pipe.appendChild(d);
+  });
+  const fa=document.createElement('div');fa.className='starr';fa.textContent='›';pipe.appendChild(fa);
+  const cw=document.createElement('div');cw.className='cw';cw.innerHTML=`<div style="font-size:14px;margin-bottom:2px">🚛</div><div>Fleet Customer</div>`;cw.onclick=()=>clickOR('closed-won');pipe.appendChild(cw);
+  const conv=document.createElement('div');conv.className='stconv';
+  [['',''],['85%·24hr','S0→1'],['~60%','S1→2'],['~70%','S2→3'],['~80%','S3→4'],['~85%','S4→5'],['~92%','S5→Won']].forEach((item,i)=>{
+    if(i>0){const ar=document.createElement('div');ar.style.cssText='color:#e2e8f0;font-size:11px;padding:0 2px;flex-shrink:0';ar.textContent='·';conv.appendChild(ar);}
+    const d=document.createElement('div');d.className='stcv';d.innerHTML=`<div class="stcv-r">${item[0]}</div><div class="stcv-t">${item[1]}</div>`;conv.appendChild(d);
+  });
+  c.appendChild(conv);
+}
+
+function selectEl(id,color){if(_selEl){_selEl.classList.remove('sel');_selEl=null;}const el=document.getElementById(id);if(el){el.classList.add('sel');el.style.borderColor=color;_selEl=el;}}
+
+function clickTOF(id){const d=JTOF[id];if(!d)return;selectEl(`fn-${id}`,d.bc);const pd=JSFDCP[id];showSFDCPanel(pd||null);}
+function clickStage(num){selectEl(`stn-${num}`,STAGES[num].color);const pd=JSFDCP[`s${num}`];showSFDCPanel(pd||null);}
+function clickOR(type){if(_selEl){_selEl.classList.remove('sel');_selEl=null;}showDefaultPanel();}
+
+// ═══════ PLAYBOOK ═══════
+function renderPlaybook(){
+  const bar=document.getElementById('pbbar');bar.innerHTML='';
+  STAGES.forEach((s,i)=>{const d=document.createElement('div');d.className='pbtab'+(i===pbStage?' active':'')+(pbDone.includes(i)?' done':'');d.innerHTML=`<span class="pbtnum">Stage ${s.num}</span>${s.name}`;d.onclick=()=>{pbStage=i;renderPlaybook();};bar.appendChild(d);});
+  const s=STAGES[pbStage];
+  const ait=arr=>arr.map(i=>{if(i.section)return `<div class="pbai shdr">${i.section}</div>`;const t=(i.b?`<strong>${i.b}</strong>`:'')+( i.t||'');return `<div class="pbai"><span class="pbad">●</span><span>${t}</span></div>`;}).join('');
+  const xfn=s.xfn.length?ait(s.xfn):`<div class="pbemp">No cross-functional activities at this stage.</div>`;
+  const ms=s.milestones.map(m=>`<div class="pbei"><span class="pbed">●</span><span>${m}</span></div>`).join('');
+  const sf=s.sf.map(f=>`<div class="pbei"><span class="pbed">●</span><span><span class="pbsfn">${f.f}</span>${f.d?`<span class="pbsfd"> — ${f.d}</span>`:''}</span></div>`).join('');
+  const stalls=s.stalls.map(st=>`<div class="stall"><div class="stall-t">${st.t}</div><div class="stall-f">${st.f}</div></div>`).join('');
+  const objs=s.objections.map(o=>`<div class="obj"><div class="obj-t">${o.t}</div><div class="obj-r">${o.r}</div></div>`).join('');
+  document.getElementById('pbbody').innerHTML=`
+    <div class="pbtag">Stage ${s.num}</div>
+    <div class="pbtitle"><span>${s.num} – </span>${s.name}</div>
+    <div class="pbdesc">${s.desc}</div>
+    <div class="pbag"><div class="pbap"><div class="pbat">Sales Activities</div>${ait(s.sales)}</div><div class="pbap"><div class="pbat">Cross-Functional Activities</div>${xfn}</div></div>
+    <div class="pbel">Stage ${s.num} → ${s.num<5?s.num+1:'✓'} Exit Criteria</div>
+    <div class="pbeg"><div class="pbms"><div class="pbeh">Required Milestones</div>${ms}</div><div class="pbsf"><div class="pbeh">Required Salesforce Fields</div>${sf}</div></div>
+    <div class="stalls"><div class="stalls-hd">⚠ Common Stalls & Recovery</div>${stalls}</div>
+    <div class="objs"><div class="objs-hd">💬 Objection Handling</div>${objs}</div>`;
+  document.getElementById('pbprev').disabled=pbStage===0;
+  document.getElementById('pbnext').textContent=pbStage===STAGES.length-1?'✓ Done':'Next →';
+  document.getElementById('pbnext').disabled=false;
+  document.getElementById('pbctr').textContent=`${pbStage+1} / ${STAGES.length}`;
+}
+function pbNav(dir){if(dir>0&&!pbDone.includes(pbStage))pbDone.push(pbStage);const next=pbStage+dir;if(next<0||next>=STAGES.length)return;pbStage=next;renderPlaybook();document.getElementById('pbbody').scrollTop=0;}
+
+// ═══════ PIPELINE MAP ═══════
+function buildMap(){
+  const thead=document.getElementById('vm-thead');
+  const tr=document.createElement('tr');
+  const corner=document.createElement('th');corner.className='vm-corner';corner.textContent='Role / Stage →';tr.appendChild(corner);
+  VSTAGES.forEach(s=>{const th=document.createElement('th');th.className='vm-stage-th';th.style.borderBottomColor=s.color;th.style.color=s.color;th.innerHTML=`${s.name}<span class="vm-stage-sub">${s.sub}</span>`;tr.appendChild(th);});
+  thead.appendChild(tr);
+  const tbody=document.getElementById('vm-tbody');
+  const stageColors={'0':'rgba(249,106,39,0.04)','1':'rgba(8,145,178,0.04)','2':'rgba(124,58,237,0.04)','3':'rgba(5,150,105,0.04)','4':'rgba(217,119,6,0.04)','5':'rgba(249,106,39,0.06)'};
+  VROLES.forEach(role=>{
+    const row=document.createElement('tr');
+    const rtd=document.createElement('td');rtd.className='vm-role-td';rtd.innerHTML=`<span class="vm-role-icon">${role.icon}</span><div class="vm-role-name">${role.name}</div><div class="vm-role-sub">${role.sub}</div>`;row.appendChild(rtd);
+    VSTAGES.forEach(stage=>{
+      const td=document.createElement('td');td.className='vm-cell';td.style.background=stageColors[stage.id]||'';
+      const nodes=VNODES.filter(n=>n.s===stage.id&&n.r===role.id);
+      if(!nodes.length){td.innerHTML='<div style="height:6px"></div>';}
+      else{nodes.forEach(n=>{const div=document.createElement('div');div.className='vmn';div.style.borderLeftColor=VSTAGES[n.s].color;div.innerHTML=`<div class="vmn-title">${n.t}</div><div class="vmn-desc">${n.d.slice(0,90)}…</div><div class="vmn-tools">${n.tools.map(t=>`<span class="vmn-tag">${t}</span>`).join('')}</div>`;div.onclick=()=>openMDrawer(n,VSTAGES[stage.id]);td.appendChild(div);});}
+      row.appendChild(td);
+    });
+    tbody.appendChild(row);
+  });
+  document.getElementById('vm-wrap').addEventListener('click',e=>{if(!e.target.closest('.vmn'))closeMDrawer();});
+}
+
+function openMDrawer(n,stage){
+  if(_vmSelEl){_vmSelEl.classList.remove('sel');_vmSelEl=null;}
+  document.getElementById('md-badge').textContent=stage.name;
+  document.getElementById('md-badge').style.cssText=`background:${stage.color}22;color:${stage.color};font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;padding:2px 8px;border-radius:9px;`;
+  document.getElementById('md-title').textContent=n.t;
+  document.getElementById('md-desc').textContent=n.d;
+  document.getElementById('md-cols').innerHTML=`<div><div class="md-col-hd">Key Activities</div>${n.acts.map(a=>`<div class="md-item">${a}</div>`).join('')}</div><div><div class="md-col-hd">Tools</div>${n.tools.map(t=>`<div class="md-item">${t}</div>`).join('')}</div>`;
+  document.getElementById('mdrawer').classList.add('open');
+}
+function closeMDrawer(){document.getElementById('mdrawer').classList.remove('open');}
+
+// ═══════ SCHEMA ═══════
+function buildSchema(){
+  const vs=document.getElementById('vs');
+  const stageColors={'Entry':'#F96A27','Enrichment':'#0891b2','Scoring':'#a855f7','Assignment':'#4f46e5','Discovery':'#0891b2','Solution Fit':'#7c3aed','Conversion':'#059669','S0':'#4f46e5','S1':'#0891b2','S2':'#7c3aed','S3':'#059669','S4':'#d97706','S5':'#F96A27','Close':'#F96A27','Closed Lost':'#dc2626','Ongoing':'#3b82f6','Qualification':'#d97706'};
+  vs.innerHTML=`<div class="sch-rel"><span class="schr-ttl">Lytx Object Model:</span><span class="sro" style="border-color:#F96A27;color:#F96A27">Lead</span><span class="sra">→ converts →</span><span class="sro" style="border-color:#059669;color:#059669">Contact</span><span class="sra">↔ belongs to ↔</span><span class="sro" style="border-color:#0891b2;color:#0891b2">Account (Fleet)</span><span class="sra">→ has →</span><span class="sro" style="border-color:#7c3aed;color:#7c3aed">Opportunity</span><span class="sra"> · Key qual fields: </span><span class="sro" style="border-color:#F96A27;color:#F96A27">Fleet_Size__c</span><span class="sra">+</span><span class="sro" style="border-color:#F96A27;color:#F96A27">Industry_Vertical__c</span></div><div class="schgrid" id="schgrid"></div>`;
+  const grid=document.getElementById('schgrid');
+  SCHEMA.forEach(obj=>{
+    const fields=obj.fields.map(f=>{const sc=stageColors[f.s]||'#94a3b8';return `<tr><td><span class="sfn2">${f.n}</span><span class="sfapi2">${f.api}</span>${f.req?'<span class="req"> ★</span>':''}</td><td><span class="sftp2">${f.t}</span></td><td><span class="sfby2">${f.by}</span></td><td><span class="sfs" style="background:${sc}18;color:${sc}">${f.s}</span></td><td>${f.note?`<span class="sfnote2">${f.note}</span>`:''}</td></tr>`;}).join('');
+    const div=document.createElement('div');div.className='schobj';div.style.borderColor=obj.color+'55';
+    div.innerHTML=`<div class="sohdr" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.sotog').classList.toggle('open')"><span class="soico">${obj.icon}</span><span class="soname" style="color:${obj.color}">${obj.name}</span><span class="sodesc">${obj.desc}</span><span class="socnt" style="background:${obj.color}18;color:${obj.color}">${obj.fields.length} fields</span><span class="sotog ${obj.open?'open':''}">▾</span></div><div class="sobody ${obj.open?'open':''}"><table class="sft2"><thead><tr><th>Field</th><th>Type</th><th>Populated By</th><th>Stage</th><th>Notes</th></tr></thead><tbody>${fields}</tbody></table><div style="font-size:9px;color:#94a3b8;margin-top:5px">★ = required to advance stage</div></div>`;
+    grid.appendChild(div);
+  });
+}
+
+// ═══════ INIT ═══════
+buildJourney();renderPlaybook();buildMap();buildSchema();
+</script>
+</body>
+</html>

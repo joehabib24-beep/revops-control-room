@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Sales Rep Scorecard",
+  "schemaVersion": 1,
+  "description": "Interactive weekly sales rep scorecard with coaching insights, risk areas, tool recommendations, and documentation resources. Click through each rep to see their personalized breakdown."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Weekly Sales Scorecard</title>
+<style>
+:root { color-scheme: light; }
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F1F5F9;color:#0F172A;min-height:100vh;display:flex;flex-direction:column;}
+/* Layout */
+.app{display:flex;height:100vh;overflow:hidden;}
+.sidebar{width:220px;min-width:220px;background:#0F172A;display:flex;flex-direction:column;overflow-y:auto;}
+.sidebar-header{padding:16px 14px 10px;border-bottom:1px solid #1E293B;}
+.sidebar-header h2{font-size:13px;font-weight:700;color:#fff;letter-spacing:.5px;text-transform:uppercase;}
+.sidebar-header p{font-size:10px;color:#64748B;margin-top:2px;}
+.rep-list{flex:1;padding:8px 0;}
+.rep-btn{width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:9px 14px;display:flex;align-items:center;gap:10px;transition:background .15s;}
+.rep-btn:hover{background:#1E293B;}
+.rep-btn.active{background:#1E293B;border-left:3px solid #6366F1;}
+.rep-btn.active .rep-name{color:#fff;}
+.rep-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;}
+.rep-info{flex:1;min-width:0;}
+.rep-name{font-size:12px;font-weight:600;color:#94A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rep-score-badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;color:#fff;}
+.manager-btn{width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #1E293B;margin-bottom:4px;}
+.manager-btn:hover{background:#1E293B;}
+.manager-btn.active{background:#1E293B;border-left:3px solid #6366F1;}
+.manager-label{font-size:12px;font-weight:700;color:#94A3B8;}
+.manager-btn.active .manager-label{color:#fff;}
+
+/* Main */
+.main{flex:1;overflow-y:auto;background:#F1F5F9;}
+.page{display:none;padding:20px;}
+.page.active{display:block;}
+
+/* Header card */
+.header-card{background:#0F172A;border-radius:12px;padding:20px 24px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
+.header-left h1{font-size:22px;font-weight:800;color:#fff;}
+.header-left p{font-size:12px;color:#64748B;margin-top:3px;}
+.header-left .week{font-size:11px;color:#475569;margin-top:2px;}
+.composite-box{text-align:right;}
+.composite-num{font-size:38px;font-weight:900;color:#fff;line-height:1;}
+.composite-label{font-size:10px;color:#64748B;margin-top:2px;}
+.rank-badge{display:inline-block;font-size:11px;font-weight:700;color:#818CF8;margin-top:4px;}
+
+/* Tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.tile{background:#fff;border-radius:10px;padding:14px 12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.tile-label{font-size:10px;color:#64748B;font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.tile-pct{font-size:24px;font-weight:900;margin:6px 0 4px;}
+.tile-badge{display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff;}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;margin-bottom:14px;background:#E2E8F0;border-radius:8px;padding:4px;}
+.tab-btn{flex:1;padding:7px 0;font-size:12px;font-weight:600;border:none;background:none;cursor:pointer;border-radius:6px;color:#64748B;transition:all .15s;}
+.tab-btn.active{background:#fff;color:#0F172A;box-shadow:0 1px 3px rgba(0,0,0,.1);}
+
+/* Tab panels */
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* Metrics table */
+.metrics-section{background:#fff;border-radius:10px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.metrics-section-header{background:#6366F1;padding:9px 14px;}
+.metrics-section-header h3{font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px;}
+.metric-row{display:grid;grid-template-columns:1fr 80px 80px 80px 90px 80px;align-items:center;padding:9px 14px;border-bottom:1px solid #F1F5F9;gap:8px;}
+.metric-row:last-child{border-bottom:none;}
+.metric-row:nth-child(even){background:#FAFAFA;}
+.metric-name{font-size:12px;font-weight:600;color:#0F172A;}
+.metric-val{font-size:12px;font-weight:700;color:#0F172A;text-align:right;}
+.metric-target{font-size:10px;color:#94A3B8;text-align:center;}
+.metric-avg{font-size:10px;color:#94A3B8;text-align:center;}
+.metric-pct{font-size:11px;font-weight:700;text-align:center;}
+.status-pill{display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff;white-space:nowrap;}
+.metrics-header-row{display:grid;grid-template-columns:1fr 80px 80px 80px 90px 80px;padding:6px 14px;gap:8px;background:#F8FAFC;border-bottom:1px solid #E2E8F0;}
+.metrics-header-row span{font-size:9px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.4px;}
+.metrics-header-row span:not(:first-child){text-align:center;}
+
+/* Coaching */
+.coaching-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.coaching-card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.coaching-card h4{font-size:12px;font-weight:700;color:#0F172A;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.coaching-card h4 .icon{width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;}
+.coaching-item{padding:8px 0;border-bottom:1px solid #F1F5F9;font-size:11px;color:#475569;line-height:1.5;}
+.coaching-item:last-child{border-bottom:none;padding-bottom:0;}
+.coaching-item strong{color:#0F172A;font-weight:600;}
+
+/* Risk */
+.risk-card{background:#fff;border-radius:10px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.risk-card h4{font-size:12px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.risk-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #F1F5F9;align-items:flex-start;}
+.risk-item:last-child{border-bottom:none;padding-bottom:0;}
+.risk-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.risk-text{font-size:11px;color:#475569;line-height:1.5;}
+.risk-text strong{color:#0F172A;font-weight:600;display:block;margin-bottom:1px;}
+
+/* Tools */
+.tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}
+.tool-card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.tool-card .tool-name{font-size:12px;font-weight:700;color:#0F172A;margin-bottom:4px;display:flex;align-items:center;gap:6px;}
+.tool-card .tool-desc{font-size:10px;color:#64748B;line-height:1.5;margin-bottom:8px;}
+.tool-card .tool-action{font-size:10px;font-weight:600;color:#6366F1;padding:4px 10px;border:1.5px solid #6366F1;border-radius:6px;display:inline-block;cursor:pointer;}
+.tool-badge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:8px;color:#fff;background:#6366F1;}
+
+/* Docs */
+.docs-list{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.doc-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #F1F5F9;cursor:pointer;transition:background .15s;}
+.doc-item:last-child{border-bottom:none;}
+.doc-item:hover{background:#F8FAFC;}
+.doc-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.doc-info{flex:1;}
+.doc-title{font-size:12px;font-weight:600;color:#0F172A;}
+.doc-meta{font-size:10px;color:#94A3B8;margin-top:1px;}
+.doc-tag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;background:#EEF2FF;color:#6366F1;}
+
+/* Manager */
+.manager-table{width:100%;border-collapse:collapse;font-size:11px;}
+.manager-table th{background:#0F172A;color:#fff;font-weight:700;padding:9px 10px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.4px;}
+.manager-table td{padding:9px 10px;border-bottom:1px solid #F1F5F9;vertical-align:middle;}
+.manager-table tr:nth-child(even) td{background:#FAFAFA;}
+.manager-table tr:hover td{background:#F1F5F9;}
+.summary-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.summary-tile{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.summary-tile .st-label{font-size:10px;color:#64748B;font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.summary-tile .st-val{font-size:22px;font-weight:900;color:#0F172A;margin:4px 0 2px;}
+.summary-tile .st-sub{font-size:10px;color:#94A3B8;}
+
+.on-track{color:#22C55E;}
+.at-risk{color:#F59E0B;}
+.behind{color:#EF4444;}
+.bg-green{background:#22C55E;}
+.bg-yellow{background:#F59E0B;}
+.bg-red{background:#EF4444;}
+
+/* Progress bar */
+.bar-wrap{background:#E2E8F0;border-radius:4px;height:5px;width:100%;margin-top:3px;}
+.bar-fill{height:5px;border-radius:4px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>Scorecard</h2>
+      <p>Apr 14–20, 2026</p>
+    </div>
+    <div class="rep-list">
+      <button class="manager-btn active" onclick="showPage('manager')">
+        <div style="width:28px;height:28px;border-radius:50%;background:#6366F1;display:flex;align-items:center;justify-content:center;font-size:12px;">📊</div>
+        <span class="manager-label">Team Overview</span>
+      </button>
+      <div id="rep-buttons"></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- Manager page -->
+    <div class="page active" id="page-manager">
+      <div class="header-card">
+        <div class="header-left">
+          <h1>Team Scorecard</h1>
+          <p style="color:#94A3B8;font-size:13px;margin-top:4px;">Manager Overview</p>
+          <p class="week">Week of Apr 14 – Apr 20, 2026</p>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;color:#64748B;margin-bottom:4px;">5 REPS TRACKED</div>
+          <div id="mgr-on-track" style="font-size:13px;font-weight:700;color:#22C55E;"></div>
+          <div id="mgr-at-risk" style="font-size:13px;font-weight:700;color:#F59E0B;"></div>
+          <div id="mgr-behind" style="font-size:13px;font-weight:700;color:#EF4444;"></div>
+        </div>
+      </div>
+      <div class="summary-tiles" id="summary-tiles"></div>
+      <div style="background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:14px;">
+        <div style="padding:12px 14px;border-bottom:1px solid #F1F5F9;display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:13px;font-weight:700;">Team Leaderboard</h3>
+        </div>
+        <table class="manager-table"><thead id="mgr-thead"></thead><tbody id="mgr-tbody"></tbody></table>
+      </div>
+      <div style="background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);">
+        <div style="padding:12px 14px;border-bottom:1px solid #F1F5F9;"><h3 style="font-size:13px;font-weight:700;">Category Averages vs. Target</h3></div>
+        <table class="manager-table"><thead id="cat-thead"></thead><tbody id="cat-tbody"></tbody></table>
+      </div>
+    </div>
+    <!-- Rep pages injected by JS -->
+    <div id="rep-pages"></div>
+  </div>
+</div>
+
+<script>
+const WEEK = "Apr 14 – Apr 20, 2026";
+const TARGETS = {
+  calls:50, emails:100, meetings:10, zi_searches:30, snav_views:40,
+  opps_created:5, pipeline_k:100, stage_moves:8,
+  mtg_to_opp:40, connect_rate:12, reply_rate:18
+};
+const REPS = [
+  {name:"Sarah Chen",    calls:54, emails:112, meetings:11, zi_searches:34, snav_views:45, opps_created:6, pipeline_k:128, stage_moves:10, mtg_to_opp:55, connect_rate:14, reply_rate:22},
+  {name:"Marcus Johnson",calls:47, emails:88,  meetings:9,  zi_searches:22, snav_views:31, opps_created:4, pipeline_k:82,  stage_moves:7,  mtg_to_opp:44, connect_rate:11, reply_rate:16},
+  {name:"Priya Patel",   calls:38, emails:70,  meetings:7,  zi_searches:18, snav_views:24, opps_created:3, pipeline_k:60,  stage_moves:5,  mtg_to_opp:43, connect_rate:9,  reply_rate:14},
+  {name:"Tyler Brooks",  calls:61, emails:130, meetings:13, zi_searches:38, snav_views:52, opps_created:7, pipeline_k:155, stage_moves:12, mtg_to_opp:54, connect_rate:16, reply_rate:25},
+  {name:"Jenna Walsh",   calls:43, emails:95,  meetings:8,  zi_searches:28, snav_views:36, opps_created:4, pipeline_k:90,  stage_moves:7,  mtg_to_opp:50, connect_rate:12, reply_rate:19},
+];
+const METRIC_GROUPS = [
+  {title:"Activity Volume", metrics:[
+    {label:"Gong Calls",    key:"calls",        unit:"calls",    icon:"📞"},
+    {label:"Emails Sent",   key:"emails",       unit:"emails",   icon:"✉️"},
+    {label:"Meetings Held", key:"meetings",     unit:"mtgs",     icon:"📅"},
+  ]},
+  {title:"Tool Adoption", metrics:[
+    {label:"ZoomInfo Searches", key:"zi_searches", unit:"searches", icon:"🔍"},
+    {label:"Sales Nav Views",   key:"snav_views",  unit:"views",    icon:"💼"},
+  ]},
+  {title:"Pipeline Health", metrics:[
+    {label:"Opps Created",  key:"opps_created", unit:"opps",  icon:"🎯"},
+    {label:"Pipeline Added",key:"pipeline_k",   unit:"$k",    icon:"💰"},
+    {label:"Stage Moves",   key:"stage_moves",  unit:"moves", icon:"➡️"},
+  ]},
+  {title:"Conversion Rates", metrics:[
+    {label:"Mtg → Opp %",    key:"mtg_to_opp",   unit:"%", icon:"🔄"},
+    {label:"Connect Rate %", key:"connect_rate",  unit:"%", icon:"📡"},
+    {label:"Email Reply %",  key:"reply_rate",    unit:"%", icon:"↩️"},
+  ]},
+];
+
+// Coaching data per metric
+const COACHING = {
+  calls: {
+    tip:"Increase daily call volume by blocking 2 focused prospecting blocks (9–11am and 1–3pm).",
+    risk:"Fewer touchpoints means slower pipeline build and missed quota attainment.",
+    tools:["Gong","ZoomInfo"],
+    docs:[{title:"Cold Call Talk Tracks",cat:"Playbook",icon:"📞"},{title:"Gong Call Review Guide",cat:"Training",icon:"🎧"}]
+  },
+  emails: {
+    tip:"Use sequencing tools to send personalised outreach at scale. Aim for 5 emails per prospect before marking as cold.",
+    risk:"Low email volume directly reduces top-of-funnel opportunities and slows inbound responses.",
+    tools:["Outreach","ZoomInfo"],
+    docs:[{title:"Email Sequencing Best Practices",cat:"Playbook",icon:"✉️"},{title:"Subject Line Swipe File",cat:"Resource",icon:"📝"}]
+  },
+  meetings: {
+    tip:"Send calendar invites within 24h of a positive call. Use Chili Piper or direct calendar links to reduce friction.",
+    risk:"Meeting gaps compress pipeline further downstream and reduce closed-won opportunities.",
+    tools:["Gong","Chili Piper"],
+    docs:[{title:"Discovery Call Framework",cat:"Playbook",icon:"📅"},{title:"Meeting Confirmation Templates",cat:"Template",icon:"📋"}]
+  },
+  zi_searches: {
+    tip:"Build target account lists in ZoomInfo weekly — 10 new accounts per day is a good baseline. Use Intent signals to prioritise.",
+    risk:"Under-using ZoomInfo means prospect lists go stale and reps miss in-market buyers.",
+    tools:["ZoomInfo"],
+    docs:[{title:"ZoomInfo Intent Signals Guide",cat:"Training",icon:"🔍"},{title:"ICP Definition & Scoring",cat:"Strategy",icon:"🎯"}]
+  },
+  snav_views: {
+    tip:"Review LinkedIn Sales Nav daily for job changes, company news, and shared connections before outreach.",
+    risk:"Missing trigger events (new hire, funding, expansion) reduces personalisation and response rates.",
+    tools:["LinkedIn Sales Navigator"],
+    docs:[{title:"Sales Nav Advanced Search Tips",cat:"Training",icon:"💼"},{title:"Social Selling Index Guide",cat:"Resource",icon:"📊"}]
+  },
+  opps_created: {
+    tip:"Qualify more aggressively using MEDDIC or BANT. Convert qualified discovery calls to opportunities same-day.",
+    risk:"Low opp creation directly caps attainable quota and pipeline coverage ratio.",
+    tools:["Salesforce","Gong"],
+    docs:[{title:"MEDDIC Qualification Framework",cat:"Methodology",icon:"📋"},{title:"Opp Creation Checklist",cat:"Process",icon:"✅"}]
+  },
+  pipeline_k: {
+    tip:"Focus on larger ACV prospects from your ICP tier 1 list. Work multi-threaded deals to increase deal size.",
+    risk:"Thin pipeline coverage (<3x quota) significantly reduces end-of-quarter attainment probability.",
+    tools:["Salesforce","ZoomInfo","Sales Navigator"],
+    docs:[{title:"Pipeline Coverage Calculator",cat:"Tool",icon:"💰"},{title:"Multi-Threading Playbook",cat:"Strategy",icon:"🔗"}]
+  },
+  stage_moves: {
+    tip:"Schedule next steps during every call. Use Gong scorecards to identify stalled deals and re-engage.",
+    risk:"Stalled pipeline is at risk of going dark or being lost to competition with no activity.",
+    tools:["Gong","Salesforce"],
+    docs:[{title:"Deal Progression Checklist",cat:"Process",icon:"➡️"},{title:"Stalled Deal Re-Engagement Templates",cat:"Template",icon:"💬"}]
+  },
+  mtg_to_opp: {
+    tip:"Sharpen discovery questioning to qualify faster. Review Gong recordings to identify where prospects drop off.",
+    risk:"Poor conversion wastes time on non-viable prospects and inflates activity metrics without pipeline impact.",
+    tools:["Gong"],
+    docs:[{title:"Discovery Question Bank",cat:"Playbook",icon:"🔄"},{title:"Qualification Scoring Rubric",cat:"Resource",icon:"📊"}]
+  },
+  connect_rate: {
+    tip:"Test calling at different times (8–9am, 11am–12pm, 4–5pm). Use local presence dialing where available.",
+    risk:"Low connect rate forces reps to make more calls for the same outcomes, reducing efficiency.",
+    tools:["Gong","ZoomInfo"],
+    docs:[{title:"Best Times to Call by Industry",cat:"Research",icon:"📡"},{title:"Voicemail Script Templates",cat:"Template",icon:"📻"}]
+  },
+  reply_rate: {
+    tip:"A/B test subject lines, shorten email body to 3–5 sentences, add a clear single CTA.",
+    risk:"Poor email engagement means your sequence isn't breaking through — prospects never enter the funnel.",
+    tools:["Outreach","ZoomInfo"],
+    docs:[{title:"Email Copy Optimisation Guide",cat:"Playbook",icon:"↩️"},{title:"The 3-Line Cold Email Framework",cat:"Resource",icon:"✏️"}]
+  },
+};
+
+const TOOL_INFO = {
+  "Gong":{desc:"Record, transcribe and analyse every call. Use AI scorecards to identify coaching moments.",color:"#7C3AED"},
+  "ZoomInfo":{desc:"Find verified contact data, Intent signals, and build ICP-matched prospect lists.",color:"#0EA5E9"},
+  "LinkedIn Sales Navigator":{desc:"Track buyers, get trigger alerts, and send personalised InMail at scale.",color:"#0077B5"},
+  "Salesforce":{desc:"Keep your pipeline current. Use dashboards to track stage velocity and deal health.",color:"#00A1E0"},
+  "Outreach":{desc:"Automate multi-touch email and call sequences. Track engagement in real time.",color:"#5D5FEF"},
+  "Chili Piper":{desc:"Instant meeting scheduling from any web form or email. Reduces time-to-meeting.",color:"#FF4F00"},
+};
+
+function pct(actual, target){ return Math.min(Math.round(actual/target*100),150); }
+function statusColor(p){ return p>=90?"#22C55E":p>=70?"#F59E0B":"#EF4444"; }
+function statusLabel(p){ return p>=90?"On Track":p>=70?"At Risk":"Behind"; }
+function statusClass(p){ return p>=90?"on-track":p>=70?"at-risk":"behind"; }
+function bgClass(p){ return p>=90?"bg-green":p>=70?"bg-yellow":"bg-red"; }
+function initials(name){ return name.split(" ").map(w=>w[0]).join(""); }
+function avatarColor(i){ const c=["#6366F1","#8B5CF6","#06B6D4","#10B981","#F59E0B"]; return c[i%c.length]; }
+
+function composite(rep){
+  let t=0,n=0;
+  METRIC_GROUPS.forEach(g=>g.metrics.forEach(m=>{ t+=pct(rep[m.key],TARGETS[m.key]); n++; }));
+  return Math.round(t/n);
+}
+
+// Compute
+const teamAvgs={};
+Object.keys(TARGETS).forEach(k=>{ teamAvgs[k]=Math.round(REPS.reduce((s,r)=>s+r[k],0)/REPS.length*10)/10; });
+REPS.forEach(r=>{ r.composite=composite(r); });
+const ranked=[...REPS].sort((a,b)=>b.composite-a.composite);
+ranked.forEach((r,i)=>{ r.rank=i+1; });
+
+// ── Build sidebar buttons ──────────────────────────────────────────────────
+const repBtns=document.getElementById("rep-buttons");
+ranked.forEach((rep,i)=>{
+  const p=pct(rep.composite,100);
+  const btn=document.createElement("button");
+  btn.className="rep-btn";
+  btn.id=`btn-${rep.name.replace(/ /g,"-")}`;
+  btn.onclick=()=>showPage(rep.name.replace(/ /g,"-"));
+  btn.innerHTML=`
+    <div class="rep-avatar" style="background:${avatarColor(i)}">${initials(rep.name)}</div>
+    <div class="rep-info">
+      <div class="rep-name">${rep.name}</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:3px;">
+        <span class="rep-score-badge ${bgClass(rep.composite)}">${rep.composite}</span>
+        <span style="font-size:9px;color:#64748B">#${rep.rank}</span>
+      </div>
+    </div>`;
+  repBtns.appendChild(btn);
+});
+
+// ── Build manager page ─────────────────────────────────────────────────────
+const onT=ranked.filter(r=>r.composite>=90).length;
+const atR=ranked.filter(r=>r.composite>=70&&r.composite<90).length;
+const beh=ranked.filter(r=>r.composite<70).length;
+document.getElementById("mgr-on-track").textContent=`${onT} On Track`;
+document.getElementById("mgr-at-risk").textContent=`${atR} At Risk`;
+document.getElementById("mgr-behind").textContent=`${beh} Behind`;
+
+// Summary tiles
+const stData=[
+  {label:"Avg Composite",val:Math.round(REPS.reduce((s,r)=>s+r.composite,0)/REPS.length),sub:"team average"},
+  {label:"Total Pipeline",val:"$"+REPS.reduce((s,r)=>s+r.pipeline_k,0)+"k",sub:"added this week"},
+  {label:"Total Opps",val:REPS.reduce((s,r)=>s+r.opps_created,0),sub:"created this week"},
+  {label:"Total Meetings",val:REPS.reduce((s,r)=>s+r.meetings,0),sub:"held this week"},
+];
+const stEl=document.getElementById("summary-tiles");
+stData.forEach(s=>{
+  stEl.innerHTML+=`<div class="summary-tile"><div class="st-label">${s.label}</div><div class="st-val">${s.val}</div><div class="st-sub">${s.sub}</div></div>`;
+});
+
+// Leaderboard
+document.getElementById("mgr-thead").innerHTML=`<tr>${["Rank","Rep","Score","Calls","Emails","Meetings","ZI Searches","SNav Views","Opps","Pipeline","Status"].map(h=>`<th>${h}</th>`).join("")}</tr>`;
+const mTbody=document.getElementById("mgr-tbody");
+ranked.forEach(r=>{
+  const p=r.composite;
+  mTbody.innerHTML+=`<tr>
+    <td style="font-weight:700;color:#6366F1">#${r.rank}</td>
+    <td style="font-weight:700">${r.name}</td>
+    <td><span class="status-pill ${bgClass(p)}">${p}</span></td>
+    <td>${r.calls}</td><td>${r.emails}</td><td>${r.meetings}</td>
+    <td>${r.zi_searches}</td><td>${r.snav_views}</td>
+    <td>${r.opps_created}</td><td>$${r.pipeline_k}k</td>
+    <td style="font-weight:700;color:${statusColor(p)}">${statusLabel(p)}</td>
+  </tr>`;
+});
+
+// Category table
+document.getElementById("cat-thead").innerHTML=`<tr>${["Category","Metric","Team Avg","Target","Attainment","Status"].map(h=>`<th>${h}</th>`).join("")}</tr>`;
+const cTbody=document.getElementById("cat-tbody");
+METRIC_GROUPS.forEach(g=>{
+  g.metrics.forEach((m,i)=>{
+    const avg=teamAvgs[m.key];
+    const p=pct(avg,TARGETS[m.key]);
+    cTbody.innerHTML+=`<tr>
+      <td style="font-weight:700;color:#6366F1">${i===0?g.title:""}</td>
+      <td>${m.label}</td>
+      <td style="text-align:center">${avg} ${m.unit}</td>
+      <td style="text-align:center">${TARGETS[m.key]} ${m.unit}</td>
+      <td style="text-align:center;font-weight:700">${p}%</td>
+      <td style="font-weight:700;color:${statusColor(p)}">${statusLabel(p)}</td>
+    </tr>`;
+  });
+});
+
+// ── Build rep pages ────────────────────────────────────────────────────────
+const repPages=document.getElementById("rep-pages");
+ranked.forEach((rep,ri)=>{
+  const id=rep.name.replace(/ /g,"-");
+  const comp=rep.composite;
+
+  // Category scores
+  const catScores=METRIC_GROUPS.map(g=>{
+    const scores=g.metrics.map(m=>pct(rep[m.key],TARGETS[m.key]));
+    return {title:g.title, score:Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)};
+  });
+
+  // Which metrics are at risk or behind
+  const weakMetrics=[];
+  METRIC_GROUPS.forEach(g=>g.metrics.forEach(m=>{
+    const p=pct(rep[m.key],TARGETS[m.key]);
+    if(p<90) weakMetrics.push({...m, pct:p, actual:rep[m.key], target:TARGETS[m.key]});
+  }));
+
+  // Tiles HTML
+  const tilesHTML=catScores.map(cs=>`
+    <div class="tile">
+      <div class="tile-label">${cs.title}</div>
+      <div class="tile-pct" style="color:${statusColor(cs.score)}">${cs.score}%</div>
+      <span class="tile-badge ${bgClass(cs.score)}">${statusLabel(cs.score)}</span>
+    </div>`).join("");
+
+  // Metrics table HTML
+  const metricsHTML=METRIC_GROUPS.map(g=>`
+    <div class="metrics-section">
+      <div class="metrics-section-header"><h3>${g.title}</h3></div>
+      <div class="metrics-header-row">
+        <span>Metric</span><span>Actual</span><span>Target</span><span>Team Avg</span><span>vs Target</span><span>Status</span>
+      </div>
+      ${g.metrics.map(m=>{
+        const p=pct(rep[m.key],TARGETS[m.key]);
+        const avg=teamAvgs[m.key];
+        return `<div class="metric-row">
+          <div class="metric-name">${m.icon||""} ${m.label}</div>
+          <div class="metric-val">${rep[m.key]} ${m.unit}</div>
+          <div class="metric-target">${TARGETS[m.key]}</div>
+          <div class="metric-avg">${avg}</div>
+          <div class="metric-pct" style="color:${statusColor(p)}">${p}%</div>
+          <div><span class="status-pill ${bgClass(p)}">${statusLabel(p)}</span></div>
+        </div>`;
+      }).join("")}
+    </div>`).join("");
+
+  // Coaching tab
+  const coachingAreas = weakMetrics.length===0
+    ? `<div style="padding:20px;text-align:center;color:#22C55E;font-weight:700;font-size:14px;">🎉 All metrics on track — great week!</div>`
+    : `<div class="coaching-grid">
+        <div class="coaching-card">
+          <h4><div class="icon" style="background:#FEF3C7">🎯</div>Coaching Focus Areas</h4>
+          ${weakMetrics.slice(0,6).map(m=>{
+            const c=COACHING[m.key];
+            return `<div class="coaching-item">
+              <strong>${m.label} — ${m.pct}% of target</strong>
+              ${c?c.tip:"Review activity and identify blockers."}
+            </div>`;
+          }).join("")}
+        </div>
+        <div class="coaching-card">
+          <h4><div class="icon" style="background:#FEE2E2">⚠️</div>What's at Risk</h4>
+          ${weakMetrics.slice(0,6).map(m=>{
+            const c=COACHING[m.key];
+            const p=m.pct;
+            return `<div class="risk-item">
+              <div class="risk-dot" style="background:${statusColor(p)}"></div>
+              <div class="risk-text">
+                <strong>${m.label}</strong>
+                ${c?c.risk:"Continued underperformance may impact quota attainment."}
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+
+  // Tools tab
+  const toolsNeeded=[...new Set(weakMetrics.flatMap(m=>COACHING[m.key]?.tools||[]))];
+  const allToolsNeeded=toolsNeeded.length>0?toolsNeeded:Object.keys(TOOL_INFO).slice(0,3);
+  const toolsHTML=`<div class="tools-grid">
+    ${allToolsNeeded.map(t=>{
+      const info=TOOL_INFO[t]||{desc:"Useful tool for sales productivity.",color:"#6366F1"};
+      return `<div class="tool-card">
+        <div class="tool-name"><span style="width:10px;height:10px;border-radius:50%;background:${info.color};display:inline-block;"></span>${t}</div>
+        <div class="tool-desc">${info.desc}</div>
+        <span class="tool-action">How to use →</span>
+      </div>`;
+    }).join("")}
+  </div>`;
+
+  // Docs tab
+  const docsNeeded=[...new Map(weakMetrics.flatMap(m=>(COACHING[m.key]?.docs||[]).map(d=>[d.title,d]))).values()];
+  const allDocs=docsNeeded.length>0?docsNeeded:[
+    {title:"Sales Playbook 2026",cat:"Playbook",icon:"📚"},
+    {title:"Quota Attainment Guide",cat:"Strategy",icon:"🎯"},
+    {title:"Weekly 1:1 Framework",cat:"Process",icon:"📋"},
+  ];
+  const docsHTML=`<div class="docs-list">
+    ${allDocs.map(d=>`<div class="doc-item">
+      <div class="doc-icon" style="background:#EEF2FF">${d.icon}</div>
+      <div class="doc-info">
+        <div class="doc-title">${d.title}</div>
+        <div class="doc-meta">${d.cat}</div>
+      </div>
+      <span class="doc-tag">${d.cat}</span>
+    </div>`).join("")}
+  </div>`;
+
+  const page=document.createElement("div");
+  page.className="page";
+  page.id=`page-${id}`;
+  page.innerHTML=`
+    <div class="header-card">
+      <div class="header-left">
+        <h1>${rep.name}</h1>
+        <p style="color:#94A3B8;font-size:12px;margin-top:3px;">Sales Rep Scorecard</p>
+        <p class="week">Week of ${WEEK}</p>
+      </div>
+      <div class="composite-box">
+        <div class="composite-num" style="color:${statusColor(comp)}">${comp}</div>
+        <div class="composite-label">Composite Score</div>
+        <div class="rank-badge">#${rep.rank} of ${REPS.length} reps</div>
+      </div>
+    </div>
+    <div class="tiles">${tilesHTML}</div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('${id}','metrics',this)">📊 Metrics</button>
+      <button class="tab-btn" onclick="showTab('${id}','coaching',this)">🎯 Coaching</button>
+      <button class="tab-btn" onclick="showTab('${id}','tools',this)">🔧 Tools</button>
+      <button class="tab-btn" onclick="showTab('${id}','docs',this)">📚 Resources</button>
+    </div>
+    <div class="tab-panel active" id="${id}-metrics">${metricsHTML}</div>
+    <div class="tab-panel" id="${id}-coaching">${coachingAreas}</div>
+    <div class="tab-panel" id="${id}-tools">${toolsHTML}</div>
+    <div class="tab-panel" id="${id}-docs">${docsHTML}</div>
+  `;
+  repPages.appendChild(page);
+});
+
+// ── Navigation ─────────────────────────────────────────────────────────────
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".rep-btn,.manager-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("page-"+id).classList.add("active");
+  const btn=document.getElementById("btn-"+id)||document.querySelector(".manager-btn");
+  if(btn) btn.classList.add("active");
+}
+function showTab(repId, tabName, btn){
+  document.querySelectorAll(`#page-${repId} .tab-panel`).forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(`#page-${repId} .tab-btn`).forEach(b=>b.classList.remove("active"));
+  document.getElementById(`${repId}-${tabName}`).classList.add("active");
+  btn.classList.add("active");
+}
+</script>
+</body>
+</html>

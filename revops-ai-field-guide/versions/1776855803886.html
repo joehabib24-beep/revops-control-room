@@ -1,0 +1,872 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Revops Ai Field Guide",
+  "schemaVersion": 1,
+  "description": "Interactive RevOps AI Field Guide covering Claude Pro and Gemini Pro workflows, prompt library, plugin directory, and stack builder"
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RevOps AI Field Guide</title>
+<style>
+  :root{color-scheme:light;--blue:#1B4F8A;--teal:#0E7C7B;--gold:#C9A84C;--purple:#6B3FA0;--green:#1A7A4A;--blue-light:#D6E4F0;--teal-light:#D0EEEE;--gold-light:#FDF3DC;--purple-light:#EDE0F7;--green-light:#D4EDDA;--gray-light:#F5F7FA;--gray-mid:#E2E8F0;--gray-dark:#64748B;--text:#1A202C;--white:#FFFFFF;--sidebar-w:230px;--radius:10px;--shadow:0 2px 12px rgba(0,0,0,0.09)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:var(--gray-light);color:var(--text);display:flex;height:100vh;overflow:hidden;font-size:14px}
+  #sidebar{width:var(--sidebar-w);background:var(--blue);color:#fff;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+  #sidebar-header{padding:20px 16px 12px;border-bottom:1px solid rgba(255,255,255,0.15)}
+  #sidebar-header .logo{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.6);margin-bottom:4px}
+  #sidebar-header h2{font-size:15px;font-weight:700;line-height:1.3}
+  #sidebar-header p{font-size:11px;color:rgba(255,255,255,0.55);margin-top:4px}
+  .nav-section{padding:10px 0 4px}
+  .nav-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.4);padding:0 16px 4px}
+  .nav-item{display:flex;align-items:center;gap:9px;padding:9px 16px;cursor:pointer;font-size:13px;color:rgba(255,255,255,0.8);border-left:3px solid transparent;transition:all 0.15s}
+  .nav-item:hover{background:rgba(255,255,255,0.08);color:#fff}
+  .nav-item.active{background:rgba(255,255,255,0.12);color:#fff;border-left-color:var(--gold);font-weight:600}
+  .nav-icon{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+  #main{flex:1;overflow-y:auto;padding:28px 32px}
+  .page-header{margin-bottom:24px}
+  .page-header .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--teal);font-weight:600;margin-bottom:6px}
+  .page-header h1{font-size:26px;font-weight:700;color:var(--blue);line-height:1.25}
+  .page-header p{margin-top:8px;color:var(--gray-dark);font-size:14px;line-height:1.6;max-width:680px}
+  .card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:20px}
+  .card-title{font-size:15px;font-weight:700;color:var(--blue);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+  .badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px}
+  .badge-blue{background:var(--blue-light);color:var(--blue)}
+  .badge-teal{background:var(--teal-light);color:var(--teal)}
+  .badge-gold{background:var(--gold-light);color:#8B6914}
+  .badge-purple{background:var(--purple-light);color:var(--purple)}
+  .badge-green{background:var(--green-light);color:var(--green)}
+  .comp-table{width:100%;border-collapse:collapse;font-size:13px}
+  .comp-table th{padding:10px 14px;text-align:left;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+  .comp-table td{padding:10px 14px;border-top:1px solid var(--gray-mid);vertical-align:top;line-height:1.5}
+  .comp-table tr:hover td{background:var(--gray-light)}
+  .th-blue{background:var(--blue);color:#fff}.th-teal{background:var(--teal);color:#fff}
+  .prompt-box{background:var(--gold-light);border:1.5px solid var(--gold);border-radius:var(--radius);padding:16px;margin-bottom:16px;position:relative}
+  .prompt-label{font-size:11px;font-weight:700;color:#8B6914;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .prompt-text{font-size:13px;color:#4A4A4A;line-height:1.65;font-style:italic;white-space:pre-wrap;padding-right:80px}
+  .copy-btn{position:absolute;top:12px;right:12px;background:var(--gold);color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;transition:background 0.15s}
+  .copy-btn:hover{background:#a8891f}.copy-btn.copied{background:var(--teal)}
+  .agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:24px}
+  .agent-card{background:#fff;border:2px solid var(--gray-mid);border-radius:var(--radius);padding:16px;cursor:pointer;transition:all 0.2s;position:relative}
+  .agent-card:hover{border-color:var(--purple);box-shadow:var(--shadow);transform:translateY(-1px)}
+  .agent-card.expanded{border-color:var(--purple);box-shadow:0 4px 20px rgba(107,63,160,0.15)}
+  .agent-emoji{font-size:28px;margin-bottom:8px;display:block}
+  .agent-name{font-size:14px;font-weight:800;color:var(--blue);margin-bottom:3px}
+  .agent-role{font-size:11px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px}
+  .agent-tagline{font-size:12px;color:var(--gray-dark);line-height:1.5;margin-bottom:10px}
+  .agent-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .time-badge{font-size:11px;background:var(--purple-light);color:var(--purple);padding:2px 8px;border-radius:99px;font-weight:600}
+  .agent-expand-area{display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--gray-mid)}
+  .agent-card.expanded .agent-expand-area{display:block}
+  .agent-toggle{position:absolute;top:14px;right:14px;font-size:11px;color:var(--purple);font-weight:700;background:var(--purple-light);border:none;border-radius:99px;padding:3px 10px;cursor:pointer}
+  .agent-prompt-text{font-size:12px;color:#4A4A4A;line-height:1.7;font-style:italic;white-space:pre-wrap;background:var(--gold-light);border:1px solid var(--gold);border-radius:8px;padding:12px;margin-bottom:10px}
+  .agent-copy-btn{width:100%;padding:8px;background:var(--purple);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;transition:background 0.15s}
+  .agent-copy-btn:hover{background:#5a3288}.agent-copy-btn.copied{background:var(--teal)}
+  .filter-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  .filter-tab{padding:7px 16px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;border:2px solid var(--gray-mid);background:#fff;color:var(--gray-dark);transition:all 0.15s}
+  .filter-tab.active{border-color:var(--purple);background:var(--purple);color:#fff}
+  .stack-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+  .stack-tab{padding:8px 18px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer;border:2px solid var(--gray-mid);background:#fff;color:var(--gray-dark);transition:all 0.15s}
+  .stack-tab.active{border-color:var(--blue);background:var(--blue);color:#fff}
+  .stack-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--gray-mid)}
+  .stack-item:last-child{border-bottom:none}
+  .stack-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px}
+  .stack-info h4{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:3px}
+  .stack-info p{font-size:12px;color:var(--gray-dark);line-height:1.5}
+  .rec-question{font-size:16px;font-weight:600;color:var(--blue);margin-bottom:16px}
+  .rec-option{border:2px solid var(--gray-mid);border-radius:var(--radius);padding:12px 16px;margin-bottom:8px;cursor:pointer;font-size:13px;transition:all 0.15s;display:flex;align-items:center;gap:10px}
+  .rec-option:hover{border-color:var(--blue);background:var(--blue-light)}
+  .rec-option.selected{border-color:var(--blue);background:var(--blue);color:#fff}
+  .rec-result{border-radius:var(--radius);padding:20px;margin-top:16px}
+  .rec-result h3{font-size:17px;font-weight:700;margin-bottom:8px}
+  .rec-result p{font-size:13px;line-height:1.65}
+  .rec-result ul{margin-top:10px;padding-left:18px}
+  .rec-result li{font-size:13px;line-height:1.7;margin-bottom:3px}
+  .ref-table{width:100%;border-collapse:collapse;font-size:13px}
+  .ref-table th{padding:10px 14px;text-align:left;background:var(--blue);color:#fff;font-size:12px;font-weight:700}
+  .ref-table td{padding:10px 14px;border-top:1px solid var(--gray-mid);vertical-align:top;line-height:1.5}
+  .ref-table tr:nth-child(even) td{background:var(--gray-light)}
+  .ref-table td:first-child{font-weight:600;color:var(--blue)}
+  .stat-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;text-align:center}
+  .stat-num{font-size:32px;font-weight:800;line-height:1;margin-bottom:4px}
+  .stat-label{font-size:12px;color:var(--gray-dark);font-weight:500}
+  .quick-link{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;border-radius:var(--radius);border:1.5px solid var(--gray-mid);cursor:pointer;transition:all 0.15s;text-decoration:none}
+  .quick-link:hover{border-color:var(--blue);background:var(--blue-light)}
+  .quick-link .ql-icon{font-size:20px}
+  .quick-link .ql-text h4{font-size:13px;font-weight:700;color:var(--blue)}
+  .quick-link .ql-text p{font-size:11px;color:var(--gray-dark)}
+  .search-bar{width:100%;padding:10px 16px;border:1.5px solid var(--gray-mid);border-radius:var(--radius);font-size:14px;outline:none;margin-bottom:20px}
+  .search-bar:focus{border-color:var(--blue)}
+  .crisp-cell{padding:10px 14px;border:1px solid var(--gray-mid);font-size:13px;line-height:1.5}
+  .crisp-letter{font-size:22px;font-weight:800;color:var(--blue);text-align:center;display:flex;align-items:center;justify-content:center}
+  .crisp-word{font-weight:700}
+  .tool-card{border:1.5px solid var(--gray-mid);border-radius:var(--radius);padding:16px;background:#fff;transition:box-shadow 0.15s,border-color 0.15s}
+  .tool-card:hover{box-shadow:var(--shadow);border-color:var(--blue)}
+  .tool-name{font-size:14px;font-weight:700;color:var(--blue);margin-bottom:4px}
+  .tool-tagline{font-size:12px;color:var(--gray-dark);margin-bottom:10px}
+  .tool-ai-note{font-size:12px;color:var(--text);line-height:1.5;background:var(--gray-light);border-radius:6px;padding:8px 10px;margin-top:8px}
+  ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--gray-mid);border-radius:99px}
+  .page{display:none}.page.active{display:block}
+  .section-title{font-size:16px;font-weight:700;color:var(--blue);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .source-tag{font-size:10px;background:var(--green-light);color:var(--green);padding:2px 7px;border-radius:99px;font-weight:700;display:inline-block;margin-top:6px}
+  .wr-step{background:#fff;border:1.5px solid var(--gold);border-radius:8px;padding:8px 12px;text-align:center;flex:1;min-width:80px}
+  .wr-arrow{color:var(--gold);font-size:20px;font-weight:700;flex-shrink:0}
+</style>
+</head>
+<body>
+<nav id="sidebar">
+  <div id="sidebar-header"><div class="logo">RevOps AI</div><h2>Field Guide</h2><p>Claude Pro &amp; Gemini Pro</p></div>
+  <div class="nav-section"><div class="nav-label">Overview</div>
+    <div class="nav-item active" data-page="home"><span class="nav-icon">🏠</span> Dashboard</div>
+    <div class="nav-item" data-page="recommender"><span class="nav-icon">🤖</span> Which AI?</div>
+  </div>
+  <div class="nav-section"><div class="nav-label">🧑‍💼 AI Agents</div>
+    <div class="nav-item" data-page="agents"><span class="nav-icon">⚡</span> Agent Roster (42)</div>
+    <div class="nav-item" data-page="warroom"><span class="nav-icon">🧩</span> War Room</div>
+  </div>
+  <div class="nav-section"><div class="nav-label">AI Arsenal</div>
+    <div class="nav-item" data-page="claude"><span class="nav-icon">🟣</span> Claude Pro</div>
+    <div class="nav-item" data-page="gemini"><span class="nav-icon">🔵</span> Gemini Pro</div>
+  </div>
+  <div class="nav-section"><div class="nav-label">Workflows</div>
+    <div class="nav-item" data-page="pipeline"><span class="nav-icon">📊</span> Pipeline &amp; Forecasting</div>
+    <div class="nav-item" data-page="crm"><span class="nav-icon">🗄️</span> CRM Hygiene</div>
+    <div class="nav-item" data-page="enablement"><span class="nav-icon">🎯</span> Sales Enablement</div>
+    <div class="nav-item" data-page="gtm"><span class="nav-icon">🚀</span> GTM Alignment</div>
+    <div class="nav-item" data-page="reporting"><span class="nav-icon">📈</span> Reporting</div>
+    <div class="nav-item" data-page="outbound"><span class="nav-icon">📧</span> Outbound</div>
+  </div>
+  <div class="nav-section"><div class="nav-label">Frameworks</div>
+    <div class="nav-item" data-page="prompts"><span class="nav-icon">✦</span> Prompt Library</div>
+    <div class="nav-item" data-page="crisp"><span class="nav-icon">⚡</span> CRISP Framework</div>
+  </div>
+  <div class="nav-section"><div class="nav-label">Tools &amp; Stack</div>
+    <div class="nav-item" data-page="plugins"><span class="nav-icon">🔌</span> Plugins &amp; Apps</div>
+    <div class="nav-item" data-page="stack"><span class="nav-icon">🏗️</span> Stack Builder</div>
+    <div class="nav-item" data-page="quickref"><span class="nav-icon">📋</span> Daily Quick Ref</div>
+  </div>
+</nav>
+<main id="main">
+
+<div class="page active" id="page-home">
+  <div class="page-header"><div class="eyebrow">RevOps AI Field Guide</div><h1>Hit the Ground Running</h1><p>Your interactive guide to making Claude Pro &amp; Gemini Pro your unfair RevOps advantage — 42 AI agents mapped to your real workflows, from inbox triage to McKinsey-style problem solving.</p></div>
+  <div class="grid-3" style="margin-bottom:24px">
+    <div class="stat-card"><div class="stat-num" style="color:var(--purple)">42</div><div class="stat-label">Hireable AI Agents</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--teal)">40+</div><div class="stat-label">Copy-Ready Prompts</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--gold)">20+</div><div class="stat-label">Plugins &amp; Apps</div></div>
+  </div>
+  <div class="section-title">🧭 Quick Navigation</div>
+  <div class="grid-2" style="margin-bottom:24px">
+    <a class="quick-link" onclick="goTo('agents')" style="border-color:var(--purple-light)"><span class="ql-icon">⚡</span><div class="ql-text"><h4 style="color:var(--purple)">AI Agent Roster — 42 Agents</h4><p>Inbox, tickets, focus, sales planning, problem solving &amp; more</p></div></a>
+    <a class="quick-link" onclick="goTo('warroom')" style="border-color:var(--gold-light)"><span class="ql-icon">🧩</span><div class="ql-text"><h4 style="color:#8B6914">War Room — New Problem Solver</h4><p>McKinsey-style structured thinking for any unfamiliar challenge</p></div></a>
+    <a class="quick-link" onclick="goTo('recommender')"><span class="ql-icon">🤖</span><div class="ql-text"><h4>Which AI Should I Use?</h4><p>Interactive tool recommender for any RevOps task</p></div></a>
+    <a class="quick-link" onclick="goTo('prompts')"><span class="ql-icon">✦</span><div class="ql-text"><h4>Prompt Library</h4><p>All prompts, searchable and copy-ready</p></div></a>
+    <a class="quick-link" onclick="goTo('plugins')"><span class="ql-icon">🔌</span><div class="ql-text"><h4>Plugins &amp; Apps</h4><p>Tools that multiply your AI output</p></div></a>
+    <a class="quick-link" onclick="goTo('crisp')"><span class="ql-icon">⚡</span><div class="ql-text"><h4>CRISP Framework</h4><p>The prompting method that gets results every time</p></div></a>
+  </div>
+  <div class="card"><div class="card-title">🗓️ 48-Hour Action Plan</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div><div style="font-weight:700;color:var(--teal);margin-bottom:8px;font-size:13px">Day 1 — Foundation (2–3 hrs)</div>
+        <ul style="font-size:13px;line-height:1.8;padding-left:18px">
+          <li>Activate Claude Pro + Gemini Advanced</li>
+          <li>Export pipeline CSV → run the Pipeline Audit prompt</li>
+          <li>Deploy the Inbox Bouncer on your last 20 emails</li>
+          <li>Run your ticket backlog through Ticket Triage Officer</li>
+        </ul>
+      </div>
+      <div><div style="font-weight:700;color:var(--blue);margin-bottom:8px;font-size:13px">Day 2 — Quick Wins (2–3 hrs)</div>
+        <ul style="font-size:13px;line-height:1.8;padding-left:18px">
+          <li>Run Tier 1 accounts through the Territory Segmenter</li>
+          <li>Use R.I.C.E. Prioritizer on your next sprint backlog</li>
+          <li>Take your hardest open problem to the War Room</li>
+          <li>Write first AI-personalized outbound sequence</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-agents">
+  <div class="page-header"><div class="eyebrow">AI Agent Roster</div><h1>⚡ Hire Your AI Agents</h1><p>42 proven prompts mapped to your real workflows — from inbox triage to territory planning to McKinsey-style problem solving. Click any card to reveal and copy the prompt.</p></div>
+  <div class="card" style="background:var(--purple-light);border:1.5px solid var(--purple);padding:14px 18px;margin-bottom:20px"><div style="font-size:13px;line-height:1.7;color:var(--purple)"><strong>How to use:</strong> Click a card to expand → customize the <strong>[bracketed placeholders]</strong> → paste into Claude or Gemini. Agents marked <span class="source-tag">From Your Map</span> are built from your process diagram.</div></div>
+  <div class="filter-tabs" id="agent-filter-tabs"></div>
+  <div id="agent-grid"></div>
+</div>
+
+<div class="page" id="page-warroom">
+  <div class="page-header"><div class="eyebrow">Problem Solving</div><h1>🧩 War Room</h1><p>A McKinsey-style system for conquering unfamiliar problems — structure first, solve second. Use these agents when you're staring at something you've never seen before and need to get to the right answer fast.</p></div>
+  <div class="card" style="background:var(--gold-light);border:1.5px solid var(--gold);padding:14px 18px;margin-bottom:20px"><div style="font-size:13px;line-height:1.7;color:#8B6914"><strong>The War Room Mindset:</strong> Great consultants don't start by solving. They start by asking: <em>What is the actual problem? What don't I know yet? What's the fastest path to a defensible answer?</em> These agents enforce that discipline — every time.</div></div>
+  <div class="section-title">🗺️ The McKinsey Problem-Solving Stack</div>
+  <div class="grid-3" style="margin-bottom:24px">
+    <div class="card" style="border-top:3px solid var(--purple);margin-bottom:0"><div class="card-title" style="font-size:13px;margin-bottom:8px">🔲 MECE Thinking</div><p style="font-size:12px;color:var(--gray-dark);line-height:1.6">Break any problem into parts that are <strong>Mutually Exclusive</strong> (no overlaps) and <strong>Collectively Exhaustive</strong> (nothing missing). If two branches could both be true simultaneously, you haven't structured it yet.</p></div>
+    <div class="card" style="border-top:3px solid var(--blue);margin-bottom:0"><div class="card-title" style="font-size:13px;margin-bottom:8px">💡 Hypothesis First</div><p style="font-size:12px;color:var(--gray-dark);line-height:1.6">Don't gather all the data, then find the answer. State your best guess first, then design the minimum work to prove or kill it. <strong>70% right in 48 hours</strong> beats 100% right in 3 weeks.</p></div>
+    <div class="card" style="border-top:3px solid var(--teal);margin-bottom:0"><div class="card-title" style="font-size:13px;margin-bottom:8px">📐 Pyramid Principle</div><p style="font-size:12px;color:var(--gray-dark);line-height:1.6">Lead with the answer, support with evidence. Structure: <strong>SCQA</strong> (Situation → Complication → Question → Answer). Executives read headlines — put the recommendation first, always.</p></div>
+    <div class="card" style="border-top:3px solid var(--gold);margin-bottom:0"><div class="card-title" style="font-size:13px;margin-bottom:8px">❓ So What? / Why So? / Now What?</div><p style="font-size:12px;color:var(--gray-dark);line-height:1.6">Pressure-test every insight. <em>So what?</em> → <em>Why so?</em> → <em>Now what?</em> If you can't answer all three, keep working.</p></div>
+    <div class="card" style="border-top:3px solid var(--green);margin-bottom:0"><div class="card-title" style="font-size:13px;margin-bottom:8px">🌳 Issue Trees</div><p style="font-size:12px;color:var(--gray-dark);line-height:1.6">Map the problem before you analyze it. Break your central question into MECE branches — each one a hypothesis you can investigate independently. Work the highest-impact branch first.</p></div>
+    <div class="card" style="border-top:3px solid var(--purple);margin-bottom:0"><div class="card-title" style="font-size:13px;margin-bottom:8px">⚡ 48-Hour Sprint</div><p style="font-size:12px;color:var(--gray-dark);line-height:1.6">For every new problem: what's the minimum you need to know in 48 hours to take a defensible position? Scope the investigation to the critical path — don't boil the ocean.</p></div>
+  </div>
+  <div class="section-title">⚡ War Room Agents</div>
+  <p style="font-size:13px;color:var(--gray-dark);margin-bottom:16px;line-height:1.6">7 agents that enforce structured thinking on any new problem. Deploy in sequence or use individually when stuck.</p>
+  <div id="warroom-agents"></div>
+  <div class="card" style="background:var(--gold-light);border:1.5px solid var(--gold);margin-top:8px">
+    <div class="card-title">🔁 Recommended War Room Flow</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <div class="wr-step"><div style="font-size:18px">🧩</div><div style="font-weight:700;font-size:11px;color:var(--blue)">Problem Cracker</div><div style="font-size:10px;color:var(--gray-dark)">Structure first</div></div>
+      <div class="wr-arrow">→</div>
+      <div class="wr-step"><div style="font-size:18px">🌳</div><div style="font-weight:700;font-size:11px;color:var(--blue)">Issue Tree</div><div style="font-size:10px;color:var(--gray-dark)">Map the space</div></div>
+      <div class="wr-arrow">→</div>
+      <div class="wr-step"><div style="font-size:18px">💡</div><div style="font-weight:700;font-size:11px;color:var(--blue)">Hypothesis</div><div style="font-size:10px;color:var(--gray-dark)">Form your bet</div></div>
+      <div class="wr-arrow">→</div>
+      <div class="wr-step"><div style="font-size:18px">✅</div><div style="font-weight:700;font-size:11px;color:var(--blue)">So What? Test</div><div style="font-size:10px;color:var(--gray-dark)">Pressure test</div></div>
+      <div class="wr-arrow">→</div>
+      <div class="wr-step"><div style="font-size:18px">📐</div><div style="font-weight:700;font-size:11px;color:var(--blue)">SCQA Frame</div><div style="font-size:10px;color:var(--gray-dark)">Package &amp; land</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-recommender">
+  <div class="page-header"><div class="eyebrow">Interactive Tool</div><h1>Which AI Should I Use?</h1><p>Select your task type for an instant Claude vs. Gemini recommendation.</p></div>
+  <div class="card"><div class="rec-question">What are you trying to do?</div><div id="rec-options"></div><div id="rec-result" style="display:none"></div><button id="rec-reset" style="display:none;margin-top:16px;padding:8px 18px;border:none;border-radius:6px;background:var(--gray-mid);color:var(--text);font-size:13px;font-weight:600;cursor:pointer" onclick="resetRec()">← Start Over</button></div>
+</div>
+
+<div class="page" id="page-claude">
+  <div class="page-header"><div class="eyebrow">AI Arsenal</div><h1>Claude Pro for RevOps</h1><p>Claude's 200K context window, advanced reasoning, and structured output make it the heavy-lifting engine for complex RevOps analysis, document creation, and code generation.</p></div>
+  <div class="card"><div class="card-title">💪 Core Strengths</div>
+    <table class="comp-table"><thead><tr><th class="th-blue" style="width:38%">Capability</th><th class="th-blue">RevOps Application</th></tr></thead><tbody>
+      <tr><td><strong>200K token context window</strong></td><td>Ingest entire CRM exports, deal histories, or playbooks in one pass</td></tr>
+      <tr><td><strong>Structured output (JSON/XML/MD)</strong></td><td>Auto-generate clean data for CRM imports, Salesforce flows, and dashboards</td></tr>
+      <tr><td><strong>Advanced reasoning &amp; logic</strong></td><td>Build territory models, commission calculators, and forecast scenarios</td></tr>
+      <tr><td><strong>Long-form document creation</strong></td><td>Draft battle cards, ROI calculators, QBR decks, and SOW templates</td></tr>
+      <tr><td><strong>Code generation (Python/SQL)</strong></td><td>Write pipeline queries, Salesforce SOQL, and HubSpot workflow logic</td></tr>
+      <tr><td><strong>Instruction-following accuracy</strong></td><td>Follow complex multi-step RevOps SOPs with high fidelity</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<div class="page" id="page-gemini">
+  <div class="page-header"><div class="eyebrow">AI Arsenal</div><h1>Gemini Pro for RevOps</h1><p>Gemini's native Google Workspace integration, live web grounding, and Deep Research capability make it the real-time intelligence layer for your revenue team.</p></div>
+  <div class="card"><div class="card-title">💡 Core Strengths</div>
+    <table class="comp-table"><thead><tr><th class="th-teal" style="width:38%">Capability</th><th class="th-teal">RevOps Application</th></tr></thead><tbody>
+      <tr><td><strong>Native Google Workspace</strong></td><td>Summarize Gmail threads, build Sheets models, draft Docs — zero copy/paste</td></tr>
+      <tr><td><strong>Google Search grounding</strong></td><td>Enrich prospect research with live news, funding rounds, and intent signals</td></tr>
+      <tr><td><strong>NotebookLM deep research</strong></td><td>Upload ICP docs, competitor decks, and call transcripts for Q&amp;A synthesis</td></tr>
+      <tr><td><strong>Gemini in Sheets</strong></td><td>Auto-clean CRM exports, generate formulas, flag data anomalies in real time</td></tr>
+      <tr><td><strong>Multimodal input</strong></td><td>Extract data from scanned contracts, decks, or signed order forms</td></tr>
+      <tr><td><strong>Deep Research mode</strong></td><td>Pull comprehensive account intelligence from dozens of web sources at once</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<div class="page" id="page-pipeline"><div class="page-header"><div class="eyebrow">Workflow Playbook</div><h1>📊 Pipeline Management &amp; Forecasting</h1><p>Accurate pipeline forecasting lives or dies on data quality and analytical rigor.</p></div><div id="wf-pipeline-content"></div></div>
+<div class="page" id="page-crm"><div class="page-header"><div class="eyebrow">Workflow Playbook</div><h1>🗄️ CRM Data Hygiene &amp; Enrichment</h1><p>Dirty data costs revenue teams weeks of wasted effort annually.</p></div><div id="wf-crm-content"></div></div>
+<div class="page" id="page-enablement"><div class="page-header"><div class="eyebrow">Workflow Playbook</div><h1>🎯 Sales Enablement &amp; Content</h1><p>Reps spend an outsized amount of time creating one-off assets.</p></div><div id="wf-enablement-content"></div></div>
+<div class="page" id="page-gtm"><div class="page-header"><div class="eyebrow">Workflow Playbook</div><h1>🚀 Go-to-Market Alignment</h1><p>RevOps owns the connective tissue between Marketing, Sales, and CS.</p></div><div id="wf-gtm-content"></div></div>
+<div class="page" id="page-reporting"><div class="page-header"><div class="eyebrow">Workflow Playbook</div><h1>📈 Reporting &amp; Analytics</h1><p>AI collapses the distance between raw data and board-ready story.</p></div><div id="wf-reporting-content"></div></div>
+<div class="page" id="page-outbound"><div class="page-header"><div class="eyebrow">Workflow Playbook</div><h1>📧 Outbound Sequencing &amp; Prospecting</h1><p>AI makes hyper-personalized outbound at scale a reality.</p></div><div id="wf-outbound-content"></div></div>
+
+<div class="page" id="page-prompts">
+  <div class="page-header"><div class="eyebrow">Prompt Library</div><h1>Copy-Ready Prompt Templates</h1><p>All prompts in one place — including every AI Agent. Search by keyword, category, or agent name.</p></div>
+  <input type="text" class="search-bar" id="prompt-search" placeholder="🔍  Search prompts..." oninput="filterPrompts()"/>
+  <div id="prompt-list"></div>
+</div>
+
+<div class="page" id="page-crisp">
+  <div class="page-header"><div class="eyebrow">Prompting Framework</div><h1>⚡ The CRISP Framework</h1><p>Use CRISP for any complex RevOps prompt to dramatically improve output quality.</p></div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:48px 130px 1fr;border-radius:8px;overflow:hidden;border:1px solid var(--gray-mid)">
+      <div class="crisp-cell th-blue" style="color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">Ltr</div>
+      <div class="crisp-cell th-blue" style="color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center">Stands For</div>
+      <div class="crisp-cell th-blue" style="color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center">What To Include</div>
+      ${[["C","Context","Your role, company stage, audience, and relevant background","var(--blue-light)"],["R","Request","The specific deliverable — explicit format, length, and depth","#fff"],["I","Input","Paste or reference the actual data, docs, or examples","var(--blue-light)"],["S","Style","Tone, format (table/bullets/prose), voice","#fff"],["P","Parameters","Constraints — word count, field limits, metric definitions","var(--blue-light)"]].map(([l,s,d,bg])=>`<div class="crisp-cell crisp-letter" style="background:${bg}">${l}</div><div class="crisp-cell crisp-word" style="background:${bg}">${s}</div><div class="crisp-cell" style="background:${bg}">${d}</div>`).join('')}
+    </div>
+  </div>
+  <div class="card"><div class="card-title">✦ CRISP in Action</div>
+    <div class="prompt-box"><div class="prompt-label">✦ Full CRISP Example</div>
+      <div class="prompt-text" id="crisp-example">[C] You are a RevOps analyst at a 150-person B2B SaaS company. Our CRO reviews pipeline every Monday morning.
+[R] Write a 200-word pipeline commentary email summarizing this week's changes.
+[I] Here is this week's Salesforce export [paste data] and last week's [paste data].
+[S] Direct, confident, executive tone. Short paragraphs only — no bullet points.
+[P] Cover: total pipeline movement, top 3 deals to watch, one risk to flag, and current forecast vs. our $2.4M quarterly target. Keep it under 200 words.</div>
+      <button class="copy-btn" onclick="copyText('crisp-example',this)">📋 Copy</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-plugins">
+  <div class="page-header"><div class="eyebrow">Plugins &amp; Companion Apps</div><h1>Tools That Scale Your AI Stack</h1><p>The right integrations are what make Claude and Gemini dangerous at scale.</p></div>
+  <div id="plugin-tabs" class="stack-tabs"></div><div id="plugin-grid"></div>
+</div>
+
+<div class="page" id="page-stack">
+  <div class="page-header"><div class="eyebrow">Stack Builder</div><h1>Build Your AI RevOps Stack</h1><p>Select your team size to see the recommended configuration, monthly cost, and expected time savings.</p></div>
+  <div class="stack-tabs" id="stack-tabs"></div><div id="stack-content"></div>
+</div>
+
+<div class="page" id="page-quickref">
+  <div class="page-header"><div class="eyebrow">Daily Reference</div><h1>Claude vs. Gemini — Quick Decision Table</h1><p>Decide which AI to reach for in seconds.</p></div>
+  <div class="card" style="overflow-x:auto"><table class="ref-table"><thead><tr><th>Task Type</th><th>Use Claude Pro When…</th><th>Use Gemini Pro When…</th></tr></thead><tbody id="ref-table-body"></tbody></table></div>
+  <div class="card" style="margin-top:20px"><div class="card-title">💡 The Golden Rule</div><p style="font-size:14px;line-height:1.7">Use <strong>Claude</strong> when you're bringing the data <em>to</em> the AI. Use <strong>Gemini</strong> when the data already lives <em>in</em> Google's ecosystem or you need live web intel. When in doubt — start with Claude.</p></div>
+</div>
+
+</main>
+<script>
+const AGENTS=[
+{id:'a1',emoji:'📬',name:'The Inbox Bouncer',role:'Email Triage',category:'Inbox & Communication',tagline:'Ruthlessly sorts what needs your attention from the noise',ai:'Claude',time:'Saves 45 min/day',fromMap:false,prompt:`You are a brutally efficient email triage assistant. For each email thread below, give me a one-line verdict:
+🔴 ACTION NEEDED — (what exactly, in one sentence)
+🟡 GOOD TO KNOW — (skim and move on)
+⚪ SAFE TO IGNORE — (archive it)
+
+Then give me a final prioritized action list of only the 🔴 items in order of urgency. Be ruthless — I'm copied on things I shouldn't be. Flag those too.
+
+[Paste email threads below]`},
+{id:'a2',emoji:'🧵',name:'The Thread Summarizer',role:'Email Intelligence',category:'Inbox & Communication',tagline:"Cuts to what you need from a long chain you've been dropped into",ai:'Claude',time:'Saves 20 min/thread',fromMap:false,prompt:`Here is an email thread I've been added to [paste thread]. I don't have time to read all of it.
+
+Tell me:
+(1) What is actually being decided or discussed — 2 sentences max
+(2) Has anything already been decided? If so, what?
+(3) Is there anything that requires MY specific input or action?
+(4) Who are the key players and what does each one want?
+
+Under 100 words total. If I don't need to do anything, say "No action needed — monitor only."`},
+{id:'a3',emoji:'📅',name:'The Meeting Bouncer',role:'Calendar Triage',category:'Inbox & Communication',tagline:"Tells you which meetings to attend, skip, or send someone else to",ai:'Claude',time:'Saves 3–5 hrs/week',fromMap:false,prompt:`Here are my calendar invites for this week [paste invite titles, descriptions, and attendees].
+
+For each meeting:
+(1) Attend / Send someone else / Skip entirely — and why in one sentence
+(2) My role: Decision-maker / Active contributor / FYI only / Unclear
+(3) If I attend: the ONE thing I need to have prepared
+(4) Which meetings could have been a Slack message instead
+
+Be direct. I'm over-calendared and need to protect my deep-work time.`},
+{id:'a4',emoji:'✍️',name:'The First Draft Ghost',role:'Communication',category:'Inbox & Communication',tagline:"Write anything you need to send — never start from a blank page again",ai:'Claude',time:'Saves 30 min/message',fromMap:false,prompt:`I need to send [email/Slack/proposal/update/decline] to [describe audience].
+
+Context: [paste relevant background, prior conversation, or key points to hit].
+
+Write a complete first draft I can review and send in under 5 minutes.
+Tone: [professional / direct / warm / concise]
+Length: [short / medium]
+
+Don't over-explain. Don't add filler. Don't start with "I hope this finds you well." Just write the thing.`},
+{id:'a5',emoji:'🎫',name:'The Ticket Triage Officer',role:'Work Management',category:'Tickets & Prioritization',tagline:'Assigns priority, effort, scope, and owner to every ticket in your backlog',ai:'Claude',time:'Saves 2 hrs/sprint',fromMap:false,prompt:`You are a senior RevOps engineer reviewing an incoming ticket queue. For each ticket below, output a structured triage table:
+
+| Ticket | Priority | Effort | Scope | Owner | Summary |
+
+Priority: P0=critical blocker / P1=urgent this week / P2=normal / P3=backlog
+Effort: S=under 2 hrs / M=half day / L=full day / XL=multi-day
+Scope: Clear ✓ / Needs Clarification ⚠️ / Blocked 🚫
+Owner: RevOps / Engineering / Sales Ops / CS Ops / Self-Service / Needs Discussion
+
+For any ticket marked "Needs Clarification," write the exact question I need to ask before it can be worked.
+
+[Paste tickets below]`},
+{id:'a6',emoji:'🔬',name:'The Scope Sniper',role:'Work Management',category:'Tickets & Prioritization',tagline:"Gets crystal clear on what 'done' looks like before you commit to anything",ai:'Claude',time:'Prevents 5+ hr overruns',fromMap:false,prompt:`Someone just asked me to [describe the request in full]. Before I say yes and start working:
+
+(1) A one-sentence definition of "done" — what the output looks like when complete
+(2) What's explicitly IN scope
+(3) What should be OUT of scope
+(4) Dependencies — what do I need from others before I can start?
+(5) The 3 clarifying questions I must get answered before sizing this
+(6) Rough effort estimate assuming minimum viable scope`},
+{id:'a7',emoji:'🚧',name:'The Scope Creep Blocker',role:'Work Management',category:'Tickets & Prioritization',tagline:"Say no (or yes with conditions) without damaging the relationship",ai:'Claude',time:'Protects hours per project',fromMap:false,prompt:`A stakeholder just asked me to add [describe the new request] to a project that's already in flight.
+Original agreed scope: [describe]
+Current project status: [X% complete / in progress / nearly done]
+
+Help me:
+(1) Assess: is this genuinely new scope, or was it implied in the original ask?
+(2) Estimate: if I say yes, what's the realistic impact on timeline and effort?
+(3) Write a professional 3–4 sentence response that either: declines clearly, accepts with a trade-off, or requests a 15-minute conversation
+
+Don't be passive. Don't be rude. Be direct and solution-oriented.`},
+{id:'a8',emoji:'📋',name:'The Reprioritizer',role:'Work Management',category:'Tickets & Prioritization',tagline:"When everything is P0, cut through and tell you what actually matters right now",ai:'Claude',time:'Saves 1 hr of spinning',fromMap:false,prompt:`Here is my current task list [paste full list].
+Something just came up: [describe the new urgent thing].
+My primary goal this week: [your one-sentence goal]
+Available capacity: [X] focused hours remaining
+Fixed commitments I can't move: [list]
+
+Reprioritize my entire list:
+1. Do now (today) — maximum 3 tasks
+2. Do this week — ranked
+3. Defer to next week — with a note on why it can wait
+4. Drop or delegate — with a suggested owner if relevant
+
+Be ruthless. I'd rather do 3 things well than 10 things badly.`},
+{id:'a9',emoji:'🐇',name:'The Rabbit Hole Guard',role:'Focus',category:'Focus & Deep Work',tagline:"Challenges you before you go 5 levels deep on something you shouldn't",ai:'Claude',time:'Saves hours of drift',fromMap:false,prompt:`I'm about to go down this path: [describe what you're about to research, investigate, or build].
+
+Before I commit time to this, challenge me:
+(1) What am I actually trying to accomplish — the real outcome, not the task itself?
+(2) Is this the most direct path to that outcome, or am I solving a proxy problem?
+(3) What's the 80% version I could ship in 20% of the time?
+(4) What's the actual cost of NOT doing this perfectly right now?
+(5) Verdict: Go deep / Do the minimum viable version / Don't do this at all
+
+I give you permission to tell me this is a waste of time.`},
+{id:'a10',emoji:'🎯',name:'The Focus Reset',role:'Focus',category:'Focus & Deep Work',tagline:"Helps you recover quickly when a day gets hijacked",ai:'Claude',time:'Recovers lost afternoons',fromMap:false,prompt:`I've gone completely off-track today.
+What I was supposed to accomplish: [your original plan]
+What actually happened: [describe]
+Time remaining today: [X hours]
+
+Help me reset:
+(1) The ONE thing that absolutely must get done before I close my laptop
+(2) A 2–3 task priority list for the time I have left
+(3) Everything that can move to tomorrow without real consequences
+(4) A one-sentence message I can send to anyone waiting on me
+
+No judgment. Just help me finish strong.`},
+{id:'a11',emoji:'⏱️',name:'The ROI Filter',role:'Focus',category:'Focus & Deep Work',tagline:"Sanity-checks whether any task is worth the time you're about to give it",ai:'Claude',time:'Prevents low-value deep dives',fromMap:false,prompt:`I'm considering spending [estimated time] on: [describe the task or project].
+Context: [paste any relevant background]
+
+Before I commit:
+(1) What's the likely ROI — what does success here actually change or unlock?
+(2) What happens if I don't do this, or do a 50% quality version instead?
+(3) Is there a faster path to the same outcome I haven't considered?
+(4) Recommendation: Full effort / Minimum viable version / Skip entirely
+
+If you'd tell a colleague not to bother, tell me that.`},
+{id:'a12',emoji:'🧠',name:'The Pre-Meeting Briefer',role:'Meeting Prep',category:'Meetings & Context',tagline:"5-minute intelligence brief before any call so you walk in sharp every time",ai:'Both',time:'Saves 30 min/call',fromMap:false,prompt:`Build me a 5-minute pre-call brief.
+Who I'm meeting: [Name, Title, Company]
+What I know: [paste LinkedIn profile, recent emails, deal notes, or company info]
+Meeting type: [discovery / follow-up / QBR / intro / negotiation]
+My desired outcome: [what I want to walk away with]
+
+Format as:
+(1) Who they are and what they care about — 2 sentences
+(2) Where we are in the relationship/deal — 1 sentence
+(3) Their likely agenda or concerns for this call
+(4) The 3 best questions I should ask
+(5) My key talking points — 3 bullets max
+
+Under 200 words. I'm reading this 5 minutes before the call.`},
+{id:'a13',emoji:'📝',name:'The Minutes Machine',role:'Meeting Efficiency',category:'Meetings & Context',tagline:"Turns messy meeting notes into structured actions, decisions, and a shareable summary",ai:'Claude',time:'Saves 20 min/meeting',fromMap:false,prompt:`Here are my raw notes or transcript from a meeting [paste notes or transcript].
+
+Extract and structure — only include what's actually in the notes:
+
+DECISIONS MADE: (with who made them if clear)
+ACTION ITEMS: → [Owner] will [specific action] by [date/timeframe]
+OPEN QUESTIONS / PARKING LOT:
+3-SENTENCE SUMMARY: For people who weren't in the room`},
+{id:'a14',emoji:'🔄',name:'The Catch-Up Agent',role:'Context Recovery',category:'Meetings & Context',tagline:"Gets you fully up to speed on anything you've been out of the loop on",ai:'Claude',time:'Saves 1+ hr after absence',fromMap:false,prompt:`I've been out of the loop on [topic / project / thread] for [X days/weeks].
+Here is everything I have: [paste Slack messages, emails, or notes]
+
+Give me:
+(1) Where things stand right now — 3 sentences max
+(2) Key decisions that were made without me, and by whom
+(3) Anything currently waiting on me specifically
+(4) What I should read in full vs. what I can safely skip
+(5) The one thing I should do in the next 30 minutes to re-engage`},
+{id:'a15',emoji:'⚠️',name:'The Pre-Mortem',role:'Meeting Prep',category:'Meetings & Context',tagline:"Stress-tests your proposal before you walk in so nothing catches you off guard",ai:'Claude',time:'Prevents meeting ambushes',fromMap:false,prompt:`I'm about to present [describe proposal, idea, or plan] to [audience — CRO, board, cross-functional team].
+Context: [paste your deck, doc, or key points]
+
+Before I walk in:
+(1) Steelman every objection or concern this audience is likely to raise
+(2) For each objection: the real underlying concern + my best response
+(3) Flag any part of my proposal that's weak or easy to attack
+(4) Identify assumptions I'm making that I haven't validated
+(5) The one question I should be ready for that I'm probably not expecting
+
+Don't soften this. I'd rather hear it from you than from the CRO.`},
+{id:'a16',emoji:'👻',name:'The Status Update Ghost',role:'Admin',category:'Recurring Admin',tagline:"Writes your weekly status updates from a brain dump in 60 seconds",ai:'Claude',time:'Saves 20 min/week',fromMap:false,prompt:`Write my weekly status update based on these rough notes [paste bullet points or brain dump]:
+
+Format: one tight paragraph, 3–4 sentences maximum.
+Structure: (1) what I shipped/accomplished, (2) any blockers or risks, (3) what I'm focused on this week.
+
+Tone: Confident and direct — no "I'm pleased to report" or passive voice. If there are risks, name them clearly.
+
+I'll review before sending.`},
+{id:'a17',emoji:'🤖',name:'The CRM Update Bot',role:'Admin',category:'Recurring Admin',tagline:"Turns messy call notes into clean CRM field values ready to copy-paste",ai:'Claude',time:'Saves 15 min/call',fromMap:false,prompt:`Here are my raw notes from a call with [Contact Name, Title] at [Company] on [date]: [paste notes]
+
+Extract and format these CRM fields — write "Needs follow-up" rather than guessing:
+
+NEXT STEPS: (specific, with owner and date if mentioned)
+STAKEHOLDERS IDENTIFIED: (name | title | role in decision)
+PAIN POINTS DISCUSSED:
+BUDGET / TIMELINE SIGNALS:
+DEAL STAGE RECOMMENDATION: (with one-line justification)
+COMPETITOR MENTIONS:
+RISK / BLOCKER FLAGS:
+FOLLOW-UP EMAIL SUBJECT LINE:`},
+{id:'a18',emoji:'🔍',name:'The Vendor Shortlister',role:'Admin',category:'Recurring Admin',tagline:"Evaluates tools and vendors without a 3-hour research rabbit hole",ai:'Claude',time:'Saves 3+ hrs of research',fromMap:false,prompt:`I need to evaluate [type of tool/solution] for our team.
+Must-haves: [list] | Nice-to-haves: [list]
+Constraints: budget ~[$X/month], team size [X], current stack [list key tools]
+Vendors I'm considering: [list 3–5 options]
+
+For each vendor, score (1–5) across: Fit to requirements / Estimated cost / Integration complexity / Time to value / Vendor stability
+
+Then give me a one-paragraph recommendation: which 2 should I book demos with, and why. I want a decision, not a research paper.`},
+{id:'a19',emoji:'🗺️',name:'The Territory Segmenter',role:'Sales Planning',category:'Sales Planning',tagline:"Segments your account list by propensity to buy and locks in your Tier 1 target list",ai:'Claude',time:'Saves 4+ hrs of manual work',fromMap:true,prompt:`You are a RevOps territory analyst. Here is my full account list for [region/segment] [paste CSV or list with attributes: company, size, industry, current product usage, engagement signals, etc.].
+
+Using the following segmentation criteria [paste your ICP definition — OR use defaults: firmographic fit, engagement level, estimated deal size, competitive displacement opportunity]:
+
+(1) Classify each account as Tier 1 (top 20%), Tier 2 (next 30%), or Tier 3 (nurture/low)
+(2) For each Tier 1 account, give me a one-sentence "why now" hypothesis
+(3) Flag any Tier 2 accounts that could move to Tier 1 with one additional data point
+(4) Output as a table sorted by tier, with a column for classification rationale
+
+Target Tier 1 list size: [X accounts]`},
+{id:'a20',emoji:'⚔️',name:'The Attack Plan Builder',role:'Sales Planning',category:'Sales Planning',tagline:"Builds a complete Attack Plan for every Tier 1 account — stakeholders, value prop, entry strategy",ai:'Claude',time:'Saves 30 min per account',fromMap:true,prompt:`Build a structured "Attack Plan" for my Tier 1 account: [Company Name].
+
+What I know: [paste any available info — LinkedIn of key contacts, company website, recent news, prior deal history, tech stack signals]
+
+Generate:
+(1) STAKEHOLDER MAP: Key personas (title | likely pain | role: Champion / Economic Buyer / User / Blocker)
+(2) VALUE PROPOSITION HYPOTHESIS: How our solution addresses THIS company's specific situation — 2 sentences, specific not generic
+(3) ENTRY STRATEGY: Best first move — cold outbound / warm intro / event / content / executive touch — with one-sentence rationale
+(4) ATTACK SEQUENCE: First 3 touches (who | channel | message hook)
+(5) SUCCESS METRIC: How I'll know in 30 days if this account is worth continued investment`},
+{id:'a21',emoji:'🎯',name:'The Quota Stress-Tester',role:'Sales Planning',category:'Sales Planning',tagline:"Mathematically tests whether your account plan adds up to quota — before it's too late",ai:'Claude',time:'Prevents end-of-quarter surprises',fromMap:true,prompt:`I need to stress-test my account plan against my quota.
+
+My quota for [period]: $[amount]
+My current pipeline coverage: $[amount] (or [X]x coverage)
+My historical win rate: [X]%
+My committed account plan — Tier 1 accounts with estimated deal values and expected close quarters: [paste list]
+
+Stress-test this plan:
+(1) Does my Tier 1 plan mathematically cover my quota at current win rates? Show the math.
+(2) What's my coverage ratio? Where am I exposed?
+(3) Which accounts am I over-relying on? (Single points of failure)
+(4) Minimum deals I need to close to hit quota — at what average deal size?
+(5) What would need to be true for me to be in a comfortable position?
+
+Be blunt.`},
+{id:'a22',emoji:'🔮',name:'The Forecast Triangulator',role:'Sales Planning',category:'Sales Planning',tagline:"Combines pipeline data with gut instinct into a CQ and CQ+1 forecast you can put your name on",ai:'Claude',time:'Saves 1 hr/week',fromMap:true,prompt:`Help me prepare my weekly forecast submission.
+
+My CQ quota: $[amount] | My CQ+1 quota: $[amount]
+Current pipeline breakdown: [paste — committed, best case, pipeline by stage]
+My gut instinct on the quarter: [describe — confidence level, what's moving, what's at risk]
+
+Triangulate these and give me:
+(1) Recommended COMMIT number for CQ — the number I'll put my name on, with rationale
+(2) UPSIDE scenario — what would need to happen to beat commit
+(3) AT-RISK items — deals in my commit I'm not fully confident in
+(4) CQ+1 early read — where am I trending?
+(5) The 2 deals I need to focus on this week to protect my commit number
+
+Output as a clean table I can paste into my forecast submission.`},
+{id:'a23',emoji:'🔎',name:'The 5 Whys Analyst',role:'Process Improvement',category:'Process Improvement',tagline:"Runs a structured root cause analysis on any RevOps problem so you fix the right thing",ai:'Claude',time:'Prevents solving the wrong problem',fromMap:true,prompt:`Run a structured "5 Whys" root cause analysis on this RevOps problem:
+
+Problem statement: [describe the issue — e.g., "Our MQL-to-SQL conversion rate dropped 15% last quarter"]
+Symptoms observed: [list what you're seeing]
+When did it start: [timeframe]
+What changed around that time: [any known changes to process, team, tools, or data]
+
+Guide me through the 5 Whys:
+(1) Surface the first 5 "why" questions in sequence
+(2) Propose the most likely answer to each based on the context I've given
+(3) Identify the root cause — the deepest "why" where an intervention would actually fix the problem
+(4) Classify the root cause: People / Process / Technology / Data / Incentive
+(5) Propose 1–3 specific corrective actions, each mapped to the root cause`},
+{id:'a24',emoji:'⚖️',name:'The R.I.C.E. Prioritizer',role:'Process Improvement',category:'Process Improvement',tagline:"Scores your initiative backlog using R.I.C.E. so you work on the highest-leverage things first",ai:'Claude',time:'Saves hours of backlog grooming',fromMap:true,prompt:`Score these RevOps initiatives using the R.I.C.E. prioritization framework.
+
+R.I.C.E. formula: (Reach × Impact × Confidence) ÷ Effort
+- Reach: How many people/deals/reps affected per quarter (absolute number)
+- Impact: 0.25 / 0.5 / 1 / 2 / 3 (minimal to massive)
+- Confidence: % confidence in your estimates (100% / 80% / 50%)
+- Effort: Person-months of work required
+
+Here are my initiatives to score: [paste list with any context]
+
+For each initiative: estimate R, I, C, E → calculate the R.I.C.E. score → output as a ranked table.
+
+Then give me: which 3 should I prioritize this quarter, and is anything so low it should be dropped entirely?`},
+{id:'a25',emoji:'🏗️',name:'The 3 Options Framer',role:'Process Improvement',category:'Process Improvement',tagline:"Generates three solution options at different investment levels so stakeholders can make an informed decision",ai:'Claude',time:'Saves 2 hrs of solution design',fromMap:true,prompt:`I need to solve this RevOps problem: [describe the problem clearly]
+Context: [paste any relevant background — what's broken, who's affected, what's been tried, constraints]
+
+Generate exactly 3 solution options at different investment levels:
+
+🩹 OPTION 1 — BAND-AID (Quick fix, low effort, tactical)
+What it is / How it works / What it doesn't solve / Effort estimate
+
+🔧 OPTION 2 — SURGERY (Proper fix, medium effort, addresses root cause)
+What it is / How it works / What it doesn't solve / Effort estimate
+
+🏗️ OPTION 3 — PROCESS CHANGE (Systemic redesign, higher effort, prevents recurrence)
+What it is / How it changes things permanently / Effort estimate
+
+For each option: who needs to be involved, and what would make me choose this one over the others. End with your recommendation.`},
+{id:'a26',emoji:'📖',name:'The User Story Crafter',role:'Process Improvement',category:'Process Improvement',tagline:"Writes properly structured user stories with Definition of Done so nothing falls through the cracks",ai:'Claude',time:'Saves 1 hr per requirements doc',fromMap:true,prompt:`Write a properly structured user story for this RevOps requirement: [describe what needs to be built or changed]
+
+Format each story as:
+AS A [specific user persona — e.g., "AE", "RevOps analyst", "SDR Manager"]
+I WANT TO [specific action or capability]
+SO THAT [business outcome or value delivered]
+
+For each story, define:
+ACCEPTANCE CRITERIA: 3–5 specific, testable conditions that must be true for this story to be "done"
+DEFINITION OF DONE: Broader checklist (code reviewed, tested in sandbox, documented, trained on, data flowing)
+DEPENDENCIES: What needs to exist or be decided before this can be built
+EDGE CASES: 2–3 scenarios the developer/analyst needs to handle that aren't obvious`},
+{id:'a27',emoji:'🧩',name:'The Problem Cracker',role:'Problem Structuring',category:'Problem Solving',tagline:"Breaks any new problem into its MECE parts before you touch a single solution",ai:'Claude',time:'Saves hours of spinning',fromMap:false,prompt:`You are a McKinsey-trained problem solver. I am facing a new challenge I haven't seen before: [describe the problem]. I don't know where to start.
+
+Help me structure this properly before attempting any solution:
+(1) PROBLEM STATEMENT — rewrite this as a crisp, testable statement in one sentence. Remove embedded assumptions.
+(2) MECE BREAKDOWN — break the problem space into 3–5 mutually exclusive, collectively exhaustive components.
+(3) HYPOTHESIS — what's your best guess at the root cause or answer, based only on what I've told you?
+(4) KEY UNCERTAINTIES — the 3 most important things I don't know yet that would change the answer
+(5) 48-HOUR INVESTIGATION PLAN — the 3 most impactful things I should do in the next 48 hours
+(6) WHAT "DONE" LOOKS LIKE — how will I know when I've solved this?
+
+Don't start solving yet. Just help me think clearly about the problem.`},
+{id:'a28',emoji:'🌳',name:'The Issue Tree Builder',role:'Problem Structuring',category:'Problem Solving',tagline:"Builds a complete MECE issue tree so you can attack the right branch of the right problem",ai:'Claude',time:'Cuts investigation time in half',fromMap:false,prompt:`I need to build an issue tree for this problem: [state the problem clearly]
+
+Build a MECE (Mutually Exclusive, Collectively Exhaustive) issue tree:
+Level 1: The 3–4 major branches (top-level causes or dimensions)
+Level 2: For each branch, 2–3 sub-issues
+Level 3: For each sub-issue, the 2–3 most important diagnostic questions
+
+For each Level 1 branch:
+- Is this likely HIGH, MEDIUM, or LOW impact on the problem?
+- What's one simple analysis or data pull that would let me quickly test this branch?
+
+Then tell me: which branch should I investigate first, and why?
+Output as an indented outline I can use to guide the next week of work.`},
+{id:'a29',emoji:'💡',name:'The Hypothesis Machine',role:'Problem Solving',category:'Problem Solving',tagline:"Gets you to an answer fast by leading with the conclusion and working backwards",ai:'Claude',time:'70% right in 48 hrs',fromMap:false,prompt:`I need to solve: [state the problem or question]
+
+Use hypothesis-driven thinking:
+(1) State 3 distinct hypotheses — different possible answers or root causes
+(2) For each hypothesis:
+   (a) The 3 most important pieces of evidence that would CONFIRM it
+   (b) The 1 piece of evidence that would KILL it immediately
+(3) Rank the hypotheses by probability based on what I've shared
+(4) What's the single fastest test or data pull that would distinguish between these hypotheses?
+(5) Recommend the hypothesis I should lead with while I gather evidence
+
+The goal is to be 70% right in 48 hours, not 100% right in 3 weeks.`},
+{id:'a30',emoji:'📐',name:'The SCQA Frame',role:'Communication',category:'Problem Solving',tagline:"Structures any finding so it lands with executives — recommendation first, always",ai:'Claude',time:'Saves 1 hr of deck prep',fromMap:false,prompt:`I need to communicate a finding, recommendation, or update on: [describe what you need to present]
+
+Here's what I know: [paste notes, data, or background]
+
+Frame this using SCQA (Barbara Minto's Pyramid Principle):
+
+SITUATION: The stable, agreed-upon context — what everyone already knows and accepts as true
+COMPLICATION: What has changed, what's at stake, or what's creating tension that makes this urgent
+QUESTION: The natural question the complication creates in the audience's mind
+ANSWER: Your recommendation or finding — stated directly, at the top, before the evidence
+
+Then give me:
+- 3 supporting arguments for the Answer (the "Why So?" structure)
+- The one objection this audience is most likely to raise, and a 2-sentence response
+- An opening line I can say aloud in the first 15 seconds`},
+{id:'a31',emoji:'🗺️',name:'The Stakeholder Sequencer',role:'Influence',category:'Problem Solving',tagline:"Maps who to bring along and in exactly what order to build unstoppable momentum",ai:'Claude',time:'Prevents political ambushes',fromMap:false,prompt:`I need to get buy-in on: [describe the decision, change, or initiative]
+
+Key stakeholders: [list name / title / department / their current stance if known]
+
+Build a sequencing strategy:
+(1) Categorize each stakeholder: Champion / Supporter / Neutral / Skeptic / Blocker
+(2) Influence map: who influences whom? (Which Blockers can be flipped by which Champions?)
+(3) Recommended sequencing: in what exact order should I have conversations?
+(4) For each key conversation: the one thing to emphasize, and the one thing NOT to say
+(5) Go/no-go signal — at what point do I have enough momentum to move forward?
+
+Think of this like a political campaign strategy, not a reporting exercise.`},
+{id:'a32',emoji:'✅',name:'The So What? Test',role:'Analysis',category:'Problem Solving',tagline:"Pressure-tests your analysis so you arrive with insights, not just information",ai:'Claude',time:'Prevents data without insight',fromMap:false,prompt:`I've done analysis on this topic: [describe what you've analyzed]
+
+Here's what I found: [paste your data, findings, or notes]
+
+Pressure test this with three questions:
+
+SO WHAT? — Why does this matter? What's the real business implication?
+
+WHY SO? — What's actually causing this result? Are my conclusions supported by evidence? What alternative explanations did I rule out?
+
+NOW WHAT? — Given this finding, what should actually change? Who should do what differently, and when?
+
+Then give me:
+- The HEADLINE: the one-sentence "so what" I should lead with
+- The top 3 supporting data points
+- The weakest part of my argument and how to address it proactively`},
+{id:'a33',emoji:'🚀',name:'The Blank Page Killer',role:'Problem Solving',category:'Problem Solving',tagline:"Gets you unstuck and moving on any problem you've never seen before — in under 10 minutes",ai:'Claude',time:'Cures blank-page paralysis',fromMap:false,prompt:`I'm staring at a blank page and don't know where to start. The situation:
+[describe the challenge — who's asking, what the stakes are, what deadline you're working toward]
+
+Everything I know: [paste any context, prior emails, relevant data, or background]
+
+Help me get unstuck:
+(1) What is actually being asked of me? (Restate it clearly)
+(2) Do I understand this enough to start, or are there 2–3 questions I must get answered first?
+(3) If I were starting from scratch, what would be my first 3 moves?
+(4) What does a "good enough" version look like in [time available]?
+(5) The single most important thing to figure out in the next 30 minutes
+
+Don't overthink this. Give me momentum.`},
+{id:'a34',emoji:'📡',name:'The Upward Manager',role:'Stakeholder Navigation',category:'Stakeholder Navigation',tagline:"Navigates leadership interactions so every touch builds trust and drives action",ai:'Claude',time:'Saves awkward conversations',fromMap:false,prompt:`I need to [deliver bad news / manage expectations / get a decision / flag a risk / ask for resources] with [Name, Title].
+
+The situation: [describe in full]
+What they likely care about right now: [their priorities]
+
+Help me:
+(1) What is the ideal framing — lead with the ask? the context? the risk? the solution?
+(2) Write a 150-word communication that gets to the point and makes it easy for them to act or respond
+(3) Anticipate the 2 most likely questions they'll ask, and give me a response for each
+(4) What's the one thing I should NOT say or do in this interaction?
+
+I want to make their life easier with every interaction, not add to their load.`},
+{id:'a35',emoji:'🤝',name:'The Coalition Builder',role:'Stakeholder Navigation',category:'Stakeholder Navigation',tagline:"Builds cross-functional alignment and prevents the 'why wasn't I looped in?' ambush",ai:'Claude',time:'Prevents cross-functional friction',fromMap:false,prompt:`I'm working on [describe the initiative or decision] and need cross-functional buy-in from: [list teams — Marketing, Finance, CS, Engineering, etc.]
+
+What's at stake for each group: [describe what each team cares about]
+
+Help me:
+(1) What does each stakeholder group stand to gain and lose from this initiative?
+(2) What's the minimum they need to feel "in the loop" vs. what actually requires their input?
+(3) Write a one-paragraph message for each group — different emphasis, same aligned outcome
+(4) Design a lightweight stakeholder update cadence (who needs what, how often, which channel)
+(5) Identify the one stakeholder group most likely to become a blocker if underinvested, and what to do about it`},
+{id:'a36',emoji:'🛡️',name:'The Skeptic Disarmer',role:'Stakeholder Navigation',category:'Stakeholder Navigation',tagline:"Converts the most resistant voice in the room before the big meeting even happens",ai:'Claude',time:'Wins over resistors early',fromMap:false,prompt:`I'm going into a conversation with someone who is skeptical or resistant to [describe what you're trying to do or decide].
+
+Their concerns or position: [describe — skeptical about the data? ROI? process? timing?]
+My position and evidence: [describe]
+
+Help me:
+(1) What's the legitimate concern underneath their resistance? (Steel-man their position)
+(2) Where do we actually agree? What common ground can I anchor on?
+(3) What would it take for this person to feel heard, even if they don't fully agree?
+(4) The 3 most powerful moves I can make in the first 5 minutes
+(5) Write a one-paragraph opening that acknowledges their concern, states common ground, and sets a collaborative frame — without being spineless`},
+{id:'a37',emoji:'📊',name:'The Insight Extractor',role:'Data Storytelling',category:'Data Storytelling',tagline:"Turns a table of numbers into the 3 sentences an executive actually needs to hear",ai:'Claude',time:'Saves 1 hr of slide prep',fromMap:false,prompt:`Here is my data / analysis output: [paste data, table, or findings]
+
+My audience: [CRO / board / cross-functional team / entire sales org]
+Their primary question: [what are they actually trying to decide or understand?]
+
+Extract the real insights:
+(1) HEADLINE: The single most important thing this data tells me — stated as a declarative sentence, not a description
+(2) The 2–3 supporting data points that make the headline undeniable
+(3) What changed vs. the prior period, and is the trend good, neutral, or bad?
+(4) The one anomaly or outlier I should investigate further
+(5) RECOMMENDED ACTION: "Based on this, [specific person] should [specific action] by [timeframe]"
+
+Output as a 3-part executive summary: Headline / So What / Recommended Action.`},
+{id:'a38',emoji:'📺',name:'The Dashboard Narrator',role:'Data Storytelling',category:'Data Storytelling',tagline:"Writes the commentary layer that transforms dashboards from data into decisions",ai:'Claude',time:'Makes dashboards actionable',fromMap:false,prompt:`Here are the key metrics from our [weekly/monthly/quarterly] [pipeline / revenue / GTM] dashboard:
+
+[paste your metrics — ARR, pipeline coverage, win rate, conversion rates, stage velocity, etc.]
+
+Write the narrative commentary layer:
+(1) HEADLINE: One sentence that captures the overall state of the business right now
+(2) WHAT'S WORKING: 2–3 metrics moving in the right direction — what do they signal?
+(3) WHAT NEEDS ATTENTION: 2–3 metrics that are off-track — the so-what, not just the number
+(4) RISK FLAGS: Any metric that, if this trend continues, becomes a serious problem in 30 days
+(5) RECOMMENDATION: The one thing leadership should decide or do as a result of this review
+
+Format as a 300-word executive narrative I can paste above the dashboard or read aloud.`},
+{id:'a39',emoji:'🎬',name:'The Story Arc Builder',role:'Data Storytelling',category:'Data Storytelling',tagline:"Builds the narrative spine of any data-driven presentation from findings to recommendation",ai:'Claude',time:'Saves 2 hrs of deck structure',fromMap:false,prompt:`I need to build a presentation / recommendation deck on: [describe topic]
+
+My data and findings: [paste what you have]
+My audience: [who, what level, what they already know]
+My goal: [get a decision? change behavior? align on strategy? report progress?]
+
+Build the story arc:
+(1) OPENING HOOK: The one thing I should say in the first 60 seconds to make the audience care
+(2) THE SITUATION: Agreed context — 2 sentences max
+(3) THE TENSION: What's broken, changing, or at risk
+(4) THE FINDING: The most important thing the data shows
+(5) THE RECOMMENDATION: State it directly and early — don't bury the lead
+(6) THE EVIDENCE: The 3 strongest supporting arguments (not all — the best 3)
+(7) THE CALL TO ACTION: Exactly what I need from the audience and by when`},
+{id:'a40',emoji:'📢',name:'The Change Communicator',role:'Change Management',category:'Change Management',tagline:"Writes the rollout message that actually gets a skeptical sales team to change behavior",ai:'Claude',time:'Drives faster adoption',fromMap:false,prompt:`I need to communicate a process or tool change to [describe team — AEs, SDRs, CS].
+
+The change: [what is changing, and why]
+What's in it for them: [how does this make their job better?]
+Expected resistance: [what objections do you anticipate?]
+Timeline: [when is this happening?]
+
+Write:
+(1) A 200-word all-hands announcement that leads with "what's in it for them" — not "we've decided to"
+(2) A one-paragraph Slack message for managers to cascade to their teams
+(3) An FAQ: the 5 most likely questions and direct answers
+(4) The one metric I'll track in the first 30 days to know if this is landing
+
+Tone: Direct, not corporate. Tell them what's happening, why it matters to them personally, and what they need to do.`},
+{id:'a41',emoji:'📈',name:'The Adoption Tracker',role:'Change Management',category:'Change Management',tagline:"Builds the 30-day measurement plan to know if your new process is actually sticking",ai:'Claude',time:'Catches rollout failures early',fromMap:false,prompt:`We just launched [describe the new process, tool, or change].
+Target team: [who, how many people]
+Success definition: [what does "this worked" look like?]
+Available data signals: [what can I actually measure — CRM fields, login data, activity metrics, etc.]
+
+Build a 30-day adoption measurement plan:
+Day 1–7: Early signals — what should I see in the first week if this is working?
+Day 8–14: Leading indicator check — what tells me we're on track or need to intervene?
+Day 15–21: Lagging indicators — what shows adoption is changing actual behavior?
+Day 22–30: Decision point — full rollout / adjust / kill?
+
+For each checkpoint: the exact metric, the target, the data source, and the red flag threshold that triggers intervention.`},
+{id:'a42',emoji:'🗓️',name:'The Rollout Planner',role:'Change Management',category:'Change Management',tagline:"Maps the full phased rollout for any RevOps initiative — from pilot to scaled adoption",ai:'Claude',time:'Saves 2 hrs of project planning',fromMap:false,prompt:`I need to roll out [new process / tool / CRM change / playbook] to [team size and description].
+
+Constraints: [timeline, resources, political sensitivities, other things happening simultaneously]
+Potential blockers: [who or what might get in the way]
+
+Build a phased rollout plan:
+
+PHASE 1 — PILOT (Week 1–2): Who's in the pilot, what they'll test, how I'll gather feedback
+PHASE 2 — ENABLE (Week 3–4): Training approach, documentation needed, champion identification
+PHASE 3 — LAUNCH (Week 5–6): Communication plan, cutover date, what "go live" means operationally
+PHASE 4 — REINFORCE (Week 7–30): How I'll track adoption, what interventions I'll use if it's not sticking
+
+For each phase: owner, deliverables, success criteria, and risk flag.
+Identify the single highest-risk point in this rollout and what I'll do to mitigate it.`}
+];
+
+const REVOPS_PROMPTS=[
+{id:'p1',category:'Pipeline',label:'Pipeline Audit',ai:'Claude',text:`Here is a CSV export of my Q2 open opportunities [paste data]. Analyze each deal and:\n(1) flag any missing MEDDIC fields,\n(2) identify deals where next steps are more than 14 days old,\n(3) calculate average deal size and cycle time per sales rep,\n(4) give me a prioritized list of deals most at risk of slipping.\nOutput as a structured table.`},
+{id:'p2',category:'Pipeline',label:'Weekly Forecast Email',ai:'Claude',text:`You are a RevOps analyst. Here is this week's Salesforce pipeline export [data] and last week's [data]. Write a 200-word CRO email summary covering pipeline movement, top 3 deals to watch, one risk to flag, and the current forecast vs. target of [$X]. Direct, confident tone. No bullet points — short paragraphs only.`},
+{id:'p3',category:'Pipeline',label:'Leading Indicators Analysis',ai:'Claude',text:`Here is a full quarter of historical won/lost opportunity data [paste CSV]. Analyze it and surface: (1) the top 5 leading indicators that correlate with a closed-won deal, (2) the top 3 warning signs that correlate with churn or loss, (3) average days in each stage for won vs. lost deals. Present findings as a summary table followed by 3 actionable recommendations.`},
+{id:'p4',category:'CRM',label:'Contact Cleanup',ai:'Claude',text:`I have a CSV with [X] contact records [attach file]. Please:\n(1) standardize all job titles to one of these seniority levels: [list your taxonomy],\n(2) flag duplicate emails,\n(3) identify companies with more than 5 contacts so I can review account coverage,\n(4) output a clean version ready for reimport with a separate exceptions tab.`},
+{id:'p5',category:'CRM',label:'HubSpot Routing Logic',ai:'Claude',text:`Write HubSpot workflow JSON that auto-assigns inbound leads to the correct sales rep based on this territory routing matrix [paste your table]. Trigger on new contact creation, check Country and State/Province fields, and set the HubSpot Owner to the correct rep ID from this list [paste rep IDs]. Include a fallback for unmatched territories.`},
+{id:'p6',category:'Enablement',label:'Competitive Battle Card',ai:'Claude',text:`I'll paste (a) our product positioning doc, (b) our top competitor's G2 reviews, and (c) three lost-deal notes. Create a battle card with:\n— Head-to-Head Comparison Table (5 key dimensions)\n— Their Likely Objections to Us + Responses\n— Our Trap-Setting Discovery Questions\n— A one-sentence elevator differentiator for the phone`},
+{id:'p7',category:'Enablement',label:'Multi-Persona Rewrite',ai:'Claude',text:`Here is our product one-pager [paste]. Rewrite it for 3 different personas:\n1. CFO (focus: ROI, cost savings, risk reduction)\n2. CTO (focus: technical integration, security, scalability)\n3. End User / Power User (focus: daily workflow impact, ease of use)\nKeep each version under 200 words. Maintain our brand tone.`},
+{id:'p8',category:'Enablement',label:'Win Pattern Extraction',ai:'Claude',text:`Here are 10 winning sales call transcripts [paste or attach]. Analyze and extract:\n(1) the top 5 discovery questions that consistently uncovered pain,\n(2) the 3 most common objections and how top reps handled them,\n(3) the talk tracks and framings used in closing conversations,\n(4) the champion-building moves that got internal buy-in.\nOutput as a structured playbook section.`},
+{id:'p9',category:'GTM',label:'Lead Scoring Model',ai:'Claude',text:`Here is our historical MQL-to-SQL conversion data [paste data] and our current lead scoring fields [list fields]. Analyze which attributes correlate most strongly with conversion and propose a revised lead scoring model with weights that sum to 100. Flag which current fields have low predictive value and suggest two new signals we should start capturing.`},
+{id:'p10',category:'GTM',label:'NPS Clustering',ai:'Claude',text:`Here are [X] NPS verbatim responses [paste]. Cluster them by:\n(1) theme (product, support, pricing, onboarding, etc.)\n(2) sentiment (positive, neutral, negative)\n(3) customer segment if identifiable\nOutput: a summary table showing theme × sentiment counts, top 3 themes to address, and 5 representative verbatims per major theme.`},
+{id:'p11',category:'Reporting',label:'KPI Definition Audit',ai:'Claude',text:`Here is our BI tool data dictionary [paste]. Audit it for: (1) conflicting metric definitions across teams, (2) metrics with no clear business owner, (3) missing standard RevOps metrics (ARR, NRR, CAC Payback, Pipeline Coverage, Win Rate, ACV). For each issue, flag the conflict or gap and suggest a standard definition we can align on.`},
+{id:'p12',category:'Reporting',label:'ARR Movement SQL',ai:'Claude',text:`Write a SQL query for [Snowflake/BigQuery/Redshift] that calculates monthly ARR movement broken into: New Business, Expansion, Contraction, Churn, and Net New ARR. Assume these tables exist: [list your table names and key fields]. Add comments explaining each CTE.`},
+{id:'p13',category:'Outbound',label:'Personalized Outbound Sequence',ai:'Claude',text:`Here is the LinkedIn profile [paste], company about page [paste], and two recent news articles [paste] for my prospect [Name], [Title] at [Company].\n\nWrite a 3-email outbound sequence:\n— Email 1: Pattern interrupt, under 75 words, reference something specific\n— Email 2: Insight or value-add, under 100 words\n— Email 3: Breakup email, under 50 words\n\nMy product: [one-sentence value prop]. Their likely pain: [your hypothesis].`},
+{id:'p14',category:'Outbound',label:'Objection Response Library',ai:'Claude',text:`Here are our top 10 sales objections [list them]. For each one, write:\n(1) an immediate verbal reframe (1-2 sentences),\n(2) a follow-up question that re-engages the prospect,\n(3) a proof point or social proof we can use.\nFormat as a table reps can reference during live calls.`}
+];
+
+const ALL_PROMPTS=[...REVOPS_PROMPTS,...AGENTS.map(a=>({id:'lib-'+a.id,category:'AI Agents — '+a.category+(a.fromMap?' ✦':''),label:a.name+' ('+a.role+')',ai:a.ai,text:a.prompt}))];
+
+const WORKFLOWS={
+pipeline:{claude:["Paste a CSV of open opportunities — ask Claude to flag missing fields, stale close dates, or anomalous discounts","Feed a full quarter of historical won/lost data and prompt Claude to surface the top 5 leading indicators of churn risk","Generate SQL queries for your data warehouse that build pipeline velocity and coverage ratio dashboards"],gemini:["Use Gemini in Google Sheets to auto-populate a pipeline tracker with live enrichment data","In Gmail, use Gemini to summarize email threads with open deals and extract action items instantly"],prompts:['p1','p2','p3']},
+crm:{claude:["Upload a contact export — Claude deduplicates records, standardizes job titles, and flags missing phone/email","Ask Claude to write a Python script using the Salesforce API to bulk-update Account Industry fields","Generate HubSpot workflow JSON that auto-assigns leads to the correct territory rep"],gemini:["Use Gemini in Sheets with 'Help me organize' on a messy CRM export","Upload your ICP definition doc and accounts list to NotebookLM, then ask which accounts best match your ICP"],prompts:['p4','p5']},
+enablement:{claude:["Paste competitor G2 reviews + positioning docs + lost-deal notes → Claude generates a complete battle card in minutes","Upload a one-pager and rewrite it for 3 personas simultaneously","Feed 10 winning call transcripts → extract top discovery questions, objection handlers, and champion-building talk tracks"],gemini:["Use Gemini in Docs to draft a customized QBR — paste usage data and Gemini fills in narrative insights","Run Deep Research on a target account for a pre-discovery call brief"],prompts:['p6','p7','p8']},
+gtm:{claude:["Draft a lead scoring model — provide historical conversion data and Claude recommends score weights","Write an SLA document defining marketing-to-sales handoff criteria, SDR follow-up SLAs, and escalation paths","Summarize NPS verbatims at scale — paste 200 responses and get clusters by theme, sentiment, and product area"],gemini:["Use Gemini in Slides to auto-draft a GTM kickoff presentation from a product launch brief","Use Gemini in Gmail to draft alignment emails to CS and Marketing with structured recaps from sales calls"],prompts:['p9','p10']},
+reporting:{claude:["Paste weekly pipeline data and ask Claude to write CRO commentary for your Monday pipeline review email","Build a Python or SQL query library: ARR movement, cohort retention, NRR calculation, CAC payback period"],gemini:["Use Gemini in Sheets with 'Analyze this data' on your monthly revenue report for instant summary stats","Use NotebookLM to maintain a running digest of RevOps strategy docs — query with citations"],prompts:['p11','p12']},
+outbound:{claude:["Design full multi-touch outbound sequences for 3–5 different ICPs","Paste a prospect's annual report, LinkedIn profile, and recent news — Claude drafts a personalized first-touch email in under 60 seconds"],gemini:["Use Deep Research to build a full account intelligence brief: funding history, leadership changes, tech stack, hiring signals"],prompts:['p13','p14']}
+};
+
+const PLUGINS={"CRM & Sales Intelligence":[{name:"HubSpot",tagline:"CRM, email sequences, and pipeline management",note:"Claude: paste exports for analysis. HubSpot Breeze AI handles content & forecasting natively."},{name:"Salesforce Einstein",tagline:"AI-powered forecasting, lead scoring, and activity capture built into SFDC",note:"Use Claude to write SOQL queries and Apex triggers. Gemini grounds reports with live search data."},{name:"Apollo.io",tagline:"B2B prospecting database with 275M+ contacts and built-in outbound sequencing",note:"Use Claude to write personalized sequence copy at scale."},{name:"Clay",tagline:"AI-enriched prospecting pulling 50+ data sources for hyper-targeted lists",note:"Native AI actions powered by Claude. Use for automated waterfall enrichment before outbound."},{name:"Gong",tagline:"Conversation intelligence — records, transcribes, and analyzes every sales call",note:"Export Gong call transcripts to Claude for win/loss pattern analysis or talk track extraction."}],"AI-Native RevOps":[{name:"Clari",tagline:"Revenue forecasting, pipeline inspection, and deal risk scoring at the org level",note:"Use Claude to interpret Clari exports and write forecast narratives for leadership reviews."},{name:"Coefficient",tagline:"Live Salesforce/HubSpot data directly inside Google Sheets — auto-refreshed",note:"Perfect Gemini companion: Coefficient pulls live CRM data into Sheets, Gemini analyses in place."},{name:"Relay.app",tagline:"AI workflow automation — build multi-step agents acting on triggers across your tools",note:"Build Claude-powered agents that auto-draft emails when deals reach specific pipeline stages."},{name:"Notion AI",tagline:"AI built into your wiki — drafts, summaries, action items, and database views",note:"Use for living RevOps playbooks, meeting notes auto-summarization, and onboarding doc creation."}],"Workflow Automation":[{name:"Zapier",tagline:"No-code automation connecting 6,000+ apps",note:"Use Zapier's built-in AI steps to route Claude or Gemini responses back to Slack, HubSpot, or Sheets automatically."},{name:"Make (Integromat)",tagline:"Advanced visual automation for complex multi-branch workflows",note:"Build advanced workflows: new deal in SFDC → Claude enriches the record → updates Slack channel."},{name:"n8n",tagline:"Self-hosted automation with native LLM nodes — ideal for data-sensitive teams",note:"Wire Claude or Gemini directly into n8n pipelines for on-premise AI-powered data workflows."},{name:"Outreach.io",tagline:"Sales engagement platform with AI-assisted email writing and sequence management",note:"Export sequence performance data to Claude for A/B analysis."}],"Research & Knowledge":[{name:"NotebookLM",tagline:"Upload PDFs, docs, and URLs — get AI that answers questions with citations",note:"The ultimate RevOps knowledge base. Upload playbooks, RFPs, competitor docs, and call transcripts."},{name:"Perplexity Pro",tagline:"AI-powered research engine with cited, up-to-date answers from the web",note:"Use for rapid account research, competitive intel, and market sizing before analyst calls."},{name:"Otter.ai / Fireflies",tagline:"AI meeting transcription with auto-summaries and action item extraction",note:"Export meeting notes to Claude for pipeline update drafts or CS action plan generation."},{name:"Glean",tagline:"Enterprise AI search across all your connected tools (Slack, Drive, Salesforce, etc.)",note:"Surfaces institutional knowledge instantly — ensures reps find the right playbook or case study every time."}]};
+
+const STACKS={"Starter":{desc:"Solo RevOps or 1–10 person sales team",cost:"~$40–60/month",savings:"10–15 hrs/week",color:"var(--blue)",lightColor:"var(--blue-light)",items:[{name:"Claude Pro",desc:"Primary AI for document creation, data analysis, and prompt workflows",badge:"Core"},{name:"Gemini Advanced (Google Workspace)",desc:"Live in Gmail, Docs, and Sheets for day-to-day use",badge:"Core"},{name:"NotebookLM",desc:"Free, powerful knowledge base for playbooks and competitive intel",badge:"Free"},{name:"Zapier Starter",desc:"Connect your CRM to Claude/Gemini outputs automatically",badge:"Optional"},{name:"HubSpot Free/Starter CRM",desc:"Clean data foundation for AI to work on",badge:"Core"}]},"Scale":{desc:"Mid-market RevOps team, 10–50 AEs",cost:"~$300–600/month",savings:"30+ hrs/week",color:"var(--teal)",lightColor:"var(--teal-light)",items:[{name:"Claude Pro + Claude API",desc:"Reasoning engine for complex workflows and automations",badge:"Core"},{name:"Gemini Advanced + Workspace Business",desc:"Deep Sheets/Docs/Gmail integration across the team",badge:"Core"},{name:"Clay",desc:"Automated prospect enrichment feeding into outbound sequences",badge:"High Impact"},{name:"Coefficient",desc:"Live CRM data in Sheets for Gemini-powered analysis",badge:"High Impact"},{name:"Gong",desc:"Call intelligence with transcripts piped to Claude for pattern analysis",badge:"Core"},{name:"Make (Integromat)",desc:"Orchestrate multi-step AI workflows across your stack",badge:"Optional"},{name:"Notion AI",desc:"Living RevOps playbook and onboarding hub",badge:"Core"}]},"Enterprise":{desc:"50+ AE team, full RevOps function",cost:"$3,000–10,000+/month",savings:"Analyst-level automation",color:"#8B6914",lightColor:"var(--gold-light)",items:[{name:"Claude API + Claude Pro Teams",desc:"Enterprise reasoning layer with admin controls",badge:"Core"},{name:"Gemini for Workspace Enterprise",desc:"Org-wide AI with security, audit logs, and admin controls",badge:"Core"},{name:"Salesforce Einstein + Data Cloud",desc:"AI embedded in CRM with native RevOps models",badge:"Core"},{name:"Clari",desc:"Enterprise forecast intelligence and pipeline inspection at scale",badge:"Core"},{name:"Gong + Chorus.ai",desc:"Complete conversation intelligence coverage across all teams",badge:"Core"},{name:"Apollo.io + ZoomInfo Intent",desc:"Full-funnel prospecting and buying signal data",badge:"Core"},{name:"n8n self-hosted",desc:"Data-secure AI automation across all RevOps systems",badge:"Optional"},{name:"Glean",desc:"Enterprise AI search connecting Slack, Salesforce, Drive, and wiki",badge:"High Impact"}]}};
+
+const QUICK_REF=[["Pipeline Analysis","Analyzing a pasted CSV or long data dump for patterns and risks","You want live data pulled directly from Google Sheets"],["Territory Planning","Segmenting account lists, building Tier 1 targets, scoring propensity to buy","Pulling live enrichment data on accounts directly into a Sheets model"],["Email Drafting","Complex personalization using pasted research context","Drafting directly from a Gmail thread with full history"],["Reporting","Writing CRO commentary, building SQL/Python query libraries","Auto-summarizing data in Sheets or building pivot analysis"],["Research","Deep synthesis of uploaded documents and competitive intel","Live web research with recent news and funding data (Deep Research)"],["Content Creation","Battle cards, playbooks, RFP responses, training docs","Drafting inside Google Docs with direct export to Slides"],["Problem Solving","MECE structuring, hypothesis trees, SCQA framing, War Room agents","Running retros or adoption dashboards inside Google tools"],["Automation Build","Writing Python/SQL scripts and API call logic","Connecting Workspace tools via AppScript or Gemini extensions"]];
+
+const RECOMMENDER_DATA=[{task:"Analyze pipeline data / CRM export",winner:"claude",why:"Claude's 200K context window handles large CSV dumps in one pass. It reasons over the data, flags anomalies, and produces structured tables.",tips:["Paste the CSV directly into the prompt","Ask for output in a specific table format","Request a prioritized action list at the end"]},{task:"Draft a personalized email or sequence",winner:"both",why:"Use Claude for deep personalization (paste LinkedIn, news, and company page). Use Gemini when you're in Gmail and want to draft a reply in context.",tips:["Claude: paste all research sources in one prompt","Gemini: use 'Help me write' inside Gmail for quick follow-ups"]},{task:"Research a target account",winner:"gemini",why:"Gemini's Deep Research mode pulls from dozens of live web sources simultaneously — funding history, leadership changes, tech stack signals, and intent data.",tips:["Ask for a structured brief with specific sections","Follow up with NotebookLM for deeper document synthesis"]},{task:"Build a battle card or positioning doc",winner:"claude",why:"Claude can synthesize multiple documents (G2 reviews, competitor sites, lost deal notes) into a structured, action-ready battle card in one prompt.",tips:["Paste at least 3 source types for richness","Ask for objection-response pairs, not just comparisons"]},{task:"Create a dashboard or write SQL/Python",winner:"claude",why:"Claude generates accurate, commented SQL and Python code. It understands complex joins, window functions, and can write Salesforce SOQL, BigQuery, and Redshift dialects.",tips:["Always describe your schema before asking for queries","Ask Claude to add comments explaining each CTE"]},{task:"Structure a new / unfamiliar problem",winner:"claude",why:"Claude excels at McKinsey-style problem structuring — MECE breakdowns, hypothesis trees, SCQA framing, and 'So What?' pressure testing. Use the War Room agents.",tips:["Start with the Problem Cracker before attempting any solution","Use the Issue Tree Builder to map before you analyze","Use the SCQA Frame to package findings for leadership"]},{task:"Plan territories or segment accounts",winner:"claude",why:"Claude can ingest your full account list, apply ICP criteria, and produce a Tier 1/2/3 segmentation with rationale for each account — in one pass.",tips:["Include ICP definition or scoring rubric in the prompt","Ask for a 'why now' hypothesis for each Tier 1 account"]},{task:"Triage inbox or ticket backlog",winner:"claude",why:"Claude can process large batches of text in one go — paste 20 emails or 30 tickets and it will triage, prioritize, and identify what needs your attention.",tips:["Use the Inbox Bouncer or Ticket Triage Officer agents","Be explicit: 'be ruthless, I'm copied on things I shouldn't be'"]}];
+
+let activeAgentFilter='All';
+function agentCardHTML(a){return`<div class="agent-card" id="ac-${a.id}" onclick="toggleAgent('${a.id}')"><button class="agent-toggle" onclick="event.stopPropagation();toggleAgent('${a.id}')">Expand ▾</button><span class="agent-emoji">${a.emoji}</span><div class="agent-name">${a.name}</div><div class="agent-role">${a.role}</div><div class="agent-tagline">${a.tagline}</div><div class="agent-meta"><span class="badge badge-${a.ai==='Claude'?'blue':a.ai==='Gemini'?'teal':'purple'}">${a.ai}</span><span class="time-badge">⏱ ${a.time}</span>${a.fromMap?'<span class="source-tag">From Your Map</span>':''}</div><div class="agent-expand-area"><div class="agent-prompt-text" id="ap-${a.id}">${escHtml(a.prompt)}</div><button class="agent-copy-btn" onclick="event.stopPropagation();copyAgentPrompt('ap-${a.id}',this)">📋 Copy Prompt to Clipboard</button></div></div>`;}
+function renderAgentPage(){const cats=['All',...new Set(AGENTS.map(a=>a.category))];document.getElementById('agent-filter-tabs').innerHTML=cats.map(c=>`<button class="filter-tab${c===activeAgentFilter?' active':''}" onclick="setAgentFilter('${c}',this)">${c}</button>`).join('');renderAgentGrid();}
+function setAgentFilter(cat,btn){activeAgentFilter=cat;document.querySelectorAll('.filter-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderAgentGrid();}
+function renderAgentGrid(){const filtered=activeAgentFilter==='All'?AGENTS:AGENTS.filter(a=>a.category===activeAgentFilter);document.getElementById('agent-grid').innerHTML=`<div class="agent-grid">${filtered.map(a=>agentCardHTML(a)).join('')}</div>`;}
+function toggleAgent(id){const card=document.getElementById('ac-'+id);const isExpanded=card.classList.contains('expanded');document.querySelectorAll('.agent-card.expanded').forEach(c=>{c.classList.remove('expanded');const b=c.querySelector('.agent-toggle');if(b)b.textContent='Expand ▾';});if(!isExpanded){card.classList.add('expanded');const b=card.querySelector('.agent-toggle');if(b)b.textContent='Close ▴';card.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+function copyAgentPrompt(elId,btn){const el=document.getElementById(elId);if(!el)return;const text=el.innerText||el.textContent;navigator.clipboard.writeText(text).then(()=>{const orig=btn.innerHTML;btn.innerHTML='✅ Copied to Clipboard!';btn.classList.add('copied');setTimeout(()=>{btn.innerHTML=orig;btn.classList.remove('copied');},2500);}).catch(()=>{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);btn.innerHTML='✅ Copied!';setTimeout(()=>{btn.innerHTML='📋 Copy Prompt to Clipboard';},2500);});}
+function renderWarRoom(){const container=document.getElementById('warroom-agents');if(!container||container.dataset.rendered)return;container.dataset.rendered='1';const warAgents=AGENTS.filter(a=>a.category==='Problem Solving');container.innerHTML=`<div class="agent-grid">${warAgents.map(a=>agentCardHTML(a)).join('')}</div>`;}
+function renderWorkflow(key){const wf=WORKFLOWS[key];const container=document.getElementById(`wf-${key}-content`);if(!container||container.dataset.rendered)return;container.dataset.rendered='1';const promptMap={};ALL_PROMPTS.forEach(p=>promptMap[p.id]=p);container.innerHTML=`<div class="grid-2" style="margin-bottom:20px"><div class="card"><div class="card-title"><span style="color:var(--blue)">🟣</span> Claude Pro Plays</div><ul style="padding-left:18px;font-size:13px;line-height:2">${wf.claude.map(c=>`<li>${c}</li>`).join('')}</ul></div><div class="card"><div class="card-title"><span style="color:var(--teal)">🔵</span> Gemini Pro Plays</div><ul style="padding-left:18px;font-size:13px;line-height:2">${wf.gemini.map(g=>`<li>${g}</li>`).join('')}</ul></div></div>${wf.prompts.length?`<div class="section-title">✦ Ready-to-Use Prompts</div>${wf.prompts.map(pid=>{const p=promptMap[pid];if(!p)return'';return`<div class="prompt-box"><div class="prompt-label">✦ ${p.label} <span class="badge badge-${p.ai==='Claude'?'blue':'teal'}" style="margin-left:6px">${p.ai}</span></div><div class="prompt-text" id="pt-${p.id}">${escHtml(p.text)}</div><button class="copy-btn" onclick="copyText('pt-${p.id}',this)">📋 Copy</button></div>`;}).join('')}`:''}`;}
+function renderPromptLibrary(){renderFilteredPrompts(ALL_PROMPTS);}
+function renderFilteredPrompts(list){const container=document.getElementById('prompt-list');if(!list.length){container.innerHTML='<div style="text-align:center;color:var(--gray-dark);padding:40px">No prompts match your search.</div>';return;}const cats=[...new Set(list.map(p=>p.category))];container.innerHTML=cats.map(cat=>{const cp=list.filter(p=>p.category===cat);return`<div style="margin-bottom:24px"><div class="section-title">${cat}</div>${cp.map(p=>`<div class="prompt-box"><div class="prompt-label">✦ ${p.label} <span class="badge badge-${p.ai==='Claude'?'blue':p.ai==='Gemini'?'teal':'purple'}" style="margin-left:6px">${p.ai}</span></div><div class="prompt-text" id="pl-${p.id}">${escHtml(p.text)}</div><button class="copy-btn" onclick="copyText('pl-${p.id}',this)">📋 Copy</button></div>`).join('')}</div>`;}).join('');}
+function filterPrompts(){const q=document.getElementById('prompt-search').value.toLowerCase();const filtered=q?ALL_PROMPTS.filter(p=>p.label.toLowerCase().includes(q)||p.text.toLowerCase().includes(q)||p.category.toLowerCase().includes(q)):ALL_PROMPTS;renderFilteredPrompts(filtered);}
+function renderPlugins(category){const items=PLUGINS[category];document.getElementById('plugin-grid').innerHTML=`<div class="grid-2">${items.map(t=>`<div class="tool-card"><div class="tool-name">${t.name}</div><div class="tool-tagline">${t.tagline}</div><div class="tool-ai-note">🤖 <strong>AI Integration:</strong> ${t.note}</div></div>`).join('')}</div>`;}
+function renderPluginTabs(){const cats=Object.keys(PLUGINS);document.getElementById('plugin-tabs').innerHTML=cats.map((c,i)=>`<button class="stack-tab${i===0?' active':''}" onclick="selectPluginTab(this,'${c}')">${c}</button>`).join('');renderPlugins(cats[0]);}
+function selectPluginTab(btn,cat){document.querySelectorAll('#plugin-tabs .stack-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderPlugins(cat);}
+function renderStack(tier){const s=STACKS[tier];document.getElementById('stack-content').innerHTML=`<div class="card" style="border-top:4px solid ${s.color}"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px"><div><div style="font-size:18px;font-weight:800;color:${s.color}">${tier} Stack</div><div style="font-size:13px;color:var(--gray-dark);margin-top:2px">${s.desc}</div></div><div style="display:flex;gap:12px"><div style="text-align:center;background:${s.lightColor};border-radius:8px;padding:10px 16px"><div style="font-size:15px;font-weight:700;color:${s.color}">${s.cost}</div><div style="font-size:11px;color:var(--gray-dark)">Monthly AI Cost</div></div><div style="text-align:center;background:${s.lightColor};border-radius:8px;padding:10px 16px"><div style="font-size:15px;font-weight:700;color:${s.color}">${s.savings}</div><div style="font-size:11px;color:var(--gray-dark)">Expected Savings</div></div></div></div>${s.items.map((item,i)=>`<div class="stack-item"><div class="stack-num" style="background:${s.lightColor};color:${s.color}">${i+1}</div><div class="stack-info"><h4>${item.name} <span class="badge" style="background:${s.lightColor};color:${s.color};margin-left:6px">${item.badge}</span></h4><p>${item.desc}</p></div></div>`).join('')}</div>`;}
+function renderStackTabs(){const tiers=Object.keys(STACKS);document.getElementById('stack-tabs').innerHTML=tiers.map((t,i)=>`<button class="stack-tab${i===0?' active':''}" onclick="selectStackTab(this,'${t}')">${t}</button>`).join('');renderStack(tiers[0]);}
+function selectStackTab(btn,tier){document.querySelectorAll('#stack-tabs .stack-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderStack(tier);}
+function renderQuickRef(){document.getElementById('ref-table-body').innerHTML=QUICK_REF.map(([t,c,g])=>`<tr><td>${t}</td><td>${c}</td><td>${g}</td></tr>`).join('');}
+function renderRecommender(){const icons=['📊','📧','🔍','🎯','💻','🧩','🗺️','📬'];document.getElementById('rec-options').innerHTML=RECOMMENDER_DATA.map((r,i)=>`<div class="rec-option" onclick="selectRec(${i},this)"><span style="font-size:18px">${icons[i]}</span>${r.task}</div>`).join('');}
+function selectRec(idx,el){document.querySelectorAll('.rec-option').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');const r=RECOMMENDER_DATA[idx];const wc=r.winner==='claude'?'var(--blue)':r.winner==='gemini'?'var(--teal)':'var(--gold)';const wl=r.winner==='claude'?'🟣 Use Claude Pro':r.winner==='gemini'?'🔵 Use Gemini Pro':'⚡ Either Works — Context Decides';document.getElementById('rec-result').innerHTML=`<div class="rec-result" style="background:${r.winner==='claude'?'var(--blue-light)':r.winner==='gemini'?'var(--teal-light)':'var(--gold-light)'};border:1.5px solid ${wc}"><h3 style="color:${wc}">${wl}</h3><p>${r.why}</p><ul>${r.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;document.getElementById('rec-result').style.display='block';document.getElementById('rec-reset').style.display='inline-block';}
+function resetRec(){document.querySelectorAll('.rec-option').forEach(o=>o.classList.remove('selected'));document.getElementById('rec-result').style.display='none';document.getElementById('rec-reset').style.display='none';}
+const workflowKeys=['pipeline','crm','enablement','gtm','reporting','outbound'];
+function goTo(pageId){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));const page=document.getElementById('page-'+pageId);if(page)page.classList.add('active');const nav=document.querySelector(`.nav-item[data-page="${pageId}"]`);if(nav)nav.classList.add('active');document.getElementById('main').scrollTop=0;if(workflowKeys.includes(pageId))renderWorkflow(pageId);if(pageId==='prompts')renderPromptLibrary();if(pageId==='plugins')renderPluginTabs();if(pageId==='stack')renderStackTabs();if(pageId==='quickref')renderQuickRef();if(pageId==='recommender')renderRecommender();if(pageId==='agents')renderAgentPage();if(pageId==='warroom')renderWarRoom();}
+document.querySelectorAll('.nav-item').forEach(item=>{item.addEventListener('click',()=>goTo(item.dataset.page));});
+function copyText(elementId,btn){const el=document.getElementById(elementId);if(!el)return;const text=el.innerText||el.textContent;navigator.clipboard.writeText(text).then(()=>{const orig=btn.innerHTML;btn.innerHTML='✅ Copied!';btn.classList.add('copied');setTimeout(()=>{btn.innerHTML=orig;btn.classList.remove('copied');},2000);}).catch(()=>{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);const orig=btn.innerHTML;btn.innerHTML='✅ Copied!';btn.classList.add('copied');setTimeout(()=>{btn.innerHTML=orig;btn.classList.remove('copied');},2000);});}
+function escHtml(str){return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+renderQuickRef();
+</script>
+</body>
+</html>

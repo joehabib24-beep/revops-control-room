@@ -1,0 +1,164 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "03 · Territory · SDR Pipeline Dashboard",
+  "schemaVersion": 1,
+  "description": "03 · Territory · SDR Pipeline Dashboard — BDR/SDR team activity metrics, stage funnel, and per-rep breakdown. SF attribution data pending cleanup."
+}
+</script>
+<html lang="en"><head><meta charset="UTF-8"><title>03 · Territory · SDR Pipeline Dashboard</title>
+<style>
+:root{color-scheme:light;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#1e293b;font-size:13px;line-height:1.5;}
+.top{background:#0D1E5C;color:#fff;padding:12px 16px;}
+.top-row{display:flex;align-items:center;gap:10px;margin-bottom:3px;}
+.top-title{font-size:14px;font-weight:700;}
+.dot{width:8px;height:8px;border-radius:50%;background:#009FD9;flex-shrink:0;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.45);}
+.new-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#009FD9;color:#fff;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;}
+.content{padding:14px 16px;max-width:1000px;margin:0 auto;}
+.warn{background:#fff7ed;border:0.5px solid #fed7aa;border-radius:8px;padding:9px 13px;font-size:11px;color:#9a3412;margin-bottom:12px;display:flex;align-items:flex-start;gap:8px;}
+.warn-icon{font-size:14px;flex-shrink:0;margin-top:1px;}
+.stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px;}
+.stat{background:#fff;border:0.5px solid #e2e8f0;border-radius:9px;padding:10px 12px;text-align:center;}
+.stat-val{font-size:20px;font-weight:800;}
+.stat-lbl{font-size:10px;color:#94a3b8;margin-top:1px;}
+.two-col{display:grid;grid-template-columns:1fr 260px;gap:12px;align-items:start;}
+.panel{background:#fff;border:0.5px solid #e2e8f0;border-radius:10px;overflow:hidden;}
+.panel-hdr{padding:9px 13px;background:#0D1E5C;color:#fff;font-size:11px;font-weight:700;letter-spacing:.03em;display:flex;align-items:center;justify-content:space-between;}
+.filters{padding:10px 13px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:0.5px solid #f1f5f9;}
+.fb{font-size:10px;font-weight:600;padding:3px 10px;border-radius:99px;border:0.5px solid #e2e8f0;background:#f8fafc;color:#64748b;cursor:pointer;user-select:none;}
+.fb.active{background:#0D1E5C;color:#fff;border-color:#0D1E5C;}
+table{width:100%;border-collapse:collapse;}
+thead th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;padding:8px 12px;background:#f8fafc;border-bottom:0.5px solid #e2e8f0;text-align:left;white-space:nowrap;}
+tbody tr{border-bottom:0.5px solid #f1f5f9;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover td{background:#fafbff;}
+td{padding:9px 12px;font-size:11px;color:#334155;vertical-align:middle;}
+.rep-name{font-size:12px;font-weight:600;color:#1e293b;}
+.rep-role{font-size:10px;color:#94a3b8;}
+.owner-badge{font-size:9px;font-weight:700;color:#5b21b6;background:#ede9fe;padding:2px 7px;border-radius:5px;}
+.rate-good{color:#15803d;font-weight:700;}
+.rate-mid{color:#d97706;font-weight:700;}
+.rate-low{color:#dc2626;font-weight:700;}
+.mini-bar-wrap{display:flex;align-items:center;gap:6px;}
+.mini-track{flex:1;height:4px;background:#f1f5f9;border-radius:2px;overflow:hidden;min-width:50px;}
+.mini-fill{height:100%;border-radius:2px;background:#009FD9;}
+.pipeline-val{font-weight:700;color:#1e293b;}
+.pipeline-na{color:#94a3b8;font-style:italic;}
+.funnel-wrap{padding:14px;}
+.funnel-stage{margin-bottom:10px;}
+.funnel-label{display:flex;justify-content:space-between;font-size:10px;font-weight:600;color:#334155;margin-bottom:4px;}
+.funnel-count{font-size:10px;color:#64748b;}
+.funnel-track{height:22px;background:#f1f5f9;border-radius:4px;overflow:hidden;}
+.funnel-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:9px;font-weight:700;color:#fff;}
+.conv-arrow{text-align:center;font-size:10px;color:#94a3b8;margin:-4px 0 4px;padding-left:4px;}
+.total-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-top:0.5px solid #f1f5f9;font-size:11px;}
+.total-lbl{color:#64748b;}
+.total-val{font-weight:700;color:#1e293b;}
+</style></head><body>
+<div class="top">
+  <div class="top-row">
+    <div class="dot"></div>
+    <div class="top-title">SDR Pipeline Dashboard <span class="new-tag">Gap 5</span></div>
+  </div>
+  <div class="top-sub">BDR/SDR team activity, stage conversion, and pipeline created — by rep, by week.</div>
+</div>
+<div class="content">
+  <div class="warn">
+    <div class="warn-icon">⚠️</div>
+    <div><strong>SF Attribution Incomplete.</strong> Pipeline $ figures are estimated from sequence-to-opportunity matches. Full attribution requires Salesforce campaign tagging cleanup before this data is reliable for QBR reporting. Track directionally — not as source of truth yet.</div>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><div class="stat-val" style="color:#0D1E5C;" id="s-touched">18</div><div class="stat-lbl">🎯 Accounts Touched</div></div>
+    <div class="stat"><div class="stat-val" style="color:#009FD9;" id="s-seqs">12</div><div class="stat-lbl">📬 Sequences Active</div></div>
+    <div class="stat"><div class="stat-val" style="color:#15803d;" id="s-replies">4</div><div class="stat-lbl">💬 Replies</div></div>
+    <div class="stat"><div class="stat-val" style="color:#5b21b6;" id="s-mtgs">4</div><div class="stat-lbl">📅 Meetings Booked</div></div>
+    <div class="stat"><div class="stat-val" style="color:#d97706;" id="s-pipe">$180K</div><div class="stat-lbl">💰 Pipeline (Est.)</div></div>
+  </div>
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-hdr">
+        <span>Rep Activity — This Week</span>
+        <div style="display:flex;gap:5px;" id="repFilters">
+          <div class="fb active" onclick="setRep('all',this)">All Reps</div>
+          <div class="fb" onclick="setRep('M. Rivera',this)">Rivera</div>
+          <div class="fb" onclick="setRep('T. Walsh',this)">Walsh</div>
+          <div class="fb" onclick="setRep('S. Chen',this)">Chen</div>
+          <div class="fb" onclick="setRep('D. Park',this)">Park</div>
+        </div>
+      </div>
+      <table>
+        <thead><tr>
+          <th>Rep</th>
+          <th>Accts Touched</th>
+          <th>Sequences</th>
+          <th>Replies</th>
+          <th>Reply Rate</th>
+          <th>Meetings</th>
+          <th>Pipeline (Est.)</th>
+        </tr></thead>
+        <tbody id="tbl"></tbody>
+      </table>
+      <div class="total-row">
+        <span class="total-lbl">Team Total</span>
+        <span class="total-val" id="totalPipe">$180K est. pipeline this week</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr">Stage Funnel — This Week</div>
+      <div class="funnel-wrap" id="funnel"></div>
+    </div>
+  </div>
+</div>
+<script>
+const DATA=[
+  {rep:'M. Rivera',role:'BDR',touched:6,seqs:4,replies:2,meetings:1,pipeline:60000},
+  {rep:'T. Walsh',role:'BDR',touched:5,seqs:3,replies:1,meetings:1,pipeline:45000},
+  {rep:'S. Chen',role:'SDR',touched:4,seqs:3,replies:1,meetings:2,pipeline:75000},
+  {rep:'D. Park',role:'SDR',touched:3,seqs:2,replies:0,meetings:0,pipeline:0},
+];
+let repFilter='all';
+function setRep(r,el){repFilter=r;document.querySelectorAll('#repFilters .fb').forEach(b=>b.classList.remove('active'));el.classList.add('active');render();}
+function fmtPipe(v){return v===0?'—':v>=1000?'$'+Math.round(v/1000)+'K':'$'+v;}
+function render(){
+  let rows=repFilter==='all'?DATA:DATA.filter(r=>r.rep===repFilter);
+  const rateClass=r=>r>=25?'rate-good':r>=10?'rate-mid':'rate-low';
+  document.getElementById('tbl').innerHTML=rows.map(r=>{
+    const rate=r.replies>0?Math.round(r.replies/r.seqs*100):0;
+    const pipeHtml=r.pipeline===0?`<span class="pipeline-na">No data</span>`:`<span class="pipeline-val">${fmtPipe(r.pipeline)}</span>`;
+    const barPct=Math.min(100,Math.round(r.touched/6*100));
+    return `<tr>
+      <td><div class="rep-name">${r.rep}</div><div class="rep-role">${r.role}</div></td>
+      <td><div class="mini-bar-wrap"><div class="mini-track"><div class="mini-fill" style="width:${barPct}%"></div></div><span style="font-size:10px;font-weight:700;">${r.touched}</span></div></td>
+      <td style="font-weight:600;">${r.seqs}</td>
+      <td style="font-weight:600;">${r.replies}</td>
+      <td><span class="${rateClass(rate)}">${rate}%</span></td>
+      <td style="font-weight:700;color:#5b21b6;">${r.meetings}</td>
+      <td>${pipeHtml}</td>
+    </tr>`;
+  }).join('');
+  const totPipe=rows.reduce((s,r)=>s+r.pipeline,0);
+  document.getElementById('totalPipe').textContent=totPipe>0?fmtPipe(totPipe)+' est. pipeline':'No pipeline data yet';
+}
+function renderFunnel(){
+  const stages=[
+    {label:'Accounts Touched',count:18,color:'#0D1E5C'},
+    {label:'Sequences Started',count:12,color:'#009FD9'},
+    {label:'Replied',count:4,color:'#5b21b6'},
+    {label:'Meeting Booked',count:4,color:'#15803d'},
+    {label:'Opportunity Created',count:1,color:'#d97706'},
+  ];
+  const max=stages[0].count;
+  document.getElementById('funnel').innerHTML=stages.map((s,i)=>{
+    const pct=Math.round(s.count/max*100);
+    const conv=i>0?` · ${Math.round(s.count/stages[i-1].count*100)}% conv.`:'';
+    return `${i>0?`<div class="conv-arrow">▼${conv}</div>`:''}
+    <div class="funnel-stage">
+      <div class="funnel-label"><span>${s.label}</span><span class="funnel-count">${s.count}</span></div>
+      <div class="funnel-track"><div class="funnel-fill" style="width:${pct}%;background:${s.color};">${s.count}</div></div>
+    </div>`;
+  }).join('');
+}
+render();renderFunnel();
+</script>
+</body></html>

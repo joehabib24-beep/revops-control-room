@@ -1,0 +1,3304 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Revenue Command Center",
+  "schemaVersion": 1,
+  "description": "Revenue Command Center — Pipeline Forecast & Commit Engine, Deal Health Heatmap, and Renewal Radar. Replaces Clari + Gong deal intelligence + Gainsight for Lytx fleet telematics rev ops."
+}
+</script>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Revenue Command Center - Lytx</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #080f1e;
+      --surface: #102035;
+      --card: #172840;
+      --border: #1e3558;
+      --blue: #009CDE;
+      --teal: #4BBEE3;
+      --purple: #7C9FD4;
+      --orange: #f59e0b;
+      --green: #34d399;
+      --red: #f87171;
+      --yellow: #fbbf24;
+      --text: #f0f6ff;
+      --muted: #8aaccc;
+      --dim: #4f728a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.5;
+    }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      height: 50px;
+      background: rgba(8, 15, 30, 0.97);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 1.25rem;
+      z-index: 100;
+      gap: 2rem;
+    }
+
+    .logo-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--blue);
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+
+    .tab-nav {
+      display: flex;
+      gap: 0;
+      flex: 1;
+      border-bottom: 1px solid var(--border);
+      margin-left: 2rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0 1.25rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.2s;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      color: var(--blue);
+      border-bottom: 2px solid var(--blue);
+    }
+
+    /* ===== PAGE CONTAINER ===== */
+    .page-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: none;
+    }
+
+    .page-container.active {
+      display: block;
+    }
+
+    /* ===== KPI BAR ===== */
+    .kpi-bar {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(145px, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi-trend {
+      font-size: 0.75rem;
+      color: var(--green);
+    }
+
+    .kpi-trend.red {
+      color: var(--red);
+    }
+
+    /* ===== SECTION HEADERS ===== */
+    .section-header {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 2rem 0 1rem 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ===== CHART CONTAINER ===== */
+    .chart-container {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.25rem;
+      margin-bottom: 2rem;
+      position: relative;
+      height: 320px;
+    }
+
+    /* ===== TABLES ===== */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 2rem;
+      font-size: 0.875rem;
+    }
+
+    thead {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      text-align: left;
+      padding: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    tbody tr:hover {
+      background: rgba(30, 53, 88, 0.4);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .attainment-red {
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    .attainment-yellow {
+      color: var(--yellow);
+      font-weight: 600;
+    }
+
+    .attainment-green {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .trend-up {
+      color: var(--green);
+    }
+
+    .trend-down {
+      color: var(--red);
+    }
+
+    /* ===== TWO-COL LAYOUT ===== */
+    .two-col {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.25rem;
+    }
+
+    /* ===== SLIPPAGE TABLE ===== */
+    .slippage-table {
+      font-size: 0.8rem;
+    }
+
+    .stage-badge {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 3px;
+      background: rgba(0, 156, 222, 0.15);
+      color: var(--blue);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+    }
+
+    .action-text {
+      color: var(--orange);
+      font-weight: 500;
+      font-size: 0.75rem;
+    }
+
+    /* ===== DEAL HEALTH GRID ===== */
+    .filter-buttons {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .filter-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--bg);
+    }
+
+    .deal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .deal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.2s;
+    }
+
+    .deal-card:hover {
+      border-color: var(--blue);
+      box-shadow: 0 0 16px rgba(0, 156, 222, 0.2);
+    }
+
+    .deal-card.hidden {
+      display: none;
+    }
+
+    .deal-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .deal-name {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .deal-company {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .deal-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--dim);
+      margin-top: 0.5rem;
+    }
+
+    .health-badge {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--bg);
+      margin: 0.75rem 0;
+      align-self: center;
+    }
+
+    .health-red {
+      background: var(--red);
+    }
+
+    .health-yellow {
+      background: var(--yellow);
+      color: var(--bg);
+    }
+
+    .health-green {
+      background: var(--green);
+      color: var(--bg);
+    }
+
+    .health-factors {
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+      margin: 0.75rem 0;
+      font-size: 0.75rem;
+    }
+
+    .factor-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .factor-label {
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .factor-bar {
+      background: rgba(139, 172, 204, 0.1);
+      height: 4px;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .factor-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 2px;
+    }
+
+    .factor-fill.warning {
+      background: var(--yellow);
+    }
+
+    .factor-fill.critical {
+      background: var(--red);
+    }
+
+    .risk-flags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+      margin: 0.75rem 0;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .risk-flag {
+      display: inline-block;
+      padding: 0.3rem 0.6rem;
+      border-radius: 3px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .risk-flag.red {
+      background: rgba(248, 113, 113, 0.2);
+      color: var(--red);
+    }
+
+    .risk-flag.orange {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--orange);
+    }
+
+    .risk-flag.yellow {
+      background: rgba(251, 191, 36, 0.2);
+      color: var(--yellow);
+    }
+
+    .deal-footer {
+      margin-top: auto;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* ===== ACTIONS PANEL ===== */
+    .actions-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .actions-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.5px;
+    }
+
+    .action-item {
+      padding: 0.625rem;
+      margin-bottom: 0.5rem;
+      background: rgba(0, 156, 222, 0.1);
+      border-left: 2px solid var(--blue);
+      border-radius: 3px;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    /* ===== RENEWAL TABLES ===== */
+    .renewal-section {
+      margin-bottom: 2rem;
+    }
+
+    .renewal-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .renewal-header.expansion {
+      color: var(--green);
+    }
+
+    .renewal-header.churn {
+      color: var(--red);
+    }
+
+    .header-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .header-dot.green {
+      background: var(--green);
+    }
+
+    .header-dot.red {
+      background: var(--red);
+    }
+
+    .signal-badge {
+      display: inline-block;
+      padding: 0.3rem 0.6rem;
+      border-radius: 3px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: rgba(0, 156, 222, 0.15);
+      color: var(--blue);
+    }
+
+    .signal-badge.positive {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--green);
+    }
+
+    .signal-badge.negative {
+      background: rgba(248, 113, 113, 0.15);
+      color: var(--red);
+    }
+
+    .action-badge {
+      display: inline-block;
+      padding: 0.3rem 0.6rem;
+      border-radius: 3px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--orange);
+    }
+
+    .trend-arrow {
+      font-size: 1.1rem;
+    }
+
+    /* ===== RENEWAL TIMELINE ===== */
+    .timeline-container {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .timeline-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 1.5rem;
+    }
+
+    .timeline {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+    }
+
+    .timeline-month {
+      flex: 0 0 auto;
+      text-align: center;
+      min-width: 120px;
+    }
+
+    .timeline-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    .timeline-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      height: 40px;
+      position: relative;
+    }
+
+    .timeline-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--teal));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bg);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .timeline-fill.healthy {
+      background: linear-gradient(90deg, var(--green), var(--teal));
+    }
+
+    .timeline-fill.at-risk {
+      background: linear-gradient(90deg, var(--orange), var(--red));
+    }
+
+    .timeline-arr {
+      font-size: 0.65rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+
+    /* ===== 12-MONTH RENEWAL TIMELINE ===== */
+    .renewal-timeline-container {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .renewal-timeline-summary {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      overflow-x: auto;
+    }
+
+    .summary-month {
+      flex: 0 0 auto;
+      min-width: 100px;
+      text-align: center;
+    }
+
+    .summary-bar {
+      width: 100%;
+      height: 80px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 0.5rem;
+    }
+
+    .summary-segment {
+      flex: 1;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .summary-segment.critical {
+      background: var(--red);
+    }
+
+    .summary-segment.atrisk {
+      background: var(--orange);
+    }
+
+    .summary-segment.watch {
+      background: var(--yellow);
+    }
+
+    .summary-segment.healthy {
+      background: var(--green);
+    }
+
+    .summary-label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .summary-value {
+      font-size: 0.8rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .risk-tier-section {
+      margin-bottom: 2.5rem;
+    }
+
+    .risk-tier-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .risk-tier-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .risk-tier-dot.critical {
+      background: var(--red);
+    }
+
+    .risk-tier-dot.atrisk {
+      background: var(--orange);
+    }
+
+    .risk-tier-dot.watch {
+      background: var(--yellow);
+    }
+
+    .risk-tier-dot.healthy {
+      background: var(--green);
+    }
+
+    .renewal-pills {
+      display: flex;
+      gap: 0.75rem;
+      overflow-x: auto;
+      padding: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      min-height: 100px;
+      align-items: flex-start;
+    }
+
+    .renewal-pill {
+      flex: 0 0 auto;
+      min-width: 140px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      padding: 0.75rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .renewal-pill:hover {
+      border-color: var(--blue);
+      box-shadow: 0 0 12px rgba(0, 156, 222, 0.3);
+    }
+
+    .renewal-pill.critical {
+      border-top: 3px solid var(--red);
+    }
+
+    .renewal-pill.atrisk {
+      border-top: 3px solid var(--orange);
+    }
+
+    .renewal-pill.watch {
+      border-top: 3px solid var(--yellow);
+    }
+
+    .renewal-pill.healthy {
+      border-top: 3px solid var(--green);
+    }
+
+    .pill-company {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+
+    .pill-arr {
+      color: var(--teal);
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .pill-fleet {
+      color: var(--muted);
+    }
+
+    .pill-tooltip {
+      display: none;
+      position: absolute;
+      bottom: 110%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface);
+      border: 1px solid var(--blue);
+      border-radius: 4px;
+      padding: 0.75rem;
+      width: 200px;
+      font-size: 0.7rem;
+      color: var(--text);
+      z-index: 1000;
+      white-space: normal;
+    }
+
+    .renewal-pill:hover .pill-tooltip {
+      display: block;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.3rem;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tooltip-row:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .tooltip-label {
+      color: var(--muted);
+    }
+
+    .tooltip-value {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* ===== EXPANSION REVENUE PROJECTION ===== */
+    .expansion-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .expansion-column {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.5rem;
+    }
+
+    .expansion-header {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text);
+      letter-spacing: 0.5px;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .expansion-metric {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .expansion-metric:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .expansion-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .expansion-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .expansion-value.positive {
+      color: var(--green);
+    }
+
+    .expansion-value.warning {
+      color: var(--orange);
+    }
+
+    .expansion-accounts {
+      margin-top: 1rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+
+    .expansion-account {
+      margin-bottom: 0.75rem;
+      padding: 0.5rem;
+      background: rgba(0, 156, 222, 0.1);
+      border-radius: 3px;
+      font-size: 0.75rem;
+    }
+
+    .expansion-account-name {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+
+    .expansion-account-signal {
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .expansion-account-uplift {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .before-after-chart {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+      align-items: flex-end;
+    }
+
+    .before-after-bar {
+      flex: 1;
+      text-align: center;
+    }
+
+    .bar-visual {
+      background: var(--surface);
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+      position: relative;
+    }
+
+    .bar-fill {
+      background: var(--orange);
+      border-radius: 4px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      color: var(--bg);
+      font-weight: 700;
+      font-size: 0.7rem;
+    }
+
+    .bar-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    /* ===== REP FORECAST TAB ===== */
+    .forecast-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .forecast-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: uppercase;
+    }
+
+    .forecast-submeta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .view-toggle {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .toggle-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      transition: all 0.2s;
+    }
+
+    .toggle-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--bg);
+    }
+
+    .rep-selector {
+      padding: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .forecast-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 2rem;
+      font-size: 0.8rem;
+    }
+
+    .forecast-table thead {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .forecast-table th {
+      color: var(--muted);
+      text-align: left;
+      padding: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.65rem;
+      letter-spacing: 0.5px;
+    }
+
+    .forecast-table td {
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .forecast-table tbody tr:hover {
+      background: rgba(30, 53, 88, 0.4);
+    }
+
+    .forecast-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .category-select {
+      padding: 0.4rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 3px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .category-select.commit {
+      border-color: var(--green);
+      background: rgba(52, 211, 153, 0.1);
+    }
+
+    .category-select.best-case {
+      border-color: var(--blue);
+      background: rgba(0, 156, 222, 0.1);
+    }
+
+    .category-select.upside {
+      border-color: var(--teal);
+      background: rgba(75, 190, 227, 0.1);
+    }
+
+    .category-select.pipeline {
+      border-color: var(--dim);
+      background: rgba(79, 114, 138, 0.1);
+    }
+
+    .category-select.omit {
+      border-color: var(--red);
+      background: rgba(248, 113, 113, 0.1);
+    }
+
+    .editable-field {
+      padding: 0.4rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 3px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .editable-field:hover {
+      border-color: var(--blue);
+    }
+
+    .flag-btn {
+      background: transparent;
+      border: 1px solid var(--dim);
+      color: var(--muted);
+      padding: 0.3rem 0.6rem;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 0.7rem;
+      transition: all 0.2s;
+    }
+
+    .flag-btn:hover {
+      border-color: var(--orange);
+      color: var(--orange);
+    }
+
+    .flag-btn.flagged {
+      border-color: var(--orange);
+      color: var(--orange);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .summary-row {
+      background: var(--surface);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .summary-row td {
+      padding: 1rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .forecast-summary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-item:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .summary-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .summary-amount {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .submit-btn {
+      background: var(--blue);
+      border: none;
+      color: var(--bg);
+      padding: 0.75rem 1.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      transition: all 0.2s;
+    }
+
+    .submit-btn:hover {
+      background: var(--teal);
+    }
+
+    .week-trend-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      height: 320px;
+    }
+
+    .pipeline-movement {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .movement-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1rem;
+    }
+
+    .movement-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+      text-align: center;
+    }
+
+    .movement-list {
+      font-size: 0.75rem;
+    }
+
+    .movement-entry {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .movement-entry:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .movement-name {
+      color: var(--text);
+    }
+
+    .movement-amount {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .net-change {
+      text-align: center;
+      padding: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      margin-top: 1rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--green);
+      color: var(--bg);
+      padding: 1rem 1.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(52, 211, 153, 0.3);
+      animation: slideIn 0.3s ease;
+      z-index: 2000;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .forecast-health {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid var(--green);
+      border-radius: 4px;
+    }
+
+    .health-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .health-dot.warning {
+      background: var(--orange);
+    }
+
+    .health-dot.critical {
+      background: var(--red);
+    }
+
+    .health-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .crm-hygiene {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 3px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: rgba(0, 156, 222, 0.15);
+      color: var(--blue);
+    }
+
+    .crm-hygiene.good {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--green);
+    }
+
+    .crm-hygiene.warning {
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--yellow);
+    }
+
+    .crm-hygiene.poor {
+      background: rgba(248, 113, 113, 0.15);
+      color: var(--red);
+    }
+
+    .no-activity {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 3px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      background: rgba(248, 113, 113, 0.2);
+      color: var(--red);
+    }
+
+    .nudge-btn {
+      background: var(--blue);
+      border: none;
+      color: var(--bg);
+      padding: 0.3rem 0.6rem;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      transition: all 0.2s;
+    }
+
+    .nudge-btn:hover {
+      background: var(--teal);
+    }
+
+    .pipeline-coverage {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 2rem;
+    }
+
+    .coverage-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .coverage-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .coverage-value.yellow {
+      color: var(--yellow);
+    }
+
+    .coverage-value.red {
+      color: var(--red);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+
+      .deal-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        flex-direction: column;
+        height: auto;
+        padding: 0.75rem;
+        gap: 0.75rem;
+      }
+
+      .tab-nav {
+        margin-left: 0;
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      .tab-btn {
+        padding: 0.5rem;
+        font-size: 0.75rem;
+      }
+
+      .kpi-bar {
+        grid-auto-columns: minmax(120px, 1fr);
+        gap: 0.5rem;
+      }
+
+      .kpi-value {
+        font-size: 1.1rem;
+      }
+
+      .deal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo-section">
+      <div class="logo">lytx.</div>
+      <div class="subtitle">Revenue Command Center</div>
+    </div>
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('forecast')">Forecast</button>
+      <button class="tab-btn" onclick="switchTab('repforecast')">Rep Forecast</button>
+      <button class="tab-btn" onclick="switchTab('health')">Deal Health</button>
+      <button class="tab-btn" onclick="switchTab('renewal')">Renewal Radar</button>
+    </div>
+  </div>
+
+  <!-- ===== TAB 1: FORECAST ===== -->
+  <div class="page-container active" id="forecast">
+    <div class="pipeline-coverage">
+      <span class="coverage-label">Pipeline Coverage Ratio</span>
+      <span class="coverage-value green">3.2x</span>
+      <span style="color: var(--muted); font-size: 0.75rem;">(Healthy: >3x)</span>
+    </div>
+
+    <div class="forecast-health">
+      <div class="health-dot"></div>
+      <div class="health-label">Forecast Health: Healthy</div>
+      <span style="color: var(--muted); font-size: 0.75rem;">(AI-adjusted commit $3.6M covers quota)</span>
+    </div>
+
+    <div class="kpi-bar" style="margin-top: 1.5rem;">
+      <div class="kpi-card">
+        <div class="kpi-label">Called Number</div>
+        <div class="kpi-value">$4.2M</div>
+        <div class="kpi-trend">↑ 8.4%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">AI-Adjusted Commit</div>
+        <div class="kpi-value">$3.6M</div>
+        <div class="kpi-trend red">↓ -14%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Best Case</div>
+        <div class="kpi-value">$5.1M</div>
+        <div class="kpi-trend">↑ 6.9%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Upside</div>
+        <div class="kpi-value">$6.3M</div>
+        <div class="kpi-trend">↑ 12.1%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Gap to Quota</div>
+        <div class="kpi-value">$800K</div>
+        <div class="kpi-trend red">↓ -16%</div>
+      </div>
+    </div>
+
+    <div class="section-header">Q2 FY26 Pipeline Waterfall</div>
+    <div class="chart-container">
+      <canvas id="waterfallChart"></canvas>
+    </div>
+
+    <div class="section-header">Rep Forecast Roll-Up (with AI Accuracy Weighting)</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Rep</th>
+          <th>Territory</th>
+          <th>Commit</th>
+          <th>Hist. Accuracy</th>
+          <th>AI-Adjusted Commit</th>
+          <th>Variance</th>
+          <th>Best Case</th>
+          <th>Quota</th>
+          <th>Attainment %</th>
+          <th>Trend</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Sarah Chen</td>
+          <td>Southeast</td>
+          <td>$612K</td>
+          <td style="color: var(--green); font-weight: 600;">91%</td>
+          <td style="color: var(--text); font-weight: 600;">$557K</td>
+          <td style="color: var(--orange);">-$55K</td>
+          <td>$738K</td>
+          <td>$1.0M</td>
+          <td class="attainment-green">97%</td>
+          <td class="trend-up">↑</td>
+        </tr>
+        <tr>
+          <td>Marcus Webb</td>
+          <td>Midwest</td>
+          <td>$485K</td>
+          <td style="color: var(--red); font-weight: 600;">74%</td>
+          <td style="color: var(--text); font-weight: 600;">$359K</td>
+          <td style="color: var(--red);">-$126K</td>
+          <td>$620K</td>
+          <td>$1.1M</td>
+          <td class="attainment-red">73%</td>
+          <td class="trend-down">↓</td>
+        </tr>
+        <tr>
+          <td>Priya Sharma</td>
+          <td>Texas/Southwest</td>
+          <td>$726K</td>
+          <td style="color: var(--green); font-weight: 600;">88%</td>
+          <td style="color: var(--text); font-weight: 600;">$639K</td>
+          <td style="color: var(--orange);">-$87K</td>
+          <td>$856K</td>
+          <td>$1.2M</td>
+          <td class="attainment-green">105%</td>
+          <td class="trend-up">↑</td>
+        </tr>
+        <tr>
+          <td>Derek Okafor</td>
+          <td>Northeast</td>
+          <td>$538K</td>
+          <td style="color: var(--green); font-weight: 600;">96%</td>
+          <td style="color: var(--text); font-weight: 600;">$516K</td>
+          <td style="color: var(--orange);">-$22K</td>
+          <td>$690K</td>
+          <td>$1.15M</td>
+          <td class="attainment-yellow">82%</td>
+          <td class="trend-up">↑</td>
+        </tr>
+        <tr>
+          <td>Lisa Nguyen</td>
+          <td>West Coast</td>
+          <td>$651K</td>
+          <td style="color: var(--orange); font-weight: 600;">81%</td>
+          <td style="color: var(--text); font-weight: 600;">$528K</td>
+          <td style="color: var(--red);">-$123K</td>
+          <td>$784K</td>
+          <td>$1.3M</td>
+          <td class="attainment-green">92%</td>
+          <td class="trend-up">↑</td>
+        </tr>
+        <tr>
+          <td>James Tully</td>
+          <td>Mid-Atlantic</td>
+          <td>$423K</td>
+          <td style="color: var(--red); font-weight: 600;">68%</td>
+          <td style="color: var(--text); font-weight: 600;">$288K</td>
+          <td style="color: var(--red);">-$135K</td>
+          <td>$568K</td>
+          <td>$900K</td>
+          <td class="attainment-red">68%</td>
+          <td class="trend-down">↓</td>
+        </tr>
+        <tr>
+          <td>Tara Osei</td>
+          <td>Mountain West</td>
+          <td>$595K</td>
+          <td style="color: var(--teal); font-weight: 600;">103%</td>
+          <td style="color: var(--text); font-weight: 600;">$613K</td>
+          <td style="color: var(--green);">+$18K</td>
+          <td>$742K</td>
+          <td>$1.05M</td>
+          <td class="attainment-green">100%</td>
+          <td class="trend-up">↑</td>
+        </tr>
+        <tr>
+          <td>Rob Elias</td>
+          <td>Great Lakes</td>
+          <td>$512K</td>
+          <td style="color: var(--orange); font-weight: 600;">85%</td>
+          <td style="color: var(--text); font-weight: 600;">$435K</td>
+          <td style="color: var(--red);">-$77K</td>
+          <td>$651K</td>
+          <td>$1.25M</td>
+          <td class="attainment-yellow">76%</td>
+          <td class="trend-up">↑</td>
+        </tr>
+        <tr class="summary-row">
+          <td colspan="2"><strong>TEAM TOTAL</strong></td>
+          <td><strong>$4.2M</strong></td>
+          <td style="color: var(--muted);">-</td>
+          <td><strong style="color: var(--orange);">$3.6M</strong></td>
+          <td style="color: var(--red);"><strong>-$600K</strong></td>
+          <td><strong>$5.1M</strong></td>
+          <td><strong>$9.05M</strong></td>
+          <td class="attainment-yellow"><strong>85%</strong></td>
+          <td><strong>↑</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-header">Forecast Accuracy History (Last 4 Quarters)</div>
+    <div class="chart-container" style="height: 280px;">
+      <canvas id="accuracyHistoryChart"></canvas>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="section-header" style="margin-top: 0;">Slippage Alerts</div>
+        <table class="slippage-table">
+          <thead>
+            <tr>
+              <th>Deal</th>
+              <th>Company</th>
+              <th>Amount</th>
+              <th>Days Stalled</th>
+              <th>Rep</th>
+              <th>Stage</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Werner FMS Expansion</td>
+              <td>Werner Enterprises</td>
+              <td>$385K</td>
+              <td>21</td>
+              <td>Sarah Chen</td>
+              <td><span class="stage-badge">Negotiation</span></td>
+              <td><span class="action-text">EBR Call</span></td>
+            </tr>
+            <tr>
+              <td>Schneider Multi-Site</td>
+              <td>Schneider National</td>
+              <td>$425K</td>
+              <td>18</td>
+              <td>Priya Sharma</td>
+              <td><span class="stage-badge">Proposal</span></td>
+              <td><span class="action-text">ROI Review</span></td>
+            </tr>
+            <tr>
+              <td>Old Dominion Integration</td>
+              <td>Old Dominion Freight</td>
+              <td>$310K</td>
+              <td>14</td>
+              <td>Marcus Webb</td>
+              <td><span class="stage-badge">Discovery</span></td>
+              <td><span class="action-text">Exec Escalate</span></td>
+            </tr>
+            <tr>
+              <td>J.B. Hunt Analytics Suite</td>
+              <td>J.B. Hunt</td>
+              <td>$520K</td>
+              <td>28</td>
+              <td>Derek Okafor</td>
+              <td><span class="stage-badge">Proposal</span></td>
+              <td><span class="action-text">Pricing Reset</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="section-header" style="margin-top: 0;">Called vs Weighted</div>
+        <div class="chart-container" style="height: 280px;">
+          <canvas id="callVsWeightedChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB 2: REP FORECAST ===== -->
+  <div class="page-container" id="repforecast">
+    <div class="forecast-header">
+      <div>
+        <div class="forecast-title">Weekly Forecast Submission</div>
+        <div class="forecast-submeta">Week of Apr 21 – Apr 25, 2026 | Submit by Friday 5pm</div>
+      </div>
+      <div class="view-toggle">
+        <button class="toggle-btn active" onclick="switchForecastView('mydeals')">My Deals</button>
+        <button class="toggle-btn" onclick="switchForecastView('rollup')">Team Roll-Up</button>
+      </div>
+    </div>
+
+    <!-- MY DEALS VIEW -->
+    <div id="mydealsView">
+      <label for="repSelector" style="font-size: 0.8rem; color: var(--muted); text-transform: uppercase; display: block; margin-bottom: 0.5rem;">Select Rep</label>
+      <select id="repSelector" class="rep-selector" onchange="updateMyDeals()">
+        <option value="Sarah Chen">Sarah Chen - Southeast</option>
+        <option value="Marcus Webb">Marcus Webb - Midwest</option>
+        <option value="Priya Sharma">Priya Sharma - Texas/Southwest</option>
+        <option value="Derek Okafor">Derek Okafor - Northeast</option>
+        <option value="Lisa Nguyen">Lisa Nguyen - West Coast</option>
+        <option value="James Tully">James Tully - Mid-Atlantic</option>
+        <option value="Tara Osei">Tara Osei - Mountain West</option>
+        <option value="Rob Elias">Rob Elias - Great Lakes</option>
+      </select>
+
+      <table class="forecast-table" id="myDealsTable">
+        <thead>
+          <tr>
+            <th>Deal Name</th>
+            <th>Company</th>
+            <th>Amount</th>
+            <th>Stage</th>
+            <th>Close Date</th>
+            <th>Category</th>
+            <th>Notes</th>
+            <th>Flag</th>
+          </tr>
+        </thead>
+        <tbody id="myDealsBody">
+        </tbody>
+      </table>
+
+      <div class="forecast-summary">
+        <div class="summary-item">
+          <span class="summary-label">Commit Total</span>
+          <span class="summary-amount" id="commitTotal">$0</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Best Case Total</span>
+          <span class="summary-amount" id="bestCaseTotal">$0</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Upside Total</span>
+          <span class="summary-amount" id="upsideTotal">$0</span>
+        </div>
+        <div class="summary-item" style="border-bottom: 2px solid var(--border); padding-top: 1rem;">
+          <span class="summary-label" style="font-size: 0.9rem; font-weight: 700;">Hard Commit</span>
+          <input type="text" id="hardCommit" placeholder="Enter commit number" style="background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 0.5rem; border-radius: 3px; font-size: 0.9rem; font-weight: 700; width: 120px; text-align: right;">
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Week-over-week change</span>
+          <span class="summary-amount" id="weekOverWeek" style="color: var(--green);">+$45K</span>
+        </div>
+        <button class="submit-btn" onclick="submitForecast()" style="width: 100%; margin-top: 1.5rem;">Submit Forecast</button>
+      </div>
+    </div>
+
+    <!-- TEAM ROLL-UP VIEW -->
+    <div id="rollupView" style="display: none;">
+      <table class="forecast-table" id="teamRollupTable">
+        <thead>
+          <tr>
+            <th>Rep</th>
+            <th>Territory</th>
+            <th>Submitted</th>
+            <th>Hard Commit</th>
+            <th>Best Case</th>
+            <th>Upside</th>
+            <th>AI-Adjusted</th>
+            <th>Manager Override</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="rollupBody">
+        </tbody>
+      </table>
+
+      <button class="submit-btn" onclick="lockForecast()" style="margin-top: 1rem;">Lock Forecast</button>
+
+      <div class="section-header" style="margin-top: 2rem;">Commit Trend (Last 6 Weeks)</div>
+      <div class="chart-container" style="height: 280px;">
+        <canvas id="commitTrendChart"></canvas>
+      </div>
+
+      <div class="section-header">Pipeline Movement</div>
+      <div class="pipeline-movement">
+        <div class="movement-item">
+          <div class="movement-title">Moved INTO Commit</div>
+          <div class="movement-list" id="movedIn">
+            <div class="movement-entry">
+              <span class="movement-name">J.B. Hunt Analytics</span>
+              <span class="movement-amount">+$520K</span>
+            </div>
+            <div class="movement-entry">
+              <span class="movement-name">Covenant Expansion</span>
+              <span class="movement-amount">+$165K</span>
+            </div>
+          </div>
+        </div>
+        <div class="movement-item">
+          <div class="movement-title">Slipped OUT of Commit</div>
+          <div class="movement-list" id="movedOut">
+            <div class="movement-entry">
+              <span class="movement-name">Werner FMS Phase 2</span>
+              <span class="movement-amount">-$280K</span>
+            </div>
+          </div>
+        </div>
+        <div class="movement-item">
+          <div class="movement-title">New Pipeline Added</div>
+          <div class="movement-list" id="newPipeline">
+            <div class="movement-entry">
+              <span class="movement-name">Regional Rollout</span>
+              <span class="movement-amount">+$380K</span>
+            </div>
+          </div>
+        </div>
+        <div class="movement-item">
+          <div class="movement-title">Deals Closed/Won</div>
+          <div class="movement-list" id="closed">
+            <div class="movement-entry">
+              <span class="movement-name">Ryder Route Opt</span>
+              <span class="movement-amount">+$275K</span>
+            </div>
+            <div class="movement-entry">
+              <span class="movement-name">XPO Platform</span>
+              <span class="movement-amount">+$445K</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="net-change">Net Change This Week: +$425K (↑)</div>
+    </div>
+  </div>
+
+  <!-- ===== TAB 3: DEAL HEALTH ===== -->
+  <div class="page-container" id="health">
+    <div class="kpi-bar">
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Health Score</div>
+        <div class="kpi-value">72/100</div>
+        <div class="kpi-trend">↓ -2</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">At-Risk Deals</div>
+        <div class="kpi-value">8</div>
+        <div class="kpi-trend red">↑ +2</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Healthy Deals</div>
+        <div class="kpi-value">23</div>
+        <div class="kpi-trend">↑ +1</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Closing This Month</div>
+        <div class="kpi-value">11</div>
+        <div class="kpi-trend">↑ +3</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pipeline at Risk</div>
+        <div class="kpi-value">$2.4M</div>
+        <div class="kpi-trend red">↑ 18%</div>
+      </div>
+    </div>
+
+    <div class="filter-buttons">
+      <button class="filter-btn active" onclick="filterDeals('all')">All</button>
+      <button class="filter-btn" onclick="filterDeals('risk')">At Risk</button>
+      <button class="filter-btn" onclick="filterDeals('healthy')">Healthy</button>
+      <button class="filter-btn" onclick="filterDeals('closing')">Closing Soon</button>
+    </div>
+
+    <div class="deal-grid" id="dealGrid">
+      <!-- Deal cards populated by JavaScript -->
+    </div>
+
+    <div class="actions-panel">
+      <div class="actions-title">Recommended Actions for At-Risk Deals</div>
+      <div class="action-item">Executive sponsor alignment call within 48 hours — lack of economic buyer engagement on 3 critical deals totaling $1.2M</div>
+      <div class="action-item">Competitive displacement play: conduct J.B. Hunt pricing analysis and schedule CFO-to-CFO conversation to counter competitor momentum</div>
+      <div class="action-item">Re-qualify stalled proposals: scheduled ROI reviews with Werner and Schneider to unblock budget sign-offs and advance to negotiation</div>
+    </div>
+  </div>
+
+  <!-- ===== TAB 4: RENEWAL RADAR ===== -->
+  <div class="page-container" id="renewal">
+    <div class="kpi-bar">
+      <div class="kpi-card">
+        <div class="kpi-label">Renewal Rate</div>
+        <div class="kpi-value">87%</div>
+        <div class="kpi-trend">↑ 2%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">At-Risk ARR</div>
+        <div class="kpi-value">$1.2M</div>
+        <div class="kpi-trend red">↑ 8%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Expansion Pipeline</div>
+        <div class="kpi-value">$890K</div>
+        <div class="kpi-trend">↑ 12%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">NRR</div>
+        <div class="kpi-value">108%</div>
+        <div class="kpi-trend">↑ 3%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Renewals Next 90 Days</div>
+        <div class="kpi-value">14</div>
+        <div class="kpi-trend">↑ 4</div>
+      </div>
+    </div>
+
+    <div class="renewal-section">
+      <div class="renewal-header expansion">
+        <div class="header-dot green"></div>
+        Expansion Ready
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Account Name</th>
+            <th>Fleet Size</th>
+            <th>ARR</th>
+            <th>Contract End</th>
+            <th>Health</th>
+            <th>Usage Trend</th>
+            <th>Signal</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Covenant Logistics</td>
+            <td>2,840 units</td>
+            <td>$285K</td>
+            <td>2026-08-14</td>
+            <td><span style="color: var(--green); font-weight: 600;">92</span></td>
+            <td><span class="trend-arrow">↑</span></td>
+            <td><span class="signal-badge positive">Added 40 trailers</span></td>
+            <td><button onclick="alert('Action: Schedule expansion RFP review')" style="background: var(--blue); color: var(--bg); border: none; padding: 0.3rem 0.6rem; border-radius: 3px; cursor: pointer; font-size: 0.7rem; font-weight: 600;">RFP Review</button></td>
+          </tr>
+          <tr>
+            <td>Ryder Fleet Management</td>
+            <td>3,120 units</td>
+            <td>$420K</td>
+            <td>2026-07-22</td>
+            <td><span style="color: var(--green); font-weight: 600;">88</span></td>
+            <td><span class="trend-arrow">↑</span></td>
+            <td><span class="signal-badge positive">Fleet grew 18%</span></td>
+            <td><button onclick="alert('Action: Executive business review')" style="background: var(--blue); color: var(--bg); border: none; padding: 0.3rem 0.6rem; border-radius: 3px; cursor: pointer; font-size: 0.7rem; font-weight: 600;">EBR</button></td>
+          </tr>
+          <tr>
+            <td>XPO Logistics</td>
+            <td>4,560 units</td>
+            <td>$580K</td>
+            <td>2026-09-30</td>
+            <td><span style="color: var(--green); font-weight: 600;">96</span></td>
+            <td><span class="trend-arrow">↑</span></td>
+            <td><span class="signal-badge positive">New FMCSA routes</span></td>
+            <td><button onclick="alert('Action: Solutions architect engagement')" style="background: var(--blue); color: var(--bg); border: none; padding: 0.3rem 0.6rem; border-radius: 3px; cursor: pointer; font-size: 0.7rem; font-weight: 600;">SA Engage</button></td>
+          </tr>
+          <tr>
+            <td>Knight Transportation</td>
+            <td>1,850 units</td>
+            <td>$195K</td>
+            <td>2026-06-15</td>
+            <td><span style="color: var(--green); font-weight: 600;">82</span></td>
+            <td><span class="trend-arrow">↑</span></td>
+            <td><span class="signal-badge positive">Expansion RFP issued</span></td>
+            <td><button onclick="alert('Action: Proposal preparation')" style="background: var(--blue); color: var(--bg); border: none; padding: 0.3rem 0.6rem; border-radius: 3px; cursor: pointer; font-size: 0.7rem; font-weight: 600;">Propose</button></td>
+          </tr>
+          <tr>
+            <td>Schneider National</td>
+            <td>5,200 units</td>
+            <td>$675K</td>
+            <td>2026-10-12</td>
+            <td><span style="color: var(--green); font-weight: 600;">91</span></td>
+            <td><span class="trend-arrow">↑</span></td>
+            <td><span class="signal-badge positive">Driver mgmt add-on interest</span></td>
+            <td><button onclick="alert('Action: Cross-sell architecture')" style="background: var(--blue); color: var(--bg); border: none; padding: 0.3rem 0.6rem; border-radius: 3px; cursor: pointer; font-size: 0.7rem; font-weight: 600;">X-Sell</button></td>
+          </tr>
+          <tr>
+            <td>Werner Enterprises</td>
+            <td>3,680 units</td>
+            <td>$510K</td>
+            <td>2026-08-08</td>
+            <td><span style="color: var(--green); font-weight: 600;">85</span></td>
+            <td><span class="trend-arrow">↑</span></td>
+            <td><span class="signal-badge positive">Route optimization module pilot</span></td>
+            <td><button onclick="alert('Action: Pilot expansion')" style="background: var(--blue); color: var(--bg); border: none; padding: 0.3rem 0.6rem; border-radius: 3px; cursor: pointer; font-size: 0.7rem; font-weight: 600;">Expand</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="renewal-section">
+      <div class="renewal-header churn">
+        <div class="header-dot red"></div>
+        Churn Risk
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Account Name</th>
+            <th>Fleet Size</th>
+            <th>ARR</th>
+            <th>Contract End</th>
+            <th>Health</th>
+            <th>Usage Trend</th>
+            <th>Signal</th>
+            <th>Recommended Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Apex Freight Solutions</td>
+            <td>1,240 units</td>
+            <td>$185K</td>
+            <td>2026-05-28</td>
+            <td><span style="color: var(--red); font-weight: 600;">32</span></td>
+            <td><span class="trend-arrow" style="color: var(--red);">↓</span></td>
+            <td><span class="signal-badge negative">Usage down 34%</span></td>
+            <td><span class="action-badge">EBR this week</span></td>
+          </tr>
+          <tr>
+            <td>Patriot Logistics</td>
+            <td>890 units</td>
+            <td>$120K</td>
+            <td>2026-06-30</td>
+            <td><span style="color: var(--red); font-weight: 600;">28</span></td>
+            <td><span class="trend-arrow" style="color: var(--red);">↓</span></td>
+            <td><span class="signal-badge negative">Champion left</span></td>
+            <td><span class="action-badge">Exec escalation</span></td>
+          </tr>
+          <tr>
+            <td>Global Fleet Operations</td>
+            <td>2,105 units</td>
+            <td>$340K</td>
+            <td>2026-07-15</td>
+            <td><span style="color: var(--red); font-weight: 600;">45</span></td>
+            <td><span class="trend-arrow" style="color: var(--red);">↓</span></td>
+            <td><span class="signal-badge negative">Competitor demo scheduled</span></td>
+            <td><span class="action-badge">Competitive displacement</span></td>
+          </tr>
+          <tr>
+            <td>Industrial Transport Co</td>
+            <td>560 units</td>
+            <td>$75K</td>
+            <td>2026-05-10</td>
+            <td><span style="color: var(--red); font-weight: 600;">38</span></td>
+            <td><span class="trend-arrow" style="color: var(--red);">↓</span></td>
+            <td><span class="signal-badge negative">Budget freeze enacted</span></td>
+            <td><span class="action-badge">ROI review call</span></td>
+          </tr>
+          <tr>
+            <td>MainLine Shipping</td>
+            <td>1,620 units</td>
+            <td>$245K</td>
+            <td>2026-06-20</td>
+            <td><span style="color: var(--red); font-weight: 600;">52</span></td>
+            <td><span class="trend-arrow" style="color: var(--red);">↓</span></td>
+            <td><span class="signal-badge negative">Support tickets up 3x</span></td>
+            <td><span class="action-badge">CSM intervention</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="renewal-timeline-container">
+      <div class="timeline-title">12-Month Renewal Timeline by Risk Level (May 2026 – Apr 2027)</div>
+
+      <div style="margin-bottom: 2rem;">
+        <div style="font-size: 0.75rem; color: var(--muted); text-transform: uppercase; margin-bottom: 0.75rem; font-weight: 600;">ARR at Risk by Month (Stacked)</div>
+        <div class="renewal-timeline-summary">
+          <div class="summary-month">
+            <div class="summary-label">May</div>
+            <div class="summary-bar">
+              <div class="summary-segment healthy" style="height: 70%;"></div>
+              <div class="summary-segment watch" style="height: 15%;"></div>
+              <div class="summary-segment atrisk" style="height: 15%;"></div>
+            </div>
+            <div class="summary-value">$385K</div>
+          </div>
+          <div class="summary-month">
+            <div class="summary-label">Jun</div>
+            <div class="summary-bar">
+              <div class="summary-segment healthy" style="height: 50%;"></div>
+              <div class="summary-segment watch" style="height: 20%;"></div>
+              <div class="summary-segment atrisk" style="height: 30%;"></div>
+            </div>
+            <div class="summary-value">$520K</div>
+          </div>
+          <div class="summary-month">
+            <div class="summary-label">Jul</div>
+            <div class="summary-bar">
+              <div class="summary-segment healthy" style="height: 65%;"></div>
+              <div class="summary-segment watch" style="height: 20%;"></div>
+              <div class="summary-segment atrisk" style="height: 15%;"></div>
+            </div>
+            <div class="summary-value">$580K</div>
+          </div>
+          <div class="summary-month">
+            <div class="summary-label">Aug</div>
+            <div class="summary-bar">
+              <div class="summary-segment healthy" style="height: 60%;"></div>
+              <div class="summary-segment watch" style="height: 25%;"></div>
+              <div class="summary-segment atrisk" style="height: 15%;"></div>
+            </div>
+            <div class="summary-value">$625K</div>
+          </div>
+          <div class="summary-month">
+            <div class="summary-label">Sept</div>
+            <div class="summary-bar">
+              <div class="summary-segment healthy" style="height: 55%;"></div>
+              <div class="summary-segment watch" style="height: 25%;"></div>
+              <div class="summary-segment atrisk" style="height: 20%;"></div>
+            </div>
+            <div class="summary-value">$545K</div>
+          </div>
+          <div class="summary-month">
+            <div class="summary-label">Oct</div>
+            <div class="summary-bar">
+              <div class="summary-segment healthy" style="height: 70%;"></div>
+              <div class="summary-segment watch" style="height: 15%;"></div>
+              <div class="summary-segment atrisk" style="height: 15%;"></div>
+            </div>
+            <div class="summary-value">$480K</div>
+          </div>
+          <div class="summary-month">
+            <div class="summary-label">Nov</div>
+            <div class="summary-bar">
+              <div class="summary-segment healthy" style="height: 65%;"></div>
+              <div class="summary-segment watch" style="height: 20%;"></div>
+              <div class="summary-segment atrisk" style="height: 15%;"></div>
+            </div>
+            <div class="summary-value">$510K</div>
+          </div>
+          <div class="summary-month">
+            <div class="summary-label">Dec</div>
+            <div class="summary-bar">
+              <div class="summary-segment healthy" style="height: 72%;"></div>
+              <div class="summary-segment watch" style="height: 18%;"></div>
+              <div class="summary-segment atrisk" style="height: 10%;"></div>
+            </div>
+            <div class="summary-value">$420K</div>
+          </div>
+          <div class="summary-month">
+            <div class="summary-label">Jan</div>
+            <div class="summary-bar">
+              <div class="summary-segment healthy" style="height: 68%;"></div>
+              <div class="summary-segment watch" style="height: 22%;"></div>
+              <div class="summary-segment atrisk" style="height: 10%;"></div>
+            </div>
+            <div class="summary-value">$465K</div>
+          </div>
+          <div class="summary-month">
+            <div class="summary-label">Feb</div>
+            <div class="summary-bar">
+              <div class="summary-segment healthy" style="height: 70%;"></div>
+              <div class="summary-segment watch" style="height: 20%;"></div>
+              <div class="summary-segment atrisk" style="height: 10%;"></div>
+            </div>
+            <div class="summary-value">$505K</div>
+          </div>
+          <div class="summary-month">
+            <div class="summary-label">Mar</div>
+            <div class="summary-bar">
+              <div class="summary-segment healthy" style="height: 75%;"></div>
+              <div class="summary-segment watch" style="height: 15%;"></div>
+              <div class="summary-segment atrisk" style="height: 10%;"></div>
+            </div>
+            <div class="summary-value">$440K</div>
+          </div>
+          <div class="summary-month">
+            <div class="summary-label">Apr</div>
+            <div class="summary-bar">
+              <div class="summary-segment healthy" style="height: 72%;"></div>
+              <div class="summary-segment watch" style="height: 18%;"></div>
+              <div class="summary-segment atrisk" style="height: 10%;"></div>
+            </div>
+            <div class="summary-value">$380K</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="risk-tier-section">
+        <div class="risk-tier-header">
+          <div class="risk-tier-dot critical"></div>
+          CRITICAL (Health <40)
+        </div>
+        <div class="renewal-pills">
+          <div class="renewal-pill critical" data-arr="$185K" data-fleet="1,240">
+            <div class="pill-company">Apex Freight</div>
+            <div class="pill-arr">$185K</div>
+            <div class="pill-fleet">1,240 units</div>
+            <div class="pill-tooltip">
+              <div class="tooltip-row">
+                <span class="tooltip-label">Health Score:</span>
+                <span class="tooltip-value">32</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Renews:</span>
+                <span class="tooltip-value">May 28</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Owner:</span>
+                <span class="tooltip-value">Sarah Chen</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Action:</span>
+                <span class="tooltip-value">EBR this week</span>
+              </div>
+            </div>
+          </div>
+          <div class="renewal-pill critical" data-arr="$120K" data-fleet="890">
+            <div class="pill-company">Patriot Logistics</div>
+            <div class="pill-arr">$120K</div>
+            <div class="pill-fleet">890 units</div>
+            <div class="pill-tooltip">
+              <div class="tooltip-row">
+                <span class="tooltip-label">Health Score:</span>
+                <span class="tooltip-value">28</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Renews:</span>
+                <span class="tooltip-value">Jun 30</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Owner:</span>
+                <span class="tooltip-value">Marcus Webb</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Action:</span>
+                <span class="tooltip-value">Exec escalation</span>
+              </div>
+            </div>
+          </div>
+          <div class="renewal-pill critical" data-arr="$75K" data-fleet="560">
+            <div class="pill-company">Industrial Transport</div>
+            <div class="pill-arr">$75K</div>
+            <div class="pill-fleet">560 units</div>
+            <div class="pill-tooltip">
+              <div class="tooltip-row">
+                <span class="tooltip-label">Health Score:</span>
+                <span class="tooltip-value">38</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Renews:</span>
+                <span class="tooltip-value">May 10</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Owner:</span>
+                <span class="tooltip-value">James Tully</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Action:</span>
+                <span class="tooltip-value">ROI review</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="risk-tier-section">
+        <div class="risk-tier-header">
+          <div class="risk-tier-dot atrisk"></div>
+          AT RISK (Health 40-65)
+        </div>
+        <div class="renewal-pills">
+          <div class="renewal-pill atrisk" data-arr="$340K" data-fleet="2,105">
+            <div class="pill-company">Global Fleet Ops</div>
+            <div class="pill-arr">$340K</div>
+            <div class="pill-fleet">2,105 units</div>
+            <div class="pill-tooltip">
+              <div class="tooltip-row">
+                <span class="tooltip-label">Health Score:</span>
+                <span class="tooltip-value">45</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Renews:</span>
+                <span class="tooltip-value">Jul 15</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Owner:</span>
+                <span class="tooltip-value">Derek Okafor</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Action:</span>
+                <span class="tooltip-value">Competitive displacement</span>
+              </div>
+            </div>
+          </div>
+          <div class="renewal-pill atrisk" data-arr="$245K" data-fleet="1,620">
+            <div class="pill-company">MainLine Shipping</div>
+            <div class="pill-arr">$245K</div>
+            <div class="pill-fleet">1,620 units</div>
+            <div class="pill-tooltip">
+              <div class="tooltip-row">
+                <span class="tooltip-label">Health Score:</span>
+                <span class="tooltip-value">52</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Renews:</span>
+                <span class="tooltip-value">Jun 20</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Owner:</span>
+                <span class="tooltip-value">Priya Sharma</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Action:</span>
+                <span class="tooltip-value">CSM intervention</span>
+              </div>
+            </div>
+          </div>
+          <div class="renewal-pill atrisk" data-arr="$195K" data-fleet="1,850">
+            <div class="pill-company">Knight Transportation</div>
+            <div class="pill-arr">$195K</div>
+            <div class="pill-fleet">1,850 units</div>
+            <div class="pill-tooltip">
+              <div class="tooltip-row">
+                <span class="tooltip-label">Health Score:</span>
+                <span class="tooltip-value">62</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Renews:</span>
+                <span class="tooltip-value">Jun 15</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Owner:</span>
+                <span class="tooltip-value">Rob Elias</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Action:</span>
+                <span class="tooltip-value">Expansion RFP</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="risk-tier-section">
+        <div class="risk-tier-header">
+          <div class="risk-tier-dot watch"></div>
+          WATCH (Health 65-85)
+        </div>
+        <div class="renewal-pills">
+          <div class="renewal-pill watch" data-arr="$420K" data-fleet="3,120">
+            <div class="pill-company">Ryder Fleet</div>
+            <div class="pill-arr">$420K</div>
+            <div class="pill-fleet">3,120 units</div>
+            <div class="pill-tooltip">
+              <div class="tooltip-row">
+                <span class="tooltip-label">Health Score:</span>
+                <span class="tooltip-value">72</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Renews:</span>
+                <span class="tooltip-value">Jul 22</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Owner:</span>
+                <span class="tooltip-value">James Tully</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Action:</span>
+                <span class="tooltip-value">EBR with growth sponsor</span>
+              </div>
+            </div>
+          </div>
+          <div class="renewal-pill watch" data-arr="$510K" data-fleet="3,680">
+            <div class="pill-company">Werner Enterprises</div>
+            <div class="pill-arr">$510K</div>
+            <div class="pill-fleet">3,680 units</div>
+            <div class="pill-tooltip">
+              <div class="tooltip-row">
+                <span class="tooltip-label">Health Score:</span>
+                <span class="tooltip-value">78</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Renews:</span>
+                <span class="tooltip-value">Aug 08</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Owner:</span>
+                <span class="tooltip-value">Sarah Chen</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Action:</span>
+                <span class="tooltip-value">Pilot expansion discussion</span>
+              </div>
+            </div>
+          </div>
+          <div class="renewal-pill watch" data-arr="$285K" data-fleet="2,840">
+            <div class="pill-company">Covenant Logistics</div>
+            <div class="pill-arr">$285K</div>
+            <div class="pill-fleet">2,840 units</div>
+            <div class="pill-tooltip">
+              <div class="tooltip-row">
+                <span class="tooltip-label">Health Score:</span>
+                <span class="tooltip-value">82</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Renews:</span>
+                <span class="tooltip-value">Aug 14</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Owner:</span>
+                <span class="tooltip-value">Lisa Nguyen</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Action:</span>
+                <span class="tooltip-value">RFP expansion review</span>
+              </div>
+            </div>
+          </div>
+          <div class="renewal-pill watch" data-arr="$290K" data-fleet="2,020">
+            <div class="pill-company">Atlantic Transport</div>
+            <div class="pill-arr">$290K</div>
+            <div class="pill-fleet">2,020 units</div>
+            <div class="pill-tooltip">
+              <div class="tooltip-row">
+                <span class="tooltip-label">Health Score:</span>
+                <span class="tooltip-value">75</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Renews:</span>
+                <span class="tooltip-value">Sep 15</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Owner:</span>
+                <span class="tooltip-value">Tara Osei</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Action:</span>
+                <span class="tooltip-value">Stakeholder mapping</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="risk-tier-section">
+        <div class="risk-tier-header">
+          <div class="risk-tier-dot healthy"></div>
+          HEALTHY (Health >85)
+        </div>
+        <div class="renewal-pills">
+          <div class="renewal-pill healthy" data-arr="$580K" data-fleet="4,560">
+            <div class="pill-company">XPO Logistics</div>
+            <div class="pill-arr">$580K</div>
+            <div class="pill-fleet">4,560 units</div>
+            <div class="pill-tooltip">
+              <div class="tooltip-row">
+                <span class="tooltip-label">Health Score:</span>
+                <span class="tooltip-value">96</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Renews:</span>
+                <span class="tooltip-value">Sep 30</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Owner:</span>
+                <span class="tooltip-value">Derek Okafor</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Action:</span>
+                <span class="tooltip-value">Solutions architect engagement</span>
+              </div>
+            </div>
+          </div>
+          <div class="renewal-pill healthy" data-arr="$675K" data-fleet="5,200">
+            <div class="pill-company">Schneider National</div>
+            <div class="pill-arr">$675K</div>
+            <div class="pill-fleet">5,200 units</div>
+            <div class="pill-tooltip">
+              <div class="tooltip-row">
+                <span class="tooltip-label">Health Score:</span>
+                <span class="tooltip-value">91</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Renews:</span>
+                <span class="tooltip-value">Oct 12</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Owner:</span>
+                <span class="tooltip-value">Priya Sharma</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Action:</span>
+                <span class="tooltip-value">Cross-sell expansion</span>
+              </div>
+            </div>
+          </div>
+          <div class="renewal-pill healthy" data-arr="$320K" data-fleet="2,350">
+            <div class="pill-company">Great Lakes Fleet</div>
+            <div class="pill-arr">$320K</div>
+            <div class="pill-fleet">2,350 units</div>
+            <div class="pill-tooltip">
+              <div class="tooltip-row">
+                <span class="tooltip-label">Health Score:</span>
+                <span class="tooltip-value">88</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Renews:</span>
+                <span class="tooltip-value">Aug 25</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Owner:</span>
+                <span class="tooltip-value">Rob Elias</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Action:</span>
+                <span class="tooltip-value">Telematics suite upsell</span>
+              </div>
+            </div>
+          </div>
+          <div class="renewal-pill healthy" data-arr="$165K" data-fleet="1,520">
+            <div class="pill-company">Covenant Addon</div>
+            <div class="pill-arr">$165K</div>
+            <div class="pill-fleet">1,520 units</div>
+            <div class="pill-tooltip">
+              <div class="tooltip-row">
+                <span class="tooltip-label">Health Score:</span>
+                <span class="tooltip-value">92</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Renews:</span>
+                <span class="tooltip-value">May 20</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Owner:</span>
+                <span class="tooltip-value">Lisa Nguyen</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Action:</span>
+                <span class="tooltip-value">Expansion RFP review</span>
+              </div>
+            </div>
+          </div>
+          <div class="renewal-pill healthy" data-arr="$275K" data-fleet="2,100">
+            <div class="pill-company">Ryder Route Opt</div>
+            <div class="pill-arr">$275K</div>
+            <div class="pill-fleet">2,100 units</div>
+            <div class="pill-tooltip">
+              <div class="tooltip-row">
+                <span class="tooltip-label">Health Score:</span>
+                <span class="tooltip-value">90</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Renews:</span>
+                <span class="tooltip-value">Jun 05</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Owner:</span>
+                <span class="tooltip-value">James Tully</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label">Action:</span>
+                <span class="tooltip-value">Premium tier expansion</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-header">Expansion Revenue Projection</div>
+    <div class="expansion-panel">
+      <div class="expansion-column">
+        <div class="expansion-header">If We Act on All Recommendations</div>
+        <div class="expansion-metric">
+          <span class="expansion-label">Total Expansion Pipeline</span>
+          <span class="expansion-value">$890K</span>
+        </div>
+        <div class="expansion-metric">
+          <span class="expansion-label">Projected ARR Added (80%)</span>
+          <span class="expansion-value positive">$712K</span>
+        </div>
+        <div class="expansion-metric">
+          <span class="expansion-label">NRR Impact</span>
+          <span class="expansion-value">108% → 114%</span>
+        </div>
+        <div class="expansion-metric">
+          <span class="expansion-label">Timeline to Close</span>
+          <span class="expansion-value">60-90 days</span>
+        </div>
+        <div class="expansion-accounts">
+          <div style="font-size: 0.8rem; font-weight: 600; color: var(--text); margin-bottom: 0.75rem;">Top 5 Expansion Accounts:</div>
+          <div class="expansion-account">
+            <div class="expansion-account-name">Schneider National</div>
+            <div class="expansion-account-signal">Driver management add-on</div>
+            <div class="expansion-account-uplift">+$185K ACV</div>
+          </div>
+          <div class="expansion-account">
+            <div class="expansion-account-name">XPO Logistics</div>
+            <div class="expansion-account-signal">Multi-modal platform upgrade</div>
+            <div class="expansion-account-uplift">+$165K ACV</div>
+          </div>
+          <div class="expansion-account">
+            <div class="expansion-account-name">Werner Enterprises</div>
+            <div class="expansion-account-signal">Route optimization module</div>
+            <div class="expansion-account-uplift">+$145K ACV</div>
+          </div>
+          <div class="expansion-account">
+            <div class="expansion-account-name">Ryder Fleet Management</div>
+            <div class="expansion-account-signal">Analytics suite tier upgrade</div>
+            <div class="expansion-account-uplift">+$120K ACV</div>
+          </div>
+          <div class="expansion-account">
+            <div class="expansion-account-name">Covenant Logistics</div>
+            <div class="expansion-account-signal">Trailer tracking expansion</div>
+            <div class="expansion-account-uplift">+$97K ACV</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="expansion-column">
+        <div class="expansion-header">Churn Prevention Impact</div>
+        <div class="expansion-metric">
+          <span class="expansion-label">At-Risk ARR Saved (80% success)</span>
+          <span class="expansion-value positive">$960K</span>
+        </div>
+        <div class="expansion-metric">
+          <span class="expansion-label">Projected Churn if Passive</span>
+          <span class="expansion-value warning">$1.2M</span>
+        </div>
+        <div class="expansion-metric">
+          <span class="expansion-label">Net Impact Swing</span>
+          <span class="expansion-value positive">$2.16M</span>
+        </div>
+        <div style="margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+          <div style="font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 0.75rem; text-transform: uppercase;">Before vs. After Intervention</div>
+          <div class="before-after-chart">
+            <div class="before-after-bar">
+              <div class="bar-label" style="margin-bottom: 0.5rem;">Doing Nothing</div>
+              <div class="bar-visual" style="height: 120px;">
+                <div class="bar-fill" style="background: var(--red); height: 100%;">
+                  <span style="padding: 0.5rem;">-$1.2M</span>
+                </div>
+              </div>
+            </div>
+            <div class="before-after-bar">
+              <div class="bar-label" style="margin-bottom: 0.5rem;">With Intervention</div>
+              <div class="bar-visual" style="height: 120px;">
+                <div class="bar-fill" style="background: var(--green); height: 40%;">
+                  <span style="padding: 0.5rem; font-size: 0.65rem;">+$960K</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="expansion-column">
+        <div class="expansion-header">Combined NRR Scenario</div>
+        <div style="height: 240px;">
+          <canvas id="nrrScenariosChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== TAB SWITCHING =====
+    function switchTab(tabName) {
+      const pages = document.querySelectorAll('.page-container');
+      const buttons = document.querySelectorAll('.tab-btn');
+
+      pages.forEach(page => page.classList.remove('active'));
+      buttons.forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById(tabName).classList.add('active');
+      event.target.classList.add('active');
+
+      if (tabName === 'forecast') {
+        setTimeout(() => {
+          if (waterfallChart) waterfallChart.resize();
+          if (callVsWeightedChart) callVsWeightedChart.resize();
+          if (accuracyHistoryChart) accuracyHistoryChart.resize();
+        }, 100);
+      } else if (tabName === 'repforecast') {
+        setTimeout(() => {
+          if (commitTrendChart) commitTrendChart.resize();
+        }, 100);
+      } else if (tabName === 'renewal') {
+        setTimeout(() => {
+          if (nrrScenariosChart) nrrScenariosChart.resize();
+        }, 100);
+      }
+    }
+
+    // ===== FORECAST VIEW SWITCHING =====
+    function switchForecastView(viewName) {
+      document.getElementById('mydealsView').style.display = viewName === 'mydeals' ? 'block' : 'none';
+      document.getElementById('rollupView').style.display = viewName === 'rollup' ? 'block' : 'none';
+
+      const buttons = document.querySelectorAll('.toggle-btn');
+      buttons.forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      if (viewName === 'rollup') {
+        setTimeout(() => {
+          if (commitTrendChart) commitTrendChart.resize();
+        }, 100);
+      }
+    }
+
+    // ===== DEAL DATA =====
+    const deals = [
+      { name: 'Werner FMS Expansion', company: 'Werner Enterprises', amount: '$385K', date: '2026-05-15', health: 45, risk: ['No EB', 'Stalled 14d', 'Competitor Active'], rep: 'Sarah Chen', crmHygiene: 65, lastActivity: 8 },
+      { name: 'Schneider Multi-Site', company: 'Schneider National', amount: '$425K', date: '2026-05-28', health: 62, risk: ['No Next Step'], rep: 'Priya Sharma', crmHygiene: 58, lastActivity: 3 },
+      { name: 'Old Dominion Integration', company: 'Old Dominion Freight', amount: '$310K', date: '2026-06-10', health: 38, risk: ['No EB', 'Single-threaded', 'Competitor Active'], rep: 'Marcus Webb', crmHygiene: 42, lastActivity: 16 },
+      { name: 'J.B. Hunt Analytics Suite', company: 'J.B. Hunt', amount: '$520K', date: '2026-06-30', health: 55, risk: ['Stalled 14d'], rep: 'Derek Okafor', crmHygiene: 72, lastActivity: 5 },
+      { name: 'Covenant Logistics Addon', company: 'Covenant Logistics', amount: '$165K', date: '2026-05-20', health: 88, risk: [], rep: 'Lisa Nguyen', crmHygiene: 94, lastActivity: 1 },
+      { name: 'Ryder Route Optimization', company: 'Ryder', amount: '$275K', date: '2026-06-05', health: 82, risk: [], rep: 'James Tully', crmHygiene: 88, lastActivity: 2 },
+      { name: 'XPO Multi-Modal Platform', company: 'XPO Logistics', amount: '$445K', date: '2026-07-15', health: 91, risk: [], rep: 'Tara Osei', crmHygiene: 96, lastActivity: 0 },
+      { name: 'Knight Driver Management', company: 'Knight Transportation', amount: '$195K', date: '2026-05-30', health: 74, risk: [], rep: 'Rob Elias', crmHygiene: 81, lastActivity: 3 },
+      { name: 'Apex Freight Expansion', company: 'Apex Freight Solutions', amount: '$210K', date: '2026-08-20', health: 67, risk: ['No EB', 'Single-threaded'], rep: 'Sarah Chen', crmHygiene: 64, lastActivity: 7 },
+      { name: 'Patriot Logistics Full Suite', company: 'Patriot Logistics', amount: '$285K', date: '2026-08-10', health: 71, risk: [], rep: 'Marcus Webb', crmHygiene: 76, lastActivity: 4 },
+      { name: 'Global Fleet Operations', company: 'Global Fleet Operations', amount: '$340K', date: '2026-09-01', health: 76, risk: [], rep: 'Derek Okafor', crmHygiene: 79, lastActivity: 2 },
+      { name: 'Industrial Transport Platform', company: 'Industrial Transport Co', amount: '$95K', date: '2026-07-25', health: 84, risk: [], rep: 'Lisa Nguyen', crmHygiene: 85, lastActivity: 1 },
+      { name: 'MainLine Shipping Integration', company: 'MainLine Shipping', amount: '$225K', date: '2026-09-15', health: 79, risk: [], rep: 'Priya Sharma', crmHygiene: 82, lastActivity: 2 },
+      { name: 'Southwest Regional Rollout', company: 'Regional Logistics Inc', amount: '$380K', date: '2026-10-05', health: 81, risk: [], rep: 'Tara Osei', crmHygiene: 89, lastActivity: 1 },
+      { name: 'Mid-Atlantic Expansion', company: 'Atlantic Transport Group', amount: '$290K', date: '2026-07-30', health: 69, risk: ['No Next Step'], rep: 'James Tully', crmHygiene: 61, lastActivity: 9 },
+      { name: 'Great Lakes Telematics Suite', company: 'Great Lakes Fleet Co', amount: '$320K', date: '2026-08-25', health: 77, risk: [], rep: 'Rob Elias', crmHygiene: 83, lastActivity: 0 }
+    ];
+
+    // ===== REP FORECAST DATA =====
+    const repDeals = {
+      'Sarah Chen': [
+        { name: 'Werner FMS Expansion', company: 'Werner Enterprises', amount: 385, stage: 'Negotiation', date: '2026-05-15', category: 'best-case' },
+        { name: 'Apex Freight Expansion', company: 'Apex Freight Solutions', amount: 210, stage: 'Proposal', date: '2026-08-20', category: 'upside' },
+        { name: 'Covenant Logistics Addon', company: 'Covenant Logistics', amount: 165, stage: 'Closed Won', date: '2026-05-20', category: 'commit' },
+        { name: 'Mountain Valley Express', company: 'Mountain Valley Express', amount: 290, stage: 'Discovery', date: '2026-06-30', category: 'pipeline' },
+        { name: 'Southeastern Regional', company: 'Southeastern Regional', amount: 245, stage: 'Proposal', date: '2026-07-15', category: 'best-case' },
+        { name: 'Premium Fleet Solutions', company: 'Premium Fleet Solutions', amount: 180, stage: 'Negotiation', date: '2026-08-05', category: 'commit' },
+        { name: 'Charleston Logistics', company: 'Charleston Logistics', amount: 320, stage: 'Discovery', date: '2026-09-10', category: 'pipeline' },
+        { name: 'Carolinas Transport Co', company: 'Carolinas Transport Co', amount: 275, stage: 'Demo', date: '2026-07-25', category: 'upside' }
+      ],
+      'Marcus Webb': [
+        { name: 'Old Dominion Integration', company: 'Old Dominion Freight', amount: 310, stage: 'Discovery', date: '2026-06-10', category: 'pipeline' },
+        { name: 'Patriot Logistics Full Suite', company: 'Patriot Logistics', amount: 285, stage: 'Negotiation', date: '2026-08-10', category: 'best-case' },
+        { name: 'Midwest Logistics Hub', company: 'Midwest Logistics Hub', amount: 420, stage: 'Proposal', date: '2026-06-20', category: 'best-case' },
+        { name: 'Chicago Fleet Management', company: 'Chicago Fleet Management', amount: 305, stage: 'Negotiation', date: '2026-08-15', category: 'commit' },
+        { name: 'Indianapolis Transport', company: 'Indianapolis Transport', amount: 185, stage: 'Demo', date: '2026-07-05', category: 'pipeline' },
+        { name: 'Great Lakes Freight', company: 'Great Lakes Freight', amount: 240, stage: 'Proposal', date: '2026-09-01', category: 'upside' },
+        { name: 'Wisconsin Regional', company: 'Wisconsin Regional', amount: 195, stage: 'Negotiation', date: '2026-08-20', category: 'commit' },
+        { name: 'Midwest Industrial Transport', company: 'Midwest Industrial Transport', amount: 365, stage: 'Discovery', date: '2026-09-30', category: 'pipeline' }
+      ],
+      'Priya Sharma': [
+        { name: 'Schneider Multi-Site', company: 'Schneider National', amount: 425, stage: 'Proposal', date: '2026-05-28', category: 'best-case' },
+        { name: 'Southwest Carriers', company: 'Southwest Carriers', amount: 345, stage: 'Negotiation', date: '2026-07-10', category: 'commit' },
+        { name: 'Texas Fleet Solutions', company: 'Texas Fleet Solutions', amount: 280, stage: 'Demo', date: '2026-08-05', category: 'upside' },
+        { name: 'Houston Logistics Inc', company: 'Houston Logistics Inc', amount: 310, stage: 'Proposal', date: '2026-09-15', category: 'best-case' },
+        { name: 'Dallas Regional Transport', company: 'Dallas Regional Transport', amount: 220, stage: 'Negotiation', date: '2026-08-20', category: 'commit' },
+        { name: 'Austin Fleet Services', company: 'Austin Fleet Services', amount: 265, stage: 'Discovery', date: '2026-10-01', category: 'pipeline' },
+        { name: 'San Antonio Carriers', company: 'San Antonio Carriers', amount: 190, stage: 'Demo', date: '2026-07-25', category: 'upside' },
+        { name: 'Oklahoma Freight Co', company: 'Oklahoma Freight Co', amount: 380, stage: 'Proposal', date: '2026-09-20', category: 'pipeline' }
+      ],
+      'Derek Okafor': [
+        { name: 'J.B. Hunt Analytics Suite', company: 'J.B. Hunt', amount: 520, stage: 'Proposal', date: '2026-06-30', category: 'best-case' },
+        { name: 'Global Fleet Operations', company: 'Global Fleet Operations', amount: 340, stage: 'Negotiation', date: '2026-09-01', category: 'commit' },
+        { name: 'Northeast Fleet Management', company: 'Northeast Fleet Management', amount: 395, stage: 'Proposal', date: '2026-07-20', category: 'best-case' },
+        { name: 'New York Logistics', company: 'New York Logistics', amount: 285, stage: 'Negotiation', date: '2026-08-25', category: 'commit' },
+        { name: 'Boston Transport', company: 'Boston Transport', amount: 245, stage: 'Demo', date: '2026-09-10', category: 'upside' },
+        { name: 'Philadelphia Fleet', company: 'Philadelphia Fleet', amount: 310, stage: 'Discovery', date: '2026-10-15', category: 'pipeline' },
+        { name: 'DC Metro Logistics', company: 'DC Metro Logistics', amount: 270, stage: 'Proposal', date: '2026-08-30', category: 'upside' },
+        { name: 'Pittsburgh Carriers', company: 'Pittsburgh Carriers', amount: 365, stage: 'Discovery', date: '2026-09-25', category: 'pipeline' }
+      ],
+      'Lisa Nguyen': [
+        { name: 'Covenant Logistics Addon', company: 'Covenant Logistics', amount: 165, stage: 'Closed Won', date: '2026-05-20', category: 'commit' },
+        { name: 'Industrial Transport Platform', company: 'Industrial Transport Co', amount: 95, stage: 'Negotiation', date: '2026-07-25', category: 'commit' },
+        { name: 'West Coast Fleet', company: 'West Coast Fleet', amount: 425, stage: 'Proposal', date: '2026-07-05', category: 'best-case' },
+        { name: 'California Logistics', company: 'California Logistics', amount: 310, stage: 'Negotiation', date: '2026-08-10', category: 'commit' },
+        { name: 'Pacific Northwest Transport', company: 'Pacific Northwest Transport', amount: 285, stage: 'Demo', date: '2026-09-01', category: 'upside' },
+        { name: 'Seattle Fleet Solutions', company: 'Seattle Fleet Solutions', amount: 240, stage: 'Proposal', date: '2026-08-20', category: 'best-case' },
+        { name: 'Portland Regional', company: 'Portland Regional', amount: 195, stage: 'Discovery', date: '2026-10-05', category: 'pipeline' },
+        { name: 'Bay Area Transport', company: 'Bay Area Transport', amount: 320, stage: 'Demo', date: '2026-07-30', category: 'upside' }
+      ],
+      'James Tully': [
+        { name: 'Ryder Route Optimization', company: 'Ryder', amount: 275, stage: 'Closed Won', date: '2026-06-05', category: 'commit' },
+        { name: 'Mid-Atlantic Expansion', company: 'Atlantic Transport Group', amount: 290, stage: 'Discovery', date: '2026-07-30', category: 'pipeline' },
+        { name: 'Mid-Atlantic Fleet', company: 'Mid-Atlantic Fleet', amount: 380, stage: 'Proposal', date: '2026-08-15', category: 'best-case' },
+        { name: 'Maryland Logistics', company: 'Maryland Logistics', amount: 245, stage: 'Negotiation', date: '2026-09-05', category: 'commit' },
+        { name: 'Virginia Transport', company: 'Virginia Transport', amount: 310, stage: 'Demo', date: '2026-07-20', category: 'upside' },
+        { name: 'Pennsylvania Fleet', company: 'Pennsylvania Fleet', amount: 265, stage: 'Proposal', date: '2026-08-25', category: 'best-case' },
+        { name: 'New Jersey Carriers', company: 'New Jersey Carriers', amount: 190, stage: 'Discovery', date: '2026-10-10', category: 'pipeline' },
+        { name: 'Delaware Regional', company: 'Delaware Regional', amount: 220, stage: 'Demo', date: '2026-08-05', category: 'upside' }
+      ],
+      'Tara Osei': [
+        { name: 'XPO Multi-Modal Platform', company: 'XPO Logistics', amount: 445, stage: 'Closed Won', date: '2026-07-15', category: 'commit' },
+        { name: 'Southwest Regional Rollout', company: 'Regional Logistics Inc', amount: 380, stage: 'Proposal', date: '2026-10-05', category: 'best-case' },
+        { name: 'Mountain States Fleet', company: 'Mountain States Fleet', amount: 320, stage: 'Negotiation', date: '2026-08-30', category: 'commit' },
+        { name: 'Denver Logistics', company: 'Denver Logistics', amount: 285, stage: 'Proposal', date: '2026-09-15', category: 'best-case' },
+        { name: 'Colorado Transport', company: 'Colorado Transport', amount: 240, stage: 'Demo', date: '2026-08-10', category: 'upside' },
+        { name: 'Utah Fleet Solutions', company: 'Utah Fleet Solutions', amount: 310, stage: 'Negotiation', date: '2026-09-20', category: 'commit' },
+        { name: 'Arizona Regional', company: 'Arizona Regional', amount: 195, stage: 'Discovery', date: '2026-10-25', category: 'pipeline' },
+        { name: 'New Mexico Logistics', company: 'New Mexico Logistics', amount: 265, stage: 'Demo', date: '2026-08-25', category: 'upside' }
+      ],
+      'Rob Elias': [
+        { name: 'Knight Driver Management', company: 'Knight Transportation', amount: 195, stage: 'Closed Won', date: '2026-05-30', category: 'commit' },
+        { name: 'Great Lakes Telematics Suite', company: 'Great Lakes Fleet Co', amount: 320, stage: 'Negotiation', date: '2026-08-25', category: 'best-case' },
+        { name: 'Great Lakes Fleet', company: 'Great Lakes Fleet', amount: 380, stage: 'Proposal', date: '2026-09-10', category: 'best-case' },
+        { name: 'Minnesota Fleet', company: 'Minnesota Fleet', amount: 295, stage: 'Negotiation', date: '2026-08-20', category: 'commit' },
+        { name: 'Illinois Transport', company: 'Illinois Transport', amount: 270, stage: 'Demo', date: '2026-08-05', category: 'upside' },
+        { name: 'Ohio Fleet Solutions', company: 'Ohio Fleet Solutions', amount: 340, stage: 'Proposal', date: '2026-09-25', category: 'best-case' },
+        { name: 'Michigan Regional', company: 'Michigan Regional', amount: 210, stage: 'Discovery', date: '2026-10-20', category: 'pipeline' },
+        { name: 'Indiana Logistics', company: 'Indiana Logistics', amount: 305, stage: 'Demo', date: '2026-08-15', category: 'upside' }
+      ]
+    };
+
+    // ===== POPULATE DEAL GRID =====
+    function populateDealGrid() {
+      const grid = document.getElementById('dealGrid');
+      grid.innerHTML = '';
+
+      deals.forEach((deal, idx) => {
+        const healthClass = deal.health < 60 ? 'health-red' : deal.health < 80 ? 'health-yellow' : 'health-green';
+        const statusClass = deal.health < 60 ? 'risk' : deal.health < 80 ? 'warning' : 'healthy';
+        const closingClass = new Date(deal.date) <= new Date('2026-05-31') ? 'closing' : '';
+
+        const riskHTML = deal.risk.map(r => {
+          const riskClass = r.includes('No') || r.includes('Stalled') ? 'red' : r.includes('Single') ? 'yellow' : 'orange';
+          return `<div class="risk-flag ${riskClass}">${r}</div>`;
+        }).join('');
+
+        const crmHygieneClass = deal.crmHygiene >= 80 ? 'good' : deal.crmHygiene >= 60 ? 'warning' : 'poor';
+        const crmHygieneHTML = `<span class="crm-hygiene ${crmHygieneClass}">${deal.crmHygiene}/100</span>`;
+
+        const noActivityHTML = deal.lastActivity >= 14 ? `<span class="no-activity">No Activity (${deal.lastActivity}d)</span>` : '';
+
+        const factors = [
+          { label: 'Days in Stage', score: Math.floor(Math.random() * 60) + 5, benchmark: 30 },
+          { label: 'Stakeholder Count', score: Math.floor(Math.random() * 5) + 2, benchmark: 3 },
+          { label: 'Economic Buyer', score: deal.risk.includes('No EB') ? 20 : 80, benchmark: 70 },
+          { label: 'Next Step Quality', score: deal.risk.includes('No Next') ? 30 : 75, benchmark: 75 },
+          { label: 'Competitive Position', score: deal.risk.includes('Competitor') ? 35 : 80, benchmark: 75 }
+        ];
+
+        const factorsHTML = factors.map(f => {
+          const fillClass = f.score < 50 ? 'critical' : f.score < 75 ? 'warning' : '';
+          const width = (f.score / 100) * 100;
+          return `<div class="factor-row">
+            <div class="factor-label">
+              <span>${f.label}</span>
+              <span>${f.score}</span>
+            </div>
+            <div class="factor-bar">
+              <div class="factor-fill ${fillClass}" style="width: ${width}%"></div>
+            </div>
+          </div>`;
+        }).join('');
+
+        const card = document.createElement('div');
+        card.className = `deal-card ${statusClass} ${closingClass}`;
+        card.dataset.health = statusClass;
+        card.dataset.closing = closingClass;
+        card.innerHTML = `
+          <div class="deal-header">
+            <div class="deal-name">${deal.name}</div>
+            <div class="deal-company">${deal.company}</div>
+            <div class="deal-meta">
+              <span>${deal.amount}</span>
+              <span>${deal.date}</span>
+            </div>
+          </div>
+          <div class="health-badge ${healthClass}">${deal.health}</div>
+          <div style="font-size: 0.75rem; color: var(--muted); margin: 0.75rem 0; display: flex; gap: 0.5rem;">
+            ${crmHygieneHTML}
+            ${deal.lastActivity < 7 ? `<span style="color: var(--green);">✓ Active (${deal.lastActivity}d)</span>` : `<span style="color: var(--orange);">${deal.lastActivity}d ago</span>`}
+            ${noActivityHTML}
+          </div>
+          <div class="health-factors">${factorsHTML}</div>
+          <div class="risk-flags">${riskHTML}</div>
+          <div class="deal-footer">${deal.rep}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // ===== DEAL FILTERING =====
+    function filterDeals(filter) {
+      const cards = document.querySelectorAll('.deal-card');
+      const buttons = document.querySelectorAll('.filter-btn');
+      
+      buttons.forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      cards.forEach(card => {
+        card.classList.remove('hidden');
+        if (filter === 'all') {
+          card.classList.remove('hidden');
+        } else if (filter === 'risk' && !card.classList.contains('risk')) {
+          card.classList.add('hidden');
+        } else if (filter === 'healthy' && !card.classList.contains('healthy')) {
+          card.classList.add('hidden');
+        } else if (filter === 'closing' && !card.classList.contains('closing')) {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    // ===== REP FORECAST FUNCTIONS =====
+    function updateMyDeals() {
+      const repSelector = document.getElementById('repSelector');
+      const selectedRep = repSelector.value;
+      const deals = repDeals[selectedRep] || [];
+      const tbody = document.getElementById('myDealsBody');
+
+      tbody.innerHTML = '';
+      let commitTotal = 0, bestCaseTotal = 0, upsideTotal = 0;
+
+      deals.forEach((deal, idx) => {
+        const categoryValue = deal.category;
+        if (categoryValue === 'commit') commitTotal += deal.amount;
+        else if (categoryValue === 'best-case') bestCaseTotal += deal.amount;
+        else if (categoryValue === 'upside') upsideTotal += deal.amount;
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${deal.name}</td>
+          <td>${deal.company}</td>
+          <td>$${deal.amount}K</td>
+          <td>${deal.stage}</td>
+          <td><input type="date" value="${deal.date}" style="background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 0.4rem; border-radius: 3px; font-size: 0.75rem;"></td>
+          <td>
+            <select class="category-select ${categoryValue}" onchange="updateMyDeals()">
+              <option value="commit" ${categoryValue === 'commit' ? 'selected' : ''}>Commit</option>
+              <option value="best-case" ${categoryValue === 'best-case' ? 'selected' : ''}>Best Case</option>
+              <option value="upside" ${categoryValue === 'upside' ? 'selected' : ''}>Upside</option>
+              <option value="pipeline" ${categoryValue === 'pipeline' ? 'selected' : ''}>Pipeline</option>
+              <option value="omit" ${categoryValue === 'omit' ? 'selected' : ''}>Omit</option>
+            </select>
+          </td>
+          <td><input type="text" placeholder="Add notes..." style="background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 0.4rem; border-radius: 3px; font-size: 0.75rem; width: 100px;"></td>
+          <td><button class="flag-btn" onclick="this.classList.toggle('flagged')">🚩</button></td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      document.getElementById('commitTotal').textContent = `$${commitTotal}K`;
+      document.getElementById('bestCaseTotal').textContent = `$${bestCaseTotal}K`;
+      document.getElementById('upsideTotal').textContent = `$${upsideTotal}K`;
+    }
+
+    function submitForecast() {
+      const hardCommit = document.getElementById('hardCommit').value || 'entered';
+      showToast(`Forecast submitted ✓ — ${document.getElementById('repSelector').value} called $${hardCommit} for Q2 FY26`);
+    }
+
+    function lockForecast() {
+      showToast('Forecast locked ✓ — Team numbers finalized');
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    function populateTeamRollup() {
+      const tbody = document.getElementById('rollupBody');
+      const reps = [
+        { name: 'Sarah Chen', territory: 'Southeast', submitted: '✓', hardCommit: '$612K', bestCase: '$738K', upside: '$910K', aiAdjusted: '$557K', override: '$580K' },
+        { name: 'Marcus Webb', territory: 'Midwest', submitted: '⏳', hardCommit: '$485K', bestCase: '$620K', upside: '$795K', aiAdjusted: '$359K', override: '-' },
+        { name: 'Priya Sharma', territory: 'Texas/Southwest', submitted: '✓', hardCommit: '$726K', bestCase: '$856K', upside: '$1.08M', aiAdjusted: '$639K', override: '$700K' },
+        { name: 'Derek Okafor', territory: 'Northeast', submitted: '✓', hardCommit: '$538K', bestCase: '$690K', upside: '$875K', aiAdjusted: '$516K', override: '$540K' },
+        { name: 'Lisa Nguyen', territory: 'West Coast', submitted: '✓', hardCommit: '$651K', bestCase: '$784K', upside: '$985K', aiAdjusted: '$528K', override: '$600K' },
+        { name: 'James Tully', territory: 'Mid-Atlantic', submitted: '⏳', hardCommit: '$423K', bestCase: '$568K', upside: '$720K', aiAdjusted: '$288K', override: '-' },
+        { name: 'Tara Osei', territory: 'Mountain West', submitted: '✓', hardCommit: '$595K', bestCase: '$742K', upside: '$925K', aiAdjusted: '$613K', override: '$620K' },
+        { name: 'Rob Elias', territory: 'Great Lakes', submitted: '✓', hardCommit: '$512K', bestCase: '$651K', upside: '$815K', aiAdjusted: '$435K', override: '$460K' }
+      ];
+
+      tbody.innerHTML = '';
+      reps.forEach(rep => {
+        const submitted = rep.submitted === '✓';
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${rep.name}</td>
+          <td>${rep.territory}</td>
+          <td style="text-align: center;">${rep.submitted === '✓' ? '<span style="color: var(--green);">✓</span>' : `<span style="color: var(--orange);">⏳</span> <button class="nudge-btn" onclick="showToast('Reminder sent to ${rep.name}')">Nudge</button>`}</td>
+          <td>${rep.hardCommit}</td>
+          <td>${rep.bestCase}</td>
+          <td>${rep.upside}</td>
+          <td><span style="color: var(--orange);">${rep.aiAdjusted}</span></td>
+          <td><input type="text" value="${rep.override}" placeholder="Edit" style="background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 0.4rem; border-radius: 3px; font-size: 0.75rem; width: 80px;"></td>
+          <td><input type="text" placeholder="Add notes..." style="background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 0.4rem; border-radius: 3px; font-size: 0.75rem; width: 100px;"></td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      const summaryRow = document.createElement('tr');
+      summaryRow.className = 'summary-row';
+      summaryRow.innerHTML = `
+        <td colspan="2"><strong>TEAM TOTAL</strong></td>
+        <td></td>
+        <td><strong>$4.2M</strong></td>
+        <td><strong>$5.1M</strong></td>
+        <td><strong>$6.3M</strong></td>
+        <td><strong style="color: var(--orange);">$3.6M</strong></td>
+        <td><strong>$3.9M</strong></td>
+        <td></td>
+      `;
+      tbody.appendChild(summaryRow);
+    }
+
+    // ===== CHARTS =====
+    let waterfallChart, callVsWeightedChart, accuracyHistoryChart, commitTrendChart, nrrScenariosChart;
+
+    function initCharts() {
+      const chartBg = 'rgba(8, 15, 30, 0)';
+      const gridColor = 'rgba(30, 53, 88, 0.8)';
+      const tickColor = '#8aaccc';
+      const textColor = '#f0f6ff';
+
+      // Waterfall Chart
+      const waterfallCtx = document.getElementById('waterfallChart').getContext('2d');
+      waterfallChart = new Chart(waterfallCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Quota', 'Commit', 'Best Case', 'Upside', 'Total Pipeline'],
+          datasets: [{
+            label: 'Pipeline Stages',
+            data: [5.0, 4.2, 5.1, 6.3, 8.1],
+            backgroundColor: ['#4f728a', '#34d399', '#4BBEE3', '#009CDE', '#7C9FD4'],
+            borderRadius: 4,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: gridColor },
+              ticks: { color: tickColor },
+              beginAtZero: true,
+              max: 9
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: tickColor, font: { size: 12 } }
+            }
+          }
+        }
+      });
+
+      // Called vs Weighted Chart
+      const callVsCtx = document.getElementById('callVsWeightedChart').getContext('2d');
+      callVsWeightedChart = new Chart(callVsCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Called', 'Weighted', 'Prior Wk'],
+          datasets: [{
+            label: 'Pipeline Amount',
+            data: [4.2, 3.8, 3.5],
+            backgroundColor: ['#009CDE', '#4BBEE3', '#4f728a'],
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              grid: { color: gridColor },
+              ticks: { color: tickColor },
+              beginAtZero: true,
+              max: 5
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: tickColor }
+            }
+          }
+        }
+      });
+
+      // Forecast Accuracy History Chart
+      if (document.getElementById('accuracyHistoryChart')) {
+        const accuracyCtx = document.getElementById('accuracyHistoryChart').getContext('2d');
+        accuracyHistoryChart = new Chart(accuracyCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Q3 FY25', 'Q4 FY25', 'Q1 FY26', 'Q2 FY26'],
+            datasets: [
+              {
+                label: 'Rep Called',
+                data: [4.1, 4.3, 4.0, 4.2],
+                backgroundColor: '#009CDE',
+                borderRadius: 4
+              },
+              {
+                label: 'AI Adjusted',
+                data: [3.2, 3.6, 3.3, 3.6],
+                backgroundColor: '#4BBEE3',
+                borderRadius: 4
+              },
+              {
+                label: 'Actual Result',
+                data: [3.1, 3.5, 3.2, 3.5],
+                backgroundColor: '#34d399',
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { color: tickColor }
+              }
+            },
+            scales: {
+              y: {
+                grid: { color: gridColor },
+                ticks: { color: tickColor },
+                beginAtZero: true,
+                max: 5
+              },
+              x: {
+                grid: { display: false },
+                ticks: { color: tickColor }
+              }
+            }
+          }
+        });
+      }
+
+      // Commit Trend Chart
+      if (document.getElementById('commitTrendChart')) {
+        const trendCtx = document.getElementById('commitTrendChart').getContext('2d');
+        commitTrendChart = new Chart(trendCtx, {
+          type: 'line',
+          data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+            datasets: [
+              {
+                label: 'Rep Called',
+                data: [3.8, 3.9, 4.0, 4.1, 4.15, 4.2],
+                borderColor: '#009CDE',
+                backgroundColor: 'rgba(0, 156, 222, 0.05)',
+                tension: 0.4,
+                fill: true,
+                pointRadius: 4,
+                pointBackgroundColor: '#009CDE'
+              },
+              {
+                label: 'AI Adjusted',
+                data: [3.1, 3.2, 3.3, 3.4, 3.5, 3.6],
+                borderColor: '#4BBEE3',
+                backgroundColor: 'rgba(75, 190, 227, 0.05)',
+                tension: 0.4,
+                fill: true,
+                pointRadius: 4,
+                pointBackgroundColor: '#4BBEE3'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { color: tickColor }
+              }
+            },
+            scales: {
+              y: {
+                grid: { color: gridColor },
+                ticks: { color: tickColor },
+                beginAtZero: true,
+                max: 5
+              },
+              x: {
+                grid: { display: false },
+                ticks: { color: tickColor }
+              }
+            }
+          }
+        });
+      }
+
+      // NRR Scenarios Chart
+      if (document.getElementById('nrrScenariosChart')) {
+        const nrrCtx = document.getElementById('nrrScenariosChart').getContext('2d');
+        nrrScenariosChart = new Chart(nrrCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Do Nothing', 'Partial (50%)', 'Full Execution'],
+            datasets: [{
+              label: 'NRR %',
+              data: [94, 108, 121],
+              backgroundColor: ['#f87171', '#f59e0b', '#34d399'],
+              borderRadius: 4
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  afterLabel: function(context) {
+                    const impacts = ['($1.2M churn)', '($600K net)', '(+$712K growth)'];
+                    return impacts[context.dataIndex];
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: gridColor },
+                ticks: { color: tickColor },
+                beginAtZero: true,
+                max: 130
+              },
+              y: {
+                grid: { display: false },
+                ticks: { color: tickColor }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    // ===== INIT =====
+    document.addEventListener('DOMContentLoaded', () => {
+      populateDealGrid();
+      updateMyDeals();
+      populateTeamRollup();
+      initCharts();
+    });
+  </script>
+</body>
+</html>

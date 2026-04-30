@@ -1,0 +1,270 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Rep Territory Activation Guide",
+  "schemaVersion": 1,
+  "description": "Bridges territory assignment to rep outreach execution. Per-rep activation plan with top P1/P2 accounts, personalized outreach sequences, and week-by-week activation checklist. Fills Gap 1 from Boss Tour Tool Map."
+}
+</script>
+<html lang="en" class="lytx-fleet"><head><meta charset="UTF-8"><title>Rep Territory Activation Guide</title>
+<link rel="stylesheet" href="../_shared/lytx-brand.css">
+<style>
+:root{color-scheme:dark;}*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#050a14;color:#f0f6ff;font-size:13px;line-height:1.5;}
+.top{background:#0f172a;color:rgba(12,22,40,.92);padding:12px 16px;}
+.top-title{font-size:14px;font-weight:700;margin-bottom:2px;}
+.top-sub{font-size:11px;color:rgba(255,255,255,.4);}
+.gap-tag{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:#dc2626;color:rgba(12,22,40,.92);padding:2px 8px;border-radius:99px;margin-left:8px;vertical-align:middle;}
+.content{padding:14px 16px;max-width:720px;margin:0 auto;}
+.rep-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:10px;padding:10px 14px;}
+.rep-row label{font-size:11px;font-weight:600;color:#8aaccc;white-space:nowrap;}
+.rep-row select{flex:1;font-size:13px;font-family:inherit;border:none;background:transparent;color:#f0f6ff;font-weight:600;cursor:pointer;outline:none;}
+.progress-box{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:10px;padding:11px 14px;margin-bottom:12px;}
+.prog-row{display:flex;align-items:center;gap:10px;margin-bottom:5px;}
+.prog-row:last-child{margin-bottom:0;}
+.prog-lbl{font-size:10px;font-weight:600;color:#8aaccc;white-space:nowrap;min-width:148px;}
+.prog-track{flex:1;height:6px;background:rgba(30,53,88,.35);border-radius:99px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:99px;transition:width .3s;}
+.prog-count{font-size:10px;color:#8aaccc;white-space:nowrap;min-width:40px;text-align:right;}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.stat{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:9px;padding:10px 12px;text-align:center;}
+.stat-val{font-size:20px;font-weight:800;color:#f0f6ff;}
+.stat-lbl{font-size:10px;color:#8aaccc;margin-top:1px;}
+.stat.p1 .stat-val{color:#dc2626;}.stat.p2 .stat-val{color:#d97706;}.stat.p3 .stat-val{color:#0891b2;}
+.sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#8aaccc;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.sec::after{content:'';flex:1;height:0.5px;background:rgba(30,53,88,.85);}
+.acct-list{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+.acct{background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:10px;overflow:hidden;}
+.acct-hd{display:flex;align-items:center;gap:8px;padding:8px 12px;}
+.acct-expand{cursor:pointer;flex:1;display:flex;align-items:center;gap:8px;min-width:0;}
+.tier{font-size:9px;font-weight:800;padding:2px 7px;border-radius:5px;white-space:nowrap;flex-shrink:0;}
+.t1{background:#fee2e2;color:#991b1b;}.t2{background:#fef3c7;color:#92400e;}
+.acct-name{font-size:12px;font-weight:600;color:#f0f6ff;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.acct-meta{font-size:10px;color:#8aaccc;white-space:nowrap;flex-shrink:0;}
+.cv{font-size:10px;color:#cbd5e1;transition:transform .18s;flex-shrink:0;margin-left:4px;}
+.cv.open{transform:rotate(180deg);}
+.cs-sel{font-size:9px;font-family:inherit;border:0.5px solid rgba(30,53,88,.85);border-radius:5px;padding:2px 5px;color:#8aaccc;cursor:pointer;background:rgba(12,22,40,.92);flex-shrink:0;}
+.cs-sel.contacted{border-color:#0891b2;color:#0e7490;background:#ecfeff;}
+.cs-sel.meeting{border-color:#d97706;color:#92400e;background:#fef3c7;}
+.cs-sel.pipeline{border-color:#16a34a;color:#15803d;background:#f0fdf4;}
+.acct-bd{display:none;padding:10px 12px 12px;border-top:0.5px solid rgba(30,53,88,.35);}
+.acct-bd.open{display:block;}
+.dr{display:grid;grid-template-columns:100px 1fr;gap:4px;margin-bottom:5px;font-size:11px;align-items:start;}
+.dk{color:#8aaccc;font-weight:600;text-transform:uppercase;font-size:9px;letter-spacing:.06em;padding-top:2px;}
+.dv{color:rgba(240,246,255,.85);line-height:1.5;}
+.opener-row{display:flex;align-items:flex-start;gap:7px;}
+.opener{font-style:italic;color:#f0f6ff;font-weight:500;flex:1;}
+.copy-btn{font-size:9px;font-weight:600;color:#6366f1;border:0.5px solid #c7d2fe;background:#eef2ff;border-radius:5px;padding:2px 8px;cursor:pointer;white-space:nowrap;flex-shrink:0;margin-top:1px;}
+.copy-btn:hover{background:#e0e7ff;}
+.copy-btn.copied{color:#16a34a;border-color:#bbf7d0;background:#f0fdf4;}
+.seq{display:flex;flex-direction:column;gap:4px;margin-top:8px;}
+.seq-item{display:flex;gap:9px;align-items:flex-start;padding:6px 9px;background:#050a14;border-radius:6px;}
+.seq-day{font-size:9px;font-weight:700;color:#6366f1;white-space:nowrap;min-width:42px;padding-top:1px;}
+.seq-txt{font-size:11px;color:rgba(240,246,255,.85);line-height:1.45;}
+.week-tabs{display:flex;gap:4px;margin-bottom:8px;}
+.wt{font-size:11px;font-weight:600;padding:5px 12px;border-radius:7px;cursor:pointer;border:0.5px solid rgba(30,53,88,.85);color:#8aaccc;background:rgba(12,22,40,.92);}
+.wt.active{background:#6366f1;color:rgba(12,22,40,.92);border-color:#6366f1;}
+.wc{display:none;}.wc.active{display:block;}
+.cl{display:flex;flex-direction:column;gap:4px;margin-bottom:18px;}
+.ci{display:flex;gap:9px;align-items:flex-start;background:rgba(12,22,40,.92);border:0.5px solid rgba(30,53,88,.85);border-radius:8px;padding:8px 11px;}
+.ci input[type=checkbox]{margin-top:2px;cursor:pointer;flex-shrink:0;accent-color:#6366f1;}
+.ci-lbl{font-size:12px;color:rgba(240,246,255,.85);line-height:1.5;flex:1;}
+.ci-lbl.dn{text-decoration:line-through;color:#8aaccc;}
+</style><style>
+/* lytx dark scrub */
+html.lytx-fleet, html{background:#050a14;}
+body{background:#050a14;color:#f0f6ff;}
+a{color:#4BBEE3;}
+input,select,textarea{background:rgba(12,22,40,.92);color:#f0f6ff;border-color:rgba(30,53,88,.85);}
+</style>
+
+</head><body>
+<div class="top">
+  <div class="top-title">Rep Territory Activation Guide <span class="gap-tag">Gap 1 Fix</span></div>
+  <div class="top-sub">Contact status persists per rep as you switch. Progress bars track accounts touched and activation tasks completed.</div>
+</div>
+<div class="content">
+  <div class="rep-row">
+    <label>Select Rep:</label>
+    <select onchange="loadRep(this.value)">
+      <option value="0">Alex Rivera — West Enterprise</option>
+      <option value="1">Morgan Lee — Central Mid-Market</option>
+      <option value="2">Taylor Kim — East SMB</option>
+      <option value="3">Jordan Chen — South Enterprise</option>
+    </select>
+  </div>
+  <div class="progress-box">
+    <div class="prog-row">
+      <span class="prog-lbl">Accounts Touched</span>
+      <div class="prog-track"><div class="prog-fill" id="prog-acct" style="background:#6366f1;width:0%;"></div></div>
+      <span class="prog-count" id="prog-acct-n">0 / 0</span>
+    </div>
+    <div class="prog-row">
+      <span class="prog-lbl">Activation Tasks Done</span>
+      <div class="prog-track"><div class="prog-fill" id="prog-tasks" style="background:#10b981;width:0%;"></div></div>
+      <span class="prog-count" id="prog-tasks-n">0 / 0</span>
+    </div>
+  </div>
+  <div class="stat-row">
+    <div class="stat p1"><div class="stat-val" id="c1">—</div><div class="stat-lbl">P1 Accounts</div></div>
+    <div class="stat p2"><div class="stat-val" id="c2">—</div><div class="stat-lbl">P2 Accounts</div></div>
+    <div class="stat p3"><div class="stat-val" id="c3">—</div><div class="stat-lbl">P3 Accounts</div></div>
+    <div class="stat"><div class="stat-val" id="ct">—</div><div class="stat-lbl">Total Accounts</div></div>
+  </div>
+  <div class="sec">🎯 Top Priority Accounts — Start Here</div>
+  <div class="acct-list" id="acctList"></div>
+  <div class="sec">📋 Week-by-Week Activation Checklist</div>
+  <div class="week-tabs">
+    <div class="wt active" onclick="sw(1,this)">Week 1</div>
+    <div class="wt" onclick="sw(2,this)">Week 2</div>
+    <div class="wt" onclick="sw(3,this)">Week 3</div>
+    <div class="wt" onclick="sw(4,this)">Week 4</div>
+  </div>
+  <div class="wc active" id="wk1"><div class="cl" id="cl1"></div></div>
+  <div class="wc" id="wk2"><div class="cl" id="cl2"></div></div>
+  <div class="wc" id="wk3"><div class="cl" id="cl3"></div></div>
+  <div class="wc" id="wk4"><div class="cl" id="cl4"></div></div>
+  <div style="height:20px;"></div>
+</div>
+<script>
+const reps=[
+  {name:"Alex Rivera",territory:"West Enterprise",p1:8,p2:14,p3:22,total:44,accounts:[
+    {name:"Pacific Freight Solutions",tier:"P1",industry:"Freight · 420 units",signal:"Motive customer · annual renewal · 2 FMCSA violations in 90d",contact:"VP Operations · Dana Weiss",opener:"Saw your FMCSA activity — Lytx AI coaching has cut similar events by 34% in fleets your size.",seq:[{d:"Day 1",t:"Email: FMCSA event pattern + Lytx AI coaching ROI"},{d:"Day 3",t:"LinkedIn connect to Dana Weiss — lead with fleet safety angle"},{d:"Day 8",t:"Follow-up: share peer benchmark report"},{d:"Day 14",t:"Call: propose 30-min safety data walkthrough"},{d:"Day 21",t:"Break-up or escalate to champion"}]},
+    {name:"Summit Hauling Co.",tier:"P1",industry:"Trucking · 280 units",signal:"Samsara customer · 3-year contract · renewal opens Q3",contact:"Director of Safety · Marcus Hill",opener:"With your Samsara renewal coming up, worth a look at what's changed — especially on AI driver coaching.",seq:[{d:"Day 1",t:"Email: Samsara vs. Lytx — what's new since they signed"},{d:"Day 3",t:"LinkedIn to Marcus Hill — lead with safety outcomes"},{d:"Day 8",t:"Share Summit peer case study · request 20-min intro"},{d:"Day 14",t:"Call: renewal timeline check + stakeholder map"},{d:"Day 21",t:"Break-up or escalate"}]},
+    {name:"Ridgeline Distribution",tier:"P2",industry:"Distribution · 190 units",signal:"No telematics · actively researching (Capterra activity detected)",contact:"COO · Sandra Park",opener:"You're evaluating telematics for the first time — Lytx has a new-to-fleet onboarding track built exactly for this.",seq:[{d:"Day 1",t:"Email: new-to-fleet guide + ROI calculator"},{d:"Day 5",t:"LinkedIn to Sandra Park · fleet size benchmark"},{d:"Day 10",t:"Follow-up: propose discovery call"},{d:"Day 18",t:"Call or demo offer"},{d:"Day 25",t:"Break-up or next step"}]}
+  ]},
+  {name:"Morgan Lee",territory:"Central Mid-Market",p1:11,p2:18,p3:29,total:58,accounts:[
+    {name:"Heartland Express Logistics",tier:"P1",industry:"Trucking · 310 units",signal:"Motive customer · job post for Fleet Manager (buying signal)",contact:"Fleet Manager · Tom Brandt",opener:"Hiring a Fleet Manager is often the moment teams ask harder questions about their telematics stack. Let's talk before they're in seat.",seq:[{d:"Day 1",t:"Email: fleet manager onboarding guide + Lytx overview"},{d:"Day 3",t:"LinkedIn to Tom Brandt — reference hiring news"},{d:"Day 8",t:"Follow-up: propose pilot conversation"},{d:"Day 14",t:"Call: org change angle + champion build"},{d:"Day 21",t:"Break-up or escalate"}]},
+    {name:"Great Plains Carriers",tier:"P1",industry:"Freight · 240 units",signal:"Motive · annual renewal · LinkedIn post about dashcam reliability",contact:"Director of Safety · Paula Ramos",opener:"Your team's post about dashcam reliability matches what we hear from Motive customers. Lytx dual-facing HD is a different category.",seq:[{d:"Day 1",t:"Email: dashcam reliability comparison + uptime data"},{d:"Day 3",t:"LinkedIn to Paula Ramos — reference their post"},{d:"Day 8",t:"Share hardware durability report"},{d:"Day 14",t:"Call: demo HD footage quality live"},{d:"Day 21",t:"Break-up or escalate"}]},
+    {name:"Midwest Freight Partners",tier:"P2",industry:"Freight · 155 units",signal:"No vendor · fleet manager onboarding in progress",contact:"VP Operations · Gary Chen",opener:"Seeing companies your size get the most from Lytx when starting from scratch — no bad habits to undo.",seq:[{d:"Day 1",t:"Email: first-time buyers guide"},{d:"Day 5",t:"LinkedIn to Gary Chen"},{d:"Day 10",t:"Follow-up: ROI calculator"},{d:"Day 18",t:"Discovery call"},{d:"Day 25",t:"Break-up or next step"}]}
+  ]},
+  {name:"Taylor Kim",territory:"East SMB",p1:6,p2:12,p3:31,total:49,accounts:[
+    {name:"Atlantic Delivery Group",tier:"P1",industry:"Last Mile · 120 units",signal:"Samsara · price increase complaint · renewal in 60d",contact:"Owner · James Costello",opener:"Samsara's price increase is hitting smaller fleets hardest. Lytx has a right-sized package for fleets under 150 — worth a 20-min comparison.",seq:[{d:"Day 1",t:"Email: price-to-value comparison · right-size fleet offer"},{d:"Day 3",t:"LinkedIn to James Costello — reference review signal"},{d:"Day 7",t:"Call — 60-day renewal window is live"},{d:"Day 12",t:"Proposal or demo"},{d:"Day 18",t:"Decision or break-up"}]},
+    {name:"Northeast Courier Services",tier:"P1",industry:"Courier · 95 units",signal:"No telematics · recent DOT compliance violation",contact:"Safety Manager · Rita Shaw",opener:"A DOT violation is often the trigger. Lytx has helped teams resolve compliance gaps in under 90 days.",seq:[{d:"Day 1",t:"Email: DOT compliance accelerator guide"},{d:"Day 3",t:"LinkedIn to Rita Shaw"},{d:"Day 8",t:"Compliance timeline walkthrough offer"},{d:"Day 14",t:"Discovery call"},{d:"Day 21",t:"Proposal or break-up"}]},
+    {name:"Cape May Freight",tier:"P2",industry:"Regional Freight · 80 units",signal:"Motive customer · growing fleet (20 units added in 6 months)",contact:"Operations Manager · Ben Torres",opener:"Fast-growing fleets often outgrow Motive's reporting. Lytx scales differently — happy to show you what that looks like at 100+ units.",seq:[{d:"Day 1",t:"Email: scaling your fleet guide"},{d:"Day 5",t:"LinkedIn to Ben Torres"},{d:"Day 10",t:"Growth trajectory conversation"},{d:"Day 18",t:"Discovery call"},{d:"Day 25",t:"Break-up or next step"}]}
+  ]},
+  {name:"Jordan Chen",territory:"South Enterprise",p1:9,p2:16,p3:20,total:45,accounts:[
+    {name:"Gulf Coast Transport",tier:"P1",industry:"Bulk Transport · 580 units",signal:"Samsara · 3-yr contract · renewal Q2 · new VP Ops in seat",contact:"VP Operations · Linda Marsh (new)",opener:"Congrats on joining Gulf Coast. Exec transitions are a natural moment to evaluate what's working — including the telematics stack.",seq:[{d:"Day 1",t:"Email: exec onboarding + Lytx enterprise overview"},{d:"Day 3",t:"LinkedIn to Linda Marsh — reference new role"},{d:"Day 8",t:"Offer briefing on how peers benchmark"},{d:"Day 14",t:"Call: renewal timeline + champion map"},{d:"Day 21",t:"Break-up or escalate"}]},
+    {name:"Lone Star Logistics",tier:"P1",industry:"Intermodal · 420 units",signal:"Motive · annual renewal · VP Safety posted about rising accident costs",contact:"VP Safety · Derek Mills",opener:"Your post on accident costs resonated — Lytx customers in intermodal reduce preventable events by 30%+ on average.",seq:[{d:"Day 1",t:"Email: intermodal safety benchmark + ROI data"},{d:"Day 3",t:"LinkedIn to Derek Mills — reference his post"},{d:"Day 8",t:"Share peer case study from similar fleet"},{d:"Day 14",t:"Call: propose safety data walkthrough"},{d:"Day 21",t:"Break-up or escalate"}]},
+    {name:"Bayou Freight Systems",tier:"P2",industry:"Regional Trucking · 210 units",signal:"No vendor · board request for safety program",contact:"CEO · Amanda Roy",opener:"A board-driven safety initiative is a strong tailwind — Lytx has helped companies your size build a program from scratch in one quarter.",seq:[{d:"Day 1",t:"Email: board-ready safety program overview"},{d:"Day 5",t:"LinkedIn to Amanda Roy"},{d:"Day 10",t:"ROI model for board presentation"},{d:"Day 18",t:"Discovery call + board brief offer"},{d:"Day 25",t:"Break-up or decision"}]}
+  ]}
+];
+const checks=[
+  ["Review all P1 accounts in the Account Scoring Matrix before first contact","Map P1 contacts to MEDDPICC roles (Economic Buyer, Champion, Tech Evaluator)","Draft and send Day 1 emails to all P1 accounts","Connect on LinkedIn with the primary contact at each P1","Log all accounts in Salesforce with correct tier and buying signals"],
+  ["Follow up with P1 contacts who haven't replied to Day 1 outreach","Begin Day 1 outreach to your top P2 accounts","Review P3 accounts — identify any with new buying signals","Book discovery calls for any P1s who responded","Update Salesforce with outreach status and next steps"],
+  ["Run discovery calls — take MEDDPICC notes for each","Identify champion vs. economic buyer at each active account","Advance P2s where signals have strengthened","Deactivate accounts with no engagement — redirect time to new P1s","Weekly territory health check: # contacted, # replied, # in pipeline"],
+  ["Review active pipeline — flag deal health risks in Command Center","Confirm territory vs. scoring alignment — flag any surprises","Run next sequence for non-responsive P1s or send break-up","Prepare territory update for manager 1:1","Revisit ICP weights — what is your territory teaching you?"]
+];
+const TOTAL_TASKS=checks.reduce((s,w)=>s+w.length,0);
+const CS={},CK={};
+reps.forEach((_,i)=>{CS[i]={};CK[i]={1:{},2:{},3:{},4:{}};reps[i].accounts.forEach((_,j)=>{CS[i][j]='none';});});
+let cur=0;
+
+function loadRep(i){
+  cur=parseInt(i);
+  const r=reps[cur];
+  document.getElementById('c1').textContent=r.p1;
+  document.getElementById('c2').textContent=r.p2;
+  document.getElementById('c3').textContent=r.p3;
+  document.getElementById('ct').textContent=r.total;
+  renderAccounts();
+  renderChecklists();
+  updateProgress();
+}
+
+function renderAccounts(){
+  document.getElementById('acctList').innerHTML=reps[cur].accounts.map((a,ai)=>{
+    const st=CS[cur][ai]||'none';
+    const esc=a.opener.replace(/'/g,"\\'");
+    return `<div class="acct">
+      <div class="acct-hd">
+        <div class="acct-expand" onclick="ta(this)">
+          <span class="tier ${a.tier==='P1'?'t1':'t2'}">${a.tier}</span>
+          <span class="acct-name">${a.name}</span>
+          <span class="acct-meta">${a.industry}</span>
+          <span class="cv">▼</span>
+        </div>
+        <select class="cs-sel ${st!=='none'?st:''}" onchange="setContact(${cur},${ai},this)">
+          <option value="none" ${st==='none'?'selected':''}>Not Contacted</option>
+          <option value="contacted" ${st==='contacted'?'selected':''}>Contacted</option>
+          <option value="meeting" ${st==='meeting'?'selected':''}>Meeting Set</option>
+          <option value="pipeline" ${st==='pipeline'?'selected':''}>In Pipeline</option>
+        </select>
+      </div>
+      <div class="acct-bd">
+        <div class="dr"><div class="dk">Signal</div><div class="dv">${a.signal}</div></div>
+        <div class="dr"><div class="dk">Contact</div><div class="dv">${a.contact}</div></div>
+        <div class="dr"><div class="dk">Opener</div><div class="dv">
+          <div class="opener-row">
+            <span class="opener">"${a.opener}"</span>
+            <span class="copy-btn" onclick="copyText(this,'${esc}')">Copy</span>
+          </div>
+        </div></div>
+        <div style="margin-top:8px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#8aaccc;margin-bottom:5px;">5-Touch Outreach Sequence</div>
+        <div class="seq">${a.seq.map(s=>`<div class="seq-item"><span class="seq-day">${s.d}</span><span class="seq-txt">${s.t}</span></div>`).join('')}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderChecklists(){
+  const ri=cur;
+  checks.forEach((wk,wi)=>{
+    const wn=wi+1;
+    document.getElementById('cl'+wn).innerHTML=wk.map((item,ii)=>`
+      <div class="ci">
+        <input type="checkbox" ${CK[ri][wn][ii]?'checked':''} onchange="setCheck(${ri},${wn},${ii},this.checked)">
+        <span class="ci-lbl ${CK[ri][wn][ii]?'dn':''}">${item}</span>
+      </div>`).join('');
+  });
+}
+
+function setContact(ri,ai,sel){
+  CS[ri][ai]=sel.value;
+  sel.className='cs-sel'+(sel.value!=='none'?' '+sel.value:'');
+  updateProgress();
+}
+
+function setCheck(ri,wn,ii,val){
+  CK[ri][wn][ii]=val;
+  const labels=document.querySelectorAll('#cl'+wn+' .ci-lbl');
+  if(labels[ii])labels[ii].classList.toggle('dn',val);
+  updateProgress();
+}
+
+function updateProgress(){
+  const r=reps[cur];
+  const total=r.accounts.length;
+  const touched=r.accounts.filter((_,ai)=>CS[cur][ai]&&CS[cur][ai]!=='none').length;
+  const pct=total?Math.round(touched/total*100):0;
+  document.getElementById('prog-acct').style.width=pct+'%';
+  document.getElementById('prog-acct-n').textContent=touched+' / '+total;
+  let done=0;
+  [1,2,3,4].forEach(wn=>{Object.values(CK[cur][wn]).forEach(v=>{if(v)done++;});});
+  const tpct=TOTAL_TASKS?Math.round(done/TOTAL_TASKS*100):0;
+  document.getElementById('prog-tasks').style.width=tpct+'%';
+  document.getElementById('prog-tasks-n').textContent=done+' / '+TOTAL_TASKS;
+}
+
+function copyText(btn,text){
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='Copied!';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied');},1800);
+  }).catch(()=>{btn.textContent='Copy';});
+}
+
+function ta(el){
+  const acct=el.closest('.acct');
+  const bd=acct.querySelector('.acct-bd');
+  const cv=el.querySelector('.cv');
+  const o=bd.classList.toggle('open');
+  cv.classList.toggle('open',o);
+}
+
+function sw(n,tab){
+  document.querySelectorAll('.wt').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.wc').forEach(c=>c.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById('wk'+n).classList.add('active');
+}
+loadRep(0);
+</script></body></html>

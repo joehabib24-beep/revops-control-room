@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Competitor Displacement Tracker",
+  "schemaVersion": 1,
+  "description": "Competitive displacement tracker showing real Samsara and Motive customers scored against Lytx ICP criteria, with fleet size estimates, displacement angles, and outreach queue."
+}
+</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Competitor Displacement Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080f1e;color:#e2eaf4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;min-height:100vh}
+.header{background:linear-gradient(135deg,#020817 0%,#0f2a5e 60%,#0c3d6b 100%);padding:18px 24px 14px;border-bottom:1px solid #1e3a5f;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:-40px;left:40%;width:300px;height:200px;background:radial-gradient(ellipse,rgba(0,156,222,.18) 0%,transparent 70%);pointer-events:none}
+.htop{display:flex;align-items:center;justify-content:space-between}
+.htitle{font-size:17px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+.hsub{color:#8aaccc;font-size:11px;margin-top:2px}
+.hbadge{font-size:11px;color:#4f728a;background:rgba(255,255,255,.05);padding:4px 10px;border-radius:20px;border:1px solid #1e3a5f}
+.statsbar{display:flex;gap:0;background:#102035;border-bottom:1px solid #1e3a5f;overflow-x:auto}
+.stat{flex:1;min-width:80px;padding:10px 14px;border-right:1px solid #1e3a5f;text-align:center}
+.stat:last-child{border-right:none}
+.sv{font-size:19px;font-weight:700}.sv.blue{color:#009CDE}.sv.green{color:#22c55e}.sv.amber{color:#f59e0b}.sv.orange{color:#f97316}.sv.purple{color:#a78bfa}.sv.teal{color:#4BBEE3}
+.sl{font-size:9px;color:#8aaccc;text-transform:uppercase;letter-spacing:.06em;margin-top:1px}
+.tabs{display:flex;padding:0 24px;background:#0d1a2e;border-bottom:1px solid #1e3a5f;gap:0}
+.tab{padding:10px 16px;font-size:11px;font-weight:600;color:#8aaccc;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.tab:hover{color:#e2eaf4}
+.tab.on{color:#009CDE;border-bottom-color:#009CDE}
+.filters{padding:10px 24px;background:#172840;border-bottom:1px solid #1e3a5f;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fbtn{padding:5px 12px;border-radius:20px;border:1px solid #1e3a5f;background:transparent;color:#8aaccc;font-size:11px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.fbtn:hover{border-color:#009CDE;color:#009CDE}
+.fbtn.on{background:rgba(0,156,222,.15);border-color:#009CDE;color:#009CDE;font-weight:600}
+.fbtn.on-s{background:rgba(249,115,22,.15);border-color:#f97316;color:#f97316;font-weight:600}
+.fbtn.on-m{background:rgba(167,139,250,.15);border-color:#a78bfa;color:#a78bfa;font-weight:600}
+.fsep{width:1px;background:#1e3a5f;align-self:stretch}
+.fsearch{flex:1;min-width:160px;max-width:240px;background:#102035;border:1px solid #1e3a5f;border-radius:6px;padding:5px 12px;color:#e2eaf4;font-size:12px}
+.fsearch::placeholder{color:#4f728a}.fsearch:focus{outline:none;border-color:#009CDE}
+.qbtn{margin-left:auto;background:rgba(0,156,222,.12);border:1px solid #009CDE;color:#009CDE;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap}
+.qbtn:hover{background:rgba(0,156,222,.25)}
+.content{padding:14px 24px}
+.rlabel{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#4f728a;margin-bottom:10px}
+.grid{display:flex;flex-direction:column;gap:7px}
+
+/* CARD */
+.card{background:#102035;border:1px solid #1e3a5f;border-radius:8px;overflow:hidden;transition:border-color .15s}
+.card:hover{border-color:#009CDE;cursor:pointer}
+.card.queued{border-color:#22c55e}.card.open{border-color:#009CDE}
+.cmain{display:flex;align-items:center;gap:12px;padding:11px 15px}
+.cexp{padding:14px 16px;border-top:1px solid #1e3a5f;background:rgba(0,0,0,.2);display:none}
+.card.open .cexp{display:block}
+.cbadge{padding:3px 8px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:.04em;flex-shrink:0}
+.cbadge.samsara{background:rgba(249,115,22,.15);color:#f97316;border:1px solid #f97316}
+.cbadge.motive{background:rgba(167,139,250,.15);color:#a78bfa;border:1px solid #a78bfa}
+.cinfo{flex:1.2;min-width:0}
+.cname{font-weight:600;font-size:13px;color:#e2eaf4}
+.cmeta{font-size:10px;color:#8aaccc;margin-top:1px}
+.stars{display:flex;gap:3px;flex-shrink:0}
+.star{width:11px;height:11px;border-radius:50%}
+.star.h{background:#22c55e;box-shadow:0 0 5px rgba(34,197,94,.5)}
+.star.m{background:#f59e0b;box-shadow:0 0 5px rgba(245,158,11,.5)}
+.star.l{background:#ef4444}.star.e{background:#1e3a5f}
+.fpill{background:#172840;border:1px solid #1e3a5f;padding:2px 8px;border-radius:4px;font-size:10px;color:#8aaccc;flex-shrink:0;white-space:nowrap}
+.angle{font-size:11px;color:#8aaccc;flex:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:10px;border-left:1px solid #1e3a5f}
+
+/* STATUS BADGE */
+.sbadge{padding:3px 9px;border-radius:12px;font-size:10px;font-weight:600;flex-shrink:0;cursor:pointer;border:1px solid}
+.sbadge.s0{background:rgba(79,114,138,.1);border-color:#4f728a;color:#4f728a}
+.sbadge.s1{background:rgba(75,190,227,.12);border-color:#4BBEE3;color:#4BBEE3}
+.sbadge.s2{background:rgba(245,158,11,.12);border-color:#f59e0b;color:#f59e0b}
+.sbadge.s3{background:rgba(249,115,22,.12);border-color:#f97316;color:#f97316}
+.sbadge.s4{background:rgba(34,197,94,.15);border-color:#22c55e;color:#22c55e}
+.abtn{padding:4px 10px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;border:1px solid;transition:all .15s;flex-shrink:0;white-space:nowrap}
+.abtn.q{border-color:#22c55e;color:#22c55e;background:rgba(34,197,94,.1)}
+.abtn.q:hover{background:rgba(34,197,94,.2)}.abtn.q.on{background:rgba(34,197,94,.25)}
+
+/* EXPANDED */
+.exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.exp-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.elabel{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#4f728a;margin-bottom:6px}
+.eval{font-size:11px;color:#8aaccc;line-height:1.5}
+
+/* CONTACT CARD */
+.contact-card{background:#172840;border:1px solid #1e3a5f;border-radius:6px;padding:10px 12px}
+.contact-name{font-weight:700;font-size:13px;color:#e2eaf4}
+.contact-title{font-size:10px;color:#009CDE;margin-top:2px}
+.contact-note{font-size:10px;color:#8aaccc;margin-top:4px;line-height:1.4}
+.contact-actions{display:flex;gap:6px;margin-top:8px}
+.cbtn{padding:4px 10px;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer;border:1px solid;transition:all .15s;text-decoration:none;display:inline-block}
+.cbtn.li{border-color:#0a66c2;color:#0a66c2;background:rgba(10,102,194,.1)}
+.cbtn.li:hover{background:rgba(10,102,194,.2)}
+.cbtn.copy{border-color:#4BBEE3;color:#4BBEE3;background:rgba(75,190,227,.1)}
+.cbtn.copy:hover{background:rgba(75,190,227,.2)}
+.no-contact{background:#172840;border:1px dashed #1e3a5f;border-radius:6px;padding:10px 12px;font-size:11px;color:#4f728a;text-align:center}
+
+/* OUTREACH BOX */
+.outreach-box{background:rgba(0,156,222,.05);border:1px solid rgba(0,156,222,.2);border-radius:6px;padding:12px}
+.outreach-subject{font-size:10px;color:#4f728a;margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+.outreach-subj-val{font-weight:600;font-size:12px;color:#4BBEE3;margin-bottom:8px}
+.outreach-body{font-size:11px;color:#e2eaf4;line-height:1.7;white-space:pre-line}
+.outreach-actions{display:flex;gap:6px;margin-top:10px}
+
+/* NEXT STEP */
+.nextstep-box{background:#172840;border:1px solid #1e3a5f;border-radius:6px;padding:10px 12px}
+.nextstep-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+.nextstep-item:last-child{margin-bottom:0}
+.ns-num{width:18px;height:18px;border-radius:50%;background:rgba(0,156,222,.2);border:1px solid rgba(0,156,222,.4);color:#009CDE;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.ns-text{font-size:11px;color:#e2eaf4;line-height:1.5}
+.ns-text span{color:#8aaccc}
+
+/* DISPLACEMENT */
+.dbox{background:rgba(0,0,0,.2);border:1px solid #1e3a5f;border-radius:6px;padding:10px 12px;font-size:11px;color:#e2eaf4;line-height:1.6}
+.dbox strong{color:#009CDE;font-size:9px;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:5px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{padding:3px 8px;border-radius:4px;font-size:10px}
+.chip.p{background:rgba(34,197,94,.1);color:#22c55e;border:1px solid rgba(34,197,94,.25)}
+.chip.x{background:rgba(245,158,11,.08);color:#f59e0b;border:1px solid rgba(245,158,11,.2)}
+.chip.f{background:rgba(239,68,68,.08);color:#ef4444;border:1px solid rgba(239,68,68,.2)}
+
+/* STATUS SELECT */
+.status-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:0}
+.sstep{padding:5px 10px;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer;border:1px solid #1e3a5f;color:#4f728a;background:transparent;transition:all .15s}
+.sstep:hover{border-color:#8aaccc;color:#8aaccc}
+.sstep.on.s0{background:rgba(79,114,138,.15);border-color:#4f728a;color:#4f728a}
+.sstep.on.s1{background:rgba(75,190,227,.15);border-color:#4BBEE3;color:#4BBEE3}
+.sstep.on.s2{background:rgba(245,158,11,.12);border-color:#f59e0b;color:#f59e0b}
+.sstep.on.s3{background:rgba(249,115,22,.12);border-color:#f97316;color:#f97316}
+.sstep.on.s4{background:rgba(34,197,94,.15);border-color:#22c55e;color:#22c55e}
+
+/* PIPELINE VIEW */
+.pipeline{display:none;padding:16px 24px;gap:10px;overflow-x:auto}
+.pipeline.show{display:flex}
+.pcol{flex:1;min-width:180px;background:#102035;border:1px solid #1e3a5f;border-radius:8px;overflow:hidden}
+.pcolh{padding:10px 12px;border-bottom:1px solid #1e3a5f;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.pcol-count{font-size:10px;background:rgba(255,255,255,.08);padding:2px 7px;border-radius:10px;color:#8aaccc}
+.pcards{padding:8px;min-height:100px}
+.pcard{background:#172840;border:1px solid #1e3a5f;border-radius:5px;padding:8px 10px;margin-bottom:6px;cursor:pointer;transition:border-color .15s}
+.pcard:hover{border-color:#009CDE}
+.pcard-name{font-weight:600;font-size:11px}
+.pcard-meta{font-size:10px;color:#8aaccc;margin-top:2px}
+.pcard-contact{font-size:10px;color:#4BBEE3;margin-top:3px}
+
+/* QUEUE PANEL */
+.qpanel{display:none;position:fixed;right:0;top:0;width:272px;height:100vh;background:#102035;border-left:1px solid #1e3a5f;z-index:100;flex-direction:column}
+.qpanel.open{display:flex}
+.qph{padding:14px 16px;border-bottom:1px solid #1e3a5f;display:flex;align-items:center;justify-content:space-between}
+.qptitle{font-weight:700;font-size:13px}
+.qpclose{background:none;border:none;color:#8aaccc;cursor:pointer;font-size:20px;line-height:1}
+.qpclose:hover{color:#e2eaf4}
+.qplist{flex:1;overflow-y:auto;padding:10px}
+.qpitem{background:#172840;border:1px solid #1e3a5f;border-radius:6px;padding:10px;margin-bottom:7px}
+.qpiname{font-weight:600;font-size:12px}
+.qpimeta{font-size:10px;color:#8aaccc;margin-top:2px}
+.qpremove{margin-top:6px;padding:3px 8px;border-radius:4px;font-size:10px;cursor:pointer;border:1px solid #1e3a5f;color:#8aaccc;background:transparent}
+.qpremove:hover{border-color:#ef4444;color:#ef4444}
+.qpcopy{margin:0 10px 10px;padding:8px;background:rgba(0,156,222,.12);border:1px solid #009CDE;color:#009CDE;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;text-align:center}
+.qpcopy:hover{background:rgba(0,156,222,.25)}
+.qpempty{color:#4f728a;font-size:11px;text-align:center;padding:20px 12px}
+.empty{text-align:center;padding:40px;color:#4f728a;font-size:12px}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#1e3a5f;border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="htop">
+    <div>
+      <div class="htitle">🎯 Competitor Displacement Tracker</div>
+      <div class="hsub">Real Samsara &amp; Motive customers — ICP scored with named contacts &amp; outreach plays</div>
+    </div>
+    <div class="hbadge">Updated Apr 2026 · Live web data</div>
+  </div>
+</div>
+
+<div class="statsbar">
+  <div class="stat"><div class="sv blue" id="s-total">0</div><div class="sl">Targets</div></div>
+  <div class="stat"><div class="sv green" id="s-high">0</div><div class="sl">High ICP</div></div>
+  <div class="stat"><div class="sv orange" id="s-sam">0</div><div class="sl">Samsara</div></div>
+  <div class="stat"><div class="sv purple" id="s-mot">0</div><div class="sl">Motive</div></div>
+  <div class="stat"><div class="sv teal" id="s-contacts">0</div><div class="sl">Named Contacts</div></div>
+  <div class="stat"><div class="sv amber" id="s-active">0</div><div class="sl">In Progress</div></div>
+  <div class="stat"><div class="sv green" id="s-pipeline">0</div><div class="sl">In Pipeline</div></div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" id="tab-list" onclick="showTab('list')">📋 Account List</div>
+  <div class="tab" id="tab-pipeline" onclick="showTab('pipeline')">🏗 Pipeline View</div>
+</div>
+
+<div class="filters">
+  <div style="display:flex;gap:4px">
+    <button class="fbtn on" id="fc-all">All</button>
+    <button class="fbtn" id="fc-samsara">🟠 Samsara</button>
+    <button class="fbtn" id="fc-motive">🟣 Motive</button>
+  </div>
+  <div class="fsep"></div>
+  <div style="display:flex;gap:4px">
+    <button class="fbtn on" id="fi-all">All ICP</button>
+    <button class="fbtn" id="fi-high">★★★ High</button>
+    <button class="fbtn" id="fi-med">★★ Medium</button>
+  </div>
+  <div class="fsep"></div>
+  <input class="fsearch" type="text" id="fsearch" placeholder="Search companies or contacts…">
+  <button class="qbtn" id="qtoggle">📋 Queue (<span id="qcount">0</span>)</button>
+</div>
+
+<div class="content" id="list-view">
+  <div class="rlabel" id="rlabel">&nbsp;</div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">No companies match the current filters.</div>
+</div>
+
+<div class="pipeline" id="pipeline-view">
+  <div class="pcol" id="pc-0"><div class="pcolh" style="color:#4f728a">📁 Not Started <span class="pcol-count" id="pc0-n">0</span></div><div class="pcards" id="pc0-cards"></div></div>
+  <div class="pcol" id="pc-1"><div class="pcolh" style="color:#4BBEE3">🔍 Researching <span class="pcol-count" id="pc1-n">0</span></div><div class="pcards" id="pc1-cards"></div></div>
+  <div class="pcol" id="pc-2"><div class="pcolh" style="color:#f59e0b">📤 Contacted <span class="pcol-count" id="pc2-n">0</span></div><div class="pcards" id="pc2-cards"></div></div>
+  <div class="pcol" id="pc-3"><div class="pcolh" style="color:#f97316">📅 Meeting Set <span class="pcol-count" id="pc3-n">0</span></div><div class="pcards" id="pc3-cards"></div></div>
+  <div class="pcol" id="pc-4"><div class="pcolh" style="color:#22c55e">✅ In Pipeline <span class="pcol-count" id="pc4-n">0</span></div><div class="pcards" id="pc4-cards"></div></div>
+</div>
+
+<div class="qpanel" id="qpanel">
+  <div class="qph"><div class="qptitle">📋 Outreach Queue</div><button class="qpclose" id="qpclose">×</button></div>
+  <div class="qplist" id="qplist"></div>
+  <button class="qpcopy" id="qpcopy">Copy as Sequence List</button>
+</div>
+
+<script>
+var STATUSES = ["Not Started","Researching","Contacted","Meeting Set","In Pipeline"];
+var STATUS_CLS = ["s0","s1","s2","s3","s4"];
+
+var DATA = [
+  {
+    id:"s1",comp:"samsara",name:"J.B. Hunt Transport Services",ind:"Long-Haul Trucking",fleet:"~75,000 vehicles",icp:"high",region:"Nationwide (HQ: Lowell, AR)",src:"Samsara 100 Fleet Operators to Watch 2026",
+    contacts:[{name:"Greer Woodruff",title:"EVP Safety, Sustainability & Maintenance",li:"https://www.linkedin.com/search/results/people/?keywords=Greer+Woodruff+JB+Hunt",note:"Executive sponsor — owns safety, sustainability, and all maintenance ops at scale"},{name:"Safety Leadership Team",title:"VP / Director level",li:"https://investor.jbhunt.com/governance/executive-management",note:"Check RocketReach for Director-level safety contacts reporting to Woodruff"}],
+    subj:"Fleet safety at J.B. Hunt's scale — exoneration economics",
+    opener:"Greer — at 75,000+ vehicles, J.B. Hunt faces a math problem most safety leaders underestimate: how many at-fault verdicts per year are actually exonable, and what is the gap costing in settlements? I would like to share benchmarks from fleets your size that shifted from generalist telematics to safety-first video analytics.",
+    steps:["Find Greer Woodruff on LinkedIn — connect with a note referencing J.B. Hunt's Samsara recognition and the exoneration ROI angle","Pull J.B. Hunt's FMCSA BASIC scores from safer.fmcsa.dot.gov to personalize the outreach with their actual safety profile","Follow up with a 3-slide deck: exoneration economics at 75K vehicle scale, Lytx vs. Samsara safety analytics depth, reference fleet outcomes"],
+    crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight ICP","p"]],
+    short:"EVP Greer Woodruff owns safety. Exoneration economics at 75K vehicle scale.",
+    long:"J.B. Hunt is a marquee Samsara account but operates at massive scale with safety incidents that generate real liability. Lytx DriveCam's AI-driven exoneration video is a direct win over Samsara's generalist platform — one exonerated accident can save $500K+. Target EVP Greer Woodruff with incident cost modeling and exoneration benchmarks from comparable fleets.",
+    status:0
+  },
+  {
+    id:"s2",comp:"samsara",name:"National Carriers Inc.",ind:"Trucking / Refrigerated OTR",fleet:"~900 trucks",icp:"high",region:"Southwest (HQ: Liberal, KS)",src:"Samsara 100 Fleet Operators to Watch 2026",
+    contacts:[{name:"Jill Maschmeier",title:"Director of Safety",li:"https://www.linkedin.com/in/jill-maschmeier-bb423271/",note:"Primary target — owns safety program, CSA scores, and driver compliance"},{name:"Steve Hart",title:"President",li:"https://www.linkedin.com/search/results/people/?keywords=Steve+Hart+National+Carriers",note:"Executive sponsor if Jill is engaged but needs budget sign-off"}],
+    subj:"National Carriers' CSA profile — one gap we keep seeing in OTR fleets",
+    opener:"Jill — I work with a number of refrigerated OTR carriers in the Southwest and the story is almost always the same: dashcam footage exists, but it does not reach the exoneration window fast enough. Wanted to share what that gap is costing carriers comparable to National Carriers, and how a few are closing it.",
+    steps:["Connect with Jill Maschmeier on LinkedIn — she is publicly listed as Director of Safety","Pull National Carriers' FMCSA BASIC scores and note any elevated categories to personalize the opener","Reference the Southwest territory overlap — Lytx has strong penetration in that corridor which adds credibility"],
+    crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight ICP","p"]],
+    short:"Jill Maschmeier, Director of Safety — CSA improvement + exoneration speed.",
+    long:"Mid-size refrigerated OTR carrier — exactly Lytx's ICP. Jill Maschmeier owns the safety program. Displacement centers on CSA improvement benchmarks and video evidence reducing BASIC scores in roadside inspection events. Southwest territory gives Lytx credibility with regional peers.",
+    status:0
+  },
+  {
+    id:"s5",comp:"samsara",name:"Ferrellgas Partners",ind:"Propane / HAZMAT Distribution",fleet:"~5,000 vehicles",icp:"high",region:"Nationwide (HQ: Overland Park, KS)",src:"Samsara 100 Fleet Operators to Watch 2026 — Raudel Arriaga, Director of Logistics recognized",
+    contacts:[{name:"David Slone",title:"VP Safety & Technical Support",li:"https://www.linkedin.com/search/results/people/?keywords=David+Slone+Ferrellgas",note:"Owns the safety program — primary target for video analytics conversation"},{name:"Robin Lewis",title:"VP Procurement, Fleet & Asset Management",li:"https://www.linkedin.com/search/results/people/?keywords=Robin+Lewis+Ferrellgas",note:"Secondary — owns fleet budget and vendor relationships"},{name:"Raudel Arriaga",title:"Director of Logistics (Samsara champion)",li:"https://www.linkedin.com/search/results/people/?keywords=Raudel+Arriaga+Ferrellgas",note:"Known Samsara advocate — do NOT approach first. Engage David Slone independently"}],
+    subj:"HAZMAT fleet incident documentation — a gap in most propane carrier programs",
+    opener:"David — Ferrellgas's logistics team was recently recognized by Samsara, which caught my attention given the scale of your distribution fleet. With HAZMAT regulations requiring incident documentation that stands up to DOT scrutiny, I wanted to explore whether your current video evidence workflow is meeting that bar — or creating exposure.",
+    steps:["Target David Slone (VP Safety) directly — avoid Raudel Arriaga who is a known Samsara advocate","Frame the conversation around HAZMAT incident documentation compliance, not general telematics","Pull recent HAZMAT incident data for propane distributors to anchor the conversation in real liability numbers","Involve Lytx's insurance partner network — Ferrellgas's insurers may already be pushing for video evidence upgrades"],
+    crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["HAZMAT Distribution","x"]],
+    short:"David Slone VP Safety is the target. Avoid Raudel Arriaga — Samsara champion.",
+    long:"Large HAZMAT propane fleet on Samsara. David Slone (VP Safety) is the right entry point — avoid Raudel Arriaga who was publicly recognized by Samsara. HAZMAT exoneration documentation is mission-critical differentiation. Pitch to Risk Manager or Insurance lead as well — one exonerated HAZMAT incident covers the cost of switching.",
+    status:0
+  },
+  {
+    id:"s6",comp:"samsara",name:"Glazer's Beer and Beverage",ind:"Beverage Distribution Fleet",fleet:"Large regional fleet",icp:"high",region:"South / Southwest (HQ: Dallas, TX)",src:"Samsara 100 Fleet Operators to Watch 2026",
+    contacts:[{name:"Matt Swilling",title:"VP Operations",li:"https://www.linkedin.com/search/results/people/?keywords=Matt+Swilling+Glazers+Beer",note:"Owns delivery operations including fleet, routing, and safety"},{name:"Shep Scott Amox",title:"Corporate Safety Engineer Manager",li:"https://www.linkedin.com/search/results/people/?keywords=Shep+Amox+Glazers",note:"Directly owns the safety engineering program — ideal for technical DriveCam conversation"}],
+    subj:"Urban route delivery safety — the gap dashcams alone do not close",
+    opener:"Matt — Glazer's route fleet across 30+ states faces a safety exposure that is disproportionate to most carriers: high-frequency urban stops, distracted pedestrians, and tight delivery windows. Dashcams record what happens. I wanted to share how a few beverage distributors of similar scale are using predictive risk scoring to stop incidents before they happen, and what that looks like on insurance renewal.",
+    steps:["Connect with Shep Scott Amox (Safety Engineer Manager) first — more likely to engage on technical safety conversation","Follow with Matt Swilling once there is a safety-level conversation underway","Texas-based outreach should include peer fleet references from the same corridor","Lead with urban delivery safety data — beverage distributors have distinct risk profiles vs OTR"],
+    crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Beverage Distribution","x"]],
+    short:"Matt Swilling VP Ops + Shep Amox Safety Eng. Urban route safety + insurance renewal.",
+    long:"One of the largest US beer distributors operating in dense urban markets across 30+ states. Matt Swilling (VP Ops) and Shep Scott Amox (Safety Engineer Manager) are both accessible targets. Urban last-mile delivery = high accident frequency and insurance exposure. Texas territory is a core Lytx corridor with peer references available.",
+    status:0
+  },
+  {
+    id:"s3",comp:"samsara",name:"Jordan Carriers",ind:"Trucking",fleet:"Mid-size regional fleet",icp:"high",region:"Southeast",src:"Samsara 100 Fleet Operators to Watch 2026",
+    contacts:[{name:"Safety / Operations Leadership",title:"Director or VP level",li:"https://www.linkedin.com/search/results/people/?keywords=Jordan+Carriers+trucking+safety",note:"Research needed — search LinkedIn for Jordan Carriers safety or operations leadership"},{name:"",title:"",li:"",note:""}],
+    subj:"Jordan Carriers' safety program — a question about coaching outcomes",
+    opener:"I noticed Jordan Carriers was recognized on Samsara's fleet operator list this year. Most carriers at your stage have the dashcam infrastructure in place but find the coaching outcomes lagging — drivers are alerted but behaviors are not shifting at the rate safety leaders expect. I wanted to share what a few Southeast carriers have done to close that gap.",
+    steps:["Research Jordan Carriers leadership on LinkedIn — find Safety Director or VP Operations","Check FMCSA safer.fmcsa.dot.gov for their BASIC scores to personalize the outreach","Southeast territory: check Lytx CRM for any existing relationship or prior engagement"],
+    crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight ICP","p"]],
+    short:"Research needed on contacts. Safety coaching outcomes displacement play.",
+    long:"Regional trucking operator recognized for tech adoption. Lytx displacement centers on safety culture transformation and driver coaching depth. Check Lytx CRM for any prior touchpoints before cold outreach.",
+    status:0
+  },
+  {
+    id:"s4",comp:"samsara",name:"Deseret Transportation",ind:"Trucking / Freight",fleet:"Mid-size fleet",icp:"high",region:"Mountain West (HQ: Utah)",src:"Samsara 100 Fleet Operators to Watch 2026",
+    contacts:[{name:"Safety / Operations Leadership",title:"Director or VP level",li:"https://www.linkedin.com/search/results/people/?keywords=Deseret+Transportation+safety+operations",note:"Research needed — search LinkedIn for Deseret Transportation leadership"},{name:"",title:"",li:"",note:""}],
+    subj:"Driver exoneration for Utah-based carriers — a case worth knowing",
+    opener:"I have been working with several Mountain West carriers on a driver exoneration program that has changed how their safety teams respond to accident claims. Given Deseret's size and operational profile, I suspect the financial exposure from delayed or denied exonerations is meaningful — and wanted to share one example before asking for your time.",
+    steps:["Find Safety Director on LinkedIn — search 'Deseret Transportation' + 'safety'","Mountain West territory — check Lytx CRM for any regional peer references to include","Driver dignity message resonates strongly with Utah-based fleets — lean into that angle"],
+    crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight ICP","p"]],
+    short:"Research contacts needed. Driver exoneration story plays well in Utah.",
+    long:"Utah-based carrier. Driver dignity and exoneration story maps well to safety culture here. Mountain West corridor with Lytx regional presence. Check CRM before cold outreach.",
+    status:0
+  },
+  {
+    id:"m1",comp:"motive",name:"QFS Transportation",ind:"Long-Haul Trucking",fleet:"~700 drivers",icp:"high",region:"Midwest",src:"Motive Case Study (2025) — publicly featured",
+    contacts:[{name:"Safety / Operations Leadership",title:"Director or VP level",li:"https://www.linkedin.com/search/results/people/?keywords=QFS+Transportation+safety+operations+director",note:"Research needed — search LinkedIn and ZoomInfo for QFS Transportation safety leadership"},{name:"",title:"",li:"",note:""}],
+    subj:"After QFS's Motive rollout — what did coaching outcomes look like?",
+    opener:"QFS was featured in Motive's recent case study for HOS compliance gains — impressive work. I am curious whether the compliance improvement translated into lasting driver behavior change, or whether risky driving behaviors are still surfacing in incidents that are not HOS-related. That tends to be the next gap carriers in your position encounter.",
+    steps:["Find QFS Transportation safety or operations leadership on LinkedIn and ZoomInfo","They were a public Motive case study — the contract is known and embedded, so timing matters: research when the Motive agreement was signed to estimate renewal window","Lead with the compliance-to-safety bridge message: 'You solved compliance. Now solve the liability.'"],
+    crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight ICP","p"]],
+    short:"Public Motive case study, 700 drivers. Research contacts. Compliance-to-safety bridge.",
+    long:"Active Motive case study — contract is embedded but renewal timing is knowable. ELD-first means video safety analytics are shallow. Core message: you solved compliance. Now solve the liability.",
+    status:0
+  },
+  {
+    id:"m2",comp:"motive",name:"Cargo Network Solutions",ind:"Truckload / Freight Carrier",fleet:"150-300 trucks (est.)",icp:"high",region:"Nationwide (HQ: Elk Grove Village, IL)",src:"Motive Case Study (2025) — CSA improvement featured",
+    contacts:[{name:"Safety Director",title:"Reported as accessible / reasonable",li:"https://www.linkedin.com/search/results/people/?keywords=Cargo+Network+Solutions+safety+director",note:"ZoomInfo mentions a safety director at CNS — search for current contact"},{name:"",title:"",li:"",note:""}],
+    subj:"Cargo Network Solutions' CSA improvement — the next tier of gains",
+    opener:"Cargo Network Solutions' CSA improvement story with Motive was well covered. I work with truckload carriers who have achieved the initial compliance gains and are now focused on the harder problem: reducing BASIC scores in the Unsafe Driving and Crash Indicator categories, where video evidence and predictive coaching matter more than ELD data alone. I would like to share what that looks like for carriers your size.",
+    steps:["Find Safety Director at Cargo Network Solutions on ZoomInfo (Elk Grove Village, IL office: 847-621-2197)","Pull their current FMCSA BASIC scores — focus on Unsafe Driving and Crash Indicator categories","Frame the conversation as the natural next step after compliance gains, not a replacement conversation"],
+    crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight ICP","p"]],
+    short:"CSA-focused carrier. 'Next tier of gains' after compliance wins. IL HQ.",
+    long:"CSA score reduction is their success metric. Lytx's 20-year vertical benchmarking and BASIC score reduction data is a stronger proof point. Frame as the next natural investment after their Motive compliance gains.",
+    status:0
+  },
+  {
+    id:"m3",comp:"motive",name:"JMS Transportation",ind:"Trucking",fleet:"Mid-size fleet",icp:"high",region:"Midwest (HQ: Cedar Rapids, IA)",src:"Motive Case Study (2025) — accident rate reduction featured",
+    contacts:[{name:"Scott Larson",title:"Vice President",li:"https://www.linkedin.com/search/results/people/?keywords=Scott+Larson+JMS+Transportation",note:"VP-level — appropriate for a strategic conversation about safety program outcomes"},{name:"Riley Larson",title:"General Manager",li:"https://www.linkedin.com/search/results/people/?keywords=Riley+Larson+JMS+Transportation",note:"Day-to-day operations — good secondary contact for follow-through"}],
+    subj:"JMS Transportation's accident reduction — the prevention angle",
+    opener:"Scott — JMS's published results with Motive showed meaningful accident rate improvement. The question I would raise is whether the reduction came from better post-incident documentation, or from stopping risky behaviors before accidents occurred. The distinction changes the math significantly. I would like to share what prevention-oriented safety analytics produce for carriers at JMS's scale versus reactive dashcam approaches.",
+    steps:["Connect with Scott Larson (VP) on LinkedIn — Cedar Rapids, IA based","Use the accident prevention vs. reduction distinction as the conversation hook — it is specific and differentiating","Ask a diagnostic question in the opener: 'How many of your incidents in the last 12 months were preventable based on prior driver behavior patterns?' — Lytx can answer this for them"],
+    crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight ICP","p"]],
+    short:"Scott Larson VP. 'Motive reduced accidents. Lytx would have prevented them.'",
+    long:"Accident rate reduction is JMS's published KPI. DriveCam detects risky behavior before accidents happen. Core message: Motive reduced your accidents. Lytx would have prevented them. Scott Larson (VP) is the right entry point.",
+    status:0
+  },
+  {
+    id:"m4",comp:"motive",name:"Biagi Bros",ind:"Distribution Logistics / 3PL",fleet:"~500 trucks, 15 DCs",icp:"high",region:"Western US (HQ: Napa, CA)",src:"Motive Case Study (Oct 2024) — TMS integration efficiency featured",
+    contacts:[{name:"Mike Matthews",title:"VP / Director of Operations",li:"https://www.linkedin.com/in/mike-matthews-72902512",note:"Directly accessible on LinkedIn — owns operations across all 15 distribution centers"},{name:"Andrea Biagi",title:"President",li:"https://www.linkedin.com/search/results/people/?keywords=Andrea+Biagi+Biagi+Bros",note:"Executive sponsor — reference if operations conversation needs escalation"}],
+    subj:"Safety coaching consistency across 15 distribution centers",
+    opener:"Mike — Biagi Bros's Motive integration for TMS efficiency was impressive. The harder problem for distributed operations like yours is safety coaching consistency — when a driver at your Fresno DC has a different coaching experience than one at Reno, the safety culture diverges over time. I work with multi-DC operators who have solved for this and would like to share what it looks like in practice.",
+    steps:["Connect with Mike Matthews on LinkedIn — he is publicly listed and accessible","Frame the problem as distributed safety coaching, not platform replacement","Bring a multi-DC safety consistency case study from a comparable 3PL operator to the first conversation","Andrea Biagi (President) is accessible but save for later — start with operations"],
+    crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Distribution / 3PL","x"]],
+    short:"Mike Matthews VP Ops — LinkedIn accessible. Distributed DC safety coaching story.",
+    long:"500 trucks across 15 DCs. Mike Matthews (VP Ops) is directly on LinkedIn. Motive won on TMS efficiency — Lytx angle is safety coaching consistency across distributed locations. Bring multi-DC peer case study to first conversation.",
+    status:0
+  },
+  {
+    id:"m5",comp:"motive",name:"Meiborg Brothers",ind:"Trucking",fleet:"Mid-size fleet",icp:"high",region:"Midwest (HQ: Freeport, IL)",src:"Motive Case Study (Oct 2024) — AI Omnicam dashcam rollout featured",
+    contacts:[{name:"James Cooper",title:"Chief Operating Officer",li:"https://www.linkedin.com/search/results/people/?keywords=James+Cooper+Meiborg+Brothers",note:"COO — owns the operations and technology decisions post-dashcam rollout"},{name:"Director of Safety",title:"Name masked on ZoomInfo — research required",li:"https://www.zoominfo.com/c/meiborg-bros-inc/357323162",note:"ZoomInfo shows a Director of Safety role at Meiborg — worth getting the name before outreach"}],
+    subj:"You invested in AI dashcams — are you getting the full risk picture?",
+    opener:"James — Meiborg's Motive Omnicam rollout was a smart move. The question worth asking 12 months in is whether the AI model flagging your high-risk drivers has the training data depth to distinguish genuinely dangerous behavior from false positives. That gap determines whether your safety team is coaching the right drivers or burning time on noise.",
+    steps:["Find Director of Safety name on ZoomInfo before reaching out — they are the technical decision maker","Open with James Cooper (COO) on the analytics quality question — it is a strategic conversation he will own","The 'you already believe in video' message is the entire competitive angle: make the upgrade feel like a natural progression, not a replacement"],
+    crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight ICP","p"]],
+    short:"James Cooper COO. Already bought AI dashcams — upgrade to deeper risk analytics.",
+    long:"Already invested in Motive AI Omnicam. James Cooper is COO. Message: you already believe in video — you deserve the best AI model behind it. Lytx's 20B+ mile training dataset vs Motive's shallower model is the technical differentiator.",
+    status:0
+  },
+  {
+    id:"m6",comp:"motive",name:"Klapec Trucking",ind:"Trucking",fleet:"Mid-size fleet",icp:"high",region:"Midwest (HQ: Reno, PA)",src:"Motive Case Study (2025) — AI dashcam and coaching featured",
+    contacts:[{name:"Dean Summerville",title:"Director of Safety",li:"https://www.linkedin.com/search/results/people/?keywords=Dean+Summerville+Klapec+Trucking",note:"Primary target — owns safety program and coaching. Publicly named as Safety Director since 2018"},{name:"Michael Lockhart",title:"Director of Safety & CDS",li:"https://www.zoominfo.com/p/Michael-Lockhart/519933649",note:"Secondary safety contact — 15+ years experience. Likely owns compliance and driver score systems. Email domain: klapectrucking.com"}],
+    subj:"Klapec's driver coaching outcomes — what the data shows after 12 months",
+    opener:"Dean — Klapec's Motive AI dashcam rollout was well documented. I work with safety directors who made the same investment and found that automated alerts changed driver behavior in the short term but did not sustain improvement. The key variable turns out to be the quality of the risk model behind the alerts, not the hardware. I would like to share what that looks like for a carrier your size.",
+    steps:["Reach out to Dean Summerville (Director of Safety) directly — he has been in role since 2018 and owns the coaching program","Michael Lockhart (Director Safety & CDS) is a strong secondary contact — email domain is klapectrucking.com","Klapec's main number: (814) 676-1512 — use for warm follow-up after email outreach","Lead with coaching outcome sustainability, not platform features — that is what resonates with long-tenured safety directors"],
+    crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight ICP","p"]],
+    short:"Dean Summerville Dir Safety + Michael Lockhart Dir Safety & CDS. Both reachable.",
+    long:"Two named safety contacts: Dean Summerville (Director of Safety, since 2018) and Michael Lockhart (Director Safety & CDS). Already invested in Motive AI dashcams for coaching. Lead with coaching outcome sustainability. Phone: (814) 676-1512.",
+    status:0
+  },
+  {
+    id:"m7",comp:"motive",name:"Page Trucking",ind:"Trucking",fleet:"Mid-size fleet",icp:"high",region:"Southeast",src:"Motive Case Study (2025) — Smart Dashcam safety featured",
+    contacts:[{name:"Safety / Operations Leadership",title:"Director or VP level",li:"https://www.linkedin.com/search/results/people/?keywords=Page+Trucking+safety+operations",note:"Research needed — find safety or operations director on LinkedIn"},{name:"",title:"",li:"",note:""}],
+    subj:"Page Trucking's dashcam investment — the predictive analytics gap",
+    opener:"Page Trucking's Smart Dashcam program with Motive was highlighted as a safety win. The next question most safety directors in your position are asking is whether recording events is enough, or whether predictive risk scoring — flagging drivers before they cause an incident — changes the ROI calculation. I wanted to share how that comparison plays out for Southeast carriers.",
+    steps:["Find Safety Director or VP Operations at Page Trucking on LinkedIn","Southeast territory — check Lytx CRM for any prior touchpoints or regional peer references","Lead with predictive vs. reactive dashcam framing — it is specific and differentiating for a post-dashcam buyer"],
+    crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","p"],["Safety-Critical Ops","p"],["US-Based","p"],["Freight ICP","p"]],
+    short:"Research contacts needed. Predictive vs. reactive dashcam framing post-Motive.",
+    long:"Safety dashcam user on Motive. Lead with predictive risk scoring vs. reactive event recording. Southeast territory — check CRM before cold outreach.",
+    status:0
+  },
+  {
+    id:"m8",comp:"motive",name:"MTM Transit",ind:"Paratransit / NEMT",fleet:"~1,500 vehicles",icp:"medium",region:"Nationwide",src:"Motive customer data (2025)",
+    contacts:[{name:"Safety / Risk Leadership",title:"VP or Director level",li:"https://www.linkedin.com/search/results/people/?keywords=MTM+Transit+safety+risk+director",note:"Research needed — NEMT fleet has distinct risk profile from trucking; find Risk or Safety VP"},{name:"",title:"",li:"",note:""}],
+    subj:"NEMT fleet safety — passenger liability at 1,500 vehicles",
+    opener:"MTM Transit's scale — 1,500 vehicles carrying passengers with medical needs — creates a liability profile that standard fleet dashcams are not designed to address. I work with paratransit operators who have shifted from compliance-focused telematics to passenger safety documentation programs and wanted to share what that means for insurance outcomes.",
+    steps:["Find VP Safety or Risk at MTM Transit on LinkedIn — NEMT-specific safety leadership","Passenger liability framing is more resonant than trucking safety metrics for this fleet type","Consider looping in Lytx's paratransit-specific case studies before first outreach"],
+    crit:[["Fleet >= 50 Vehicles","p"],["DOT / FMCSA Regulated","x"],["Safety-Critical Ops","p"],["US-Based","p"],["NEMT Fleet","x"]],
+    short:"1,500-vehicle NEMT fleet. Research contacts. Passenger liability framing.",
+    long:"Large paratransit fleet on Motive. Passenger liability framing is more resonant than trucking metrics. Find Risk or Safety VP. Lytx has paratransit-specific positioning.",
+    status:0
+  }
+];
+
+var companies = DATA.slice();
+companies.forEach(function(c){ c.status = c.status || 0; });
+
+var queue = {};
+var filterComp = 'all';
+var filterIcp = 'all';
+var currentTab = 'list';
+
+function stars(icp){
+  var n = icp==='high'?3:icp==='medium'?2:1;
+  var cls = icp==='high'?'h':icp==='medium'?'m':'l';
+  var h = '<div class="stars">';
+  for(var i=0;i<3;i++) h += '<div class="star '+(i<n?cls:'e')+'"></div>';
+  return h+'</div>';
+}
+
+function ev(e){ e.stopPropagation(); }
+
+function cardHtml(c){
+  var q = !!queue[c.id];
+  var scls = STATUS_CLS[c.status];
+  var slbl = STATUSES[c.status];
+
+  // Contacts
+  var contactsHtml = '';
+  c.contacts.forEach(function(ct){
+    if(!ct.name) return;
+    contactsHtml += '<div class="contact-card" style="margin-bottom:8px">'
+      +'<div class="contact-name">'+ct.name+'</div>'
+      +'<div class="contact-title">'+ct.title+'</div>'
+      +'<div class="contact-note">'+ct.note+'</div>'
+      +'<div class="contact-actions">'
+      +(ct.li?'<a class="cbtn li" href="'+ct.li+'" target="_blank">LinkedIn</a>':'')
+      +'<button class="cbtn copy" onclick="ev(event);copyContact(\''+c.id+'\',\''+ct.name+'\')">Copy Name</button>'
+      +'</div></div>';
+  });
+  if(!contactsHtml) contactsHtml = '<div class="no-contact">No named contact yet — research needed. See next steps below.</div>';
+
+  // Next steps
+  var stepsHtml = c.steps.map(function(s,i){
+    return '<div class="nextstep-item"><div class="ns-num">'+(i+1)+'</div><div class="ns-text">'+s+'</div></div>';
+  }).join('');
+
+  // Criteria chips
+  var critHtml = c.crit.map(function(cr){
+    var cls = cr[1]==='p'?'p':cr[1]==='x'?'x':'f';
+    var ico = cr[1]==='p'?'✓':cr[1]==='x'?'~':'✗';
+    return '<span class="chip '+cls+'">'+ico+' '+cr[0]+'</span>';
+  }).join('');
+
+  return '<div class="card'+(q?' queued':'')+(c._open?' open':'')+'" id="cd-'+c.id+'">'
+    +'<div class="cmain" onclick="tap(\''+c.id+'\')">'
+    +'<span class="cbadge '+c.comp+'">'+(c.comp==='samsara'?'🟠 Samsara':'🟣 Motive')+'</span>'
+    +'<div class="cinfo"><div class="cname">'+c.name+'</div><div class="cmeta">'+c.ind+' &middot; '+c.region+'</div></div>'
+    +stars(c.icp)
+    +'<div class="fpill">'+c.fleet+'</div>'
+    +'<div class="angle">'+c.short+'</div>'
+    +'<span class="sbadge '+scls+'" onclick="ev(event);cycleStatus(\''+c.id+'\')">'+slbl+'</span>'
+    +'<button class="abtn q'+(q?' on':'')+'" onclick="ev(event);tq(\''+c.id+'\')">'+(q?'✓':'+')+' Queue</button>'
+    +'</div>'
+    +'<div class="cexp">'
+    // Row 1: Contacts + Outreach
+    +'<div class="exp-grid" style="margin-bottom:12px">'
+    +'<div><div class="elabel">Named Contacts</div>'+contactsHtml+'</div>'
+    +'<div><div class="elabel">Personalized Outreach Opener</div>'
+    +'<div class="outreach-box">'
+    +'<div class="outreach-subject">Email Subject</div>'
+    +'<div class="outreach-subj-val">'+c.subj+'</div>'
+    +'<div class="outreach-body">'+c.opener+'</div>'
+    +'<div class="outreach-actions">'
+    +'<button class="cbtn copy" onclick="ev(event);copyOutreach(\''+c.id+'\')">Copy Opener</button>'
+    +'</div></div></div>'
+    +'</div>'
+    // Row 2: Next Steps + ICP
+    +'<div class="exp-grid" style="margin-bottom:12px">'
+    +'<div><div class="elabel">Specific Next Steps</div><div class="nextstep-box">'+stepsHtml+'</div></div>'
+    +'<div>'
+    +'<div style="margin-bottom:12px"><div class="elabel">ICP Criteria</div><div class="chips">'+critHtml+'</div></div>'
+    +'<div><div class="elabel">Update Status</div>'
+    +'<div class="status-row">'
+    +STATUSES.map(function(s,i){return '<button class="sstep'+(c.status===i?' on '+STATUS_CLS[i]:'')+'" onclick="ev(event);setStatus(\''+c.id+'\','+i+')">'+s+'</button>';}).join('')
+    +'</div></div></div>'
+    +'</div>'
+    // Displacement angle
+    +'<div class="dbox"><strong>🎯 Displacement Angle</strong>'+c.long+'</div>'
+    +'</div>'
+    +'</div>';
+}
+
+function tap(id){
+  var c = companies.find(function(x){return x.id===id;});
+  if(c){c._open=!c._open; render();}
+}
+
+function tq(id){
+  if(queue[id]){delete queue[id];}else{queue[id]=true;}
+  updateStats(); renderQueue();
+  var cd = document.getElementById('cd-'+id);
+  if(cd){
+    var btn = cd.querySelector('.abtn.q');
+    if(queue[id]){cd.classList.add('queued');if(btn){btn.classList.add('on');btn.textContent='✓ Queue';}}
+    else{cd.classList.remove('queued');if(btn){btn.classList.remove('on');btn.textContent='+ Queue';}}
+  }
+}
+
+function cycleStatus(id){
+  var c = companies.find(function(x){return x.id===id;});
+  if(c){c.status=(c.status+1)%5; render(); renderPipeline(); updateStats();}
+}
+
+function setStatus(id, n){
+  var c = companies.find(function(x){return x.id===id;});
+  if(c){c.status=n; render(); renderPipeline(); updateStats();}
+}
+
+function copyOutreach(id){
+  var c = companies.find(function(x){return x.id===id;});
+  if(!c) return;
+  var txt = 'Subject: '+c.subj+'\n\n'+c.opener;
+  navigator.clipboard.writeText(txt).catch(function(){});
+}
+
+function copyContact(id, name){
+  navigator.clipboard.writeText(name).catch(function(){});
+}
+
+function filtered(){
+  var q = document.getElementById('fsearch').value.toLowerCase();
+  return companies.filter(function(c){
+    if(filterComp!=='all' && c.comp!==filterComp) return false;
+    if(filterIcp!=='all' && c.icp!==filterIcp) return false;
+    if(q){
+      var hay = c.name.toLowerCase()+' '+c.ind.toLowerCase()+' '+c.region.toLowerCase()+' '+c.contacts.map(function(ct){return ct.name.toLowerCase();}).join(' ');
+      if(hay.indexOf(q)<0) return false;
+    }
+    return true;
+  });
+}
+
+function render(){
+  if(currentTab!=='list') return;
+  var f = filtered();
+  var g = document.getElementById('grid');
+  var e = document.getElementById('empty');
+  var l = document.getElementById('rlabel');
+  if(f.length===0){
+    g.innerHTML=''; e.style.display='block'; l.textContent='0 targets';
+  } else {
+    e.style.display='none';
+    g.innerHTML = f.map(cardHtml).join('');
+    l.textContent = f.length+' target'+(f.length!==1?'s':'')+' — click any row to expand contacts, outreach &amp; next steps';
+  }
+  updateStats();
+}
+
+function renderPipeline(){
+  if(currentTab!=='pipeline') return;
+  for(var i=0;i<5;i++){
+    var cards = companies.filter(function(c){return c.status===i;});
+    document.getElementById('pc'+i+'-n').textContent = cards.length;
+    document.getElementById('pc'+i+'-cards').innerHTML = cards.map(function(c){
+      var primaryContact = c.contacts[0] && c.contacts[0].name ? c.contacts[0].name+' — '+c.contacts[0].title : 'Contact: research needed';
+      return '<div class="pcard" onclick="switchToCard(\''+c.id+'\')">'
+        +'<div class="pcard-name">'+c.name+'</div>'
+        +'<div class="pcard-meta">'+c.ind+' &middot; '+c.fleet+'</div>'
+        +'<div class="pcard-contact">'+primaryContact+'</div>'
+        +'</div>';
+    }).join('');
+  }
+}
+
+function switchToCard(id){
+  showTab('list');
+  var c = companies.find(function(x){return x.id===id;});
+  if(c){c._open=true;}
+  render();
+  setTimeout(function(){
+    var el = document.getElementById('cd-'+id);
+    if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+  }, 100);
+}
+
+function showTab(t){
+  currentTab = t;
+  document.getElementById('tab-list').className = 'tab'+(t==='list'?' on':'');
+  document.getElementById('tab-pipeline').className = 'tab'+(t==='pipeline'?' on':'');
+  document.getElementById('list-view').style.display = t==='list'?'block':'none';
+  document.getElementById('pipeline-view').className = 'pipeline'+(t==='pipeline'?' show':'');
+  if(t==='list') render();
+  if(t==='pipeline'){renderPipeline(); updateStats();}
+}
+
+function updateStats(){
+  document.getElementById('s-total').textContent = companies.length;
+  document.getElementById('s-high').textContent = companies.filter(function(c){return c.icp==='high';}).length;
+  document.getElementById('s-sam').textContent = companies.filter(function(c){return c.comp==='samsara';}).length;
+  document.getElementById('s-mot').textContent = companies.filter(function(c){return c.comp==='motive';}).length;
+  var namedContacts = companies.filter(function(c){return c.contacts[0]&&c.contacts[0].name;}).length;
+  document.getElementById('s-contacts').textContent = namedContacts;
+  document.getElementById('s-active').textContent = companies.filter(function(c){return c.status>0&&c.status<4;}).length;
+  document.getElementById('s-pipeline').textContent = companies.filter(function(c){return c.status===4;}).length;
+  document.getElementById('qcount').textContent = Object.keys(queue).length;
+}
+
+function renderQueue(){
+  var list = document.getElementById('qplist');
+  var ids = Object.keys(queue);
+  if(ids.length===0){list.innerHTML='<div class="qpempty">No companies queued yet.<br>Hit "+ Queue" on any account.</div>';return;}
+  list.innerHTML = ids.map(function(id){
+    var c = companies.find(function(x){return x.id===id;});
+    if(!c) return '';
+    var ct = c.contacts[0]&&c.contacts[0].name?c.contacts[0].name+', '+c.contacts[0].title:'Contact: research needed';
+    return '<div class="qpitem"><div class="qpiname">'+c.name+'</div>'
+      +'<div class="qpimeta">'+c.ind+' &middot; '+c.fleet+'</div>'
+      +'<div class="qpimeta" style="color:#4BBEE3;margin-top:3px">'+ct+'</div>'
+      +'<button class="qpremove" onclick="tq(\''+c.id+'\')">Remove</button></div>';
+  }).join('');
+}
+
+// Wire filters
+document.getElementById('fc-all').onclick=function(){filterComp='all';document.querySelectorAll('[id^="fc-"]').forEach(function(b){b.className='fbtn';});this.className='fbtn on';render();};
+document.getElementById('fc-samsara').onclick=function(){filterComp='samsara';document.querySelectorAll('[id^="fc-"]').forEach(function(b){b.className='fbtn';});this.className='fbtn on-s';render();};
+document.getElementById('fc-motive').onclick=function(){filterComp='motive';document.querySelectorAll('[id^="fc-"]').forEach(function(b){b.className='fbtn';});this.className='fbtn on-m';render();};
+document.getElementById('fi-all').onclick=function(){filterIcp='all';document.querySelectorAll('[id^="fi-"]').forEach(function(b){b.className='fbtn';});this.className='fbtn on';render();};
+document.getElementById('fi-high').onclick=function(){filterIcp='high';document.querySelectorAll('[id^="fi-"]').forEach(function(b){b.className='fbtn';});this.className='fbtn on';render();};
+document.getElementById('fi-med').onclick=function(){filterIcp='medium';document.querySelectorAll('[id^="fi-"]').forEach(function(b){b.className='fbtn';});this.className='fbtn on';render();};
+document.getElementById('fsearch').oninput=function(){render();};
+document.getElementById('qtoggle').onclick=function(){document.getElementById('qpanel').classList.add('open');renderQueue();};
+document.getElementById('qpclose').onclick=function(){document.getElementById('qpanel').classList.remove('open');};
+document.getElementById('qpcopy').onclick=function(){
+  var lines=Object.keys(queue).map(function(id){
+    var c=companies.find(function(x){return x.id===id;});
+    if(!c) return '';
+    var ct=c.contacts[0]&&c.contacts[0].name?c.contacts[0].name+' ('+c.contacts[0].title+')':'Contact TBD';
+    return c.name+' | '+c.comp.toUpperCase()+' | '+ct+' | Subject: '+c.subj;
+  }).filter(Boolean).join('\n');
+  navigator.clipboard.writeText(lines).catch(function(){});
+  document.getElementById('qpcopy').textContent='Copied!';
+  setTimeout(function(){document.getElementById('qpcopy').textContent='Copy as Sequence List';},2000);
+};
+
+render();
+updateStats();
+</script>
+</body>
+</html>
